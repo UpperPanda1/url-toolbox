@@ -11,7 +11,8 @@ adaptive (any-size) layouts mandatory for apps targeting API 36/37.
 
 ## Decision
 Kotlin-only codebase with Jetpack Compose UI (Material 3), a single `MainActivity`, Navigation 3.
-`compileSdk = targetSdk = 37`, `minSdk = 26`.
+`compileSdk` 37.2 (`release(37) { minorApiLevel = 2 }`, needed by Compose BOM 2026.12.00), `targetSdk = 37`,
+`minSdk = 26`. Kotlin 2.4.21 until Hilt reads Kotlin 2.5 metadata (measured 2026-12-19, see libraries.md).
 
 ## Options Considered
 

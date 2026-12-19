@@ -42,7 +42,7 @@ How the owner wants us to work:
 | Area | Decision |
 |---|---|
 | UI | Jetpack Compose + Material 3, single activity, Navigation 3 ([ADR-0001](docs/adr/0001-kotlin-compose-single-activity.md)) |
-| SDK levels | minSdk 26 (confirmed), compileSdk/targetSdk 37 (Android 17); applicationId `io.github.upperpanda1.urltoolbox` |
+| Toolchain | Kotlin 2.4.21, AGP 9.5.3 (built-in Kotlin), Gradle 9.9.4, KSP 2.3.16, JDK 21; minSdk 26, compileSdk 37.2, targetSdk 37; applicationId `io.github.upperpanda1.urltoolbox` (all measured working 2026-12-19, see libraries.md) |
 | Scanning | CameraX + **zxing-cpp** decode; ZXing core encode. **Never ML Kit / Play Services** ([ADR-0002](docs/adr/0002-barcode-engine.md)) |
 | Network | OkHttp 5 + kotlinx.serialization, no Retrofit/Ktor ([ADR-0003](docs/adr/0003-networking-okhttp.md)) |
 | Storage | Room 3 on platform SQLite (FTS4), DataStore, Keystore-encrypted API keys ([ADR-0004](docs/adr/0004-storage-room3.md)) |

@@ -6,15 +6,19 @@
 
 **Architecture:** Single-activity Compose app (`:app`) plus `:core:designsystem`, with shared Gradle configuration in `build-logic/` convention plugins. No feature logic yet; screens are placeholders. Only the modules M0 needs are created (review finding R1).
 
-**Tech Stack:** Kotlin 2.5.0, AGP 9.5.3 (built-in Kotlin), Gradle wrapper 9.9.4, KSP 2.3.16, Hilt 2.61, Compose BOM 2026.12.00, Material 3 1.5.0, Material 3 Adaptive 1.3.0, Navigation 3 1.2.2, Robolectric, ktlint, detekt (version decided in Task 1), Kover.
+**Tech Stack:** Kotlin 2.4.21, AGP 9.5.3 (built-in Kotlin), Gradle wrapper 9.9.4, KSP 2.3.16, Hilt 2.61, Compose BOM 2026.12.00, Material 3 1.5.0, Material 3 Adaptive 1.3.0, Navigation 3 1.2.2, Robolectric 4.18.1, Roborazzi 1.82.0, ktlint, detekt (version decided in Task 1), Kover.
 
-**Spec:** [docs/design/architecture.md](../../design/architecture.md), [docs/design/ui-ux.md](../../design/ui-ux.md), [docs/research/03-requirements.md](../../research/03-requirements.md), [ADR-0001](../../adr/0001-kotlin-compose-single-activity.md), [ADR-0005](../../adr/0005-dependency-injection-hilt.md), [ADR-0008](../../adr/0008-modularization.md), [CLAUDE.md](../../../CLAUDE.md).
+**Measured before writing this revision (2026-12-19, throwaway project in the sandbox):** this toolchain builds a debug APK with Compose, Hilt and Room 3 (`@Fts4` included) and runs JUnit and Roborazzi tests on Robolectric API 37. Kotlin 2.5.0 fails in Hilt's processor (metadata 2.5 unsupported); compileSdk 37.0 fails Compose BOM 2026.12.00's check (needs ≥ 37.1); Gradle's default heap thrashes.
+
+**Spec:** [docs/testing.md](../../testing.md), [docs/design/architecture.md](../../design/architecture.md), [docs/design/ui-ux.md](../../design/ui-ux.md), [docs/research/03-requirements.md](../../research/03-requirements.md), [ADR-0001](../../adr/0001-kotlin-compose-single-activity.md), [ADR-0005](../../adr/0005-dependency-injection-hilt.md), [ADR-0008](../../adr/0008-modularization.md), [CLAUDE.md](../../../CLAUDE.md).
 
 ## Global Constraints
 
 - applicationId `io.github.upperpanda1.urltoolbox`; namespace prefix `io.github.upperpanda1.urltoolbox`.
-- `minSdk = 26`, `compileSdk = 37`, `targetSdk = 37`; JVM toolchain 21 (OpenJDK).
-- Android SDK: platform `android-37`, build-tools `36.0.0` (AGP 9.5 minimum). Install with `sdkmanager` if absent.
+- `minSdk = 26`, `compileSdk { version = release(37) { minorApiLevel = 2 } }`, `targetSdk = 37`; JVM toolchain 21 (OpenJDK).
+- Android SDK: `platforms;android-37.2`, `build-tools;36.0.0` (installed by `.claude/hooks/session-start.sh` in cloud sessions).
+- `gradle.properties`: `org.gradle.jvmargs=-Xmx4g -XX:+UseParallelGC -Dfile.encoding=UTF-8`, `android.useAndroidX=true`.
+- Every step ends with the gate from [testing.md §1](../../testing.md#1-the-gate) (the parts that exist so far) and one commit.
 - Versions exactly as in [libraries.md](../../design/libraries.md); all in `gradle/libs.versions.toml`, none inline.
 - Repositories: `google()` and `mavenCentral()` only.
 - Release build: R8 full mode, `isShrinkResources = true`, `dependenciesInfo { includeInApk = false; includeInBundle = false }`.
@@ -48,8 +52,8 @@
 
 - [ ] **Step 1:** Generate the wrapper (`gradle wrapper --gradle-version 9.9.4 --distribution-type bin`) and commit `gradle-wrapper.properties` with `distributionSha256Sum` set.
 - [ ] **Step 2:** Write the version catalog and convention plugins. AGP 9 has built-in Kotlin: do **not** apply `org.jetbrains.kotlin.android`; apply `org.jetbrains.kotlin.plugin.compose` in the Compose plugin and `com.google.devtools.ksp` + `com.google.dagger.hilt.android` in the Hilt plugin. Follow the official "Migrate to built-in Kotlin" guide.
-- [ ] **Step 3:** Build: `./gradlew :app:assembleDebug`. Expected: `BUILD SUCCESSFUL`. If KSP or Hilt fails with built-in Kotlin, try the guide's documented opt-out (`android.builtInKotlin=false` + Kotlin Android plugin) and record which worked.
-- [ ] **Step 4:** Detekt spike: add detekt 1.23.8, run `./gradlew detekt`. If it fails on Kotlin 2.5 metadata, try the latest detekt 2.0 alpha; if both fail, drop detekt and rely on ktlint + Android Lint. Record the outcome.
+- [ ] **Step 3:** Build: `./gradlew :app:assembleDebug`. Expected: `BUILD SUCCESSFUL` (the same combination already passed in the throwaway spike; differences now come from the convention plugins).
+- [ ] **Step 4:** Detekt spike: add detekt 1.23.8, run `./gradlew detekt`. If it fails on Kotlin 2.4 metadata, try the latest detekt 2.0 alpha; if both fail, drop detekt and rely on ktlint + Android Lint. Record the outcome.
 - [ ] **Step 5:** Update `docs/design/libraries.md` "Toolchain" table with the confirmed setup (built-in Kotlin yes/no, detekt version or "dropped").
 - [ ] **Step 6:** Commit: `git commit -m "Set up Gradle build with convention plugins"`
 
@@ -94,9 +98,10 @@
   - `steppedCorner_tooSmallSize_fallsBackToRectangle`: size 6×6 px → outline is `Outline.Rectangle`.
   - `theme_dynamicColorOnApi31Plus_usesDynamicScheme` (`sdk = 37`): `colorScheme.primary` equals `dynamicLightColorScheme(context).primary`.
   - `theme_dynamicColorOffOrApi26_usesBrandFallback` (`sdk = 26`): `colorScheme.primary == BrandLightPrimary` (the committed fallback constant, not Material's default `#6750A4`).
+  - Screenshot tests (Roborazzi, `@GraphicsMode(NATIVE)`), goldens in `core/designsystem/src/test/screenshots/`: `themeSwatches_light`, `themeSwatches_dark`, `themeSwatches_fallbackApi26` (a grid of colour roles + verdict colours + `displayLarge` in Pixelify Sans + a URL in `UrlTextStyle`), `steppedCornerCard_light` (a card using `SteppedCornerShape`).
 - [ ] **Step 2:** Run `./gradlew :core:designsystem:testDebugUnitTest`. Expected: FAIL.
 - [ ] **Step 3:** Implement. Fallback light/dark schemes: generate once from seed `#FF8FB8` with Material Theme Builder / material-color-utilities and commit the resulting colour constants in `Color.kt` with a comment naming the seed and tool. Verdict colours from [ui-ux.md §3.1](../../design/ui-ux.md#31-colour): safe `#4FC9A4`, caution `#FFC94D`, danger `#E5484D`, with `on*` colours meeting 4.5:1 contrast (assert in a test).
-- [ ] **Step 4:** Run tests. Expected: PASS.
+- [ ] **Step 4:** Record goldens (`./gradlew :core:designsystem:recordRoborazziDebug`), **open every PNG and check it** (stepped corners visible, pixel font only on display text, colours match ui-ux.md), then run `verifyRoborazziDebug` and the tests. Expected: PASS.
 - [ ] **Step 5:** Commit: `git commit -m "Add design system theme, stepped shape and fonts"`
 
 ### Task 4: Navigation shell with four destinations
@@ -120,23 +125,28 @@
   - `rotation_keepsSelectedTab` (`StateRestorationTester`): select "Make", emulate save/restore → "Make" still selected.
   - `wideWindow_showsNavigationRail` (`@Config(qualifiers = "w840dp-h600dp")`): a node with the rail test tag exists; bottom bar tag absent.
   - `fontScale2_labelsNotClipped` (`@Config(fontScale = 2.0f)`): every label node `assertIsDisplayed()` and has non-zero width.
+  - Screenshot tests: `shell_phone_light`, `shell_phone_dark`, `shell_fontScale2`, `shell_tablet_rail` (`w840dp-h600dp`).
 - [ ] **Step 2:** Run `./gradlew :app:testDebugUnitTest`. Expected: FAIL.
 - [ ] **Step 3:** Implement. Placeholder screens show the destination name in `headlineMedium` and one line "Coming soon" from resources. Handle insets via `Scaffold`/`NavigationSuiteScaffold` content padding.
 - [ ] **Step 4:** Run tests. Expected: PASS.
-- [ ] **Step 5:** Manual check on emulators API 26 and API 37 (phone + 10" tablet): edge-to-edge, predictive back animation on 37, dark mode, dynamic colour on/off.
+- [ ] **Step 5:** Record and **look at** the four shell screenshots (insets respected, labels not clipped, rail on the tablet). There is no emulator in the sandbox: add the device checks (edge-to-edge, predictive back animation on Android 16+, dark mode, dynamic colour from a real wallpaper) to the CHANGELOG phone-test list instead.
 - [ ] **Step 6:** Commit: `git commit -m "Add four-destination navigation shell"`
 
 ### Task 5: Quality gates and CI
 
 **Files:**
-- Create: `.github/workflows/ci.yml`, `config/detekt/detekt.yml` (if detekt kept), `app/lint.xml`, `scripts/repro_check.sh`
+- Create: `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `config/detekt/detekt.yml` (if detekt kept), `app/lint.xml`, `scripts/repro_check.sh`, `scripts/test_summary.py`, `scripts/test_test_summary.py`
 - Modify: convention plugins (apply ktlint, detekt, Kover, lint `warningsAsErrors = true` with a baseline file)
 
 **Interfaces:**
 - Produces: `scripts/repro_check.sh` — clones the current commit into two temp dirs, runs `./gradlew --no-build-cache --no-configuration-cache :app:assembleRelease` in each, compares SHA-256 of the unsigned universal APKs; exits 1 and runs `diffoscope` (if installed) on mismatch.
 
+- Produces: `scripts/test_summary.py [root]` — sums `tests`, `failures`, `errors`, `skipped` over every `build/test-results/**/TEST-*.xml` under `root`, prints `tests=N failures=F errors=E skipped=S`, exits 1 if `F+E > 0` or `N == 0`.
+
+- [ ] **Step 0:** TDD `scripts/test_summary.py`: `test_sums_two_files` (two fixture XMLs with 3 and 2 tests → `tests=5`), `test_failure_exits_nonzero`, `test_no_results_exits_nonzero`. Run `python3 -m unittest scripts/test_test_summary.py`: FAIL, implement, PASS.
 - [ ] **Step 1:** Run `./gradlew ktlintCheck detekt lint` locally; fix or baseline existing findings (baseline only for generated code).
-- [ ] **Step 2:** Write `ci.yml` with jobs: `checks` (`./gradlew ktlintCheck detekt lint test`), `build` (`assembleRelease`, run `scripts/check_apk.py`, upload APK size to the job summary), `reproducible` (`scripts/repro_check.sh`). Use `actions/setup-java` (Temurin 21) and `gradle/actions/setup-gradle`; pin actions by commit SHA.
+- [ ] **Step 2:** Write `ci.yml` (on push/PR to `main` + manual; `permissions: contents: read`; `defaults: run: shell: bash` for pipefail) with jobs: `checks` (the gate from testing.md §1, then `scripts/test_summary.py` and lint categories written to `$GITHUB_STEP_SUMMARY`), `build` (`assembleDebug assembleRelease`, `scripts/check_apk.py`, APK sizes to the summary, upload `apks-<sha>` artifact so the owner can install the debug APK from CI), `reproducible` (`scripts/repro_check.sh`). Use `actions/setup-java` (Temurin 21) and `gradle/actions/setup-gradle`; pin actions by commit SHA. Target: zero `##[warning]` lines in the logs.
+- [ ] **Step 2b:** Write `release.yml` following the assist repo's shape (see [04-assist-repo-review.md](../../research/04-assist-repo-review.md)): tag `v<versionName>` → check tag = `versionName` and `fastlane/.../changelogs/<versionCode>.txt` exists and is ≤ 500 chars → gate → sign the **unsigned** universal APK outside Gradle with `apksigner` (build-tools version pinned in `env:`) → `apksigcopier compare` → separate `publish` job with `contents: write`, tags only. Dry run (throw-away key) on manual dispatch and on PRs touching `release.yml` or `app/build.gradle.kts`. Lint both workflows with `actionlint`. Confirm a dry run passes on the PR; record the apksigner version that works.
 - [ ] **Step 3:** Run `scripts/repro_check.sh` locally. Expected: `REPRODUCIBLE: <sha256>`. If not, fix the source of non-determinism (common: VCS info, file ordering, timestamps) before continuing.
 - [ ] **Step 4:** Push the branch and confirm all three CI jobs pass.
 - [ ] **Step 5:** Commit: `git commit -m "Add CI with lint, tests, APK checks and reproducibility"`

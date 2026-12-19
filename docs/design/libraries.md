@@ -10,11 +10,14 @@ check). Every library below is FOSS and available from a repository F-Droid acce
 
 | Tool | Version | Notes |
 |---|---|---|
-| Kotlin | 2.5.0 | K2 compiler, Compose compiler plugin bundled with Kotlin |
+| Kotlin | **2.4.21** | Not 2.5.0: Hilt 2.61's processor reads Kotlin metadata only up to 2.4 ("Provided Metadata instance has version 2.5.0, while maximum supported version is 2.4.0") **[measured 2026-12-19]**. Move to 2.5 when Hilt supports it. |
 | KSP | 2.3.16 | Room 3 and Hilt code generation (no KAPT) |
-| Android Gradle Plugin | 9.5.3 | Set `dependenciesInfo { includeInApk = false; includeInBundle = false }` for F-Droid |
+| Android Gradle Plugin | 9.5.3 | Built-in Kotlin (no `kotlin-android` plugin needed) works with KSP 2.3.16 + Hilt 2.61 **[measured]**. Set `dependenciesInfo { includeInApk = false; includeInBundle = false }` for F-Droid |
+| Gradle | 9.9.4 (wrapper) | AGP 9.5 needs ≥ 9.6.0. `org.gradle.jvmargs=-Xmx4g`: the default heap thrashed **[measured]** |
+| Build-tools | 36.0.0 | AGP 9.5 minimum |
 | JDK | 21 (OpenJDK/Temurin) | F-Droid needs a FLOSS JDK |
-| compileSdk / targetSdk | 37 | Android 17 |
+| compileSdk | **37.2** | Compose BOM 2026.12.00 requires compileSdk ≥ 37.1 **[measured]**. AGP DSL: `compileSdk { version = release(37) { minorApiLevel = 2 } }`; SDK package `platforms;android-37.2` |
+| targetSdk | 37 | Android 17 |
 | minSdk | 26 | Android 8.0 (confirmed by the owner 2026-12-19) |
 
 ## Runtime libraries
@@ -66,10 +69,11 @@ check). Every library below is FOSS and available from a repository F-Droid acce
 | Assertions / property tests | Kotest assertions + property | 6.3.0 |
 | Mocks (sparingly; prefer fakes) | MockK | 1.14.13 |
 | HTTP fixtures | OkHttp `mockwebserver3` | 5.5.1 |
-| Android unit tests | Robolectric | latest stable 4.x |
+| Android unit tests | Robolectric | 4.18.1 (runs API 37 **[measured]**) |
+| Screenshot tests | Roborazzi (+ `roborazzi-compose`, Gradle plugin) | 1.82.0 (Apache-2.0; rendered a Compose screen on Robolectric in the sandbox **[measured]**) |
 | Compose UI tests | ui-test-junit4 | via BOM |
 | Instrumented | androidx.test.ext:junit | 1.3.0 |
-| Static analysis | Android Lint, ktlint 1.8.0, detekt (1.23.8 stable or 2.0 alpha; verify Kotlin 2.5 support in M0, drop detekt if neither works) | — |
+| Static analysis | Android Lint, ktlint 1.8.0, detekt (1.23.8 stable or 2.0 alpha; verify Kotlin 2.4 support in M0, drop detekt if neither works) | — |
 | Leak detection (debug) | LeakCanary | latest stable 2.x |
 
 ## Bundled data and assets
@@ -77,7 +81,7 @@ check). Every library below is FOSS and available from a repository F-Droid acce
 | Asset | License | Notes |
 |---|---|---|
 | ClearURLs rules snapshot | LGPL-3.0 | `assets/rules/clearurls.min.json` + hash + license notice |
-| Unicode confusables (trimmed) | Unicode License v3 | Generated at build time by a small Gradle task |
+| Unicode confusables (trimmed) | Unicode License v3 | Generated once by `scripts/gen_confusables.py` and committed (M1a Task 4) |
 | Popular-domains & shortener lists | GPL-3.0 (ours) | Curated in repo |
 | Pixelify Sans | OFL-1.1 | Subset to Latin + Latin-Ext |
 | JetBrains Mono | OFL-1.1 | Subset |

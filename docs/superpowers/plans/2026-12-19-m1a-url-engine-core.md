@@ -6,7 +6,7 @@
 
 **Architecture:** New JVM-only modules `:core:model` (data types) and `:core:url` (engine), plus `:core:testing` (fixtures). The engine is a set of small analysers composed by `UrlInspector.inspectOffline()`. No Android imports; OkHttp is used internally only for `HttpUrl` parsing and the bundled Public Suffix List and never appears in public signatures.
 
-**Tech Stack:** Kotlin 2.5 (JVM 21 toolchain, `urltoolbox.jvm.library` plugin from M0), kotlinx-serialization-json 1.13.0, OkHttp 5.5.1 (`HttpUrl`, `topPrivateDomain()`), JUnit 4, kotlin.test, Kotest assertions + property 6.3.0, Kover.
+**Tech Stack:** Kotlin 2.4.21 (JVM 21 toolchain, `urltoolbox.jvm.library` plugin from M0), kotlinx-serialization-json 1.13.0, OkHttp 5.5.1 (`HttpUrl`, `topPrivateDomain()`), JUnit 4, kotlin.test, Kotest assertions + property 6.3.0, Kover.
 
 **Spec:** [docs/design/url-safety-engine.md](../../design/url-safety-engine.md) §1–3 and §6–7, [docs/research/03-requirements.md](../../research/03-requirements.md) §5–6, [ADR-0007](../../adr/0007-privacy-and-network-policy.md). The redirect tracer (§4), VirusTotal (§5) and UI are **not** in this plan (they are M1b and M7).
 
@@ -20,6 +20,7 @@
 - Bundled data with licence files: ClearURLs `data.min.json` (LGPL-3.0, keep `assets/rules/LICENSE-clearurls.txt`), Unicode confusables subset (Unicode License v3, keep licence and source version), `brands.json` and `shorteners.txt` (ours).
 - `:core:url` line coverage ≥ 90 % (Kover `koverVerify`).
 - Offline inspection of a typical URL completes in < 10 ms after warm-up (Task 8 benchmark test).
+- Testing method: [docs/testing.md](../../testing.md). After Tasks 3, 5, 6 and 7, do a **mutation check** (flip one rule or threshold, confirm a named test fails, restore) and note it in the CHANGELOG entry.
 - Commit messages: imperative subject, no AI attribution lines.
 
 ## Review Focus

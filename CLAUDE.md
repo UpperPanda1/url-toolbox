@@ -67,11 +67,18 @@ How the owner wants us to work:
   static `versionCode`/`versionName`, release tags `vX.Y.Z`, fastlane metadata kept current, aim for
   reproducible builds (no timestamps, pinned toolchain).
 - **Never log URLs or keys** in release builds.
+- **Credentials:** never put passwords, API tokens or keys in the repo, CI, logs, docs, notes or chat.
+  Claude never types a password or signs in with one from chat. Keyed services are tested with
+  recorded fixtures; live smoke tests read tokens from environment variables on the owner's machine.
+- **No device here:** the sandbox has no emulator or phone. Never claim on-device behaviour was tested;
+  put device checks in the change entry's phone-test list.
 - Targeting API 37 means: edge-to-edge insets everywhere, predictive back (no `onBackPressed`),
   layouts that work at any size/orientation, explicit URI grants when sharing files.
 
 ## Code conventions (to apply from M0)
 
+- **Rule/adapter split:** every feature's logic lives in a pure-Kotlin class with no `android.*` imports
+  (unit-testable on the JVM); a thin Android/Compose class calls it.
 - Kotlin official style; ktlint + detekt clean; Android Lint with warnings as errors for new code.
 - UDF: stateless composables, one `@HiltViewModel` per screen exposing `StateFlow<UiState>` and `onEvent()`.
 - Use cases only when logic spans repositories or is reused; repositories hide data sources.
@@ -83,14 +90,26 @@ How the owner wants us to work:
 
 ## Definition of done for any change
 
-1. Plan written (in the PR or a design doc) before code.
-2. Tests added/updated; `./gradlew lint detekt ktlintCheck test` passes locally and in CI.
-3. Manually verified on an emulator/device for UI changes (light/dark, dynamic colour on/off,
-   font scale, rotation).
-4. Docs updated: this file if rules/decisions changed, the relevant design doc/ADR, `CHANGELOG.md`.
-5. No new permission, dependency or network call without the checks above.
+Method and commands: [docs/testing.md](docs/testing.md).
+
+1. Plan written before code (a plan in `docs/superpowers/plans/` with a facts table; claims tagged
+   [verified: source] / [measured] / [code] / [inference]).
+2. Tests first for rule classes; mutation-checked; Compose UI and **Roborazzi screenshot** tests for
+   visible changes, and every new or changed screenshot opened and looked at (light, dark, dynamic
+   colour off, font scale 2.0, phone and tablet width).
+3. The gate passes (testing.md §1) and its evidence is read: test counts from the XML, lint categories,
+   APK size, F-Droid APK checks.
+4. Whole diff re-read adversarially (testing.md layer 8); a fresh read-only reviewer per milestone.
+5. Docs updated in the same change: this file if rules/decisions changed, the relevant design doc/ADR,
+   and a `CHANGELOG.md` entry (what changed, how verified, what isn't verified, phone-test list).
+   CHANGELOG.md is the only place for current numbers; other docs link to it.
+6. No new permission, dependency or network call without the checks above.
 
 ## Commands (once M0 lands)
+
+Cloud sessions run `.claude/hooks/session-start.sh` first (Android SDK, Maven mirror). The gate:
+`./gradlew --no-daemon ktlintCheck detekt lint test assembleDebug assembleRelease verifyRoborazziDebug koverVerify`.
+
 
 ```bash
 ./gradlew assembleDebug          # build
@@ -107,6 +126,8 @@ How the owner wants us to work:
 | [docs/research/01-competitive-analysis.md](docs/research/01-competitive-analysis.md) | F-Droid apps reviewed, features to adopt |
 | [docs/research/02-shortener-services.md](docs/research/02-shortener-services.md) | Each shortener's API, auth, limits, terms |
 | [docs/research/03-requirements.md](docs/research/03-requirements.md) | F-Droid, Android 16/17, permissions, privacy, VirusTotal, licensing, security |
+| [docs/research/04-assist-repo-review.md](docs/research/04-assist-repo-review.md) | What we adopted (and avoided) from the assist repo's docs, CI/CD and testing |
+| [docs/testing.md](docs/testing.md) | The gate, sandbox setup, 10 test layers, bug method, change-entry format |
 | [docs/design/architecture.md](docs/design/architecture.md) | Layers, modules, flows, testing, budgets |
 | [docs/design/url-safety-engine.md](docs/design/url-safety-engine.md) | Cleaning, redirect tracing, lookalike detection, verdicts |
 | [docs/design/data-model.md](docs/design/data-model.md) | Room schema, folders/tags/labels, search, export |
@@ -121,7 +142,9 @@ How the owner wants us to work:
 
 ## Git workflow
 
-- Work on feature branches; open PRs (draft until verified). Don't push to `main` directly.
+- Work on feature branches; open PRs only when the owner asks (draft until verified). Don't push to `main` directly.
+- **Small commits:** one commit per plan step or small feature (owner's request, 2026-12-19); docs-only
+  changes in their own commits; never one huge commit.
 - Commit messages: imperative mood, short subject, body explains why.
 - **No AI attribution in commits or PRs (owner's instruction, 2026-12-19):** never add
   `Co-Authored-By: Claude …` trailers, "Generated with Claude Code" lines, or Claude session links to

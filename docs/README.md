@@ -6,8 +6,10 @@ Start with [next steps](next-steps.md), the [roadmap](roadmap.md) and the [decis
 - [01 · Competitive analysis of F-Droid apps](research/01-competitive-analysis.md)
 - [02 · Shortener services: APIs, auth and terms](research/02-shortener-services.md)
 - [03 · Requirements: F-Droid, Android, privacy, third-party terms](research/03-requirements.md)
+- [04 · Review of the assist repo's workflow](research/04-assist-repo-review.md)
 
 ## Design
+- [Testing and verification](testing.md)
 - [Architecture](design/architecture.md)
 - [URL safety engine](design/url-safety-engine.md)
 - [Data model and storage](design/data-model.md)

@@ -1,6 +1,6 @@
 # Next steps
 
-**Date:** 2026-12-19 · **Status:** Ready to start M0
+**Date:** 2026-12-19 · **Status:** Ready to start M0 (readiness checked, see below)
 
 All research questions are answered ([decisions log](open-questions.md)), the ADRs are accepted,
 and the plan was reviewed ([plan review](reviews/2026-12-19-plan-review.md)). This page is the
@@ -17,6 +17,28 @@ M0 Foundation ──▶ M1a URL engine core ──▶ M1b Check screen + tracer 
 
 The order front-loads risk: the toolchain (M0 spike), F-Droid reproducibility (M0 CI job) and the
 lookalike logic (M1a corpus) are the things most likely to force a redesign, so they come first.
+
+## Implementation readiness (checked 2026-12-19)
+
+Do we have everything needed to build? **Yes for M0 and M1a; later milestones have known gaps that are
+not blockers and have a planned answer.** Evidence tags as in [testing.md §5](testing.md#5-evidence-tags).
+
+| Milestone | Needed | Status |
+|---|---|---|
+| M0 | Toolchain that builds together | ✓ [measured] AGP 9.5.3 + Kotlin 2.4.21 + KSP 2.3.16 + Hilt 2.61 + Room 3.0.3 + Compose BOM 2026.12.00 + compileSdk 37.2 built and ran tests in the sandbox |
+| M0 | Android SDK and dependency downloads in cloud sessions | ✓ [measured] `.claude/hooks/session-start.sh`; Maven Central needs Google's mirror here |
+| M0 | Seeing the UI without an emulator | ✓ [measured] Roborazzi renders Compose to PNG on Robolectric API 37 |
+| M0 | Fonts (Pixelify Sans, JetBrains Mono, OFL) | ✓ [measured] reachable from the sandbox on GitHub |
+| M0 | Fallback colour scheme from seed `#FF8FB8` | ✓ generate once with Material's colour utilities (the `materialyoucolor` Python port is reachable on PyPI) and commit the constants |
+| M1a | ClearURLs rules, Unicode confusables, Public Suffix List | ✓ [measured] ClearURLs and `unicode-org/unicodetools` reachable on GitHub (unicode.org itself is blocked here); PSL ships inside OkHttp |
+| M1a | Brand list for lookalike checks | ✓ curated by us in M1a (decisions log Q5: global brands + banks/payments first) |
+| M1b | Live redirect behaviour of real shorteners | ◐ the sandbox can't reach most shortener hosts (is.gd, t.ly, tinyurl.com, spoo.me blocked here); MockWebServer covers behaviour, live checks happen in CI or on the owner's machine |
+| M2 | zxing-cpp decoding and CameraX | ◐ the JVM can't load zxing-cpp's Android native library and there's no emulator here; covered by the CI emulator job (testing.md layer 3b) plus the owner's phone for live camera scanning |
+| M5 | Shortener API contracts | ✓ spoo.me, is.gd/v.gd, T.LY from official docs; TinyURL [verified] from its OpenAPI 2.4.2 spec. Live smoke tests: owner's machine, tokens in environment variables |
+| M7 | VirusTotal submit/poll endpoint details | ◐ lookup endpoint verified; read the submit and analysis pages when M7 starts |
+| M8 | Release signing key and F-Droid submission | ○ owner creates the release keystore and adds it as GitHub secrets; owner (or Claude, preparing the files) opens the `fdroiddata` merge request |
+
+Nothing here needs a decision from the owner before M0 starts.
 
 ## Immediate steps
 
@@ -37,7 +59,8 @@ Each milestone ends only when:
 1. Its exit criteria in the [roadmap](roadmap.md) are met.
 2. CI is green: lint, ktlint, detekt (if kept), unit tests, APK checks, reproducibility.
 3. A whole-branch review (fresh reviewer) passes; findings fixed or written down.
-4. Docs are updated: CLAUDE.md, the relevant design doc/ADR, CHANGELOG.
+4. Docs are updated: CLAUDE.md, the relevant design doc/ADR, CHANGELOG (with the owner's phone-test list).
+5. Commits are small: one per plan step (owner's request, 2026-12-19).
 
 ## Execution approach
 

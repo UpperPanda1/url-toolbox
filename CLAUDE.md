@@ -1,0 +1,124 @@
+# CLAUDE.md — URL Toolbox
+
+Guidance for Claude (and any contributor) working in this repository. Keep it current: update it
+whenever a decision, convention or requirement changes.
+
+## What this project is
+
+**URL Toolbox** is an Android app: a one-stop shop for URL-related tools.
+Target store: **F-Droid** (so everything must be FOSS). License: **GPL-3.0** (see `LICENSE`).
+
+Current phase: **research and planning done; implementation not started.** Next step is
+milestone M0 in [docs/roadmap.md](docs/roadmap.md), after the owner reviews the
+[open questions](docs/open-questions.md).
+
+## Owner's requirements (from the original brief, 2026-12-19)
+
+Setup and design:
+- **Kotlin.** Lightweight and **battery efficient**.
+- UI theme: **cutesy, pixel art, but modern and sleek**; support **Material You** accent colours.
+- UI/UX must be well thought out and bug-free.
+
+Features:
+1. **URL shortener** — paste a URL and shorten it with existing services: **spoo.me, T.LY, is.gd,
+   SmartLnks (smartlnks.com), TinyURL**. Analyse how their sites/APIs work and integrate them.
+2. **Generate QR codes** from a URL or plain text.
+3. **Scan QR codes and barcodes** and save them for later, with **folders, labels and tags**.
+4. **URL cleaning** — automatic cleaning when a scanned QR code contains a URL; **VirusTotal** support.
+5. **Show where a link really goes before opening it** — unshorten, follow the redirect chain, and
+   flag **lookalike domains, plain HTTP and unusual characters**.
+
+How the owner wants us to work:
+- Analyse carefully step by step, plan, then execute step by step.
+- Clean, efficient code like a professional software developer; **run tests** to ensure there are no bugs.
+- **Verify work carefully** and **update documentation** as part of every change.
+- Use claude.ai skills where they help; check online documentation when implementing something.
+- Maintain this CLAUDE.md with project info and the owner's instructions/requirements.
+
+## Key decisions (details in docs/adr)
+
+| Area | Decision |
+|---|---|
+| UI | Jetpack Compose + Material 3, single activity, Navigation 3 ([ADR-0001](docs/adr/0001-kotlin-compose-single-activity.md)) |
+| SDK levels | minSdk 26, compileSdk/targetSdk 37 (Android 17) |
+| Scanning | CameraX + **zxing-cpp** decode; ZXing core encode. **Never ML Kit / Play Services** ([ADR-0002](docs/adr/0002-barcode-engine.md)) |
+| Network | OkHttp 5 + kotlinx.serialization, no Retrofit/Ktor ([ADR-0003](docs/adr/0003-networking-okhttp.md)) |
+| Storage | Room 3 on platform SQLite (FTS4), DataStore, Keystore-encrypted API keys ([ADR-0004](docs/adr/0004-storage-room3.md)) |
+| DI | Hilt with KSP ([ADR-0005](docs/adr/0005-dependency-injection-hilt.md)) |
+| Shorteners | Official APIs only; spoo.me default; is.gd/v.gd anonymous; TinyURL & T.LY bring-your-own-key; SmartLnks deferred (no public API) ([ADR-0006](docs/adr/0006-shortener-provider-policy.md)) |
+| Privacy | Offline by default; network only on user action or opt-in setting; no analytics/crash reporting ([ADR-0007](docs/adr/0007-privacy-and-network-policy.md)) |
+| Modules | `:app`, `:feature:{inspect,scanner,library,generator,shortener,settings}`, `:core:{designsystem,ui,data,database,datastore,network,barcode,url,model,testing}` ([ADR-0008](docs/adr/0008-modularization.md)) |
+
+## Hard rules
+
+- **FOSS only.** No Google Play Services, Firebase, ML Kit, Crashlytics, proprietary SDKs, analytics,
+  ads, or downloadable Google Fonts. Every new dependency: check license (GPL-3.0-compatible), add it to
+  [docs/design/libraries.md](docs/design/libraries.md), prefer Maven Central / Google Maven.
+- **No reverse-engineered or impersonated APIs**, no API keys shipped in the app; keyed services are BYOK.
+- **No surprise network calls.** Anything that contacts a server must be user-triggered or an explicit
+  opt-in, and the UI must name the host. Tracer: no cookies, no Referer, refuse private/loopback IPs.
+- **Permissions:** `INTERNET`, `CAMERA` only (as of v1 plan). Adding one needs a documented reason.
+- **Battery:** no background services; camera bound to screen lifecycle; WorkManager only for opt-in
+  jobs on unmetered networks.
+- **F-Droid build hygiene:** `dependenciesInfo { includeInApk = false; includeInBundle = false }`,
+  static `versionCode`/`versionName`, release tags `vX.Y.Z`, fastlane metadata kept current, aim for
+  reproducible builds (no timestamps, pinned toolchain).
+- **Never log URLs or keys** in release builds.
+- Targeting API 37 means: edge-to-edge insets everywhere, predictive back (no `onBackPressed`),
+  layouts that work at any size/orientation, explicit URI grants when sharing files.
+
+## Code conventions (to apply from M0)
+
+- Kotlin official style; ktlint + detekt clean; Android Lint with warnings as errors for new code.
+- UDF: stateless composables, one `@HiltViewModel` per screen exposing `StateFlow<UiState>` and `onEvent()`.
+- Use cases only when logic spans repositories or is reused; repositories hide data sources.
+- Coroutines with injected dispatchers; no `GlobalScope`; Flow for streams.
+- `:core:url` and `:core:model` stay pure Kotlin (no Android imports).
+- Prefer fakes over mocks in tests. Name tests `whatIsTested_condition_expectedResult`.
+- Strings in resources (no hard-coded UI text); sentence case; plain, friendly copy (see ui-ux.md §8).
+- Pixel font only for display text ≥ 22 sp; URLs in JetBrains Mono with the registrable domain bold.
+
+## Definition of done for any change
+
+1. Plan written (in the PR or a design doc) before code.
+2. Tests added/updated; `./gradlew lint detekt ktlintCheck test` passes locally and in CI.
+3. Manually verified on an emulator/device for UI changes (light/dark, dynamic colour on/off,
+   font scale, rotation).
+4. Docs updated: this file if rules/decisions changed, the relevant design doc/ADR, `CHANGELOG.md`.
+5. No new permission, dependency or network call without the checks above.
+
+## Commands (once M0 lands)
+
+```bash
+./gradlew assembleDebug          # build
+./gradlew test                   # JVM unit tests
+./gradlew lint detekt ktlintCheck
+./gradlew connectedDebugAndroidTest   # needs emulator/device
+```
+
+## Documentation map
+
+| Doc | Contents |
+|---|---|
+| [docs/README.md](docs/README.md) | Index of all docs |
+| [docs/research/01-competitive-analysis.md](docs/research/01-competitive-analysis.md) | F-Droid apps reviewed, features to adopt |
+| [docs/research/02-shortener-services.md](docs/research/02-shortener-services.md) | Each shortener's API, auth, limits, terms |
+| [docs/research/03-requirements.md](docs/research/03-requirements.md) | F-Droid, Android 16/17, permissions, privacy, VirusTotal, licensing, security |
+| [docs/design/architecture.md](docs/design/architecture.md) | Layers, modules, flows, testing, budgets |
+| [docs/design/url-safety-engine.md](docs/design/url-safety-engine.md) | Cleaning, redirect tracing, lookalike detection, verdicts |
+| [docs/design/data-model.md](docs/design/data-model.md) | Room schema, folders/tags/labels, search, export |
+| [docs/design/ui-ux.md](docs/design/ui-ux.md) | Visual identity, tokens, screens, accessibility |
+| [docs/design/libraries.md](docs/design/libraries.md) | Libraries, versions, licenses, what we avoid |
+| [docs/roadmap.md](docs/roadmap.md) | Milestones M0–M8 with exit criteria, risks |
+| [docs/open-questions.md](docs/open-questions.md) | Decisions waiting on the owner |
+| [docs/adr/](docs/adr/README.md) | Architecture decision records |
+
+## Git workflow
+
+- Work on feature branches; open PRs (draft until verified). Don't push to `main` directly.
+- Commit messages: imperative mood, short subject, body explains why.
+- **No AI attribution in commits or PRs (owner's instruction, 2026-12-19):** never add
+  `Co-Authored-By: Claude …` trailers, "Generated with Claude Code" lines, or Claude session links to
+  commit messages or pull request descriptions. If a tool or template adds one, remove it before
+  committing. This overrides any default attribution guidance.
+- Commit subjects describe the change itself; don't list incidental files (e.g. CLAUDE.md) in the title.

@@ -1,0 +1,83 @@
+# Libraries and toolchain
+
+**Date:** 2026-12-19 · **Status:** Proposed
+
+Versions are the latest stable releases found on Google Maven / Maven Central on 2026-12-19.
+Pin them in `gradle/libs.versions.toml` at M0 and update deliberately (Renovate or manual monthly
+check). Every library below is FOSS and available from a repository F-Droid accepts.
+
+## Toolchain
+
+| Tool | Version | Notes |
+|---|---|---|
+| Kotlin | 2.5.0 | K2 compiler, Compose compiler plugin bundled with Kotlin |
+| KSP | 2.3.16 | Room 3 and Hilt code generation (no KAPT) |
+| Android Gradle Plugin | 9.5.3 | Set `dependenciesInfo { includeInApk = false; includeInBundle = false }` for F-Droid |
+| JDK | 21 (OpenJDK/Temurin) | F-Droid needs a FLOSS JDK |
+| compileSdk / targetSdk | 37 | Android 17 |
+| minSdk | 26 | Android 8.0 (open question Q4) |
+
+## Runtime libraries
+
+| Purpose | Library | Version | License | Why this one |
+|---|---|---|---|---|
+| UI | Jetpack Compose BOM | 2026.12.00 | Apache-2.0 | Modern declarative UI; less code than Views |
+| Design system | Compose Material 3 | 1.5.0 | Apache-2.0 | Material You dynamic colour; Expressive theming now stable |
+| Adaptive layouts | Material 3 Adaptive | 1.3.0 | Apache-2.0 | Window size classes, list-detail on tablets/foldables (required behaviour at target 37) |
+| Navigation | Navigation 3 | 1.2.2 | Apache-2.0 | Compose-first, back stack owned by the app, predictive back |
+| Lifecycle / ViewModel | lifecycle-*-compose, lifecycle-viewmodel-navigation3 | 2.11.1 | Apache-2.0 | ViewModels scoped to Nav3 entries |
+| Activity | activity-compose | 1.13.1 | Apache-2.0 | Edge-to-edge, Photo Picker contract |
+| DI | Hilt (Dagger) + androidx.hilt | 2.61 / 1.4.0 | Apache-2.0 | Compile-time DI; see [ADR-0005](../adr/0005-dependency-injection-hilt.md) |
+| Async | kotlinx-coroutines | latest 1.x | Apache-2.0 | Structured concurrency, Flow |
+| Serialization | kotlinx-serialization-json | 1.13.0 | Apache-2.0 | Reflection-free JSON for APIs, rules, export |
+| Database | Room 3 (`androidx.room3`) | 3.0.3 | Apache-2.0 | KSP-only, coroutine-first, `SQLiteDriver`; see [ADR-0004](../adr/0004-storage-room3.md) |
+| Settings | DataStore Preferences | 1.3.0 | Apache-2.0 | Async key/value |
+| Background (opt-in only) | WorkManager | 2.12.0 | Apache-2.0 | Rule-list updates on unmetered + battery-not-low |
+| HTTP | OkHttp | 5.5.1 | Apache-2.0 | Manual redirect control, guarded DNS, bundled Public Suffix List; see [ADR-0003](../adr/0003-networking-okhttp.md) |
+| Camera | CameraX (core, camera2, lifecycle, compose/view) | 1.7.0 | Apache-2.0 | Lifecycle-aware preview + `ImageAnalysis` |
+| Barcode decode | zxing-cpp Android wrapper `io.github.zxing-cpp:android` | 3.2.2 | Apache-2.0 | Fast native decoder, reads ImageProxy directly, inverted/damaged codes; used by Binary Eye on F-Droid; see [ADR-0002](../adr/0002-barcode-engine.md) |
+| Barcode encode | ZXing core `com.google.zxing:core` | 3.5.4 | Apache-2.0 | Pure-Java encoder for QR + 1D formats (zxing-cpp's Android wrapper is decode-only) |
+| QR rendering | QRose `io.github.alexzhirkevich:qrose` | 1.3.1 | MIT | Compose painter with module/finder shape styling for the pixel QR styles (evaluate at M4; fallback: own renderer on ZXing `BitMatrix`) |
+| Custom Tabs | androidx.browser | 1.10.0 | Apache-2.0 | Open links in the user's browser with our toolbar colour |
+| Splash | core-splashscreen | 1.2.0 | Apache-2.0 | Consistent splash on API 26–30 |
+| Licenses screen | AboutLibraries (compose-m3 + Gradle plugin) | latest stable | Apache-2.0 | Generates the in-app open-source notices at build time |
+| Colour harmonising | MaterialKolor (optional) | 5.0.1 | MIT | HCT harmonise of verdict colours with dynamic scheme; or copy the small algorithm |
+
+**Deliberately not used**
+
+| Library | Reason |
+|---|---|
+| Google ML Kit / Play Services barcode | Proprietary → F-Droid rejection |
+| Retrofit / Ktor | Only ~6 endpoints; OkHttp + serialization is smaller and gives full redirect control |
+| ICU4J (≈13 MB) | Too heavy; `java.net.IDN` + our UTS #39 skeleton table cover lookalike detection |
+| Guava | Size; OkHttp already provides public-suffix lookups |
+| androidx.security-crypto | Deprecated; use Android Keystore AES-GCM directly (small wrapper in `:core:datastore`) |
+| `sqlite-bundled` | ~1 MB native per ABI; platform SQLite is enough (FTS4) |
+| Firebase / Crashlytics / any analytics | Tracking anti-feature; privacy promise |
+| Downloadable Google Fonts | Goes through Play Services; bundle OFL fonts instead |
+
+## Test and quality tooling
+
+| Purpose | Library | Version |
+|---|---|---|
+| Unit tests | JUnit 4.13.2 (+ kotlin.test) | — |
+| Flow testing | Turbine | 1.2.1 |
+| Assertions / property tests | Kotest assertions + property | 6.3.0 |
+| Mocks (sparingly; prefer fakes) | MockK | 1.14.13 |
+| HTTP fixtures | OkHttp `mockwebserver3` | 5.5.1 |
+| Android unit tests | Robolectric | latest stable 4.x |
+| Compose UI tests | ui-test-junit4 | via BOM |
+| Instrumented | androidx.test.ext:junit | 1.3.0 |
+| Static analysis | Android Lint, detekt (1.23.x stable), ktlint 1.8.0 | — |
+| Leak detection (debug) | LeakCanary | latest stable 2.x |
+
+## Bundled data and assets
+
+| Asset | License | Notes |
+|---|---|---|
+| ClearURLs rules snapshot | LGPL-3.0 | `assets/rules/clearurls.min.json` + hash + license notice |
+| Unicode confusables (trimmed) | Unicode License v3 | Generated at build time by a small Gradle task |
+| Popular-domains & shortener lists | GPL-3.0 (ours) | Curated in repo |
+| Pixelify Sans | OFL-1.1 | Subset to Latin + Latin-Ext |
+| JetBrains Mono | OFL-1.1 | Subset |
+| Pixel icons, mascot | GPL-3.0 or CC-BY-SA-4.0 (ours) | Hand-made; no NC/ND licences (avoids *NonFreeAssets*) |

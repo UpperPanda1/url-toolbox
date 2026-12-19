@@ -1,0 +1,157 @@
+# URL safety engine: cleaning, unshortening and lookalike detection
+
+**Date:** 2026-12-19 · **Status:** Proposed · **Module:** `:core:url` (pure Kotlin) + `:core:network` (tracer transport)
+
+This is the heart of features 4 and 5. It is designed as a pipeline of small, independently
+testable checks (the idea comes from URLCheck's modules) whose outputs are merged into one
+verdict the user can understand at a glance.
+
+## 1. Pipeline
+
+```
+input text
+  │
+  ├─ 1. Extract      find URL(s) in text; normalise whitespace; strip surrounding punctuation
+  ├─ 2. Parse        RFC 3986 parse (OkHttp HttpUrl for http/https; manual for other schemes)
+  ├─ 3. Unwrap       offline redirect unwrapping (google.com/url?q=, l.facebook.com/l.php?u=,
+  │                  t.umblr, base64 / double-encoded targets) — ClearURLs "redirections" + own rules
+  ├─ 4. Clean        remove tracking params (ClearURLs rules + own overrides) → diff
+  ├─ 5. Analyse      offline signals on the (cleaned) URL → findings
+  ├─ 6. Trace        (network, on demand) follow redirect chain; run steps 3–5 on every hop
+  ├─ 7. Reputation   (network, on demand, BYOK) VirusTotal lookup of the final URL
+  └─ 8. Verdict      merge findings → Safe / Caution / Danger + ordered reasons
+```
+
+Steps 1–5 and 8 run offline in well under 10 ms and power the instant result sheet after a scan.
+Steps 6–7 are user-triggered (or enabled by an explicit setting).
+
+All public types live in `:core:url`:
+
+```kotlin
+data class UrlInspection(
+    val original: String,
+    val cleaned: String,
+    val removedParams: List<RemovedParam>,
+    val hops: List<Hop>,              // empty until traced
+    val findings: List<Finding>,
+    val verdict: Verdict,
+)
+
+data class Finding(val kind: FindingKind, val severity: Severity, val evidence: String)
+enum class Severity { INFO, CAUTION, DANGER }
+enum class Verdict { SAFE, CAUTION, DANGER, UNKNOWN }
+```
+
+## 2. Cleaning (feature 4)
+
+- **Rules format:** ClearURLs JSON (`providers{ urlPattern, completeProvider, rules[], rawRules[],
+  referralMarketing[], exceptions[], redirections[], forceRedirection }`). Snapshot read on
+  2026-12-19: 206 providers, 734 rules, 65 redirections; LGPL-3.0.
+- **Bundled snapshot** in `assets/rules/clearurls.min.json` with its SHA-256; compiled once into
+  an in-memory index (regex patterns precompiled lazily per provider on first match) to keep
+  start-up cheap.
+- **Own overrides** (`assets/rules/urltoolbox.json`, same format) for gaps and fixes, merged
+  after upstream; user rules merged last (later milestone).
+- **Referral marketing** params (e.g. Amazon `tag`) are a separate toggle, default *remove*.
+- **Optional updates** (off by default): user taps "Update rules" or enables monthly updates →
+  WorkManager job, constraints `UNMETERED` + `BATTERY_NOT_LOW`, downloads from the configured
+  mirror (default `https://rules2.clearurls.xyz/data.minify.json`), verifies against the published
+  hash file, validates JSON, swaps atomically, keeps the bundled copy as fallback.
+- **Auto-clean on scan** setting (default on, since it is offline). Diff is always shown so the
+  user can restore a removed parameter in one tap.
+- **Never** clean inside the path or fragment unless a rule says so; preserve parameter order and
+  encoding of untouched params.
+
+## 3. Offline analysis signals (feature 5)
+
+| Kind | Severity | Detection |
+|---|---|---|
+| `NON_HTTP_SCHEME` | DANGER for `javascript:`/`data:`/`file:`/`intent:`; INFO for `tel:`, `mailto:` etc. | scheme check |
+| `PLAIN_HTTP` | CAUTION | scheme == `http` |
+| `USERINFO_DECEPTION` | DANGER | `user[:pass]@` present (e.g. `https://paypal.com@evil.tld`) |
+| `IP_LITERAL_HOST` | CAUTION | IPv4/IPv6 literal, incl. decimal/hex/octal forms (`http://3232235777`) |
+| `PRIVATE_ADDRESS` | CAUTION | RFC1918, loopback, link-local, CGNAT, `.local` |
+| `NON_STANDARD_PORT` | INFO | port not 80/443 |
+| `PUNYCODE_HOST` | CAUTION | any label starts `xn--`; show Unicode and ASCII forms side by side |
+| `MIXED_SCRIPT_LABEL` | DANGER | a single label mixes scripts (Latin + Cyrillic/Greek…) — `Character.UnicodeScript`, with UTS #39 "highly restrictive" allowances for CJK combos |
+| `CONFUSABLE_LOOKALIKE` | DANGER | UTS #39 *skeleton* of the registrable domain equals the skeleton of a known popular domain but the domain differs (`раураl.com` → `paypal.com`) |
+| `TYPOSQUAT` | CAUTION→DANGER | Damerau–Levenshtein distance ≤ 1 (len ≤ 8) or ≤ 2 (longer) to a known popular domain's label; also `rn`↔`m`, `vv`↔`w`, `0`↔`o`, `1`↔`l` substitutions, hyphen/added-word variants (`paypal-login.com`) |
+| `BRAND_IN_SUBDOMAIN` | DANGER | a popular brand label appears left of a different registrable domain (`paypal.com.account-verify.xyz`) |
+| `INVISIBLE_OR_BIDI_CHARS` | DANGER | U+200B–U+200F, U+202A–U+202E, U+2066–U+2069, U+FEFF anywhere in the URL |
+| `ENCODED_HOST_OR_PATH_TRICKS` | CAUTION | percent-encoded host bytes, `%2F`/`%5C` in authority, double encoding, backslashes |
+| `EXCESSIVE_SUBDOMAINS` / `VERY_LONG_URL` | INFO | > 4 labels; > 200 chars |
+| `KNOWN_SHORTENER` | INFO | host in bundled shortener list → suggests "Trace" |
+| `HOSTS_LIST_MATCH` | DANGER | (later, opt-in) host in a downloaded hosts/blocklist |
+
+Supporting data (all bundled, all offline):
+- **Public Suffix List** via OkHttp's `HttpUrl.topPrivateDomain()` → registrable domain.
+- **IDN** via `java.net.IDN` (`toASCII`/`toUnicode`) — no ICU4J (≈13 MB) needed.
+- **Confusables:** a generated, trimmed table from Unicode's `confusables.txt` (Unicode License v3)
+  covering Latin-lookalike characters, compiled at build time into a compact `Map<Int, String>`.
+  Android's `android.icu` does not document `SpoofChecker`, so we implement the UTS #39 skeleton
+  algorithm ourselves (NFD → map → NFD), which is small and fully testable.
+- **Popular domains list:** curated `assets/popular_domains.txt` (~500 often-phished brands:
+  banks, payments, email, social, shopping, government portals, crypto exchanges) maintained in
+  this repo. Precomputed skeletons shipped alongside. (Open question Q5: regional additions.)
+- **Known shorteners list:** curated (~150 hosts) for the INFO hint and tracer prioritisation.
+
+## 4. Redirect tracer (unshortening)
+
+Goal: show where a link *really* goes before the user opens it, without sending it to a
+third-party "unshorten" service.
+
+```
+for hop in 1..MAX_HOPS(10):
+    validate URL (http/https only)        → else stop: NON_HTTP_SCHEME
+    resolve DNS via guarded Dns           → private/loopback? stop: PRIVATE_ADDRESS (not contacted)
+    request = HEAD url                    (no cookies, no Referer, generic UA, Accept-Language: en)
+    if 405/403/501 or server ignores HEAD → retry once as GET with Range: bytes=0-65535
+    record Hop(url, status, location, timingMs, tls=https?)
+    if 3xx with Location → resolve relative, next hop
+    else if 200 and text/html → sniff ≤64 KB for <meta http-equiv="refresh" content="N;url=…">
+                                 and trivially static JS (`location.href = "…"`, `location.replace("…")`)
+                                 → next hop (marked "page redirect")
+    else stop (final)
+detect loops (seen set), HTTPS→HTTP downgrade (DANGER), cross-domain hop count
+```
+
+- Implemented in `:core:network` on OkHttp with `followRedirects(false)`,
+  `followSslRedirects(false)`, `CookieJar.NO_COOKIES`, no cache, call timeout 20 s.
+- A guarded `Dns` implementation filters resolved addresses (prevents DNS-rebinding to LAN).
+- Per-hop analysis reuses step 3–5 so lookalikes *inside* the chain are caught, and the final
+  URL is cleaned again.
+- **Provider shortcuts:** for `is.gd`/`v.gd` links we can call `forward.php` instead of visiting;
+  spoo.me shows stats without visiting. This avoids "click" registration where possible.
+- **Disclosure:** the trace screen states "Contacting: bit.ly, example.com…" live, and the first use
+  shows a one-time note that visiting a link can reveal to its sender that it was opened.
+- **Limits:** JS-heavy redirects (e.g. delayed `setTimeout` chains, interstitial ad pages) can't be
+  followed without a browser engine; the UI says "This page may redirect further using scripts".
+
+## 5. Reputation (optional, BYOK)
+
+VirusTotal lookup on the final URL as described in
+[03-requirements.md §4](../research/03-requirements.md#4-virustotal). Results become findings:
+`malicious ≥ 1` → DANGER, `suspicious ≥ 1` → CAUTION, otherwise an INFO "No engines flagged this
+(last scanned <date>)". Absence of a report is UNKNOWN, never SAFE.
+
+## 6. Verdict scoring
+
+- Verdict = max severity of findings, with two refinements:
+  - Two or more CAUTION findings of *different* families (e.g. PLAIN_HTTP + TYPOSQUAT) → DANGER.
+  - SAFE is only shown when the URL is https, has no CAUTION/DANGER findings, and (if traced)
+    every hop is https. Otherwise the best possible verdict is UNKNOWN/"Looks okay".
+- Reasons are ordered by severity and phrased in plain language, each with the evidence
+  highlighted in the URL ("The `а` here is Cyrillic, not Latin").
+- The engine **advises; the user decides**. "Open anyway" stays available except for
+  `javascript:`/`data:`/`file:`/`intent:`, which are never launched.
+
+## 7. Testing
+
+- Table-driven tests per finding kind with positive and negative cases (≥ 300 cases total),
+  including the well-known IDN homograph examples, userinfo tricks, numeric IP forms, and
+  ClearURLs fixtures for the top 30 providers.
+- Golden tests for verdict wording.
+- Tracer tests with MockWebServer: 301/302/303/307/308 chains, relative Locations, loops,
+  HEAD-unsupported servers, meta refresh, HTTPS→HTTP downgrade, hop cap, timeouts,
+  private-address refusal.
+- Property-based tests (kotest-property) for parse → clean → toString idempotence.

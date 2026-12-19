@@ -1,0 +1,139 @@
+# 02 · Shortener services: APIs, auth and terms
+
+**Date:** 2026-12-19 · **Status:** Research complete, some details to re-verify at implementation
+
+The five services requested were spoo.me, T.LY, is.gd, SmartLnks and TinyURL. For each
+we read the official API docs where they exist. Where docs were thin we cross-checked
+against an open-source client that calls the service today
+([OneURL](https://github.com/Lemkinator/OneUrl), Apache-2.0), whose source comments
+record observed request/response shapes.
+
+> **Re-verify before coding.** Shortener APIs change without notice. Each provider
+> implementation must ship with a recorded-response test (MockWebServer fixture) and a
+> manual smoke test against the live service. Fields marked *(verify)* could not be
+> confirmed from rendered docs during this research pass.
+
+## Summary
+
+| Service | Anonymous use | Official API | Auth for API | Rate limit (anonymous) | Source openness | Recommendation |
+|---|---|---|---|---|---|---|
+| **spoo.me** | ✓ | ✓ v1 REST, documented | Optional Bearer `spoo_…` key | 20/min; daily cap stated as 1,000 *and* 200 in two doc pages | AGPL-3.0, self-hostable | **Default provider.** Support custom instance URL. |
+| **is.gd / v.gd** | ✓ | ✓ simple GET/POST | None | 200 creates/hour per IP, ≤5 concurrent | Proprietary | **Include.** Zero setup, very reliable. |
+| **TinyURL** | Legacy endpoint deprecated | ✓ OpenAPI at api.tinyurl.com | Bearer API token (free plan) | n/a | Proprietary | **Include as BYOK** (user pastes free token). Do not use legacy endpoint. |
+| **T.LY** | Only via browser-extension endpoint (unofficial) | ✓ documented | Bearer API token; no free plan listed | 1,000/min with token | Proprietary | **Include as BYOK** (paid/trial token). Do not use the extension endpoint. |
+| **SmartLnks** | Unknown (web form) | ✗ none published | — | — | Proprietary | **Do not integrate yet.** Open question for the owner. |
+
+## spoo.me
+
+- Docs: [spoo.me/docs](https://spoo.me/docs/llms.txt) (moved from docs.spoo.me),
+  OpenAPI specs v0/v1 published. Source: [spoo-me/url-shortener](https://www.github.com/spoo-me/url-shortener), **AGPL-3.0**.
+- **Create (v1, recommended):** `POST https://spoo.me/api/v1/shorten`, `Content-Type: application/json`
+  ([reference](https://spoo.me/docs/api-reference/url-shortening/create-shortened-url.md)).
+
+  | Field | Required | Constraint |
+  |---|---|---|
+  | `long_url` | ✓ | http/https URL (`url` accepted as alias) |
+  | `alias` | | 3–16 chars, alphanumeric, `-`, `_` |
+  | `password` | | ≥8 chars, letter + number + special char |
+  | `block_bots` | | boolean |
+  | `max_clicks` | | positive int |
+  | `expire_after` | | ISO-8601 or epoch seconds |
+  | `private_stats` | | needs auth |
+
+  Success **201**: `{ "alias", "short_url", "long_url", "owner_id": null, "created_at", "status", "private_stats" }`.
+  Errors carry `{ "error", "code", "field"? }`; **409** alias taken, **422** validation (`detail[]`), **429** rate limit.
+- **Legacy:** `POST https://spoo.me/` form-encoded with `Accept: application/json`
+  ([reference](https://spoo.me/docs/api-reference/shorten-url)); "strictly rate limited".
+  Don't use it.
+- **Limits** ([rate limits](https://spoo.me/docs/rate-limits)): anonymous 20/min; authenticated
+  60/min and 5,000/day. The anonymous daily cap is 200/day on the rate-limits page but
+  1,000/day on the create page. Design for the lower number.
+- **Extras:** emoji aliases (`alias_type: "emoji"`), public stats endpoint
+  `GET /api/v1/public/stats/{alias}`, a QR API (we generate QR locally instead).
+- **F-Droid angle:** open source and self-hostable, so letting the user set a custom
+  instance URL keeps spoo.me from being a *tethered* proprietary dependency.
+
+## is.gd / v.gd
+
+- Docs: [shortening reference](https://is.gd/apishorteningreference.php),
+  [usage limits](https://is.gd/usagelimits.php).
+- **Create:** `GET|POST https://is.gd/create.php?format=json&url=<encoded>[&shorturl=<alias>][&logstats=1]`.
+  v.gd uses the same API at `https://v.gd/create.php`; v.gd links show a preview page before redirecting.
+- `shorturl` alias: 5–30 chars, `[A-Za-z0-9_]`, case-sensitive.
+- **Response (json):** success `{ "shorturl": "https://is.gd/abc" }`; error
+  `{ "errorcode": 1..4, "errormessage": "…" }` — 1 bad long URL, 2 bad alias, 3 rate limited
+  (wait ~1 min), 4 other/maintenance. With `format=simple`, errors use HTTP 400/406/502/503.
+- **Lookup (expand) without visiting the target:** `https://is.gd/forward.php?format=json&shorturl=…`
+  (per the R `urlshorteneR` client, which links the official lookup reference). Useful for
+  the inspector.
+- **Rules:** ≤5 simultaneous connections; 200 creates/hour per IP (100 with `logstats`),
+  shared hourly pool; cache results (links are permanent) and **only call on user action**.
+  Fits a client app perfectly.
+
+## TinyURL
+
+- TinyURL published [Retiring our old API endpoint](https://tinyurl.com/blog/retiring-our-old-api-endpoint/)
+  (Sep 11, 2025): the unauthenticated `https://tinyurl.com/api-create.php?url=…` is deprecated,
+  no end date yet, and **links created through it now show an interstitial preview with a
+  countdown**. That makes it a poor experience; OneURL has already disabled it.
+- **Replacement:** authenticated OpenAPI at `https://api.tinyurl.com` (docs UI at
+  [tinyurl.com/app/dev](https://tinyurl.com/app/dev), a JS app we could not render here).
+  Free plan includes link shortening and custom aliases.
+- **Create:** `POST https://api.tinyurl.com/create` with `Authorization: Bearer <token>` *(verify header)*,
+  JSON body `{ "url", "domain"?, "alias"?, "tags"?, "expires_at"?, "description"? }`
+  (tags and expiry are paid features, per [Pipedream's action](https://pipedream.com/apps/tinyurl/actions/create-shortened-link)).
+  Response `{ "code", "errors": [], "data": { "tiny_url", "alias", "domain", "url", "created_at", "expires_at", … } }`
+  ([types from tinyurl-rs](https://docs.rs/tinyurl-rs/0.1.1/src/tinyurl_rs/types.rs.html)).
+- Alias rule observed by OneURL: 5–30 chars, `[A-Za-z0-9_]`.
+- **Plan:** BYOK — user creates a free TinyURL account and pastes their token.
+
+## T.LY
+
+- Docs: [t.ly/docs](https://t.ly/docs).
+- **Create:** `POST https://api.t.ly/api/v1/link/shorten`, `Authorization: Bearer <token>`, JSON
+  `{ "long_url", "domain"?, "short_id"?, "description"?, "expire_at_datetime"?, "expire_at_views"?, "password"?, "public_stats"?, "include_qr_code"?, … }`.
+  Response includes `short_url`, `long_url`, `short_id`, `domain`, `expire_at_*`, `created_at`.
+  401 without a valid token.
+- **Expand:** `POST https://api.t.ly/api/v1/link/expand` `{ "short_url" }` → `{ "long_url", "expired" }`.
+  Note: an expand *records a visit*.
+- **Limits:** 1,000 creates/min, 500/min other endpoints, 429 with `Retry-After`.
+- **Plans:** [pricing](https://t.ly/pricing) lists a 5-day trial and paid tiers from $55/year;
+  no free API plan is listed.
+- **Unofficial anonymous path:** T.LY's own browser extension calls
+  `https://t.ly/api/v1/link/shorten` without a key; OneURL replays it with a spoofed
+  `Origin: chrome-extension://…` header and notes it soon answers
+  "T.LY account and API key required to create additional short links." **We will not do
+  this**: it impersonates another client and breaks without warning (see
+  [ADR-0006](../adr/0006-shortener-provider-policy.md)).
+- **Plan:** BYOK only.
+
+## SmartLnks
+
+- [smartlnks.com](https://smartlnks.com/) is a "smart link" product (deep links that open native apps,
+  targeting, UTM builder, analytics, QR). Currently "Absolutely Free" for six months.
+- **No public API or developer docs** on the site; [G2 listing](https://www.g2.com/products/smartlnks/pricing)
+  does not mention an API either. It has a Chrome/Firefox extension and a Telegram bot.
+- [Terms](https://smartlnks.com/terms) do not address automated access or third-party clients;
+  they reserve the right to restrict access. The [privacy policy](https://smartlnks.com/privacy)
+  mentions third-party ad networks using cookies and web beacons.
+- Integrating would mean reverse-engineering a private endpoint behind their web form.
+  That is fragile, could break their abuse controls, and an F-Droid reviewer would see it as
+  depending on an undocumented proprietary service.
+- **Recommendation:** don't ship SmartLnks in v1. Options: (a) the owner asks SmartLnks for an
+  API or permission, then we add it; (b) offer an "Open SmartLnks" button that opens their site in a
+  Custom Tab with the URL copied; (c) drop it. See [open-questions.md](../open-questions.md).
+
+## Candidate additions (not requested; for later)
+
+Self-hostable FOSS shorteners make a stronger F-Droid story because users can point at
+their own server: **Shlink**, **Kutt**, **YOURLS**, **liteshort**, **Polr**, and spoo.me
+itself. A generic "self-hosted" provider type can come after v1.
+
+## Implications for the design
+
+1. A `ShortenerProvider` interface with capability flags: `requiresKey`, `supportsAlias`,
+   `aliasRule`, `supportsExpiry`, `supportsPassword`, `selfHostable`, `termsUrl`, `privacyUrl`.
+2. Per-provider **disclosure before first use**: "This sends your link to <service>".
+3. Keys stored encrypted on device (Android Keystore), never logged, never exported in plain text.
+4. All calls are user-initiated; results cached in local history (is.gd asks for this).
+5. Client-side rate limiting and clear 429 messages with retry time.

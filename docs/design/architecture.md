@@ -1,0 +1,145 @@
+# Architecture
+
+**Date:** 2026-12-19 · **Status:** Proposed (to be accepted at the start of M0)
+
+## 1. Goals and constraints
+
+| Driver | Consequence |
+|---|---|
+| F-Droid, FOSS-only | AndroidX + Kotlin + FOSS libs only; no GMS/ML Kit; reproducible build. |
+| Lightweight | Target release APK ≤ 8 MB per ABI split; cold start < 500 ms on a mid-range device; no background services. |
+| Battery efficient | Camera bound to screen lifecycle; analysis throttled; no polling; WorkManager only for opt-in rule updates on unmetered + charging. |
+| Offline-first | Scan, generate, clean, inspect-offline and library work with no network. |
+| Testable core | URL logic in a pure-Kotlin JVM module with exhaustive unit tests. |
+| Clean code | Layered architecture, unidirectional data flow, small focused modules, dependency inversion at boundaries. |
+
+## 2. High-level shape
+
+Single-activity app, Jetpack Compose UI, **unidirectional data flow** (UDF):
+
+```
+ UI (Compose screen) ──events──▶ ViewModel ──calls──▶ UseCase / Repository ──▶ Data sources
+        ▲                            │                                          (Room, DataStore,
+        └────── StateFlow<UiState> ◀─┘                                           OkHttp, zxing-cpp)
+```
+
+Layers follow the [Android app architecture guide](https://developer.android.com/topic/architecture):
+- **UI layer** — stateless composables + one `ViewModel` per screen exposing `StateFlow<UiState>`
+  and accepting `onEvent(...)`. One-off effects (open browser, share sheet) via a `Channel`.
+- **Domain layer** — use cases only where logic spans repositories or is reused
+  (e.g. `ProcessScannedCodeUseCase` = parse → clean → analyse → save). No use-case wrappers
+  around a single repository call.
+- **Data layer** — repositories own sources of truth; Room for user data, DataStore for
+  settings, OkHttp for network, zxing-cpp for decoding.
+
+## 3. Module graph
+
+Gradle multi-module with convention plugins in `build-logic/` (pattern from
+[Now in Android](https://github.com/android/nowinandroid)). Kept deliberately small.
+
+```
+:app                         ← Activity, Navigation 3 graph, DI root, intent entry points
+ ├─ :feature:inspect         ← Link inspector screen (verdict card, redirect chain, clean diff)
+ ├─ :feature:scanner         ← CameraX preview + analysis, image import, result sheet
+ ├─ :feature:library         ← Saved items: folders, tags, labels, search, export/import
+ ├─ :feature:generator       ← QR forms, styling, export, display mode
+ ├─ :feature:shortener       ← Provider picker, alias/options, history
+ ├─ :feature:settings        ← Privacy centre, providers & keys, rules, appearance, licenses
+ │
+ ├─ :core:designsystem       ← Theme (Material You + pixel accents), components, icons, fonts
+ ├─ :core:ui                 ← Shared composables tied to models (UrlText, VerdictBadge…)
+ ├─ :core:data               ← Repositories (interfaces + impls), use cases
+ ├─ :core:database           ← Room 3 schema, DAOs, migrations, FTS
+ ├─ :core:datastore          ← Proto/Preferences DataStore, encrypted key store
+ ├─ :core:network            ← OkHttp client factory, provider clients, VirusTotal, tracer transport
+ ├─ :core:barcode            ← Decoder/encoder abstraction over zxing-cpp + ZXing core
+ ├─ :core:url   (pure JVM)   ← URL parsing, cleaning engine, lookalike analysis, verdict scoring
+ ├─ :core:model (pure JVM)   ← Plain data classes shared everywhere
+ └─ :core:testing            ← Fakes, fixtures, MockWebServer helpers, test rules
+```
+
+Dependency rules (enforced by convention plugins and reviewed in PRs):
+- `feature:*` depend on `core:*`, never on each other. Cross-feature navigation goes through
+  `NavKey`s defined in `:app` (or a tiny `:core:navigation` if needed later).
+- `core:url` and `core:model` have **no Android dependency** → fast JVM tests, reusable.
+- `core:network` exposes interfaces (`ShortenerProvider`, `RedirectTracer`, `VirusTotalClient`);
+  OkHttp types never leak out.
+
+Why this granularity: features are independent enough to build and test in isolation; the
+pure-Kotlin URL core is the riskiest logic and deserves its own test-first module. We avoid
+splitting further (e.g. per-feature api/impl modules) until build times justify it.
+
+## 4. Key flows
+
+### 4.1 Scan → inspect → save
+
+```
+CameraX ImageAnalysis (KEEP_ONLY_LATEST, ~720p, Y plane)
+   → BarcodeDecoder (zxing-cpp) on Dispatchers.Default
+   → debounce identical results (1.5 s), haptic + freeze frame
+   → ProcessScannedCodeUseCase
+        1. ContentParser: URL / Wi-Fi / vCard / MeCard / geo / tel / sms / mailto / text
+        2. if URL: UrlCleaner (offline, ClearURLs rules) → CleanResult(diff)
+        3. if URL: OfflineAnalyzer (scheme, punycode, confusables, lookalike, userinfo, IP host…)
+        4. optional (setting "inspect automatically"): RedirectTracer → per-hop analysis
+        5. save ScanRecord (raw + cleaned + verdict snapshot) if "save scans" is on
+   → Result sheet: verdict card, actions (Open, Copy, Share, Shorten, Make QR, Save to folder)
+```
+
+### 4.2 Shared / intercepted link
+
+`ACTION_SEND text/plain`, `PROCESS_TEXT`, or `ACTION_VIEW http(s)` (user picked URL Toolbox in the
+"Open with" chooser) → `IntentRouter` extracts the URL(s) → Inspect screen. From there "Open"
+launches the user's real browser (`Intent.createChooser` excluding ourselves, or a Custom Tab).
+
+### 4.3 Shorten
+
+Shortener screen → `ShortenUseCase(provider, url, options)` → optional pre-clean →
+`ShortenerProvider.shorten()` → save `ShortLink` → result with Copy / Share / QR.
+
+## 5. Concurrency and lifecycle
+
+- Coroutines + Flow everywhere; `viewModelScope` for screen work; no `GlobalScope`.
+- Dispatchers injected (`@IoDispatcher`, `@DefaultDispatcher`) for testability.
+- Camera bound with `LifecycleCameraController`/`ProcessCameraProvider.bindToLifecycle`;
+  analysis stops when the result sheet is up and when the screen leaves composition.
+- Network calls are cancellable; leaving the inspector cancels a trace.
+
+## 6. Dependency injection
+
+Hilt ([ADR-0005](../adr/0005-dependency-injection-hilt.md)). One `@HiltAndroidApp`, `@AndroidEntryPoint`
+activity, `@HiltViewModel` screens. Pure-JVM modules use constructor injection with `javax.inject`
+annotations only.
+
+## 7. Error handling
+
+- Domain results use a sealed `Outcome<T, E>` (or Kotlin `Result` where enough) with typed
+  errors: `NetworkUnavailable`, `RateLimited(retryAfter)`, `InvalidInput(field)`, `ProviderError(msg)`,
+  `KeyMissing`, `Blocked(reason)`.
+- UI maps errors to friendly copy with a mascot illustration and a single recovery action.
+- No crash reporter (privacy). Debug builds enable StrictMode and LeakCanary.
+
+## 8. Testing strategy (summary)
+
+| Level | Tooling | Scope |
+|---|---|---|
+| Unit (JVM) | JUnit 4/5, kotlin.test, Turbine, MockK sparingly | `core:url` (table-driven: cleaning, IDN, confusables, scoring), parsers, ViewModels with fakes |
+| Network contract | OkHttp MockWebServer + recorded JSON fixtures | Each shortener provider, VirusTotal, tracer hop logic |
+| Database | Room in-memory + migration tests | DAOs, FTS search, folder/tag relations |
+| UI | Compose UI tests (Robolectric where possible), screenshot tests later | Critical screens and accessibility semantics |
+| Manual | Device matrix (API 26, 31, 37; phone + tablet/foldable emulator) | Camera, insets, predictive back |
+
+CI (GitHub Actions): `./gradlew lint detekt ktlintCheck test assembleRelease` on every PR;
+coverage report for `core:url` with a ≥ 90 % line-coverage gate.
+
+## 9. Performance and size budget
+
+| Metric | Budget | How |
+|---|---|---|
+| APK (arm64 split, release) | ≤ 8 MB | R8 full mode, resource shrinking, ABI splits, no ICU4J/Guava, vector icons |
+| Cold start | < 500 ms (Pixel 6a-class) | Lazy init, no work in `Application.onCreate` beyond Hilt |
+| Scan latency | < 150 ms per analysed frame | zxing-cpp native, downscaled frame, crop to viewfinder |
+| Idle CPU | 0 | No background services; camera off when not visible |
+
+A Baseline Profile would help start-up, but profile generation can hurt reproducible builds;
+revisit at M8 after reproducibility is proven.

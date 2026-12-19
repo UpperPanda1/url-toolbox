@@ -1,0 +1,28 @@
+# ADR-0008: Moderate modularisation with convention plugins
+
+**Status:** Proposed
+**Date:** 2026-12-19
+**Deciders:** Project owner
+
+## Context
+Clean architecture and testability matter, but the team is small and build speed matters too.
+
+## Decision
+About 17 Gradle modules as listed in [architecture.md §3](../design/architecture.md#3-module-graph):
+`:app`, six `:feature:*`, and `:core:*` (designsystem, ui, data, database, datastore, network,
+barcode, url, model, testing). Shared build config in `build-logic/` convention plugins. `:core:url`
+and `:core:model` are pure Kotlin/JVM.
+
+## Options Considered
+| Option | Pros | Cons |
+|---|---|---|
+| Single module | Fastest to start | Weak boundaries, slower incremental builds later, URL core needs Android to test |
+| **Moderate (chosen)** | Clear boundaries, JVM-only core tests, parallel builds | Some setup in M0 |
+| Fine-grained api/impl per feature | Strictest boundaries | Overkill for this size |
+
+## Consequences
+- Feature modules can't depend on each other; shared navigation keys live in `:app`.
+- Revisit granularity if build times exceed ~1 min incremental.
+
+## Action Items
+1. [ ] Create `build-logic` with `AndroidApplication`, `AndroidLibrary`, `AndroidFeature`, `JvmLibrary`, `Hilt`, `Room` plugins (M0).

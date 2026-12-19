@@ -1,0 +1,102 @@
+# Data model and storage
+
+**Date:** 2026-12-19 · **Status:** Proposed · **Modules:** `:core:database`, `:core:datastore`
+
+## 1. What we store
+
+| Data | Store | Why |
+|---|---|---|
+| Saved scans, generated codes, shortened links, folders, tags | **Room 3** (SQLite) | Relational (folders, many-to-many tags), full-text search, migrations |
+| Settings (theme, toggles, default provider, auto-actions) | **Preferences DataStore** | Small key/value, Flow-based |
+| API keys (TinyURL, T.LY, spoo.me, VirusTotal) | **DataStore + Android Keystore AES-GCM** | Encrypted at rest; excluded from backup |
+| Cleaning rules snapshot (downloaded) | App files dir (`files/rules/…json`) | Large JSON blob, atomically swapped |
+
+## 2. Unified "library item"
+
+Scans, generated codes and short links all end up in one library so folders/tags/search work
+across them. A single table with a `kind` discriminator keeps queries simple; kind-specific
+fields are nullable and grouped.
+
+```
+LibraryItem
+  id               INTEGER PK
+  kind             TEXT     -- SCAN | GENERATED | SHORT_LINK
+  title            TEXT?    -- the user's label/name for the item ("Office Wi-Fi")
+  content          TEXT     -- canonical payload (raw scanned text / encoded text / short URL)
+  contentType      TEXT     -- URL | TEXT | WIFI | CONTACT | EMAIL | SMS | PHONE | GEO | EVENT | PRODUCT | OTHER
+  format           TEXT?    -- QR_CODE | EAN_13 | CODE_128 | … (barcode symbology)
+  cleanedUrl       TEXT?    -- for URLs: after cleaning
+  finalUrl         TEXT?    -- for URLs: after tracing (if traced)
+  verdict          TEXT?    -- SAFE | CAUTION | DANGER | UNKNOWN (snapshot at save time)
+  folderId         INTEGER? FK → Folder(id) ON DELETE SET NULL
+  colorLabel       TEXT?    -- one of 8 palette tokens (see ui-ux.md), null = none
+  isFavorite       INTEGER  -- 0/1
+  note             TEXT?
+  source           TEXT     -- CAMERA | IMAGE | SHARE | CLIPBOARD | MANUAL | GENERATOR | SHORTENER
+  scanCount        INTEGER  -- duplicate scans increment instead of creating new rows
+  createdAt        INTEGER  -- epoch millis
+  updatedAt        INTEGER
+  -- short-link fields
+  provider         TEXT?    -- SPOO_ME | IS_GD | V_GD | TINYURL | T_LY | …
+  longUrl          TEXT?
+  alias            TEXT?
+  expiresAt        INTEGER?
+  -- generator fields
+  styleJson        TEXT?    -- serialized QrStyle (colors, module shape, logo flag, error correction)
+
+Folder
+  id INTEGER PK, name TEXT UNIQUE (case-insensitive), icon TEXT, color TEXT,
+  parentId INTEGER? FK → Folder(id) ON DELETE CASCADE,   -- nesting allowed, UI limits depth to 2
+  sortOrder INTEGER, createdAt INTEGER
+
+Tag
+  id INTEGER PK, name TEXT UNIQUE (case-insensitive), color TEXT
+
+LibraryItemTag (itemId FK CASCADE, tagId FK CASCADE, PK(itemId, tagId))
+
+LibraryItemFts  (FTS4, external content = LibraryItem: title, content, cleanedUrl, finalUrl, note)
+```
+
+Indexes: `(kind, createdAt DESC)`, `(folderId)`, `(isFavorite)`, `(content, kind)` for
+duplicate detection.
+
+### Folders vs tags vs labels — how they differ
+
+- **Folder** — *where* an item lives. One folder per item (or none = "Unsorted"). Optional
+  one-level nesting ("Work › Events").
+- **Tags** — *what* it is about. Many per item, cross-cutting ("wifi", "conference", "to-check").
+- **Label** — *what we call it and how it stands out*: a custom title plus an optional colour
+  label, visible on the item card.
+
+This interpretation of "labels" is an assumption; see [open-questions.md](../open-questions.md) Q3.
+
+## 3. Search
+
+FTS4 virtual table kept in sync by Room (`@Fts4(contentEntity = LibraryItem::class)`).
+FTS4 is chosen over FTS5 because Room 3's `@Fts5` needs an SQLite build with FTS5, and we use the
+platform SQLite (via `AndroidSQLiteDriver`) to avoid shipping ~1 MB native `sqlite-bundled` per ABI.
+Filters combine with search: kind, folder, tag(s), colour label, favourite, verdict, date range.
+
+## 4. Duplicates
+
+On scan, look up an item with the same `content` and `kind = SCAN`. If found: increment
+`scanCount`, bump `updatedAt`, show "Scanned before · 3×" in the result sheet. Configurable.
+
+## 5. Retention and privacy
+
+- "Save scans automatically" (default on) and "Keep history for: forever / 90 / 30 days".
+  Expiry is applied when the app opens (no background job needed).
+- "Clear library" with confirmation; "Clear unsaved history" keeps favourites and foldered items.
+
+## 6. Export / import
+
+- **JSON** (lossless, versioned schema `{"version":1, "folders":[], "tags":[], "items":[]}`) and
+  **CSV** (flat, for spreadsheets). Written/read via Storage Access Framework
+  (`CreateDocument`/`OpenDocument`) — no storage permission.
+- Import merges by `(kind, content, createdAt)`; folders/tags matched by name.
+- API keys are never exported.
+
+## 7. Migrations
+
+Room auto-migrations where possible, exported schemas in `core/database/schemas/` committed to git,
+and a migration test for every version step (required before each release).

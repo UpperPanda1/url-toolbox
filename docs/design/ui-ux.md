@@ -1,0 +1,191 @@
+# UI/UX design direction
+
+**Date:** 2026-12-19 · **Status:** Proposed, needs the owner's sign-off on palette, fonts and mascot (Q6)
+
+## 1. Brief, restated
+
+- **Subject:** a pocket toolbox for links and codes: scan, check, clean, shorten, make, keep.
+- **Audience:** privacy-minded Android users who install from F-Droid; mixed technical skill.
+  Many will open the app for five seconds (scan, check, go), a few will curate a library.
+- **Primary job:** tell people, fast and honestly, *what a link or code is and where it really goes*,
+  then get out of the way.
+- **Look:** "cutesy, pixel art, but modern and sleek", with Material You accent colours.
+
+The tension to resolve: pixel art is playful and low-res; the core job is trust and precision.
+The answer is to **spend the pixel personality in a few signature places** and keep everything
+else crisp, modern Material 3.
+
+## 2. Concept: "a tiny handheld gadget"
+
+Think of a beloved pocket gadget from a handheld game: chunky, friendly, a little pixel creature
+living inside it. The *chrome* (shapes of key containers, icons, the mascot, the scan moment) is
+pixel art. The *content* (URLs, text, lists, forms) is set in clean modern type with generous space.
+
+## 3. Tokens
+
+### 3.1 Colour
+
+Material You drives the palette on Android 12+ (`dynamicLightColorScheme`/`dynamicDarkColorScheme`).
+Below Android 12, or when the user turns dynamic colour off, a branded scheme is generated from
+the seed below. Verdict colours are **semantic and fixed in hue**, then harmonised toward the
+current primary (HCT blend, as in Material's `harmonize`) so they sit well with any wallpaper.
+
+| Token | Hex | Role |
+|---|---|---|
+| Seed / *Bubblegum* | `#FF8FB8` | Brand seed for the fallback scheme; primary accents |
+| *Plum Ink* | `#3B2A4F` | Pixel outlines, mascot line art, dark-theme surfaces tint |
+| *Marshmallow* | `#FFF6FA` | Fallback light background (a pink-white, not cream) |
+| *Mint Chip* | `#4FC9A4` | Verdict: looks safe |
+| *Lemon Drop* | `#FFC94D` | Verdict: be careful |
+| *Cherry* | `#E5484D` | Verdict: danger |
+
+Verdict colour is never the only signal: every verdict also has an icon, a word and a mascot pose.
+
+### 3.2 Type
+
+| Role | Face | Why |
+|---|---|---|
+| Display & headlines (≥ 22 sp), big counters | **Pixelify Sans** (OFL-1.1, bundled, subset) | The pixel voice, readable at large sizes, has real weights 400–700 |
+| Body, labels, buttons | **Platform sans** (Roboto / the device's system font) | Zero APK cost, best legibility, honours the user's font settings |
+| URLs, raw codes, hex | **JetBrains Mono** (OFL-1.1, bundled, Latin subset) | Functional, not decorative: `l`/`1`/`I` and `0`/`O` must be distinguishable when judging lookalikes |
+
+Rules: pixel font never for running text or anything under 22 sp; URLs never truncated in the middle
+of the registrable domain; the registrable domain is shown **bold**, the rest in a lighter tone
+(the PFA "domain first" idea). Type scale follows Material 3 roles; pixel font replaces only the
+display/headline roles.
+
+### 3.3 Shape language: the signature
+
+- **Stepped corners.** A custom Compose `Shape` that cuts each corner as a 2-step pixel staircase
+  (step = 4 dp). Used *only* on: the verdict card, the scan viewfinder, the primary floating action
+  button and the generated-QR frame. Everything else uses standard Material 3 rounded shapes. The
+  contrast is what makes the pixel bits feel deliberate.
+- **Pixel icons.** A small custom icon set drawn on a 16 × 16 grid, exported as vector drawables and
+  shown at 24 dp (crisp at every density). Material Symbols fill the gaps for generic actions.
+- **Pixel QR styles.** The generator offers square (classic), "pixel candy" (square modules with a
+  1-px inner highlight) and rounded modules, with the finder patterns in the stepped-corner shape.
+
+### 3.4 Mascot: "Linky"
+
+A small pixel chain-link creature. Four poses: *happy* (safe), *squint* (caution), *alarmed* (danger),
+*sleepy* (empty states / offline). It appears on the verdict card, empty states and errors only,
+never as ambient decoration. Drawn in Plum Ink outlines with a fill that follows the primary colour.
+
+### 3.5 Motion
+
+One signature moment: on a successful scan the viewfinder corners snap inward and a short 6-frame
+pixel sparkle plays with a haptic tick, then the result sheet rises. All other motion is Material's
+standard response motion (sheet expand, predictive-back peek). With animations off (system animator
+scale 0 or "Remove animations"), the sparkle is skipped and the sheet appears without movement.
+
+## 4. Information architecture
+
+Bottom navigation (navigation rail on wide windows) with four destinations; settings from the top bar.
+
+| Destination | What it holds |
+|---|---|
+| **Scan** (start) | Camera viewfinder, torch, zoom, "Scan an image", recent-scan chip |
+| **Check** | Paste/type a link → verdict, cleaning diff, "Trace redirects", VirusTotal |
+| **Make** | Two tabs: *QR code* (forms + style) and *Short link* (provider + options) |
+| **Library** | All saved items; folders, tags, colour labels, search, filters, export |
+
+Entry points outside the app: share target, text-selection action ("Check link", "Clean link",
+"Shorten"), "Open with URL Toolbox" for any http(s) link, Quick Settings tiles (Scan, Clean clipboard),
+launcher shortcuts (Scan, Check clipboard, New QR). All of them land on the Check result or the scanner.
+
+## 5. Key screens (wireframes)
+
+### 5.1 Scan
+
+```
+┌─────────────────────────────┐
+│ URL Toolbox          ⚙      │  top bar over camera (scrim)
+│                             │
+│     ▛▀▀▀▜                   │
+│     ▌    ▐   viewfinder with  │
+│     ▙▄▄▄▟   stepped corners  │
+│                             │
+│   🔦   [ Scan an image ]  1x │
+│ ─────────────────────────── │
+│  Scan   Check   Make   Library│
+└─────────────────────────────┘
+```
+
+Camera permission denied → friendly explainer with Linky (sleepy) and two buttons:
+"Allow camera" and "Scan an image instead".
+
+### 5.2 Scan / check result (bottom sheet)
+
+```
+┌─────────────────────────────┐
+│ ▛ Linky(squint)  Be careful ▜│  verdict card (stepped corners, Lemon Drop tint)
+│ ▙ shop.example.co/deal…     ▟│  registrable domain bold, mono face
+├─────────────────────────────┤
+│ ⚠ Uses plain HTTP            │  reasons, most severe first, each expandable
+│ ℹ 3 tracking parts removed ▸ │  → diff view (restore any part)
+│ ℹ This is a short link       │
+│   [ Trace redirects ]        │  explicit network action, host named
+├─────────────────────────────┤
+│ [ Open ]  Copy  Share  ⋯     │  ⋯ = Shorten, Make QR, Save to folder, Scan with VirusTotal
+└─────────────────────────────┘
+```
+
+Non-URL payloads get type-specific cards: Wi-Fi (network name, security, "Copy password",
+"Connect" via the permission-free `Settings.ACTION_WIFI_ADD_NETWORKS` intent on Android 11+,
+copy-password fallback below that), contact (add to contacts via intent, no
+permission), event, geo (open in maps app), phone, SMS, email, product code.
+
+### 5.3 Redirect chain
+
+A vertical "path" of pixel stepping stones: each hop shows status code, host (bold registrable
+domain) and any finding badge; the last stone is the destination with its own verdict. A banner
+lists hosts contacted. "Open destination" opens the final URL, cleaned.
+
+### 5.4 Make → QR code
+
+Type chips (Link, Text, Wi-Fi, Contact, Email, SMS, Phone, Location, Event) → form → live preview in
+the stepped frame → style drawer (module style, colours with contrast check, error-correction level,
+optional centre icon) → Save to library / Share PNG / Export SVG / Show full screen (display mode:
+max brightness, keep screen on, auto-off when leaving).
+
+### 5.5 Make → Short link
+
+URL field (pre-filled from clipboard only after the user taps the paste chip) → provider list with
+small badges ("No account needed", "Needs your key", "Open source") → options the provider supports
+(alias, expiry, password) → result card with Copy / Share / Make QR. First use of each provider shows
+a one-line disclosure: "Your link will be sent to is.gd."
+
+### 5.6 Library
+
+Search field on top; filter chips (All, Scans, Made, Short links, Favourites, verdict, colour);
+folder row; item list with colour label stripe, title or content, small type icon, tag chips.
+Multi-select for move/tag/delete/export. Empty state: Linky (sleepy) + "Scan or make something and it
+will show up here."
+
+## 6. UX principles
+
+1. **Answer first.** The verdict and the real domain are visible without scrolling or tapping.
+2. **Nothing leaves the phone by surprise.** Any network action names the host before it runs.
+3. **Explain, don't scold.** Each warning says what was found and why it matters in one sentence.
+   The user can always proceed (except for `javascript:`/`data:`/`file:`/`intent:` links).
+4. **Undo over confirm.** Deleting items, removing tracking parts and moving items offer Undo
+   (snackbar) instead of confirmation dialogs; destructive bulk actions (clear library) confirm.
+5. **Fast paths.** Scan opens instantly; result actions are one tap; frequent actions are reachable
+   from the share sheet, tiles and launcher shortcuts.
+
+## 7. Accessibility baseline
+
+- WCAG 2.1 AA contrast on all text; colour-picker in the QR generator warns when the code's contrast
+  is too low to scan.
+- Verdicts conveyed by text + icon + colour. TalkBack reads suspicious characters explicitly
+  ("Cyrillic small letter a, looks like Latin a").
+- Touch targets ≥ 48 dp; supports font scale up to 200 %; layouts reflow, nothing clips.
+- Full keyboard/D-pad navigation for tablets and Chromebooks; visible focus indicators.
+- Reduced motion respected (see 3.5).
+
+## 8. Copy voice
+
+Plain, friendly, short. Sentence case. Actions named by what they do and kept consistent through a
+flow ("Shorten" → "Shortened"). Errors say what happened and what to do ("is.gd is limiting requests
+right now. Try again in about a minute, or pick another service."). Linky can add warmth in empty
+states, never in warnings.

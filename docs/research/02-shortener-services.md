@@ -1,6 +1,6 @@
 # 02 · Shortener services: APIs, auth and terms
 
-**Date:** 2026-12-19 · **Status:** Research complete, some details to re-verify at implementation
+**Date:** 2026-12-19 · **Status:** Research complete; TinyURL verified against its OpenAPI spec 2026-12-19; re-verify others at implementation
 
 The five services requested were spoo.me, T.LY, is.gd, SmartLnks and TinyURL. For each
 we read the official API docs where they exist. Where docs were thin we cross-checked
@@ -19,7 +19,7 @@ record observed request/response shapes.
 |---|---|---|---|---|---|---|
 | **spoo.me** | ✓ | ✓ v1 REST, documented | Optional Bearer `spoo_…` key | 20/min; daily cap stated as 1,000 *and* 200 in two doc pages | AGPL-3.0, self-hostable | **Default provider.** Support custom instance URL. |
 | **is.gd / v.gd** | ✓ | ✓ simple GET/POST | None | 200 creates/hour per IP, ≤5 concurrent | Proprietary | **Include.** Zero setup, very reliable. |
-| **TinyURL** | Legacy endpoint deprecated | ✓ OpenAPI at api.tinyurl.com | Bearer API token (free plan) | n/a | Proprietary | **BYOK** (decided 2026-12-19): user pastes a free token. Do not use legacy endpoint. |
+| **TinyURL** | Legacy endpoint deprecated | ✓ OpenAPI 2.4.2 at api.tinyurl.com | Bearer API token (free plan; verified in spec) | not stated | Proprietary | **BYOK** (decided 2026-12-19): user pastes a free token. Do not use legacy endpoint. |
 | **T.LY** | Only via browser-extension endpoint (unofficial) | ✓ documented | Bearer API token; no free plan listed | 1,000/min with token | Proprietary | **BYOK** (decided 2026-12-19, paid/trial token). Do not use the extension endpoint; T.LY's terms forbid unauthorised bots. |
 | **SmartLnks** | Unknown (web form) | ✗ none published | — | — | Proprietary | **Hand-off only** (decided 2026-12-19): open smartlnks.com with the link copied. |
 
@@ -76,16 +76,39 @@ record observed request/response shapes.
   (Sep 11, 2025): the unauthenticated `https://tinyurl.com/api-create.php?url=…` is deprecated,
   no end date yet, and **links created through it now show an interstitial preview with a
   countdown**. That makes it a poor experience; OneURL has already disabled it.
-- **Replacement:** authenticated OpenAPI at `https://api.tinyurl.com` (docs UI at
-  [tinyurl.com/app/dev](https://tinyurl.com/app/dev), a JS app we could not render here).
-  Free plan includes link shortening and custom aliases.
-- **Create:** `POST https://api.tinyurl.com/create` with `Authorization: Bearer <token>` *(verify header)*,
-  JSON body `{ "url", "domain"?, "alias"?, "tags"?, "expires_at"?, "description"? }`
-  (tags and expiry are paid features, per [Pipedream's action](https://pipedream.com/apps/tinyurl/actions/create-shortened-link)).
-  Response `{ "code", "errors": [], "data": { "tiny_url", "alias", "domain", "url", "created_at", "expires_at", … } }`
-  ([types from tinyurl-rs](https://docs.rs/tinyurl-rs/0.1.1/src/tinyurl_rs/types.rs.html)).
-- Alias rule observed by OneURL: 5–30 chars, `[A-Za-z0-9_]`.
-- **Plan:** BYOK — user creates a free TinyURL account and pastes their token.
+- **Replacement:** authenticated API at `https://api.tinyurl.com`, documented as **TinyURL OpenAPI
+  2.4.2 (OAS 3.0)** at [tinyurl.com/app/dev](https://tinyurl.com/app/dev) with the machine-readable spec at
+  [tinyurl.com/openapi/v2.json](https://tinyurl.com/openapi/v2.json). Both read in full on 2026-12-19
+  (the docs page rendered in a browser; no sign-in needed). Free plan: link shortening, custom aliases,
+  keeping track of created links ([TinyURL blog](https://tinyurl.com/blog/retiring-our-old-api-endpoint/)).
+- **Auth [verified: OpenAPI spec]:** two schemes are declared: `bearerAuth` (HTTP `Authorization: Bearer <token>`)
+  and `tokenAuth` (`api_token` query parameter). **We use Bearer only**, because a token in the URL can end up in
+  proxy and server logs. Tokens are created by the account owner under *API Settings* (`/app/settings/api`).
+- **Create [verified]:** `POST https://api.tinyurl.com/create`, JSON body `CreateTinyURLRequest`:
+
+  | Field | Type | Constraint (spec) | Notes |
+  |---|---|---|---|
+  | `url` | string | required | the long URL |
+  | `domain` | string | default `tinyurl.com` | branded domains are paid |
+  | `alias` | string | minLength 5, maxLength 30 | random if omitted; observed charset `[A-Za-z0-9_]` (OneURL) — validate locally, let the server have the last word |
+  | `tags` | array of string | each ≤ 45 chars | paid feature per Pipedream; we don't send it |
+  | `expires_at` | string, nullable | ISO 8601, e.g. `2024-10-25 10:11:12` | paid feature per Pipedream; we don't send it in v1 |
+  | `description` | string, nullable | 3–1000 chars | optional |
+
+  **200:** `{ "data": { "domain", "alias", "deleted", "archived", "tags", "analytics": {…}, "tiny_url", "created_at", "expires_at", "url" }, "code": 0, "errors": [] }`.
+- **Errors [verified]:** HTTP 401 / 405 / 422 / 5xx with `GenericResponse`
+  `{ "code": n, "data": [], "errors": ["…"] }`. `code`: 0 OK, 1 not authorized, 2 not implemented, 3 forbidden,
+  4 permission denied, 5 validation failed (e.g. `["Invalid URL", "Alias field is too long"]`), 6 not found,
+  7 internal error. Map 401/code 1 → "Your TinyURL token was rejected", 422/code 5 → show `errors[]` verbatim.
+- **Rate limits:** not stated in the spec. Treat 429 generically (honour `Retry-After` if present).
+- **Other endpoints useful later:** `GET /alias/{domain}/{alias}` (link info, hit count), `DELETE /alias/...`,
+  `PATCH /change` (edit destination). Not needed for v1.
+- **Plan:** BYOK — the user creates a free TinyURL account, makes a token under API Settings and pastes it
+  into the app's *Services & keys* screen.
+- **Testing:** recorded-response tests (MockWebServer) for 200/401/422/5xx built from the spec examples above.
+  A live smoke test is an opt-in script that reads the token from an environment variable on the owner's
+  machine (`TINYURL_TOKEN`), skipped when it's absent, never run in CI, never committed (see
+  [testing.md](../testing.md)).
 
 ## T.LY
 

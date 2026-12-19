@@ -84,7 +84,7 @@ changelog), and a short manual test on a device/emulator matrix.
 - `ShortenerProvider` interface with capability flags ([ADR-0006](adr/0006-shortener-provider-policy.md)).
 - Providers: spoo.me (anonymous/key, custom instance), is.gd, v.gd, TinyURL (key), T.LY (key).
 - SmartLnks hand-off: copy link → open smartlnks.com in the chosen browser → "Paste short link" to save it (decisions log Q1).
-- Before coding providers: owner creates a free TinyURL account and token so we can confirm the auth header against the live API.
+- TinyURL contract confirmed from its OpenAPI 2.4.2 spec (Bearer token, error codes). Live smoke tests are opt-in scripts the owner runs with tokens in environment variables; tokens never go into the repo, CI or chat.
 - Options UI only for supported features (alias, expiry, password, max clicks).
 - Key management screen (encrypted storage, "get a key" links, terms links); first-use disclosure per provider.
 - Client-side rate limiting; friendly 429 handling; results saved as library items.

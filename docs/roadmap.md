@@ -55,6 +55,7 @@ changelog), and a short manual test on a device/emulator matrix.
 - CameraX preview + `ImageAnalysis` (KEEP_ONLY_LATEST, ~720p, crop to viewfinder), torch, pinch zoom,
   tap-to-focus, lifecycle-bound; zxing-cpp decoding; duplicate debounce; haptic + signature animation.
 - Image import via Photo Picker; multiple codes per image with selection.
+- CI gains an emulator job (`connectedDebugAndroidTest`, API 26 and 37) that decodes a bundled set of sample barcode images with zxing-cpp; the JVM can't load its Android native library (testing.md layer 3b).
 - Content parsers: URL, Wi-Fi, vCard/MeCard, mailto, tel, sms, geo, calendar event, EAN/UPC, plain text.
 - Result sheet per type; URLs run the offline pipeline automatically (auto-clean on by default).
 - Basic history (saved items list) to be expanded in M3.

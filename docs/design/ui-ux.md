@@ -1,6 +1,6 @@
 # UI/UX design direction
 
-**Date:** 2026-12-19 · **Status:** Proposed, needs the owner's sign-off on palette, fonts and mascot (Q6)
+**Date:** 2026-12-19 · **Status:** Accepted (owner, 2026-12-19; decisions log Q6)
 
 ## 1. Brief, restated
 

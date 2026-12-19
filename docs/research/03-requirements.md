@@ -43,7 +43,7 @@ Mitigations, which are also good design:
 ## 2. Android platform
 
 Targets: **compileSdk/targetSdk 37 (Android 17)**, **minSdk 26 (Android 8.0)** — see
-[ADR-0001](../adr/0001-kotlin-compose-single-activity.md) and open question Q4.
+[ADR-0001](../adr/0001-kotlin-compose-single-activity.md) (confirmed by the owner 2026-12-19).
 
 | ID | Requirement | Source | Design response |
 |---|---|---|---|

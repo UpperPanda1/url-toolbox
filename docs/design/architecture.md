@@ -1,6 +1,6 @@
 # Architecture
 
-**Date:** 2026-12-19 · **Status:** Proposed (to be accepted at the start of M0)
+**Date:** 2026-12-19 · **Status:** Accepted (owner, 2026-12-19)
 
 ## 1. Goals and constraints
 
@@ -39,7 +39,7 @@ Gradle multi-module with convention plugins in `build-logic/` (pattern from
 
 ```
 :app                         ← Activity, Navigation 3 graph, DI root, intent entry points
- ├─ :feature:inspect         ← Link inspector screen (verdict card, redirect chain, clean diff)
+ ├─ :feature:check           ← "Check" destination: verdict card, redirect chain, clean diff
  ├─ :feature:scanner         ← CameraX preview + analysis, image import, result sheet
  ├─ :feature:library         ← Saved items: folders, tags, labels, search, export/import
  ├─ :feature:generator       ← QR forms, styling, export, display mode
@@ -69,6 +69,11 @@ Why this granularity: features are independent enough to build and test in isola
 pure-Kotlin URL core is the riskiest logic and deserves its own test-first module. We avoid
 splitting further (e.g. per-feature api/impl modules) until build times justify it.
 
+**Modules are created when a milestone first needs them, not all at M0** (plan review finding R1).
+M0 creates `build-logic`, `:app` and `:core:designsystem`; M1a adds `:core:model`, `:core:url` and
+`:core:testing`; each later milestone adds its own modules (e.g. M2 adds `:core:barcode` and
+`:feature:scanner`).
+
 ## 4. Key flows
 
 ### 4.1 Scan → inspect → save
@@ -88,9 +93,17 @@ CameraX ImageAnalysis (KEEP_ONLY_LATEST, ~720p, Y plane)
 
 ### 4.2 Shared / intercepted link
 
-`ACTION_SEND text/plain`, `PROCESS_TEXT`, or `ACTION_VIEW http(s)` (user picked URL Toolbox in the
-"Open with" chooser) → `IntentRouter` extracts the URL(s) → Inspect screen. From there "Open"
-launches the user's real browser (`Intent.createChooser` excluding ourselves, or a Custom Tab).
+`ACTION_SEND text/plain`, `PROCESS_TEXT`, or `ACTION_VIEW http(s)` → `IntentRouter` extracts the
+URL(s) → Check screen.
+
+- To receive tapped links, the app declares a browsable `VIEW` filter for `http`/`https`, which
+  makes it eligible for Android's *default browser* role (URLCheck works the same way). Users who
+  want every link checked set URL Toolbox as the default browser; others use the share sheet.
+- **"Open" must never resolve back to URL Toolbox** (review finding R7). If we are the default
+  browser, a plain `ACTION_VIEW` or a Custom Tab without a package would loop. The app queries
+  installed browsers (`<queries>` for `VIEW` + `https`, no `QUERY_ALL_PACKAGES`), excludes its own
+  package, and opens the link in the user's chosen browser (setting, default: the first browser that
+  supports Custom Tabs, else a chooser of real browsers).
 
 ### 4.3 Shorten
 
@@ -123,14 +136,16 @@ annotations only.
 
 | Level | Tooling | Scope |
 |---|---|---|
-| Unit (JVM) | JUnit 4/5, kotlin.test, Turbine, MockK sparingly | `core:url` (table-driven: cleaning, IDN, confusables, scoring), parsers, ViewModels with fakes |
+| Unit (JVM) | JUnit 4, kotlin.test, Kotest assertions/property, Turbine, MockK sparingly | `core:url` (table-driven: cleaning, IDN, confusables, scoring), parsers, ViewModels with fakes |
 | Network contract | OkHttp MockWebServer + recorded JSON fixtures | Each shortener provider, VirusTotal, tracer hop logic |
 | Database | Room in-memory + migration tests | DAOs, FTS search, folder/tag relations |
 | UI | Compose UI tests (Robolectric where possible), screenshot tests later | Critical screens and accessibility semantics |
 | Manual | Device matrix (API 26, 31, 37; phone + tablet/foldable emulator) | Camera, insets, predictive back |
 
 CI (GitHub Actions): `./gradlew lint detekt ktlintCheck test assembleRelease` on every PR;
-coverage report for `core:url` with a ≥ 90 % line-coverage gate.
+Kover coverage report for `core:url` with a ≥ 90 % line-coverage gate; a **reproducibility job**
+that builds the unsigned release APK twice from clean checkouts and fails if they differ (review
+finding R4: cheaper to keep reproducible from day one than to fix at release).
 
 ## 9. Performance and size budget
 

@@ -1,6 +1,6 @@
 # URL safety engine: cleaning, unshortening and lookalike detection
 
-**Date:** 2026-12-19 · **Status:** Proposed · **Module:** `:core:url` (pure Kotlin) + `:core:network` (tracer transport)
+**Date:** 2026-12-19 · **Status:** Accepted (owner, 2026-12-19) · **Module:** `:core:url` (pure Kotlin) + `:core:network` (tracer transport)
 
 This is the heart of features 4 and 5. It is designed as a pipeline of small, independently
 testable checks (the idea comes from URLCheck's modules) whose outputs are merged into one
@@ -39,7 +39,7 @@ data class UrlInspection(
 
 data class Finding(val kind: FindingKind, val severity: Severity, val evidence: String)
 enum class Severity { INFO, CAUTION, DANGER }
-enum class Verdict { SAFE, CAUTION, DANGER, UNKNOWN }
+enum class Verdict { SAFE, LOOKS_OKAY, CAUTION, DANGER }
 ```
 
 ## 2. Cleaning (feature 4)
@@ -90,9 +90,13 @@ Supporting data (all bundled, all offline):
   covering Latin-lookalike characters, compiled at build time into a compact `Map<Int, String>`.
   Android's `android.icu` does not document `SpoofChecker`, so we implement the UTS #39 skeleton
   algorithm ourselves (NFD → map → NFD), which is small and fully testable.
-- **Popular domains list:** curated `assets/popular_domains.txt` (~500 often-phished brands:
-  banks, payments, email, social, shopping, government portals, crypto exchanges) maintained in
-  this repo. Precomputed skeletons shipped alongside. (Open question Q5: regional additions.)
+- **Brand list (brand-centric, review finding R6):** curated `assets/brands.json`, one entry per
+  often-phished brand (~500: banks, payments, email, social, shopping, government portals, crypto
+  exchanges) with its **official registrable domains**, e.g.
+  `{"brand":"amazon","domains":["amazon.com","amazon.co.uk","amazon.de",…]}`. A domain that is on a
+  brand's official list is never flagged as a lookalike of that brand; `amazon.de` is not a typo of
+  `amazon.com`, but `amaz0n.com` is. Skeletons are precomputed at build time. Coverage: global brands
+  plus common banks/payment services; regional additions later (decisions log Q5).
 - **Known shorteners list:** curated (~150 hosts) for the INFO hint and tracer prioritisation.
 
 ## 4. Redirect tracer (unshortening)
@@ -118,6 +122,9 @@ detect loops (seen set), HTTPS→HTTP downgrade (DANGER), cross-domain hop count
 - Implemented in `:core:network` on OkHttp with `followRedirects(false)`,
   `followSslRedirects(false)`, `CookieJar.NO_COOKIES`, no cache, call timeout 20 s.
 - A guarded `Dns` implementation filters resolved addresses (prevents DNS-rebinding to LAN).
+- **System proxy is honoured** (e.g. Orbot users). Through an HTTP proxy the proxy resolves the
+  name, so the private-address guard only checks the literal host; the trace screen notes "via proxy"
+  (review finding R8).
 - Per-hop analysis reuses step 3–5 so lookalikes *inside* the chain are caught, and the final
   URL is cleaned again.
 - **Provider shortcuts:** for `is.gd`/`v.gd` links we can call `forward.php` instead of visiting;
@@ -132,14 +139,15 @@ detect loops (seen set), HTTPS→HTTP downgrade (DANGER), cross-domain hop count
 VirusTotal lookup on the final URL as described in
 [03-requirements.md §4](../research/03-requirements.md#4-virustotal). Results become findings:
 `malicious ≥ 1` → DANGER, `suspicious ≥ 1` → CAUTION, otherwise an INFO "No engines flagged this
-(last scanned <date>)". Absence of a report is UNKNOWN, never SAFE.
+(last scanned <date>)". Absence of a report adds no finding and never upgrades a verdict to SAFE.
 
 ## 6. Verdict scoring
 
 - Verdict = max severity of findings, with two refinements:
   - Two or more CAUTION findings of *different* families (e.g. PLAIN_HTTP + TYPOSQUAT) → DANGER.
-  - SAFE is only shown when the URL is https, has no CAUTION/DANGER findings, and (if traced)
-    every hop is https. Otherwise the best possible verdict is UNKNOWN/"Looks okay".
+  - SAFE is only shown when the URL is https, has no CAUTION/DANGER findings, **and** its redirect
+    chain has been traced with every hop https and clean. An https URL with only INFO findings that
+    hasn't been traced gets LOOKS_OKAY ("Looks okay"); a plain-http URL is at least CAUTION.
 - Reasons are ordered by severity and phrased in plain language, each with the evidence
   highlighted in the URL ("The `а` here is Cyrillic, not Latin").
 - The engine **advises; the user decides**. "Open anyway" stays available except for

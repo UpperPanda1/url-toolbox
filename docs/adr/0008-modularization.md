@@ -1,6 +1,6 @@
 # ADR-0008: Moderate modularisation with convention plugins
 
-**Status:** Proposed
+**Status:** Accepted (owner, 2026-12-19)
 **Date:** 2026-12-19
 **Deciders:** Project owner
 
@@ -10,7 +10,8 @@ Clean architecture and testability matter, but the team is small and build speed
 ## Decision
 About 17 Gradle modules as listed in [architecture.md §3](../design/architecture.md#3-module-graph):
 `:app`, six `:feature:*`, and `:core:*` (designsystem, ui, data, database, datastore, network,
-barcode, url, model, testing). Shared build config in `build-logic/` convention plugins. `:core:url`
+barcode, url, model, testing). Shared build config in `build-logic/` convention plugins. Modules are
+created when a milestone first needs them (M0 starts with `:app` and `:core:designsystem`), not scaffolded up front. `:core:url`
 and `:core:model` are pure Kotlin/JVM.
 
 ## Options Considered

@@ -19,9 +19,9 @@ record observed request/response shapes.
 |---|---|---|---|---|---|---|
 | **spoo.me** | ✓ | ✓ v1 REST, documented | Optional Bearer `spoo_…` key | 20/min; daily cap stated as 1,000 *and* 200 in two doc pages | AGPL-3.0, self-hostable | **Default provider.** Support custom instance URL. |
 | **is.gd / v.gd** | ✓ | ✓ simple GET/POST | None | 200 creates/hour per IP, ≤5 concurrent | Proprietary | **Include.** Zero setup, very reliable. |
-| **TinyURL** | Legacy endpoint deprecated | ✓ OpenAPI at api.tinyurl.com | Bearer API token (free plan) | n/a | Proprietary | **Include as BYOK** (user pastes free token). Do not use legacy endpoint. |
-| **T.LY** | Only via browser-extension endpoint (unofficial) | ✓ documented | Bearer API token; no free plan listed | 1,000/min with token | Proprietary | **Include as BYOK** (paid/trial token). Do not use the extension endpoint. |
-| **SmartLnks** | Unknown (web form) | ✗ none published | — | — | Proprietary | **Do not integrate yet.** Open question for the owner. |
+| **TinyURL** | Legacy endpoint deprecated | ✓ OpenAPI at api.tinyurl.com | Bearer API token (free plan) | n/a | Proprietary | **BYOK** (decided 2026-12-19): user pastes a free token. Do not use legacy endpoint. |
+| **T.LY** | Only via browser-extension endpoint (unofficial) | ✓ documented | Bearer API token; no free plan listed | 1,000/min with token | Proprietary | **BYOK** (decided 2026-12-19, paid/trial token). Do not use the extension endpoint; T.LY's terms forbid unauthorised bots. |
+| **SmartLnks** | Unknown (web form) | ✗ none published | — | — | Proprietary | **Hand-off only** (decided 2026-12-19): open smartlnks.com with the link copied. |
 
 ## spoo.me
 
@@ -99,6 +99,8 @@ record observed request/response shapes.
 - **Limits:** 1,000 creates/min, 500/min other endpoints, 429 with `Retry-After`.
 - **Plans:** [pricing](https://t.ly/pricing) lists a 5-day trial and paid tiers from $55/year;
   no free API plan is listed.
+- **Terms:** [t.ly/terms](https://t.ly/terms) §3 forbids "automated systems (e.g., bots, scrapers)
+  without prior authorization" and evading rate limiting.
 - **Unofficial anonymous path:** T.LY's own browser extension calls
   `https://t.ly/api/v1/link/shorten` without a key; OneURL replays it with a spoofed
   `Origin: chrome-extension://…` header and notes it soon answers
@@ -119,9 +121,12 @@ record observed request/response shapes.
 - Integrating would mean reverse-engineering a private endpoint behind their web form.
   That is fragile, could break their abuse controls, and an F-Droid reviewer would see it as
   depending on an undocumented proprietary service.
-- **Recommendation:** don't ship SmartLnks in v1. Options: (a) the owner asks SmartLnks for an
-  API or permission, then we add it; (b) offer an "Open SmartLnks" button that opens their site in a
-  Custom Tab with the URL copied; (c) drop it. See [open-questions.md](../open-questions.md).
+- **Decision (owner, 2026-12-19):** no scraping or private endpoints. SmartLnks appears in the
+  provider list as a **hand-off provider**: "Open on SmartLnks" copies the (cleaned) link to the
+  clipboard and opens `https://smartlnks.com/` in a Custom Tab, where the user shortens it. The app
+  shows a one-line note that the result won't be saved automatically, plus a "Paste short link"
+  field so the user can save the result to the library. Revisit if SmartLnks publishes an API.
+  See [decisions log](../open-questions.md) Q1.
 
 ## Candidate additions (not requested; for later)
 

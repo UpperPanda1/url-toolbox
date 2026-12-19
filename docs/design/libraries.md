@@ -1,6 +1,6 @@
 # Libraries and toolchain
 
-**Date:** 2026-12-19 · **Status:** Proposed
+**Date:** 2026-12-19 · **Status:** Accepted (owner, 2026-12-19)
 
 Versions are the latest stable releases found on Google Maven / Maven Central on 2026-12-19.
 Pin them in `gradle/libs.versions.toml` at M0 and update deliberately (Renovate or manual monthly
@@ -15,7 +15,7 @@ check). Every library below is FOSS and available from a repository F-Droid acce
 | Android Gradle Plugin | 9.5.3 | Set `dependenciesInfo { includeInApk = false; includeInBundle = false }` for F-Droid |
 | JDK | 21 (OpenJDK/Temurin) | F-Droid needs a FLOSS JDK |
 | compileSdk / targetSdk | 37 | Android 17 |
-| minSdk | 26 | Android 8.0 (open question Q4) |
+| minSdk | 26 | Android 8.0 (confirmed by the owner 2026-12-19) |
 
 ## Runtime libraries
 
@@ -37,9 +37,10 @@ check). Every library below is FOSS and available from a repository F-Droid acce
 | Camera | CameraX (core, camera2, lifecycle, compose/view) | 1.7.0 | Apache-2.0 | Lifecycle-aware preview + `ImageAnalysis` |
 | Barcode decode | zxing-cpp Android wrapper `io.github.zxing-cpp:android` | 3.2.2 | Apache-2.0 | Fast native decoder, reads ImageProxy directly, inverted/damaged codes; used by Binary Eye on F-Droid; see [ADR-0002](../adr/0002-barcode-engine.md) |
 | Barcode encode | ZXing core `com.google.zxing:core` | 3.5.4 | Apache-2.0 | Pure-Java encoder for QR + 1D formats (zxing-cpp's Android wrapper is decode-only) |
-| QR rendering | QRose `io.github.alexzhirkevich:qrose` | 1.3.1 | MIT | Compose painter with module/finder shape styling for the pixel QR styles (evaluate at M4; fallback: own renderer on ZXing `BitMatrix`) |
+| QR rendering | **Own renderer** on ZXing `BitMatrix` (Compose `Canvas` + SVG writer) | — | ours | Three module styles are a few hundred lines; avoids QRose pulling Compose Multiplatform artifacts that can duplicate AndroidX Compose (review finding R3). QRose 1.3.1 (MIT) stays the fallback if styling grows. |
 | Custom Tabs | androidx.browser | 1.10.0 | Apache-2.0 | Open links in the user's browser with our toolbar colour |
 | Splash | core-splashscreen | 1.2.0 | Apache-2.0 | Consistent splash on API 26–30 |
+| Coverage | Kover Gradle plugin (JetBrains) | latest stable | Apache-2.0 | Line coverage gate for `:core:url` |
 | Licenses screen | AboutLibraries (compose-m3 + Gradle plugin) | latest stable | Apache-2.0 | Generates the in-app open-source notices at build time |
 | Colour harmonising | MaterialKolor (optional) | 5.0.1 | MIT | HCT harmonise of verdict colours with dynamic scheme; or copy the small algorithm |
 
@@ -68,7 +69,7 @@ check). Every library below is FOSS and available from a repository F-Droid acce
 | Android unit tests | Robolectric | latest stable 4.x |
 | Compose UI tests | ui-test-junit4 | via BOM |
 | Instrumented | androidx.test.ext:junit | 1.3.0 |
-| Static analysis | Android Lint, detekt (1.23.x stable), ktlint 1.8.0 | — |
+| Static analysis | Android Lint, ktlint 1.8.0, detekt (1.23.8 stable or 2.0 alpha; verify Kotlin 2.5 support in M0, drop detekt if neither works) | — |
 | Leak detection (debug) | LeakCanary | latest stable 2.x |
 
 ## Bundled data and assets

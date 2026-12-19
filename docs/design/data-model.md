@@ -1,6 +1,6 @@
 # Data model and storage
 
-**Date:** 2026-12-19 · **Status:** Proposed · **Modules:** `:core:database`, `:core:datastore`
+**Date:** 2026-12-19 · **Status:** Accepted (owner, 2026-12-19) · **Modules:** `:core:database`, `:core:datastore`
 
 ## 1. What we store
 
@@ -27,7 +27,7 @@ LibraryItem
   format           TEXT?    -- QR_CODE | EAN_13 | CODE_128 | … (barcode symbology)
   cleanedUrl       TEXT?    -- for URLs: after cleaning
   finalUrl         TEXT?    -- for URLs: after tracing (if traced)
-  verdict          TEXT?    -- SAFE | CAUTION | DANGER | UNKNOWN (snapshot at save time)
+  verdict          TEXT?    -- SAFE | LOOKS_OKAY | CAUTION | DANGER (snapshot at save time)
   folderId         INTEGER? FK → Folder(id) ON DELETE SET NULL
   colorLabel       TEXT?    -- one of 8 palette tokens (see ui-ux.md), null = none
   isFavorite       INTEGER  -- 0/1
@@ -37,7 +37,7 @@ LibraryItem
   createdAt        INTEGER  -- epoch millis
   updatedAt        INTEGER
   -- short-link fields
-  provider         TEXT?    -- SPOO_ME | IS_GD | V_GD | TINYURL | T_LY | …
+  provider         TEXT?    -- SPOO_ME | IS_GD | V_GD | TINYURL | T_LY | SMARTLNKS (pasted back by user) | …
   longUrl          TEXT?
   alias            TEXT?
   expiresAt        INTEGER?
@@ -68,7 +68,7 @@ duplicate detection.
 - **Label** — *what we call it and how it stands out*: a custom title plus an optional colour
   label, visible on the item card.
 
-This interpretation of "labels" is an assumption; see [open-questions.md](../open-questions.md) Q3.
+The owner confirmed this meaning of folders, tags and labels on 2026-12-19 ([decisions log](../open-questions.md) Q3).
 
 ## 3. Search
 

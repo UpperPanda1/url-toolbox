@@ -1,6 +1,6 @@
 # ADR-0002: zxing-cpp for decoding, ZXing core for encoding, CameraX for capture
 
-**Status:** Proposed
+**Status:** Accepted (owner, 2026-12-19)
 **Date:** 2026-12-19
 **Deciders:** Project owner
 

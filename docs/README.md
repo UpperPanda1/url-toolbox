@@ -1,6 +1,6 @@
 # URL Toolbox documentation
 
-Start with the [roadmap](roadmap.md) and the [open questions](open-questions.md).
+Start with [next steps](next-steps.md), the [roadmap](roadmap.md) and the [decisions log](open-questions.md).
 
 ## Research
 - [01 · Competitive analysis of F-Droid apps](research/01-competitive-analysis.md)
@@ -19,6 +19,9 @@ Start with the [roadmap](roadmap.md) and the [open questions](open-questions.md)
 
 ## Planning
 - [Roadmap](roadmap.md)
-- [Open questions](open-questions.md)
+- [Next steps](next-steps.md)
+- [Decisions log](open-questions.md)
+- Implementation plans: [M0 foundation](superpowers/plans/2026-12-19-m0-foundation.md), [M1a URL engine core](superpowers/plans/2026-12-19-m1a-url-engine-core.md)
+- [Plan review, 2026-12-19](reviews/2026-12-19-plan-review.md)
 
 Project rules and the owner's requirements live in [CLAUDE.md](../CLAUDE.md).

@@ -1,6 +1,6 @@
 # ADR-0007: Privacy and network policy — offline by default, explicit network actions
 
-**Status:** Proposed
+**Status:** Accepted (owner, 2026-12-19)
 **Date:** 2026-12-19
 **Deciders:** Project owner
 

@@ -1,6 +1,6 @@
 # ADR-0004: Room 3 on platform SQLite for the library; DataStore for settings
 
-**Status:** Proposed
+**Status:** Accepted (owner, 2026-12-19)
 **Date:** 2026-12-19
 **Deciders:** Project owner
 

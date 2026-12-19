@@ -1,6 +1,6 @@
 # ADR-0005: Hilt for dependency injection
 
-**Status:** Proposed
+**Status:** Accepted (owner, 2026-12-19)
 **Date:** 2026-12-19
 **Deciders:** Project owner
 

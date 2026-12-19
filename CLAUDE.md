@@ -8,9 +8,11 @@ whenever a decision, convention or requirement changes.
 **URL Toolbox** is an Android app: a one-stop shop for URL-related tools.
 Target store: **F-Droid** (so everything must be FOSS). License: **GPL-3.0** (see `LICENSE`).
 
-Current phase: **research and planning done; implementation not started.** Next step is
-milestone M0 in [docs/roadmap.md](docs/roadmap.md), after the owner reviews the
-[open questions](docs/open-questions.md).
+Current phase: **planning complete and reviewed; implementation not started.** All open questions
+were answered on 2026-12-19 ([decisions log](docs/open-questions.md)) and the ADRs are accepted.
+Next step: execute the [M0 Foundation plan](docs/superpowers/plans/2026-12-19-m0-foundation.md),
+then [M1a URL engine core](docs/superpowers/plans/2026-12-19-m1a-url-engine-core.md). See
+[docs/next-steps.md](docs/next-steps.md).
 
 ## Owner's requirements (from the original brief, 2026-12-19)
 
@@ -40,21 +42,22 @@ How the owner wants us to work:
 | Area | Decision |
 |---|---|
 | UI | Jetpack Compose + Material 3, single activity, Navigation 3 ([ADR-0001](docs/adr/0001-kotlin-compose-single-activity.md)) |
-| SDK levels | minSdk 26, compileSdk/targetSdk 37 (Android 17) |
+| SDK levels | minSdk 26 (confirmed), compileSdk/targetSdk 37 (Android 17); applicationId `io.github.upperpanda1.urltoolbox` |
 | Scanning | CameraX + **zxing-cpp** decode; ZXing core encode. **Never ML Kit / Play Services** ([ADR-0002](docs/adr/0002-barcode-engine.md)) |
 | Network | OkHttp 5 + kotlinx.serialization, no Retrofit/Ktor ([ADR-0003](docs/adr/0003-networking-okhttp.md)) |
 | Storage | Room 3 on platform SQLite (FTS4), DataStore, Keystore-encrypted API keys ([ADR-0004](docs/adr/0004-storage-room3.md)) |
 | DI | Hilt with KSP ([ADR-0005](docs/adr/0005-dependency-injection-hilt.md)) |
-| Shorteners | Official APIs only; spoo.me default; is.gd/v.gd anonymous; TinyURL & T.LY bring-your-own-key; SmartLnks deferred (no public API) ([ADR-0006](docs/adr/0006-shortener-provider-policy.md)) |
+| Shorteners | Official APIs only, no scraping (owner, 2026-12-19); spoo.me default; is.gd/v.gd anonymous; TinyURL & T.LY bring-your-own-key; SmartLnks as a hand-off (copy link, open smartlnks.com, paste result back) ([ADR-0006](docs/adr/0006-shortener-provider-policy.md)) |
 | Privacy | Offline by default; network only on user action or opt-in setting; no analytics/crash reporting ([ADR-0007](docs/adr/0007-privacy-and-network-policy.md)) |
-| Modules | `:app`, `:feature:{inspect,scanner,library,generator,shortener,settings}`, `:core:{designsystem,ui,data,database,datastore,network,barcode,url,model,testing}` ([ADR-0008](docs/adr/0008-modularization.md)) |
+| Library items | Folder = one per item (1 nesting level), tags = many, label = custom title + colour label; scans auto-saved; redirects traced only on tap ([decisions log](docs/open-questions.md)) |
+| Modules | `:app`, `:feature:{check,scanner,library,generator,shortener,settings}`, `:core:{designsystem,ui,data,database,datastore,network,barcode,url,model,testing}` ([ADR-0008](docs/adr/0008-modularization.md)); created only when a milestone needs them |
 
 ## Hard rules
 
 - **FOSS only.** No Google Play Services, Firebase, ML Kit, Crashlytics, proprietary SDKs, analytics,
   ads, or downloadable Google Fonts. Every new dependency: check license (GPL-3.0-compatible), add it to
   [docs/design/libraries.md](docs/design/libraries.md), prefer Maven Central / Google Maven.
-- **No reverse-engineered or impersonated APIs**, no API keys shipped in the app; keyed services are BYOK.
+- **No reverse-engineered, scraped or impersonated APIs** (owner confirmed 2026-12-19), no API keys shipped in the app; keyed services are BYOK.
 - **No surprise network calls.** Anything that contacts a server must be user-triggered or an explicit
   opt-in, and the UI must name the host. Tracer: no cookies, no Referer, refuse private/loopback IPs.
 - **Permissions:** `INTERNET`, `CAMERA` only (as of v1 plan). Adding one needs a documented reason.
@@ -110,7 +113,10 @@ How the owner wants us to work:
 | [docs/design/ui-ux.md](docs/design/ui-ux.md) | Visual identity, tokens, screens, accessibility |
 | [docs/design/libraries.md](docs/design/libraries.md) | Libraries, versions, licenses, what we avoid |
 | [docs/roadmap.md](docs/roadmap.md) | Milestones M0–M8 with exit criteria, risks |
-| [docs/open-questions.md](docs/open-questions.md) | Decisions waiting on the owner |
+| [docs/next-steps.md](docs/next-steps.md) | Critical path, immediate steps, milestone gates |
+| [docs/open-questions.md](docs/open-questions.md) | Decisions log (owner's answers, 2026-12-19) |
+| [docs/superpowers/plans/](docs/superpowers/plans/) | Task-by-task implementation plans (M0, M1a) |
+| [docs/reviews/](docs/reviews/2026-12-19-plan-review.md) | Plan reviews and their fixes |
 | [docs/adr/](docs/adr/README.md) | Architecture decision records |
 
 ## Git workflow

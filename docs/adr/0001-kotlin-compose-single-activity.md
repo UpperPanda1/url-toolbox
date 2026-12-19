@@ -1,6 +1,6 @@
 # ADR-0001: Kotlin, Jetpack Compose, single activity; minSdk 26, targetSdk 37
 
-**Status:** Proposed
+**Status:** Accepted (owner, 2026-12-19)
 **Date:** 2026-12-19
 **Deciders:** Project owner
 
@@ -36,7 +36,7 @@ Kotlin-only codebase with Jetpack Compose UI (Material 3), a single `MainActivit
 Compose's size cost is small after R8 and buys much faster UI work and the custom look the owner wants.
 minSdk 26 (Android 8.0, 2017) still covers the large majority of active devices while giving us `java.time`, adaptive icons and simpler
 compatibility code; going lower (21/24) adds testing burden for little reach among F-Droid users who
-skew toward newer custom ROMs, though some run older devices (open question Q4).
+skew toward newer custom ROMs, though some run older devices. The owner confirmed minSdk 26 on 2026-12-19.
 
 ## Consequences
 - Easier: theming, adaptive layouts, animations, previews, UI tests.

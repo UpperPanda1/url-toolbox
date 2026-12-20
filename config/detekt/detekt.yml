@@ -19,3 +19,6 @@ style:
     excludes: ['**/test/**', '**/designsystem/**']
   UnusedPrivateMember:
     ignoreAnnotated: ['Preview']
+  ReturnCount:
+    # Early "guard clause" returns at the top of a function read better than nesting.
+    excludeGuardClauses: true

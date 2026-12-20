@@ -1,0 +1,1448 @@
+[
+ {
+  "brand": "paypal",
+  "domains": [
+   "paypal.com",
+   "paypal.me",
+   "paypalobjects.com"
+  ]
+ },
+ {
+  "brand": "paypay",
+  "domains": [
+   "paypay.ne.jp"
+  ]
+ },
+ {
+  "brand": "amazon",
+  "domains": [
+   "amazon.ae",
+   "amazon.ca",
+   "amazon.co.jp",
+   "amazon.co.uk",
+   "amazon.com",
+   "amazon.com.au",
+   "amazon.com.be",
+   "amazon.com.br",
+   "amazon.com.mx",
+   "amazon.com.tr",
+   "amazon.de",
+   "amazon.dev",
+   "amazon.eg",
+   "amazon.es",
+   "amazon.fr",
+   "amazon.in",
+   "amazon.it",
+   "amazon.jobs",
+   "amazon.nl",
+   "amazon.pl",
+   "amazon.sa",
+   "amazon.se",
+   "amazon.sg",
+   "amazonaws.com",
+   "amzn.to",
+   "media-amazon.com",
+   "ssl-images-amazon.com"
+  ]
+ },
+ {
+  "brand": "apple",
+  "domains": [
+   "apple.co",
+   "apple.com",
+   "icloud.com",
+   "itunes.com",
+   "mac.com",
+   "me.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "icloud",
+  "domains": [
+   "icloud.com"
+  ]
+ },
+ {
+  "brand": "google",
+  "domains": [
+   "g.co",
+   "goo.gl",
+   "google.ca",
+   "google.co.in",
+   "google.co.jp",
+   "google.co.kr",
+   "google.co.uk",
+   "google.com",
+   "google.com.au",
+   "google.com.bd",
+   "google.com.br",
+   "google.com.mx",
+   "google.com.tr",
+   "google.de",
+   "google.es",
+   "google.fr",
+   "google.it",
+   "google.nl",
+   "google.pl",
+   "google.ru",
+   "googleapis.com",
+   "googleusercontent.com",
+   "gstatic.com",
+   "withgoogle.com"
+  ]
+ },
+ {
+  "brand": "gmail",
+  "domains": [
+   "gmail.com"
+  ]
+ },
+ {
+  "brand": "youtube",
+  "domains": [
+   "youtu.be",
+   "youtube-nocookie.com",
+   "youtube.com",
+   "ytimg.com"
+  ]
+ },
+ {
+  "brand": "microsoft",
+  "domains": [
+   "aka.ms",
+   "azure.com",
+   "bing.com",
+   "live.com",
+   "microsoft.com",
+   "microsoft365.com",
+   "microsoftonline.com",
+   "msn.com",
+   "office.com",
+   "office365.com",
+   "onedrive.com",
+   "outlook.com",
+   "sharepoint.com",
+   "skype.com",
+   "windows.com",
+   "xbox.com"
+  ]
+ },
+ {
+  "brand": "outlook",
+  "domains": [
+   "live.com",
+   "office.com",
+   "outlook.com"
+  ]
+ },
+ {
+  "brand": "office",
+  "domains": [
+   "microsoft.com",
+   "office.com",
+   "office365.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "onedrive",
+  "domains": [
+   "live.com",
+   "onedrive.com"
+  ]
+ },
+ {
+  "brand": "hotmail",
+  "domains": [
+   "hotmail.com",
+   "live.com",
+   "outlook.com"
+  ]
+ },
+ {
+  "brand": "linkedin",
+  "domains": [
+   "linkedin.com",
+   "lnkd.in"
+  ]
+ },
+ {
+  "brand": "facebook",
+  "domains": [
+   "facebook.com",
+   "fb.com",
+   "fb.me",
+   "fbcdn.net",
+   "messenger.com",
+   "meta.com"
+  ]
+ },
+ {
+  "brand": "instagram",
+  "domains": [
+   "cdninstagram.com",
+   "instagram.com"
+  ]
+ },
+ {
+  "brand": "whatsapp",
+  "domains": [
+   "wa.me",
+   "whatsapp.com",
+   "whatsapp.net"
+  ]
+ },
+ {
+  "brand": "messenger",
+  "domains": [
+   "facebook.com",
+   "messenger.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "meta",
+  "domains": [
+   "facebook.com",
+   "meta.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "twitter",
+  "domains": [
+   "t.co",
+   "twimg.com",
+   "twitter.com",
+   "x.com"
+  ]
+ },
+ {
+  "brand": "tiktok",
+  "domains": [
+   "tiktok.com",
+   "tiktokv.com"
+  ]
+ },
+ {
+  "brand": "snapchat",
+  "domains": [
+   "snapchat.com"
+  ]
+ },
+ {
+  "brand": "telegram",
+  "domains": [
+   "t.me",
+   "telegram.me",
+   "telegram.org"
+  ]
+ },
+ {
+  "brand": "signal",
+  "domains": [
+   "signal.org"
+  ],
+  "word": true
+ },
+ {
+  "brand": "discord",
+  "domains": [
+   "discord.com",
+   "discord.gg",
+   "discordapp.com"
+  ]
+ },
+ {
+  "brand": "reddit",
+  "domains": [
+   "redd.it",
+   "reddit.com",
+   "redditmedia.com"
+  ]
+ },
+ {
+  "brand": "pinterest",
+  "domains": [
+   "pin.it",
+   "pinterest.com"
+  ]
+ },
+ {
+  "brand": "tumblr",
+  "domains": [
+   "tumblr.com"
+  ]
+ },
+ {
+  "brand": "netflix",
+  "domains": [
+   "netflix.com",
+   "netflix.net",
+   "nflxext.com"
+  ]
+ },
+ {
+  "brand": "spotify",
+  "domains": [
+   "scdn.co",
+   "spoti.fi",
+   "spotify.com"
+  ]
+ },
+ {
+  "brand": "disney",
+  "domains": [
+   "disney.com",
+   "disneyplus.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "disneyplus",
+  "domains": [
+   "disneyplus.com"
+  ]
+ },
+ {
+  "brand": "hulu",
+  "domains": [
+   "hulu.com"
+  ]
+ },
+ {
+  "brand": "twitch",
+  "domains": [
+   "twitch.tv"
+  ]
+ },
+ {
+  "brand": "steam",
+  "domains": [
+   "steamcommunity.com",
+   "steampowered.com",
+   "store.steampowered.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "steampowered",
+  "domains": [
+   "steampowered.com"
+  ]
+ },
+ {
+  "brand": "steamcommunity",
+  "domains": [
+   "steamcommunity.com"
+  ]
+ },
+ {
+  "brand": "epicgames",
+  "domains": [
+   "epicgames.com"
+  ]
+ },
+ {
+  "brand": "roblox",
+  "domains": [
+   "roblox.com"
+  ]
+ },
+ {
+  "brand": "playstation",
+  "domains": [
+   "playstation.com",
+   "sony.com"
+  ]
+ },
+ {
+  "brand": "nintendo",
+  "domains": [
+   "nintendo.co.jp",
+   "nintendo.com",
+   "nintendo.net"
+  ]
+ },
+ {
+  "brand": "xbox",
+  "domains": [
+   "microsoft.com",
+   "xbox.com"
+  ]
+ },
+ {
+  "brand": "ebay",
+  "domains": [
+   "ebay.ca",
+   "ebay.co.uk",
+   "ebay.com",
+   "ebay.com.au",
+   "ebay.de",
+   "ebay.es",
+   "ebay.fr",
+   "ebay.it",
+   "ebaystatic.com"
+  ]
+ },
+ {
+  "brand": "aliexpress",
+  "domains": [
+   "aliexpress.com",
+   "aliexpress.us"
+  ]
+ },
+ {
+  "brand": "alibaba",
+  "domains": [
+   "alibaba.com"
+  ]
+ },
+ {
+  "brand": "walmart",
+  "domains": [
+   "walmart.com"
+  ]
+ },
+ {
+  "brand": "target",
+  "domains": [
+   "target.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "bestbuy",
+  "domains": [
+   "bestbuy.com"
+  ]
+ },
+ {
+  "brand": "etsy",
+  "domains": [
+   "etsy.com"
+  ]
+ },
+ {
+  "brand": "shopify",
+  "domains": [
+   "myshopify.com",
+   "shopify.com"
+  ]
+ },
+ {
+  "brand": "temu",
+  "domains": [
+   "temu.com"
+  ]
+ },
+ {
+  "brand": "shein",
+  "domains": [
+   "shein.com"
+  ]
+ },
+ {
+  "brand": "ikea",
+  "domains": [
+   "ikea.com"
+  ]
+ },
+ {
+  "brand": "costco",
+  "domains": [
+   "costco.com"
+  ]
+ },
+ {
+  "brand": "zalando",
+  "domains": [
+   "zalando.com",
+   "zalando.de"
+  ]
+ },
+ {
+  "brand": "rakuten",
+  "domains": [
+   "rakuten.co.jp",
+   "rakuten.com"
+  ]
+ },
+ {
+  "brand": "booking",
+  "domains": [
+   "booking.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "airbnb",
+  "domains": [
+   "airbnb.co.uk",
+   "airbnb.com"
+  ]
+ },
+ {
+  "brand": "expedia",
+  "domains": [
+   "expedia.com"
+  ]
+ },
+ {
+  "brand": "tripadvisor",
+  "domains": [
+   "tripadvisor.com"
+  ]
+ },
+ {
+  "brand": "uber",
+  "domains": [
+   "uber.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "lyft",
+  "domains": [
+   "lyft.com"
+  ]
+ },
+ {
+  "brand": "doordash",
+  "domains": [
+   "doordash.com"
+  ]
+ },
+ {
+  "brand": "deliveroo",
+  "domains": [
+   "deliveroo.co.uk",
+   "deliveroo.com"
+  ]
+ },
+ {
+  "brand": "dropbox",
+  "domains": [
+   "db.tt",
+   "dropbox.com",
+   "dropboxusercontent.com"
+  ]
+ },
+ {
+  "brand": "box",
+  "domains": [
+   "box.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "wetransfer",
+  "domains": [
+   "we.tl",
+   "wetransfer.com"
+  ]
+ },
+ {
+  "brand": "docusign",
+  "domains": [
+   "docusign.com",
+   "docusign.net"
+  ]
+ },
+ {
+  "brand": "adobe",
+  "domains": [
+   "adobe.com",
+   "adobelogin.com"
+  ]
+ },
+ {
+  "brand": "zoom",
+  "domains": [
+   "zoom.com",
+   "zoom.us"
+  ],
+  "word": true
+ },
+ {
+  "brand": "slack",
+  "domains": [
+   "slack.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "github",
+  "domains": [
+   "github.com",
+   "github.io",
+   "githubusercontent.com"
+  ]
+ },
+ {
+  "brand": "gitlab",
+  "domains": [
+   "gitlab.com"
+  ]
+ },
+ {
+  "brand": "bitbucket",
+  "domains": [
+   "bitbucket.org"
+  ]
+ },
+ {
+  "brand": "atlassian",
+  "domains": [
+   "atlassian.com",
+   "atlassian.net"
+  ]
+ },
+ {
+  "brand": "notion",
+  "domains": [
+   "notion.com",
+   "notion.so"
+  ],
+  "word": true
+ },
+ {
+  "brand": "salesforce",
+  "domains": [
+   "force.com",
+   "salesforce.com"
+  ]
+ },
+ {
+  "brand": "yahoo",
+  "domains": [
+   "yahoo.co.jp",
+   "yahoo.com",
+   "yimg.com"
+  ]
+ },
+ {
+  "brand": "aol",
+  "domains": [
+   "aol.com"
+  ]
+ },
+ {
+  "brand": "protonmail",
+  "domains": [
+   "proton.me",
+   "protonmail.com"
+  ]
+ },
+ {
+  "brand": "proton",
+  "domains": [
+   "proton.me",
+   "protonmail.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "zoho",
+  "domains": [
+   "zoho.com"
+  ]
+ },
+ {
+  "brand": "yandex",
+  "domains": [
+   "yandex.com",
+   "yandex.ru"
+  ]
+ },
+ {
+  "brand": "mailchimp",
+  "domains": [
+   "mailchimp.com"
+  ]
+ },
+ {
+  "brand": "godaddy",
+  "domains": [
+   "godaddy.com"
+  ]
+ },
+ {
+  "brand": "namecheap",
+  "domains": [
+   "namecheap.com"
+  ]
+ },
+ {
+  "brand": "cloudflare",
+  "domains": [
+   "cloudflare.com"
+  ]
+ },
+ {
+  "brand": "wordpress",
+  "domains": [
+   "wordpress.com",
+   "wordpress.org",
+   "wp.com"
+  ]
+ },
+ {
+  "brand": "wikipedia",
+  "domains": [
+   "wikimedia.org",
+   "wikipedia.org"
+  ]
+ },
+ {
+  "brand": "visa",
+  "domains": [
+   "visa.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "mastercard",
+  "domains": [
+   "mastercard.com"
+  ]
+ },
+ {
+  "brand": "americanexpress",
+  "domains": [
+   "aexp.com",
+   "americanexpress.com"
+  ]
+ },
+ {
+  "brand": "amex",
+  "domains": [
+   "americanexpress.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "discover",
+  "domains": [
+   "discover.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "stripe",
+  "domains": [
+   "stripe.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "venmo",
+  "domains": [
+   "venmo.com"
+  ]
+ },
+ {
+  "brand": "cashapp",
+  "domains": [
+   "cash.app",
+   "cash.me"
+  ]
+ },
+ {
+  "brand": "zelle",
+  "domains": [
+   "zellepay.com"
+  ]
+ },
+ {
+  "brand": "wise",
+  "domains": [
+   "wise.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "revolut",
+  "domains": [
+   "revolut.com"
+  ]
+ },
+ {
+  "brand": "klarna",
+  "domains": [
+   "klarna.com"
+  ]
+ },
+ {
+  "brand": "skrill",
+  "domains": [
+   "skrill.com"
+  ]
+ },
+ {
+  "brand": "payoneer",
+  "domains": [
+   "payoneer.com"
+  ]
+ },
+ {
+  "brand": "westernunion",
+  "domains": [
+   "westernunion.com"
+  ]
+ },
+ {
+  "brand": "moneygram",
+  "domains": [
+   "moneygram.com"
+  ]
+ },
+ {
+  "brand": "alipay",
+  "domains": [
+   "alipay.com"
+  ]
+ },
+ {
+  "brand": "wechat",
+  "domains": [
+   "qq.com",
+   "wechat.com",
+   "weixin.qq.com"
+  ]
+ },
+ {
+  "brand": "bkash",
+  "domains": [
+   "bkash.com"
+  ]
+ },
+ {
+  "brand": "nagad",
+  "domains": [
+   "nagad.com.bd"
+  ]
+ },
+ {
+  "brand": "paytm",
+  "domains": [
+   "paytm.com"
+  ]
+ },
+ {
+  "brand": "phonepe",
+  "domains": [
+   "phonepe.com"
+  ]
+ },
+ {
+  "brand": "chase",
+  "domains": [
+   "chase.com",
+   "jpmorganchase.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "bankofamerica",
+  "domains": [
+   "bankofamerica.com",
+   "bofa.com"
+  ]
+ },
+ {
+  "brand": "wellsfargo",
+  "domains": [
+   "wellsfargo.com"
+  ]
+ },
+ {
+  "brand": "citibank",
+  "domains": [
+   "citi.com",
+   "citibank.com"
+  ]
+ },
+ {
+  "brand": "citi",
+  "domains": [
+   "citi.com",
+   "citibank.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "capitalone",
+  "domains": [
+   "capitalone.com"
+  ]
+ },
+ {
+  "brand": "usbank",
+  "domains": [
+   "usbank.com"
+  ]
+ },
+ {
+  "brand": "pnc",
+  "domains": [
+   "pnc.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "tdbank",
+  "domains": [
+   "td.com",
+   "tdbank.com"
+  ]
+ },
+ {
+  "brand": "hsbc",
+  "domains": [
+   "hsbc.co.uk",
+   "hsbc.com"
+  ]
+ },
+ {
+  "brand": "barclays",
+  "domains": [
+   "barclays.co.uk",
+   "barclays.com"
+  ]
+ },
+ {
+  "brand": "lloydsbank",
+  "domains": [
+   "lloydsbank.com"
+  ]
+ },
+ {
+  "brand": "natwest",
+  "domains": [
+   "natwest.com"
+  ]
+ },
+ {
+  "brand": "santander",
+  "domains": [
+   "santander.co.uk",
+   "santander.com"
+  ]
+ },
+ {
+  "brand": "halifax",
+  "domains": [
+   "halifax.co.uk"
+  ]
+ },
+ {
+  "brand": "monzo",
+  "domains": [
+   "monzo.com"
+  ]
+ },
+ {
+  "brand": "starlingbank",
+  "domains": [
+   "starlingbank.com"
+  ]
+ },
+ {
+  "brand": "deutschebank",
+  "domains": [
+   "db.com",
+   "deutsche-bank.de"
+  ]
+ },
+ {
+  "brand": "commerzbank",
+  "domains": [
+   "commerzbank.de"
+  ]
+ },
+ {
+  "brand": "ing",
+  "domains": [
+   "ing.com",
+   "ing.de",
+   "ing.nl"
+  ],
+  "word": true
+ },
+ {
+  "brand": "bnpparibas",
+  "domains": [
+   "bnpparibas.com"
+  ]
+ },
+ {
+  "brand": "societegenerale",
+  "domains": [
+   "societegenerale.com"
+  ]
+ },
+ {
+  "brand": "rabobank",
+  "domains": [
+   "rabobank.com",
+   "rabobank.nl"
+  ]
+ },
+ {
+  "brand": "ubs",
+  "domains": [
+   "ubs.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "credit-suisse",
+  "domains": [
+   "credit-suisse.com"
+  ]
+ },
+ {
+  "brand": "rbc",
+  "domains": [
+   "rbc.com",
+   "rbcroyalbank.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "scotiabank",
+  "domains": [
+   "scotiabank.com"
+  ]
+ },
+ {
+  "brand": "commbank",
+  "domains": [
+   "commbank.com.au"
+  ]
+ },
+ {
+  "brand": "westpac",
+  "domains": [
+   "westpac.com.au"
+  ]
+ },
+ {
+  "brand": "anz",
+  "domains": [
+   "anz.com",
+   "anz.com.au"
+  ],
+  "word": true
+ },
+ {
+  "brand": "icicibank",
+  "domains": [
+   "icicibank.com"
+  ]
+ },
+ {
+  "brand": "hdfcbank",
+  "domains": [
+   "hdfcbank.com"
+  ]
+ },
+ {
+  "brand": "sbi",
+  "domains": [
+   "onlinesbi.sbi",
+   "sbi.co.in"
+  ],
+  "word": true
+ },
+ {
+  "brand": "dbs",
+  "domains": [
+   "dbs.com",
+   "dbs.com.sg"
+  ],
+  "word": true
+ },
+ {
+  "brand": "coinbase",
+  "domains": [
+   "coinbase.com"
+  ]
+ },
+ {
+  "brand": "binance",
+  "domains": [
+   "binance.com",
+   "binance.us"
+  ]
+ },
+ {
+  "brand": "kraken",
+  "domains": [
+   "kraken.com"
+  ]
+ },
+ {
+  "brand": "crypto",
+  "domains": [
+   "crypto.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "metamask",
+  "domains": [
+   "metamask.io"
+  ]
+ },
+ {
+  "brand": "ledger",
+  "domains": [
+   "ledger.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "trezor",
+  "domains": [
+   "trezor.io"
+  ]
+ },
+ {
+  "brand": "blockchain",
+  "domains": [
+   "blockchain.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "robinhood",
+  "domains": [
+   "robinhood.com"
+  ]
+ },
+ {
+  "brand": "bybit",
+  "domains": [
+   "bybit.com"
+  ]
+ },
+ {
+  "brand": "okx",
+  "domains": [
+   "okx.com"
+  ]
+ },
+ {
+  "brand": "kucoin",
+  "domains": [
+   "kucoin.com"
+  ]
+ },
+ {
+  "brand": "gemini",
+  "domains": [
+   "gemini.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "etoro",
+  "domains": [
+   "etoro.com"
+  ]
+ },
+ {
+  "brand": "fedex",
+  "domains": [
+   "fedex.com"
+  ]
+ },
+ {
+  "brand": "dhl",
+  "domains": [
+   "dhl.com",
+   "dhl.de"
+  ]
+ },
+ {
+  "brand": "ups",
+  "domains": [
+   "ups.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "usps",
+  "domains": [
+   "usps.com"
+  ]
+ },
+ {
+  "brand": "royalmail",
+  "domains": [
+   "royalmail.com"
+  ]
+ },
+ {
+  "brand": "canadapost",
+  "domains": [
+   "canadapost-postescanada.ca",
+   "canadapost.ca"
+  ]
+ },
+ {
+  "brand": "auspost",
+  "domains": [
+   "auspost.com.au"
+  ]
+ },
+ {
+  "brand": "dpd",
+  "domains": [
+   "dpd.co.uk",
+   "dpd.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "hermes",
+  "domains": [
+   "hermes.com",
+   "myhermes.co.uk"
+  ],
+  "word": true
+ },
+ {
+  "brand": "evri",
+  "domains": [
+   "evri.com"
+  ]
+ },
+ {
+  "brand": "postnl",
+  "domains": [
+   "postnl.nl"
+  ]
+ },
+ {
+  "brand": "laposte",
+  "domains": [
+   "laposte.fr",
+   "laposte.net"
+  ]
+ },
+ {
+  "brand": "irs",
+  "domains": [
+   "irs.gov"
+  ],
+  "word": true
+ },
+ {
+  "brand": "gov",
+  "domains": [
+   "gov.uk",
+   "usa.gov"
+  ],
+  "word": true
+ },
+ {
+  "brand": "hmrc",
+  "domains": [
+   "gov.uk"
+  ]
+ },
+ {
+  "brand": "ssa",
+  "domains": [
+   "ssa.gov"
+  ],
+  "word": true
+ },
+ {
+  "brand": "medicare",
+  "domains": [
+   "medicare.gov"
+  ]
+ },
+ {
+  "brand": "verizon",
+  "domains": [
+   "verizon.com"
+  ]
+ },
+ {
+  "brand": "att",
+  "domains": [
+   "att.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "tmobile",
+  "domains": [
+   "t-mobile.com"
+  ]
+ },
+ {
+  "brand": "vodafone",
+  "domains": [
+   "vodafone.co.uk",
+   "vodafone.com"
+  ]
+ },
+ {
+  "brand": "orange",
+  "domains": [
+   "orange.com",
+   "orange.fr"
+  ],
+  "word": true
+ },
+ {
+  "brand": "comcast",
+  "domains": [
+   "comcast.com",
+   "comcast.net"
+  ]
+ },
+ {
+  "brand": "xfinity",
+  "domains": [
+   "xfinity.com"
+  ]
+ },
+ {
+  "brand": "grameenphone",
+  "domains": [
+   "grameenphone.com"
+  ]
+ },
+ {
+  "brand": "norton",
+  "domains": [
+   "norton.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "mcafee",
+  "domains": [
+   "mcafee.com"
+  ]
+ },
+ {
+  "brand": "avast",
+  "domains": [
+   "avast.com"
+  ]
+ },
+ {
+  "brand": "kaspersky",
+  "domains": [
+   "kaspersky.com"
+  ]
+ },
+ {
+  "brand": "samsung",
+  "domains": [
+   "samsung.com"
+  ]
+ },
+ {
+  "brand": "huawei",
+  "domains": [
+   "huawei.com"
+  ]
+ },
+ {
+  "brand": "xiaomi",
+  "domains": [
+   "mi.com",
+   "xiaomi.com"
+  ]
+ },
+ {
+  "brand": "lenovo",
+  "domains": [
+   "lenovo.com"
+  ]
+ },
+ {
+  "brand": "dell",
+  "domains": [
+   "dell.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "intel",
+  "domains": [
+   "intel.com"
+  ],
+  "word": true
+ },
+ {
+  "brand": "nvidia",
+  "domains": [
+   "nvidia.com"
+  ]
+ },
+ {
+  "brand": "openai",
+  "domains": [
+   "chatgpt.com",
+   "openai.com"
+  ]
+ },
+ {
+  "brand": "chatgpt",
+  "domains": [
+   "chatgpt.com",
+   "openai.com"
+  ]
+ },
+ {
+  "brand": "anthropic",
+  "domains": [
+   "anthropic.com",
+   "claude.ai"
+  ]
+ },
+ {
+  "brand": "claude",
+  "domains": [
+   "anthropic.com",
+   "claude.ai"
+  ],
+  "word": true
+ },
+ {
+  "brand": "duckduckgo",
+  "domains": [
+   "duckduckgo.com"
+  ]
+ },
+ {
+  "brand": "mozilla",
+  "domains": [
+   "firefox.com",
+   "mozilla.org"
+  ]
+ },
+ {
+  "brand": "fdroid",
+  "domains": [
+   "f-droid.org"
+  ]
+ },
+ {
+  "brand": "f-droid",
+  "domains": [
+   "f-droid.org"
+  ]
+ }
+]

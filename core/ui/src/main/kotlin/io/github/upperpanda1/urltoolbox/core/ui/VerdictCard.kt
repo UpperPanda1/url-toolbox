@@ -25,7 +25,8 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.theme.verdictColors
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 
 /**
- * The answer for a link (ui-build-plan.md §4.3): Linky and the verdict word on the verdict fill, the
+ * The answer for a link (ui-build-plan.md §4.3): Linky and the verdict word (or [word], such as "Not a
+ * web link") on the verdict fill, the
  * link, an optional [message] (such as why a check is incomplete), and the final link under "Goes to"
  * when the link was unwrapped or traced. Only the word is a live region, so the reader hears a new
  * verdict once, not every change of the link.
@@ -36,6 +37,7 @@ fun VerdictCard(
     url: String,
     registrableDomain: String?,
     modifier: Modifier = Modifier,
+    word: String? = null,
     message: String? = null,
     goesTo: String? = null,
     goesToDomain: String? = null,
@@ -60,7 +62,7 @@ fun VerdictCard(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
             Linky(look.pose)
             Text(
-                stringResource(look.word),
+                word ?: stringResource(look.word),
                 style = MaterialTheme.typography.headlineSmall,
                 color = colors.onVerdict,
                 modifier =

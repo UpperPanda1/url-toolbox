@@ -81,26 +81,34 @@
 
 ### Task 3: Design system v0
 
+Exact values, components and checks: [ui-build-plan.md §2](../../design/ui-build-plan.md#2-design-system-v0-m0-task-3) (written before this task, per the owner's instruction of 2026-12-20).
+
 **Files:**
 - Create: `core/designsystem/build.gradle.kts` (plugins `urltoolbox.android.library`, `urltoolbox.android.compose`)
-- Create in `core/designsystem/src/main/kotlin/io/github/upperpanda1/urltoolbox/core/designsystem/`: `theme/Color.kt`, `theme/Theme.kt`, `theme/Type.kt`, `theme/VerdictColors.kt`, `shape/SteppedCornerShape.kt`, `icon/PixelIcons.kt`
-- Create: `core/designsystem/src/main/res/font/pixelify_sans.ttf`, `jetbrains_mono.ttf` (OFL, Latin + Latin-Ext subsets), `core/designsystem/src/main/assets/licenses/OFL-pixelify-sans.txt`, `OFL-jetbrains-mono.txt`
-- Test: `core/designsystem/src/test/kotlin/.../shape/SteppedCornerShapeTest.kt`, `theme/ThemeTest.kt`
+- Create in `core/designsystem/src/main/kotlin/io/github/upperpanda1/urltoolbox/core/designsystem/`: `theme/FallbackColors.kt` (generated), `theme/Theme.kt`, `theme/Type.kt`, `theme/VerdictColors.kt`, `theme/Spacing.kt`, `shape/SteppedCornerShape.kt`, `icon/PixelIcon.kt`, `icon/PixelIcons.kt`
+- Create: `tools/design/generate_fallback_scheme.py` (design-time generator, not built)
+- Create: `core/designsystem/src/main/res/font/pixelify_sans.ttf` (whole), `jetbrains_mono.ttf` (subset, `calt` dropped), `core/designsystem/src/main/assets/licenses/OFL-pixelify-sans.txt`, `OFL-jetbrains-mono.txt`
+- Test: `core/designsystem/src/test/kotlin/.../shape/SteppedCornerShapeTest.kt`, `theme/ThemeTest.kt`, `theme/VerdictColorsTest.kt`, `theme/TypeTest.kt`, `icon/PixelIconTest.kt`, `DesignSystemScreenshotTest.kt`
 
 **Interfaces:**
 - Produces: `@Composable fun UrlToolboxTheme(darkTheme: Boolean = isSystemInDarkTheme(), dynamicColor: Boolean = true, content: @Composable () -> Unit)`
 - Produces: `class SteppedCornerShape(step: Dp = 4.dp, steps: Int = 2) : Shape`
-- Produces: `data class VerdictColors(safe: Color, caution: Color, danger: Color, onSafe: Color, onCaution: Color, onDanger: Color)` via `val LocalVerdictColors: ProvidableCompositionLocal<VerdictColors>`
-- Produces: `val UrlTextStyle: TextStyle` (JetBrains Mono, 15 sp) and `MaterialTheme.typography` with Pixelify Sans on `displayLarge…headlineSmall` only.
+- Produces: `data class VerdictColors(safe: Color, caution: Color, danger: Color, onVerdict: Color, outline: Color)` via `val LocalVerdictColors` and `MaterialTheme.verdictColors`
+- Produces: `object Spacing { xs, s, m, l, xl, xxl }` (4, 8, 12, 16, 24, 32 dp)
+- Produces: `val UrlTextStyle: TextStyle` (JetBrains Mono 15/22 sp, `calt 0, liga 0`) and `MaterialTheme.typography` with Pixelify Sans 500 on `displayLarge…headlineSmall` only.
+- Produces: `fun pixelIcon(name: String, rows: List<String>): ImageVector` and `object PixelIcons { Scan, Check, Make, Library, Settings }`
 
 - [ ] **Step 1: Write failing tests** (Robolectric, `@Config(sdk = [26, 37])` where noted):
   - `steppedCorner_outlinePoints_formStaircaseAtEachCorner`: for a 100×60 px size and `step = 4 px`, `steps = 2`, the generic outline path's bounds equal the full rect and the path contains the points `(0,8) (4,8) (4,4) (8,4) (8,0)` at the top-left corner (mirror for the other three).
   - `steppedCorner_tooSmallSize_fallsBackToRectangle`: size 6×6 px → outline is `Outline.Rectangle`.
   - `theme_dynamicColorOnApi31Plus_usesDynamicScheme` (`sdk = 37`): `colorScheme.primary` equals `dynamicLightColorScheme(context).primary`.
-  - `theme_dynamicColorOffOrApi26_usesBrandFallback` (`sdk = 26`): `colorScheme.primary == BrandLightPrimary` (the committed fallback constant, not Material's default `#6750A4`).
-  - Screenshot tests (Roborazzi, `@GraphicsMode(NATIVE)`), goldens in `core/designsystem/src/test/screenshots/`: `themeSwatches_light`, `themeSwatches_dark`, `themeSwatches_fallbackApi26` (a grid of colour roles + verdict colours + `displayLarge` in Pixelify Sans + a URL in `UrlTextStyle`), `steppedCornerCard_light` (a card using `SteppedCornerShape`).
+  - `theme_dynamicColorOffOrApi26_usesBrandFallback` (`sdk = 26`): `colorScheme.primary == BrandLightPrimary` (not Material's default `#6750A4`) and `background == #FFF6FA`.
+  - `verdictColors_onVerdict_meetsContrastOnEveryVerdict` (≥ 4.5:1) and `verdictColors_matchDesignTokens`.
+  - `typography_pixelFont_onlyOnRolesAtLeast22sp` and `urlTextStyle_disablesLigatures`.
+  - `pixelIcon_rows_mustBe16By16` (bad grids throw) and `pixelIcons_allBuild`.
+  - Screenshot tests (Roborazzi, `@GraphicsMode(NATIVE)`), goldens in `core/designsystem/src/test/screenshots/`: `themeSwatches_light`, `themeSwatches_dark`, `themeSwatches_fallbackApi26`, `themeSwatches_fontScale2` (colour roles + verdict colours + `displayLarge` in Pixelify Sans + a URL in `UrlTextStyle`), `steppedCornerCard_light`, `pixelIcons_light`.
 - [ ] **Step 2:** Run `./gradlew :core:designsystem:testDebugUnitTest`. Expected: FAIL.
-- [ ] **Step 3:** Implement. Fallback light/dark schemes: generate once from seed `#FF8FB8` with Material Theme Builder / material-color-utilities and commit the resulting colour constants in `Color.kt` with a comment naming the seed and tool. Verdict colours from [ui-ux.md §3.1](../../design/ui-ux.md#31-colour): safe `#4FC9A4`, caution `#FFC94D`, danger `#E5484D`, with `on*` colours meeting 4.5:1 contrast (assert in a test).
+- [ ] **Step 3:** Implement. Fallback schemes come from `tools/design/generate_fallback_scheme.py` (seed #FF8FB8 primary, #3B2A4F tertiary, spec 2021 Fidelity); never edit the constants by hand. Verdict colours per ui-build-plan.md §2.1.
 - [ ] **Step 4:** Record goldens (`./gradlew :core:designsystem:recordRoborazziDebug`), **open every PNG and check it** (stepped corners visible, pixel font only on display text, colours match ui-ux.md), then run `verifyRoborazziDebug` and the tests. Expected: PASS.
 - [ ] **Step 5:** Commit: `git commit -m "Add design system theme, stepped shape and fonts"`
 

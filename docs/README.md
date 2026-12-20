@@ -14,6 +14,7 @@ Start with [next steps](next-steps.md), the [roadmap](roadmap.md) and the [decis
 - [URL safety engine](design/url-safety-engine.md)
 - [Data model and storage](design/data-model.md)
 - [UI/UX design direction](design/ui-ux.md)
+- [UI/UX build plan](design/ui-build-plan.md): exact tokens, components, states and checks per milestone, written before each screen is built
 - [Libraries and toolchain](design/libraries.md)
 
 ## Decisions

@@ -2,6 +2,8 @@
 
 **Date:** 2026-12-19 · **Status:** Accepted (owner, 2026-12-19; decisions log Q6)
 
+Exact values, components and per-screen plans that implement this direction: [ui-build-plan.md](ui-build-plan.md).
+
 ## 1. Brief, restated
 
 - **Subject:** a pocket toolbox for links and codes: scan, check, clean, shorten, make, keep.

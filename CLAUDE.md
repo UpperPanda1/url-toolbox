@@ -50,7 +50,7 @@ What this means in practice:
 | **Requirements** | Critically evaluate the owner's requirements against official docs before coding; note gaps or conflicts and settle them from the docs, asking only about real choices. |
 | **Structure** | Choose the most efficient, clean structure: rule/adapter split, small focused files, no speculative abstractions; justify notable choices in the plan's facts/decisions. |
 | **Backend code** (`:core:*` logic, parsers, engine, data, network) | Extensive tests, written first: edge cases, hostile input, property tests where useful, mutation checks; coverage gate on `:core:url`. |
-| **UI/UX** | In-depth, step-by-step plan for every screen *before* implementing: layout, states (empty/loading/error/success), copy, accessibility, motion, and how it applies the design language in [ui-ux.md](docs/design/ui-ux.md) (Material You + pixel accents: stepped corners, pixel icons, Pixelify Sans display, JetBrains Mono URLs, Linky). Verify with Roborazzi screenshots that are opened and checked. |
+| **UI/UX** | In-depth, step-by-step plan for every screen *before* implementing: layout, states (empty/loading/error/success), copy, accessibility, motion, and how it applies the design language in [ui-ux.md](docs/design/ui-ux.md), written into [ui-build-plan.md](docs/design/ui-build-plan.md) (Material You + pixel accents: stepped corners, pixel icons, Pixelify Sans display, JetBrains Mono URLs, Linky). Verify with Roborazzi screenshots that are opened and checked. |
 | **Verification** | Verify and test after each step; finish undone work before starting new work; commit each small step. |
 
 ## Key decisions (details in docs/adr)
@@ -148,6 +148,7 @@ Cloud sessions run `.claude/hooks/session-start.sh` first (Android SDK, Maven mi
 | [docs/design/url-safety-engine.md](docs/design/url-safety-engine.md) | Cleaning, redirect tracing, lookalike detection, verdicts |
 | [docs/design/data-model.md](docs/design/data-model.md) | Room schema, folders/tags/labels, search, export |
 | [docs/design/ui-ux.md](docs/design/ui-ux.md) | Visual identity, tokens, screens, accessibility |
+| [docs/design/ui-build-plan.md](docs/design/ui-build-plan.md) | Step-by-step UI/UX plan per milestone: exact tokens, states, copy, checks (written before building each screen) |
 | [docs/design/libraries.md](docs/design/libraries.md) | Libraries, versions, licenses, what we avoid |
 | [docs/roadmap.md](docs/roadmap.md) | Milestones M0–M8 with exit criteria, risks |
 | [docs/next-steps.md](docs/next-steps.md) | Critical path, immediate steps, milestone gates |

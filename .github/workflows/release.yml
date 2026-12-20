@@ -48,7 +48,8 @@ jobs:
       - name: Install Android SDK packages and apksigcopier
         run: |
           # shellcheck disable=SC2086
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" $SDK_PACKAGES > /dev/null
+          # yes stops with a broken pipe once sdkmanager exits; that is expected, not a failure.
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" $SDK_PACKAGES > /dev/null
           python3 -m pip install --user apksigcopier==1.1.1
       - name: Read and check version
         id: version

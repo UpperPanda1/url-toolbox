@@ -80,9 +80,10 @@ check). Every library below is FOSS and available from a repository F-Droid acce
 
 | Asset | License | Notes |
 |---|---|---|
-| ClearURLs rules snapshot | LGPL-3.0 | `assets/rules/clearurls.min.json` + hash + license notice |
-| Unicode confusables (trimmed) | Unicode License v3 | Generated once by `scripts/gen_confusables.py` and committed (M1a Task 4) |
-| Popular-domains & shortener lists | GPL-3.0 (ours) | Curated in repo |
+| ClearURLs rules snapshot | LGPL-3.0 | `core/url/src/main/resources/rules/clearurls.min.json` from ClearURLs/Rules commit dd46755, with SHA-256, licence and source note **[measured 2026-12-20: 206 providers, all compile in Java regex]** |
+| Unicode confusables (trimmed) | Unicode License v3 | `core/url/src/main/resources/unicode/confusables-ascii.txt`: 1,520 mappings to ASCII letters and digits from Unicode 17.0.0 (unicodetools commit 2e3bb50), by `scripts/gen_confusables.py` |
+| Top-level domains | MPL-2.0 (Public Suffix List) | `core/url/src/main/resources/lists/tlds.txt`: 1,446 TLDs from the PSL's ICANN section (commit 12c041c), by `scripts/gen_tlds.py` |
+| Brand and shortener lists | GPL-3.0 (ours) | `lists/brands.json` (203 brands, 386 official domains) and `lists/shorteners.txt` (118 hosts), curated in the repo |
 | Pixelify Sans | OFL-1.1, no Reserved Font Name | Variable 400–700, bundled whole (79 KB, Latin, Greek, Cyrillic) from google/fonts `ofl/pixelifysans`; licence in `core/designsystem/src/main/assets/licenses/` **[measured 2026-12-20]** |
 | JetBrains Mono | OFL-1.1, no Reserved Font Name | Variable 100–800 from google/fonts `ofl/jetbrainsmono`, subset by `tools/design/subset_fonts.py` to Latin, Greek, Cyrillic and punctuation with ligatures (`calt`) removed (88 KB); licence beside Pixelify's **[measured 2026-12-20]** |
 | Pixel icons, mascot | GPL-3.0 or CC-BY-SA-4.0 (ours) | Hand-made; no NC/ND licences (avoids *NonFreeAssets*). Icons are drawn in code from 16 × 16 grids (`PixelIcons.kt`) |

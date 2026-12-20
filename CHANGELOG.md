@@ -3,6 +3,37 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-20 — M1a: offline link engine
+
+**Request:** continue the build step by step with extensive backend tests (owner, 2026-12-20).
+
+**What changed** (engine only; the Check screen that shows it comes in M1b):
+1. Finds links in any text, including scheme-less domains and other schemes, and parses them safely.
+2. Removes tracking parameters with the ClearURLs rules (206 providers) and unwraps redirect links,
+   keeping the rest of the link exactly as written.
+3. Flags plain http, user-info tricks, IP and private addresses (including hex/octal forms), odd
+   ports, punycode, mixed scripts, hidden characters, encoding tricks, long links and shorteners.
+4. Flags lookalikes of 203 brands: look-alike characters, typos, the name on other domains or in a
+   subdomain. Rule choices from the corpus are in url-safety-engine.md §3.1.
+5. Gives one verdict (danger, be careful, looks okay) with findings ordered most serious first.
+
+**How it was verified:**
+- `:core:url` 127 tests, `:core:model` 2; 216 URL cases across the analyser and brand tests;
+  a 1,000-case property test that cleaning a cleaned link changes nothing. **Line coverage 97.9 %**
+  (Kover gate 90 %). Script tests: 17.
+- Corpus: **61 of 61** synthetic deceptive links are caution or danger with their expected findings;
+  **0 of 65** real honest links are danger, **3 of 65** are caution, each documented (one plain-http
+  test site, two international names).
+- Speed on the build machine: start-up under 300 ms; a typical tracked link in under 10 ms (median).
+- Mutations tried by hand after each part (cleaning 5, structural 9, brands 9, verdicts 6): all caught,
+  after adding boundary cases where one first survived.
+- Gate passes locally; CI runs `koverVerify` from this change.
+
+**Not verified:** behaviour and speed on a phone; the engine isn't on screen yet, so there's nothing
+to tap. Known gap: brand names under four letters (dhl, ups) aren't checked for lookalikes.
+
+**What to test on your phone:** nothing new to see yet; M1b adds the Check screen.
+
 ## 2026-12-20 — M0 foundation: build, design system, navigation shell, CI
 
 **Request:** build the app step by step after planning the UI first, with extensive tests, following

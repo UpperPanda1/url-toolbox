@@ -72,7 +72,7 @@ jobs:
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "code=$code" >> "$GITHUB_OUTPUT"
       - name: Gate and unsigned build
-        run: ./gradlew --no-daemon ktlintCheck detekt lint test verifyRoborazziDebug assembleRelease
+        run: ./gradlew --no-daemon ktlintCheck detekt lint test verifyRoborazziDebug koverVerify assembleRelease
       - name: F-Droid APK check
         run: PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH" python3 scripts/check_apk.py "$UNSIGNED_APK"
       - name: Sign outside Gradle

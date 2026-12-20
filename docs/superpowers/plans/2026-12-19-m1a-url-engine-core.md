@@ -1,6 +1,6 @@
 # M1a URL Engine Core Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** A pure-Kotlin, fully offline engine that takes any text, finds the URL, cleans tracking parameters, detects deceptive URLs (plain HTTP, punycode, mixed scripts, lookalikes, hidden characters…) and returns a verdict with plain-language reasons.
 
@@ -56,11 +56,11 @@
   ```
   `LOOKS_OKAY` is the best verdict an untraced https URL can get; `SAFE` is only reachable after tracing (M1b), per url-safety-engine.md §6.
 
-- [ ] **Step 1:** Write `SeverityTest.severity_order_isInfoCautionDanger` asserting `Severity.entries == listOf(INFO, CAUTION, DANGER)` (scoring relies on ordinal order).
-- [ ] **Step 2:** Run `./gradlew :core:model:test`. Expected: FAIL (types missing).
-- [ ] **Step 3:** Create the module files and types above; configure Kover in `:core:url` with `minBound(90)`.
-- [ ] **Step 4:** Run `./gradlew :core:model:test`. Expected: PASS.
-- [ ] **Step 5:** Commit: `git commit -m "Add core model and URL engine modules"`
+- [x] **Step 1:** Write `SeverityTest.severity_order_isInfoCautionDanger` asserting `Severity.entries == listOf(INFO, CAUTION, DANGER)` (scoring relies on ordinal order).
+- [x] **Step 2:** Run `./gradlew :core:model:test`. Expected: FAIL (types missing).
+- [x] **Step 3:** Create the module files and types above; configure Kover in `:core:url` with `minBound(90)`.
+- [x] **Step 4:** Run `./gradlew :core:model:test`. Expected: PASS.
+- [x] **Step 5:** Commit: `git commit -m "Add core model and URL engine modules"`
 
 ### Task 2: URL extraction and parsing
 
@@ -74,7 +74,7 @@
 - Produces: `data class ParsedHttpUrl(val raw: String, val scheme: String, val userInfo: String?, val asciiHost: String, val unicodeHost: String, val port: Int, val isDefaultPort: Boolean, val path: String, val query: List<Pair<String, String?>>, val fragment: String?, val assumedScheme: Boolean, val registrableDomain: String?)`
 - Produces: `object UrlParser { fun parse(candidate: String): ParseResult }` — trims, strips one pair of surrounding `<>`/quotes, prepends `https://` when no scheme and the text looks like a host, IDN via `java.net.IDN` (`toASCII` with `ALLOW_UNASSIGNED` off, `toUnicode`), host lowercased and trailing dot removed, registrable domain via OkHttp `HttpUrl.topPrivateDomain()`.
 
-- [ ] **Step 1: Write failing tests:**
+- [x] **Step 1: Write failing tests:**
   - `extract_textWithTwoUrlsAndPunctuation_returnsBothClean`: `"(see https://a.com/x). and <https://b.com>"` → `listOf("https://a.com/x", "https://b.com")`.
   - `extract_schemeLessDomain_returnsCandidate`: `"go to www.paypa1.com now"` → `listOf("www.paypa1.com")`.
   - `extract_plainText_returnsEmpty`: `"hello world"` → `emptyList()`.
@@ -84,10 +84,10 @@
   - `parse_mailto_returnsOther`: `parse("mailto:a@b.c")` → `Other("mailto", ...)`.
   - `parse_garbage_returnsInvalid`: `parse("http://")` → `Invalid`.
   - `parse_coUk_registrableDomain`: `parse("https://login.bank.co.uk")` → `registrableDomain == "bank.co.uk"`.
-- [ ] **Step 2:** Run `./gradlew :core:url:test --tests "*Url*Test"`. Expected: FAIL.
-- [ ] **Step 3:** Implement as specified above.
-- [ ] **Step 4:** Run the tests. Expected: PASS.
-- [ ] **Step 5:** Commit: `git commit -m "Add URL extraction and parsing"`
+- [x] **Step 2:** Run `./gradlew :core:url:test --tests "*Url*Test"`. Expected: FAIL.
+- [x] **Step 3:** Implement as specified above.
+- [x] **Step 4:** Run the tests. Expected: PASS.
+- [x] **Step 5:** Commit: `git commit -m "Add URL extraction and parsing"`
 
 ### Task 3: ClearURLs cleaning engine
 
@@ -102,7 +102,7 @@
 - Produces: `class UrlCleaner(ruleSets: List<RuleSet>, removeReferralMarketing: Boolean = true) { fun clean(url: ParsedHttpUrl): CleanResult }`
 - Semantics (ClearURLs spec): skip a provider when any `exceptions` regex matches the full URL; if `redirections` matches, replace the URL with the URL-decoded capture group 1 and restart cleaning (max 5 unwraps); remove query **and fragment** parameters whose name fully matches a `rules` regex (`^(?:rule)$`); apply `rawRules` as regex deletions on the whole URL; keep untouched params in original order and encoding; later rule sets override earlier providers with the same name.
 
-- [ ] **Step 1: Write failing tests:**
+- [x] **Step 1: Write failing tests:**
   - `clean_utmParams_removedByGlobalRules`: `https://ex.com/a?utm_source=x&id=7&utm_medium=y` → `url == "https://ex.com/a?id=7"`, `removed.map { it.name } == listOf("utm_source", "utm_medium")`.
   - `clean_amazonProduct_keepsDpPath`: `https://www.amazon.com/dp/B000?ref_=abc&tag=me-20&th=1` → `"https://www.amazon.com/dp/B000"` with `removeReferralMarketing = true`; with `false`, `tag=me-20` is kept.
   - `clean_googleRedirect_unwraps`: `https://www.google.com/url?q=https%3A%2F%2Fexample.com%2Fp%3Futm_source%3Dx&sa=D` → `url == "https://example.com/p"`, `unwrappedFrom` is the google URL.
@@ -111,10 +111,10 @@
   - `clean_noTrackers_returnsSameInstanceString`: `https://ex.com/a?b=1` → identical string, `removed` empty.
   - `clean_8kbQuery_finishesUnder50ms`: 8 KB URL of 1,000 `&p=…` params → completes in < 50 ms after one warm-up run (Review Focus 3).
   - `ruleSet_snapshotHashMatches`: SHA-256 of the bundled JSON equals `clearurls.sha256`.
-- [ ] **Step 2:** Run `./gradlew :core:url:test --tests "*UrlCleanerTest"`. Expected: FAIL.
-- [ ] **Step 3:** Implement `RuleSet.parse` with kotlinx.serialization (`ignoreUnknownKeys = true`) and `UrlCleaner.clean` per the semantics above.
-- [ ] **Step 4:** Run the tests. Expected: PASS.
-- [ ] **Step 5:** Commit: `git commit -m "Add ClearURLs-compatible cleaning engine"`
+- [x] **Step 2:** Run `./gradlew :core:url:test --tests "*UrlCleanerTest"`. Expected: FAIL.
+- [x] **Step 3:** Implement `RuleSet.parse` with kotlinx.serialization (`ignoreUnknownKeys = true`) and `UrlCleaner.clean` per the semantics above.
+- [x] **Step 4:** Run the tests. Expected: PASS.
+- [x] **Step 5:** Commit: `git commit -m "Add ClearURLs-compatible cleaning engine"`
 
 ### Task 4: Unicode confusables skeleton
 
@@ -126,16 +126,16 @@
 **Interfaces:**
 - Produces: `object Confusables { fun skeleton(s: String): String }` — UTS #39 skeleton restricted to the ASCII-target table: NFD → map each code point (unmapped kept) → NFD → lowercase.
 
-- [ ] **Step 1:** Run `python3 scripts/gen_confusables.py --version 17.0.0` (source `https://www.unicode.org/Public/security/17.0.0/confusables.txt`; if that host is unreachable, use the same file from the `unicode-org/unicodetools` GitHub repo at the matching tag). Commit the generated file.
-- [ ] **Step 2: Write failing tests:**
+- [x] **Step 1:** Run `python3 scripts/gen_confusables.py --version 17.0.0` (source `https://www.unicode.org/Public/security/17.0.0/confusables.txt`; if that host is unreachable, use the same file from the `unicode-org/unicodetools` GitHub repo at the matching tag). Commit the generated file.
+- [x] **Step 2: Write failing tests:**
   - `skeleton_cyrillicPaypal_equalsLatin`: `skeleton("раураl") == skeleton("paypal")`.
   - `skeleton_greekOmicron_mapsToO`: `skeleton("gοοgle") == "google"`.
   - `skeleton_digitOneVsL`: `skeleton("paypa1")` equals `skeleton("paypal")` only if the table maps `1`→`l`; assert whichever the generated table says and document it (typosquat handles the rest). [measured: Unicode 17.0.0 maps `1`→`l`, `0`→`O` and `m`→`rn`, so `paypa1`, `g00gle` and `rnicrosoft` are caught as confusables (rule 2 in Task 6), not as typos.]
   - `skeleton_asciiUnchanged`: `skeleton("example") == "example"`. [measured 2026-12-20: wrong; Unicode maps `m` to its prototype `rn`, so the skeleton is `exarnple`. A skeleton is a comparison key, never shown. The test now uses `ebay`, and a second test pins `exarnple`.]
-- [ ] **Step 3:** Run `./gradlew :core:url:test --tests "*ConfusablesTest"`. Expected: FAIL.
-- [ ] **Step 4:** Implement `Confusables` (lazy-load the table from resources into `Map<Int, String>`).
-- [ ] **Step 5:** Run the tests. Expected: PASS.
-- [ ] **Step 6:** Commit: `git commit -m "Add Unicode confusables skeleton"`
+- [x] **Step 3:** Run `./gradlew :core:url:test --tests "*ConfusablesTest"`. Expected: FAIL.
+- [x] **Step 4:** Implement `Confusables` (lazy-load the table from resources into `Map<Int, String>`).
+- [x] **Step 5:** Run the tests. Expected: PASS.
+- [x] **Step 6:** Commit: `git commit -m "Add Unicode confusables skeleton"`
 
 ### Task 5: Structural URL analysers
 
@@ -148,7 +148,7 @@
 - Produces: `fun interface Analyzer { fun analyze(url: ParsedHttpUrl): List<Finding> }` plus `SchemeAnalyzer`, `HostAnalyzer`, `CharacterAnalyzer` (checks `url.raw`, the original candidate text, so hidden characters stripped by parsing are still caught) and `ShortenerAnalyzer(hosts: Set<String>)`.
 - Non-http schemes are handled in `UrlInspector` (Task 7): `javascript`, `data`, `file`, `intent`, `content` → `NON_HTTP_SCHEME` DANGER; others (`mailto`, `tel`, `sms`, `geo`, `wifi`…) → INFO.
 
-- [ ] **Step 1: Write failing table-driven tests** (≥ 8 positive + 4 negative cases per kind):
+- [x] **Step 1: Write failing table-driven tests** (≥ 8 positive + 4 negative cases per kind):
   - `PLAIN_HTTP`: `http://ex.com` → CAUTION; `https://ex.com` and scheme-less `ex.com` → none.
   - `USERINFO_DECEPTION`: `https://paypal.com@evil.tld/` → DANGER, evidence `"paypal.com@"`.
   - `IP_LITERAL_HOST`: `http://192.168.1.1`, `http://[::1]/`, `http://0x7f.1/`, `http://2130706433/`, `http://017700000001/` → CAUTION; `http://1.example.com` → none.
@@ -160,10 +160,10 @@
   - `ENCODED_HOST_OR_PATH_TRICKS`: `%2F` or `%5C` in authority, backslash in authority, double-encoded `%252F` → CAUTION.
   - `EXCESSIVE_SUBDOMAINS`: `a.b.c.d.e.ex.com` → INFO; `VERY_LONG_URL` > 200 chars → INFO.
   - `KNOWN_SHORTENER`: `https://bit.ly/x` → INFO.
-- [ ] **Step 2:** Run `./gradlew :core:url:test --tests "*AnalyzerTest"`. Expected: FAIL.
-- [ ] **Step 3:** Implement. Numeric IPv4 forms: parse each dot-separated part as decimal/hex (`0x`)/octal (leading `0`) per the WHATWG URL host parser rules; IPv6 via `java.net.InetAddress` only for literal syntax (never DNS). Scripts via `Character.UnicodeScript`, ignoring `COMMON`/`INHERITED`; allow Han+Hiragana+Katakana, Han+Hangul, Han+Bopomofo combinations (UTS #39 "highly restrictive").
-- [ ] **Step 4:** Run the tests. Expected: PASS.
-- [ ] **Step 5:** Commit: `git commit -m "Add structural URL analysers"`
+- [x] **Step 2:** Run `./gradlew :core:url:test --tests "*AnalyzerTest"`. Expected: FAIL.
+- [x] **Step 3:** Implement. Numeric IPv4 forms: parse each dot-separated part as decimal/hex (`0x`)/octal (leading `0`) per the WHATWG URL host parser rules; IPv6 via `java.net.InetAddress` only for literal syntax (never DNS). Scripts via `Character.UnicodeScript`, ignoring `COMMON`/`INHERITED`; allow Han+Hiragana+Katakana, Han+Hangul, Han+Bopomofo combinations (UTS #39 "highly restrictive").
+- [x] **Step 4:** Run the tests. Expected: PASS.
+- [x] **Step 5:** Commit: `git commit -m "Add structural URL analysers"`
 
 ### Task 6: Brand lookalike analyser
 
@@ -181,20 +181,20 @@
   4. A subdomain label equals a brand label and the registrable domain is not official → `BRAND_IN_SUBDOMAIN` DANGER.
   5. Brands whose label is shorter than 4 chars are excluded from rules 2–3 (too many false positives).
 
-- [ ] **Step 1: Write failing tests:**
+- [x] **Step 1: Write failing tests:**
   - `officialDomain_noFindings`: `amazon.de`, `www.amazon.co.uk`, `paypal.me` → empty.
   - `cyrillicPaypal_confusable`: `раураl.com` → `CONFUSABLE_LOOKALIKE`, `relatedBrand == "paypal"`.
-  - `typo_paypa1_typosquat`: `paypa1.com` → `TYPOSQUAT` DANGER.
+  - `typo_paypa1_typosquat`: `paypa1.com` → `TYPOSQUAT` DANGER. [measured: it is CONFUSABLE_LOOKALIKE, because Unicode maps 1→l; the typo tests use `paypall`, `netflx`, `vvhatsapp` instead. Rule changes from the corpus are listed in url-safety-engine.md §3.1.]
   - `rnForM_typosquat`: `rnicrosoft.com` → `TYPOSQUAT` DANGER, `relatedBrand == "microsoft"`.
   - `hyphenated_paypalLogin_caution`: `paypal-login.com` → `TYPOSQUAT` CAUTION.
   - `brandInSubdomain`: `paypal.com.account-verify.xyz` → `BRAND_IN_SUBDOMAIN` DANGER.
   - `unrelated_noFindings`: `example.com`, `github.io`, `bankofexample.org` → empty.
   - `shortBrandExcluded`: for a brand `hp` (`hp.com`), `hq.com` → empty.
   - `uppercaseTrailingDot_sameAsLowercase` (Review Focus 2): `PAYPA1.COM.` gives the same findings as `paypa1.com`.
-- [ ] **Step 2:** Run `./gradlew :core:url:test --tests "*Brand*Test" --tests "*EditDistanceTest"`. Expected: FAIL.
-- [ ] **Step 3:** Implement per the rules above.
-- [ ] **Step 4:** Run the tests. Expected: PASS.
-- [ ] **Step 5:** Commit: `git commit -m "Add brand lookalike detection"`
+- [x] **Step 2:** Run `./gradlew :core:url:test --tests "*Brand*Test" --tests "*EditDistanceTest"`. Expected: FAIL.
+- [x] **Step 3:** Implement per the rules above.
+- [x] **Step 4:** Run the tests. Expected: PASS.
+- [x] **Step 5:** Commit: `git commit -m "Add brand lookalike detection"`
 
 ### Task 7: Verdict scoring and the inspector facade
 
@@ -207,17 +207,17 @@
 - Produces: `class UrlInspector(cleaner: UrlCleaner, analyzers: List<Analyzer>) { fun inspectOffline(input: String): UrlInspection }` — extract first URL → parse → clean → analyse the **cleaned** URL (and the unwrapped URL if any) → score. Empty/no-URL input returns `UrlInspection(url = null, verdict = null, findings = empty)` — the UI shows "No link found".
 - Produces: `object UrlEngineFactory { fun create(removeReferralMarketing: Boolean = true): UrlInspector }` — loads bundled resources once.
 
-- [ ] **Step 1: Write failing tests:**
+- [x] **Step 1: Write failing tests:**
   - `score_singleDanger_isDanger`; `score_twoCautionsDifferentFamilies_isDanger` (PLAIN_HTTP + PUNYCODE_HOST); `score_twoCautionsSameFamily_isCaution`; `score_httpsInfoOnly_isLooksOkay`; `score_httpNoFindingsOtherThanPlainHttp_isCaution`.
   - `inspect_trackedAmazonLink_cleanedAndLooksOkay`: input `"Look https://www.amazon.com/dp/B000?tag=me-20&utm_source=x"` → `cleanedUrl == "https://www.amazon.com/dp/B000"`, `verdict == LOOKS_OKAY`.
   - `inspect_javascriptScheme_isDanger`: `"javascript:alert(1)"` → `verdict == DANGER`, single `NON_HTTP_SCHEME` finding.
   - `inspect_googleRedirectToLookalike_flagsDestination`: google `/url?q=` wrapping `https://раураl.com/login` → `CONFUSABLE_LOOKALIKE` present, `unwrappedFrom` set.
   - `inspect_noUrl_returnsNullUrlAndVerdict`: `"hello"` → `url == null`, `verdict == null`.
   - `inspect_isIdempotent` (Kotest property, 1,000 generated URLs from a small generator of hosts/paths/params): `inspectOffline(inspectOffline(x).cleanedUrl!!).cleanedUrl == inspectOffline(x).cleanedUrl`.
-- [ ] **Step 2:** Run `./gradlew :core:url:test --tests "*VerdictScorerTest" --tests "*UrlInspectorTest"`. Expected: FAIL.
-- [ ] **Step 3:** Implement as specified.
-- [ ] **Step 4:** Run the tests. Expected: PASS.
-- [ ] **Step 5:** Commit: `git commit -m "Add verdict scoring and offline inspector"`
+- [x] **Step 2:** Run `./gradlew :core:url:test --tests "*VerdictScorerTest" --tests "*UrlInspectorTest"`. Expected: FAIL.
+- [x] **Step 3:** Implement as specified.
+- [x] **Step 4:** Run the tests. Expected: PASS.
+- [x] **Step 5:** Commit: `git commit -m "Add verdict scoring and offline inspector"`
 
 ### Task 8: Corpus, performance and coverage gate
 
@@ -226,14 +226,14 @@
 - Test: `core/url/src/test/kotlin/.../core/url/CorpusTest.kt`, `PerformanceTest.kt`
 - Modify: `docs/design/url-safety-engine.md` (thresholds actually used, any rule changes), `CLAUDE.md` (phase), `CHANGELOG.md`
 
-- [ ] **Step 1: Write tests:**
+- [x] **Step 1: Write tests:**
   - `corpus_phishingLike_allCautionOrDanger`: every row gets at least the expected kinds and a verdict ≥ CAUTION.
   - `corpus_benign_noDangerVerdicts`: no benign row is DANGER; at most 5 % are CAUTION (each documented in the TSV with its reason, e.g. plain-http site).
   - `performance_typicalUrl_under10ms`: after 50 warm-up calls, median of 200 `inspectOffline` calls on a 120-char tracked URL < 10 ms.
   - `performance_engineInit_under300ms`: `UrlEngineFactory.create()` first call < 300 ms.
-- [ ] **Step 2:** Run `./gradlew :core:url:test :core:url:koverVerify`. Expected: PASS and coverage ≥ 90 %. Tune rules only by changing data or thresholds documented in url-safety-engine.md, never by special-casing test URLs.
-- [ ] **Step 3:** Update the docs listed above.
-- [ ] **Step 4:** Commit: `git commit -m "Add URL engine corpus, performance and coverage checks"`
+- [x] **Step 2:** Run `./gradlew :core:url:test :core:url:koverVerify`. Expected: PASS and coverage ≥ 90 %. Tune rules only by changing data or thresholds documented in url-safety-engine.md, never by special-casing test URLs.
+- [x] **Step 3:** Update the docs listed above.
+- [x] **Step 4:** Commit: `git commit -m "Add URL engine corpus, performance and coverage checks"`
 
 ## Exit criteria
 

@@ -99,6 +99,26 @@ Supporting data (all bundled, all offline):
   plus common banks/payment services; regional additions later (decisions log Q5).
 - **Known shorteners list:** curated (~150 hosts) for the INFO hint and tracer prioritisation.
 
+### 3.1 As built in M1a (2026-12-20)
+
+What the code does where it differs from or sharpens the table above. Numbers are in
+[CHANGELOG.md](../../CHANGELOG.md); code is in `core/url`.
+
+| Area | As built | Why |
+|---|---|---|
+| Scheme-less text | Counts as a link only if its last label is a real TLD from the PSL's ICANN section (`lists/tlds.txt`, `scripts/gen_tlds.py`), or it is an IP | The PSL's default rule treats unknown endings as suffixes, so `notes.txt` would otherwise be a link **[measured]** |
+| Hidden characters | The four ranges above plus U+00AD (soft hyphen) and U+2060–U+2064; checked on the link **as written**, because cleaning canonicalises the host and drops them | They are invisible too; a test showed the cleaned link loses them **[measured]** |
+| Private addresses | Also `*.localhost` (RFC 6761) and 0.0.0.0/8; IPv4-mapped IPv6 is judged as IPv4 | Reach the same machine or network |
+| IP hosts | Read as the WHATWG URL parser does (hex, octal, fewer than four parts), never by DNS | Browsers open `0x7f.1` as 127.0.0.1 |
+| Confusables | Unicode 17.0.0 maps `1`→`l`, `0`→`O`, `m`→`rn`, so `paypa1`, `g00gle`, `rnicrosoft` are CONFUSABLE_LOOKALIKE, not TYPOSQUAT; a skeleton is a comparison key (`example` → `exarnple`) | Measured from the generated table |
+| Typosquat | Only for brand names of 6+ letters: 1 edit (6–8 letters) or 2 (9+), after mapping rn, vv, 0, 1. Exact name on another domain (`paypal.xyz`) is TYPOSQUAT CAUTION | 4–5 letter names gave false alarms on honest words (`easy` vs etsy, `temp` vs temu) **[measured]** |
+| Word brands | Brands that are ordinary words (apple, booking, target…) are marked `"word": true` in `brands.json`: matched by look-alike characters, or with a login-style word (`apple-support`) or their own domain spelled out (`apple.com.evil.top`) | `apply.com`, `cooking.com`, `apple-pie-recipes.com` stay quiet |
+| One brand finding | Only the closest brand is reported (strongest kind, then fewest edits) | `paypa1` imitates paypal, not paypay |
+| Brand list | 203 brands, 386 official domains (target ~500 stays) | Grown with the corpus |
+| Short names | Brand names under 4 letters are skipped (dhl, ups, irs) | Known gap: `dhl-parcel.com` is not flagged |
+| Non-web links | `javascript:`, `vbscript:`, `data:`, `file:`, `intent:`, `content:`, `blob:` are DANGER; other schemes (`mailto:`, `WIFI:`, `tel:`) are INFO with verdict LOOKS_OKAY | A Wi-Fi or contact code shouldn't read as "be careful"; the UI shows type-specific cards |
+| Cleaning | Untouched parameters keep their order and encoding (ClearURLs re-encodes them); redirect targets are unwrapped only when they are web links, at most 5 times | Shows the reader their own link minus the trackers; a `javascript:` target stays inside its wrapper |
+
 ## 4. Redirect tracer (unshortening)
 
 Goal: show where a link *really* goes before the user opens it, without sending it to a
@@ -155,9 +175,13 @@ VirusTotal lookup on the final URL as described in
 
 ## 7. Testing
 
-- Table-driven tests per finding kind with positive and negative cases (≥ 300 cases total),
+- Table-driven tests per finding kind with positive and negative cases (M1a: 216 URL cases across
+  the analyser and brand tests, each checked for the kind and its severity),
   including the well-known IDN homograph examples, userinfo tricks, numeric IP forms, and
   ClearURLs fixtures for the top 30 providers.
+- Corpora in `core/testing/src/main/resources/fixtures/corpus/`: synthetic deceptive links (each
+  must be caution or danger with its expected findings) and real honest links (none danger, at most
+  5 % caution, each documented).
 - Golden tests for verdict wording.
 - Tracer tests with MockWebServer: 301/302/303/307/308 chains, relative Locations, loops,
   HEAD-unsupported servers, meta refresh, HTTPS→HTTP downgrade, hop cap, timeouts,

@@ -41,7 +41,7 @@ jobs:
       - name: Script tests
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
       - name: Gate
-        run: ./gradlew --no-daemon ktlintCheck detekt lint test verifyRoborazziDebug
+        run: ./gradlew --no-daemon ktlintCheck detekt lint test verifyRoborazziDebug koverVerify
       - name: Test and lint summary
         if: always()
         run: |

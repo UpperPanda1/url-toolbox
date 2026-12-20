@@ -8,9 +8,10 @@ whenever a decision, convention or requirement changes.
 **URL Toolbox** is an Android app: a one-stop shop for URL-related tools.
 Target store: **F-Droid** (so everything must be FOSS). License: **GPL-3.0** (see `LICENSE`).
 
-Current phase: **M0 foundation built** (Gradle build, F-Droid release setup, design system, navigation
-shell, CI); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step:
-[M1a URL engine core](docs/superpowers/plans/2026-12-19-m1a-url-engine-core.md). See
+Current phase: **M0 foundation and M1a offline link engine built** (build, F-Droid release setup,
+design system, navigation shell, CI; extraction, cleaning, lookalike and structural checks, verdicts);
+status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: M1b (redirect tracer and the Check
+screen), starting with its UI/UX section in [ui-build-plan.md](docs/design/ui-build-plan.md). See
 [docs/next-steps.md](docs/next-steps.md).
 
 ## Owner's requirements (from the original brief, 2026-12-19)
@@ -122,10 +123,10 @@ Method and commands: [docs/testing.md](docs/testing.md).
 
 ## Commands
 
-Cloud sessions run `.claude/hooks/session-start.sh` first (Android SDK, Maven mirror). The gate
-(`koverVerify` joins it in M1a, when `:core:url` exists):
-`./gradlew --no-daemon ktlintCheck detekt lint test assembleDebug assembleRelease verifyRoborazziDebug`.
-All of these were run and passed on 2026-12-20.
+Cloud sessions run `.claude/hooks/session-start.sh` first (Android SDK, Maven mirror). The gate:
+`./gradlew --no-daemon ktlintCheck detekt lint test assembleDebug assembleRelease verifyRoborazziDebug koverVerify`.
+All of these were run and passed on 2026-12-20. Run `ktlintFormat` as its own command before the
+gate: in one invocation with `ktlintCheck` the check can run on the unformatted files.
 
 ```bash
 ./gradlew assembleDebug                 # build
@@ -134,6 +135,7 @@ All of these were run and passed on 2026-12-20.
 ./gradlew recordRoborazziDebug          # re-record goldens, then open every changed PNG
 python3 -m unittest discover -s scripts -p 'test_*.py'   # script tests
 python3 scripts/test_summary.py         # sum test results; exits 1 on failure or zero tests
+python3 scripts/gen_tlds.py | gen_confusables.py ...   # regenerate bundled data (see each script's header)
 python3 scripts/check_apk.py app/build/outputs/apk/release/app-universal-release-unsigned.apk
 scripts/repro_check.sh                  # two clean release builds must match
 ```

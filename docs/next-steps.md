@@ -45,9 +45,9 @@ Nothing here needs a decision from the owner before M0 starts.
 | # | Step | Owner | Done when |
 |---|---|---|---|
 | 1 | Review this plan, then merge the docs branch (or open a draft PR for comments) | You | Docs on `main` |
-| 2 | Execute [M0 Foundation plan](superpowers/plans/2026-12-19-m0-foundation.md) — 6 tasks, starting with the toolchain spike | Claude | M0 exit criteria met, CI green incl. reproducibility |
-| 3 | Execute [M1a URL engine core plan](superpowers/plans/2026-12-19-m1a-url-engine-core.md) — 8 tasks, test-first | Claude | `koverVerify` ≥ 90 %, corpus results recorded |
-| 4 | Write the M1b plan (tracer, Check screen, share/`PROCESS_TEXT`/`VIEW` entry, browser hand-off) using M1a's real APIs | Claude | Plan reviewed |
+| 2 | ✓ Execute [M0 Foundation plan](superpowers/plans/2026-12-19-m0-foundation.md) (done 2026-12-20, see CHANGELOG) | Claude | M0 exit criteria met, CI green incl. reproducibility |
+| 3 | ✓ Execute [M1a URL engine core plan](superpowers/plans/2026-12-19-m1a-url-engine-core.md) (done 2026-12-20, see CHANGELOG) | Claude | `koverVerify` ≥ 90 %, corpus results recorded |
+| 4 | **Next:** write the M1b plan (tracer, Check screen, share/`PROCESS_TEXT`/`VIEW` entry, browser hand-off) using M1a's real APIs, with the Check screen's section in [ui-build-plan.md](design/ui-build-plan.md) written first (URL view must not wrap inside the registrable domain; decide verdict hue harmonising) | Claude | Plan reviewed |
 | 5 | Before M5 ships: run the opt-in live smoke test for TinyURL (and T.LY if you have a token) on your machine, with the token in an environment variable | You | Script output pasted into the PR (no token in it) |
 
 Plans for M2 onward are written when their milestone starts, so they use the code that exists

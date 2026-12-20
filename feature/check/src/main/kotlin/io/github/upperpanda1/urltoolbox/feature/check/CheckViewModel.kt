@@ -1,0 +1,160 @@
+package io.github.upperpanda1.urltoolbox.feature.check
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.Lazy
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
+import io.github.upperpanda1.urltoolbox.core.url.UrlInspector
+import io.github.upperpanda1.urltoolbox.core.url.trace.Hop
+import io.github.upperpanda1.urltoolbox.core.url.trace.TraceEvent
+import io.github.upperpanda1.urltoolbox.core.url.trace.assess
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import javax.inject.Inject
+
+/** How long typing must pause before the link is checked (ui-build-plan.md §4.3). */
+internal const val DEBOUNCE_MS = 150L
+
+/**
+ * The Check screen's state (ui-build-plan.md §4). Checking runs offline as the text changes; tracing
+ * contacts servers only after the reader taps Trace and, the first time, confirms the note (PR-2,
+ * PR-3). The trace runs in [viewModelScope], so leaving the screen cancels it.
+ *
+ * The engine is a [Lazy] first touched on [defaultDispatcher]: building it loads the bundled rules,
+ * which shouldn't happen on the main thread when the screen opens.
+ */
+@OptIn(FlowPreview::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+@HiltViewModel
+class CheckViewModel
+    @Inject
+    constructor(
+        private val inspector: Lazy<UrlInspector>,
+        private val tracer: TraceRunner,
+        private val settings: SettingsRepository,
+        private val pendingInput: PendingCheckInput,
+        @param:DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
+    ) : ViewModel() {
+        private val input = MutableStateFlow("")
+        private val keep = MutableStateFlow(emptySet<String>())
+        private val trace = MutableStateFlow<TraceState>(TraceState.Idle)
+        private val showNote = MutableStateFlow(false)
+        private var traceJob: Job? = null
+
+        /** The latest check; kept so a trace request knows which link to trace. */
+        private val result = MutableStateFlow<CheckResult>(CheckResult.Empty)
+
+        init {
+            viewModelScope.launch {
+                combine(input.debounce { if (it.isBlank()) 0 else DEBOUNCE_MS }, keep, ::Pair)
+                    .mapLatest { (text, keep) -> check(text, keep) }
+                    .collect { result.value = it }
+            }
+            viewModelScope.launch {
+                pendingInput.text.filterNotNull().collect { text ->
+                    if (pendingInput.take(text)) onEvent(CheckEvent.InputChanged(text))
+                }
+            }
+        }
+
+        val uiState: StateFlow<CheckUiState> =
+            combine(input, result, trace, showNote) { input, result, trace, showNote ->
+                CheckUiState(input, if (input.isBlank()) CheckResult.Empty else result, trace, showNote)
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CheckUiState())
+
+        fun onEvent(event: CheckEvent) {
+            when (event) {
+                is CheckEvent.InputChanged -> {
+                    if (event.text == input.value) return
+                    stopTrace()
+                    keep.value = emptySet()
+                    input.value = event.text
+                }
+                is CheckEvent.PutBack -> {
+                    stopTrace()
+                    keep.update { it + event.name }
+                }
+                CheckEvent.TraceRequested -> requestTrace()
+                CheckEvent.TracerNoteConfirmed -> {
+                    showNote.value = false
+                    viewModelScope.launch {
+                        settings.markTracerNoteSeen()
+                        startTrace()
+                    }
+                }
+                CheckEvent.TracerNoteDismissed -> showNote.value = false
+                CheckEvent.TraceCancelled -> stopTrace()
+            }
+        }
+
+        private suspend fun check(
+            text: String,
+            keep: Set<String>,
+        ): CheckResult =
+            if (text.isBlank()) {
+                CheckResult.Empty
+            } else {
+                withContext(defaultDispatcher) {
+                    val inspection = inspector.get().inspectOffline(text, keep)
+                    if (inspection.url == null) CheckResult.NoLink else CheckResult.Checked(inspection)
+                }
+            }
+
+        private fun traceTarget(): String? = (result.value as? CheckResult.Checked)?.inspection?.cleanedUrl
+
+        private fun requestTrace() {
+            if (traceTarget() == null) return
+            viewModelScope.launch {
+                if (settings.tracerNoteSeen.first()) startTrace() else showNote.value = true
+            }
+        }
+
+        private fun startTrace() {
+            val url = traceTarget() ?: return
+            stopTrace()
+            traceJob =
+                viewModelScope.launch {
+                    val viaProxy = tracer.usesProxy(url)
+                    val hops = mutableListOf<Hop>()
+                    tracer.trace(url).collect { event ->
+                        trace.value =
+                            when (event) {
+                                is TraceEvent.HopStarted -> TraceState.Running(hops.toList(), event.host, viaProxy)
+                                is TraceEvent.HopDone -> {
+                                    hops += event.hop
+                                    (trace.value as? TraceState.Running)?.copy(hops = hops.toList())
+                                        ?: TraceState.Running(hops.toList(), "", viaProxy)
+                                }
+                                is TraceEvent.Finished -> {
+                                    val assessment =
+                                        withContext(defaultDispatcher) { event.result.assess(inspector.get()) }
+                                    TraceState.Done(assessment, viaProxy)
+                                }
+                            }
+                    }
+                }
+        }
+
+        private fun stopTrace() {
+            traceJob?.cancel()
+            traceJob = null
+            trace.value = TraceState.Idle
+        }
+
+        private companion object {
+            const val STOP_TIMEOUT_MS = 5_000L
+        }
+    }

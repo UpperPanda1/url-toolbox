@@ -1,0 +1,188 @@
+package io.github.upperpanda1.urltoolbox.feature.check
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.test.core.app.ApplicationProvider
+import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
+import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
+import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
+import io.github.upperpanda1.urltoolbox.core.url.trace.TraceEvent
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [37], qualifiers = "w411dp-h891dp")
+class CheckScreenTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val storeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val traced = mutableListOf<String>()
+    private val opened = mutableListOf<String>()
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val clipboard get() = context.getSystemService(ClipboardManager::class.java)
+
+    @Before
+    fun setUp() {
+        initOkHttpForTests()
+        val tracer =
+            object : TraceRunner {
+                override fun trace(url: String): Flow<TraceEvent> {
+                    traced += url
+                    return emptyFlow()
+                }
+
+                override fun usesProxy(url: String) = false
+            }
+        val settings =
+            SettingsRepository(
+                PreferenceDataStoreFactory.create(scope = storeScope, produceFile = {
+                    folder.root.resolve("s.preferences_pb")
+                }),
+            )
+        val engine = UrlEngineFactory.create()
+        val vm = CheckViewModel({ engine }, tracer, settings, PendingCheckInput(), Dispatchers.Default)
+        compose.setContent {
+            UrlToolboxTheme(dynamicColor = false) {
+                CheckRoute(onOpenSettings = {}, onOpenLink = {
+                    opened += it
+                    true
+                }, viewModel = vm)
+            }
+        }
+    }
+
+    @After
+    fun tearDown() = storeScope.cancel()
+
+    private fun type(text: String) {
+        compose.onNodeWithTag("check_input").performTextInput(text)
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithTextCount("Why") > 0 ||
+                compose.onAllNodesWithTextCount("No link found in that text.") > 0
+        }
+    }
+
+    @Test
+    fun typing_aLink_showsAVerdict() {
+        type("http://example.com/")
+
+        compose.onNodeWithText("Be careful").assertIsDisplayed()
+        compose.onNodeWithText("Uses plain HTTP").assertIsDisplayed()
+    }
+
+    @Test
+    fun typing_noLink_saysSo() {
+        type("hello there")
+
+        compose.onNodeWithText("No link found in that text.").assertIsDisplayed()
+    }
+
+    @Test
+    fun paste_fillsTheFieldFromTheClipboard() {
+        clipboard.setPrimaryClip(ClipData.newPlainText(null, "https://example.org/pasted"))
+
+        compose.onNodeWithText("Paste").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTextCount("Looks okay") > 0 }
+
+        compose.onNodeWithText("Looks okay").assertIsDisplayed()
+    }
+
+    @Test
+    fun copy_putsTheCleanedLinkOnTheClipboard() {
+        type("https://example.com/p?id=1&utm_source=mail")
+
+        compose.onNodeWithText("Copy").performClick()
+        compose.waitForIdle()
+
+        clipboard.primaryClip!!
+            .getItemAt(0)
+            .text
+            .toString() shouldBe "https://example.com/p?id=1"
+    }
+
+    @Test
+    fun open_handsTheCleanedLinkOn() {
+        type("https://example.com/p?utm_source=mail")
+
+        compose.onNodeWithText("Open").performClick()
+
+        opened shouldBe listOf("https://example.com/p")
+    }
+
+    @Test
+    fun putBack_restoresOnePart() {
+        type("https://example.com/?utm_source=a&utm_medium=b")
+
+        compose.onNodeWithText("Cleaned (2 removed)").performScrollTo()
+        compose.onNodeWithText("Show").performClick()
+        compose.onNodeWithContentDescription("Put back utm_source").performScrollTo().performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTextCount("Cleaned (1 removed)") > 0 }
+        compose.onNodeWithText("Copy").performClick()
+        compose.waitForIdle()
+
+        clipboard.primaryClip!!
+            .getItemAt(0)
+            .text
+            .toString() shouldBe "https://example.com/?utm_source=a"
+    }
+
+    @Test
+    fun trace_firstTime_asksAndCancelContactsNothing() {
+        type("https://bit.ly/abc")
+
+        compose.onNodeWithText("Trace redirects · contacts bit.ly").performScrollTo().performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTextCount("Tracing visits the link") > 0 }
+        compose.onNodeWithText("Cancel").performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Tracing visits the link").assertDoesNotExist()
+        traced.shouldBeEmpty()
+    }
+
+    @Test
+    fun dangerousScheme_hasNoOpen() {
+        type("javascript:alert(1)")
+
+        compose.onNodeWithText("Danger").assertIsDisplayed()
+        compose.onNodeWithText("Copy as text").assertIsDisplayed()
+        compose.onNodeWithText("Open").assertDoesNotExist()
+        compose.onNodeWithText("Open anyway").assertDoesNotExist()
+        compose.onNodeWithText("Share").assertDoesNotExist()
+    }
+
+    private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onAllNodesWithTextCount(text: String) =
+        onAllNodes(
+            androidx.compose.ui.test
+                .hasText(text),
+        ).fetchSemanticsNodes().size
+}

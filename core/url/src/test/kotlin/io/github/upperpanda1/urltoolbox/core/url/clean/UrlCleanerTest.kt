@@ -1,0 +1,196 @@
+package io.github.upperpanda1.urltoolbox.core.url.clean
+
+import io.github.upperpanda1.urltoolbox.core.url.ParseResult
+import io.github.upperpanda1.urltoolbox.core.url.ParsedHttpUrl
+import io.github.upperpanda1.urltoolbox.core.url.UrlParser
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.longs.shouldBeLessThan
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
+import org.junit.Test
+import java.security.MessageDigest
+import kotlin.system.measureNanoTime
+
+class UrlCleanerTest {
+    private val bundled = BundledRules.load()
+    private val cleaner = UrlCleaner(bundled)
+
+    private fun parsed(url: String): ParsedHttpUrl = UrlParser.parse(url).shouldBeInstanceOf<ParseResult.Http>().url
+
+    private fun clean(
+        url: String,
+        c: UrlCleaner = cleaner,
+    ) = c.clean(parsed(url))
+
+    @Test
+    fun clean_utmParams_removedByGlobalRules() {
+        val result = clean("https://ex.com/a?utm_source=x&id=7&utm_medium=y")
+
+        result.url shouldBe "https://ex.com/a?id=7"
+        result.removed.map { it.name } shouldBe listOf("utm_source", "utm_medium")
+        result.removed.first().value shouldBe "x"
+        result.removed.first().ruleSource shouldBe "clearurls:globalRules"
+    }
+
+    @Test
+    fun clean_amazonProduct_keepsDpPath() {
+        clean("https://www.amazon.com/dp/B000?ref_=abc&tag=me-20&th=1").url shouldBe "https://www.amazon.com/dp/B000"
+    }
+
+    @Test
+    fun clean_referralMarketingOff_keepsAffiliateTag() {
+        val keepReferral = UrlCleaner(bundled, removeReferralMarketing = false)
+
+        clean("https://www.amazon.com/dp/B000?ref_=abc&tag=me-20&th=1", keepReferral).url shouldBe
+            "https://www.amazon.com/dp/B000?tag=me-20"
+    }
+
+    @Test
+    fun clean_amazonRawRule_removesRefPathSegment() {
+        val result = clean("https://www.amazon.com/dp/B000/ref=sr_1_1?psc=1")
+
+        result.url shouldBe "https://www.amazon.com/dp/B000?psc=1"
+        result.removed.map { it.name } shouldBe listOf("/ref=sr_1_1")
+    }
+
+    @Test
+    fun clean_googleRedirect_unwraps() {
+        val wrapper = "https://www.google.com/url?q=https%3A%2F%2Fexample.com%2Fp%3Futm_source%3Dx&sa=D"
+
+        val result = clean(wrapper)
+
+        result.url shouldBe "https://example.com/p"
+        result.unwrappedFrom shouldBe wrapper
+        result.removed.map { it.name } shouldBe listOf("utm_source")
+    }
+
+    @Test
+    fun clean_redirectToNonWebLink_isNotUnwrapped() {
+        // A wrapper pointing at javascript: stays as it is, so the inspector judges the wrapper.
+        // Google's adurl= redirection accepts any target, so this checks our own guard.
+        val result = clean("https://www.google.com/pagead?adurl=javascript%3Aalert(1)")
+
+        result.unwrappedFrom.shouldBeNull()
+    }
+
+    @Test
+    fun clean_exceptionMatched_leavesUrl() {
+        val url = "https://accounts.google.com/signin/oauth/x?utm_source=x"
+
+        clean(url).url shouldBe url
+        clean(url).removed.shouldBeEmpty()
+    }
+
+    @Test
+    fun clean_completeProvider_isReportedAndLeftAlone() {
+        val url = "https://kevinroebert.gitlab.io/ClearUrls/void/block.svg"
+
+        val result = clean(url)
+
+        result.blockedByProvider shouldBe "ClearURLsTestBlock"
+        result.url shouldBe url
+    }
+
+    @Test
+    fun clean_fragmentParams_removed() {
+        clean("https://ex.com/#utm_source=x&a=1").url shouldBe "https://ex.com/#a=1"
+    }
+
+    @Test
+    fun clean_allParamsRemoved_dropsQuestionMarkAndHash() {
+        clean("https://ex.com/p?utm_source=x#utm_medium=y").url shouldBe "https://ex.com/p"
+    }
+
+    @Test
+    fun clean_plainFragment_kept() {
+        clean("https://ex.com/p?utm_source=x#section-2").url shouldBe "https://ex.com/p#section-2"
+    }
+
+    @Test
+    fun clean_noTrackers_returnsSameString() {
+        val result = clean("https://ex.com/a?b=1")
+
+        result.url shouldBe "https://ex.com/a?b=1"
+        result.removed.shouldBeEmpty()
+        result.unwrappedFrom.shouldBeNull()
+    }
+
+    @Test
+    fun clean_keptParams_keepOrderAndEncoding() {
+        clean("https://ex.com/s?q=a%20b&utm_source=x&z=%E2%9C%93&bare").url shouldBe
+            "https://ex.com/s?q=a%20b&z=%E2%9C%93&bare"
+    }
+
+    @Test
+    fun clean_encodedTrackerName_removed() {
+        clean("https://ex.com/a?utm%5Fsource=x&id=1").url shouldBe "https://ex.com/a?id=1"
+    }
+
+    @Test
+    fun clean_malformedPercentEncoding_doesNotThrow() {
+        clean("https://ex.com/a?bad=%E2%9&utm_source=x").url shouldBe "https://ex.com/a?bad=%E2%9"
+    }
+
+    @Test
+    fun clean_nestedWrappers_unwrapAtMostFiveTimes() {
+        var url = "https://example.com/end"
+        repeat(7) { url = "https://www.google.com/url?q=" + java.net.URLEncoder.encode(url, "UTF-8") }
+
+        val result = clean(url)
+
+        // Stops after five unwraps instead of looping, and still reports where it started.
+        result.unwrappedFrom shouldBe url
+        result.url.startsWith("https://www.google.com/url?q=") shouldBe true
+    }
+
+    @Test
+    fun clean_laterRuleSetOverridesProviderWithSameName() {
+        val override =
+            RuleSet.parse(
+                "urltoolbox",
+                """{"providers":{"globalRules":{"urlPattern":".*","rules":["id"]}}}""",
+            )
+
+        val result = clean("https://ex.com/a?utm_source=x&id=7", UrlCleaner(bundled + override))
+
+        result.url shouldBe "https://ex.com/a?utm_source=x"
+        result.removed.single().ruleSource shouldBe "urltoolbox:globalRules"
+    }
+
+    @Test
+    fun clean_8kbQuery_finishesUnder50ms() {
+        val url = "https://ex.com/a?" + (1..1_000).joinToString("&") { "p$it=v$it" }
+        clean(url) // warm-up
+
+        val nanos = measureNanoTime { clean(url) }
+
+        (nanos / 1_000_000) shouldBeLessThan 50L
+    }
+
+    @Test
+    fun ruleSet_snapshotHashMatches() {
+        val bytes = checkNotNull(javaClass.getResourceAsStream("/rules/clearurls.min.json")).readBytes()
+        val expected =
+            checkNotNull(javaClass.getResourceAsStream("/rules/clearurls.sha256"))
+                .bufferedReader()
+                .readText()
+                .trim()
+
+        val actual = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+        actual shouldBe expected
+    }
+
+    @Test
+    fun ruleSet_everyBundledPatternCompiles() {
+        bundled.flatMap { it.compileErrors() }.shouldBeEmpty()
+    }
+
+    @Test
+    fun ruleSet_parse_ignoresUnknownKeysAndMissingLists() {
+        val set = RuleSet.parse("t", """{"providers":{"p":{"urlPattern":"^https?://x\\.com","extra":1}},"v":2}""")
+
+        set.providerNames() shouldBe listOf("p")
+    }
+}

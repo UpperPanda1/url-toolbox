@@ -1,0 +1,1 @@
+# ClearURLs/Rules data.min.json at commit dd46755c39562a13725c5b226cf41e47720b545b (LGPL-3.0)

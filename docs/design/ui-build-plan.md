@@ -124,15 +124,19 @@ Touch targets stay ≥ 48 dp (Material components already do this). Controls use
 ## 3. Navigation shell (M0 Task 4)
 
 - **Job:** move between the four tools in one tap and reach settings.
-- **Layout:** `NavigationSuiteScaffold`: bottom bar below 600 dp, rail at ≥ 600 dp (window size class).
+- **Layout:** `NavigationSuiteScaffold` with the layout Material picks from the window size class
+  (`NavigationSuiteScaffoldDefaults.navigationSuiteType`): in material3 1.5 that is the short navigation
+  bar (icon over label) below 600 dp and the navigation rail from 600 dp [measured: screenshots,
+  2026-12-20]. Back stack: Scan is the root; another tab sits on top of it, so Back from any tab returns
+  to Scan and Back from Scan leaves the app; choosing a tab replaces whatever was above Scan.
   Each destination has a `CenterAlignedTopAppBar`-free placeholder for now; the top bar with the
   Settings action is part of each screen, as ui-ux.md §4 puts it in the top bar. Settings is a pushed
   destination, not a tab: back returns to the tab it came from.
 - **States:** placeholders only ("Coming soon"); there is no loading or error state in M0.
 - **Copy:** "Scan", "Check", "Make", "Library", "Settings", "Coming soon", settings action
   content description "Settings".
-- **Design language:** pixel icons on the bar; title in `headlineSmall` (Pixelify, 24 sp); placeholder
-  body in `bodyLarge`. No stepped corners in the shell (they're reserved, §2.4).
+- **Design language:** pixel icons on the bar (Back is a pixel arrow that mirrors in right-to-left
+  layouts); title in `headlineSmall` (Pixelify, 24 sp); placeholder body in `bodyLarge`. No stepped corners in the shell (they're reserved, §2.4).
 - **Accessibility:** labels always shown (no icon-only bar); each item a 48 dp target; selected state
   announced by the Material component; reading order top bar → content → navigation.
 - **Motion:** Material defaults; predictive back from Navigation 3. Nothing custom.

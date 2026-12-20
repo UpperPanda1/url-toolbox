@@ -126,19 +126,20 @@ Exact values, components and checks: [ui-build-plan.md §2](../../design/ui-buil
 - Produces: `@Composable fun UrlToolboxNavHost(backStack: NavBackStack<NavKey>, modifier: Modifier = Modifier)` using `NavDisplay` with entry decorators for saveable state and `rememberViewModelStoreNavEntryDecorator()`; top-level switching via `NavigationSuiteScaffold` (bar < 600 dp, rail ≥ 600 dp).
 - Labels (strings.xml): "Scan", "Check", "Make", "Library", "Settings".
 
-- [ ] **Step 1: Write failing Compose tests** (Robolectric):
+- [x] **Step 1: Write failing Compose tests** (Robolectric):
   - `startDestination_isScan`: on launch, node with text "Scan" is selected and the Scan placeholder is displayed.
   - `tapCheck_showsCheckPlaceholder`: click "Check" → Check placeholder displayed, Scan placeholder not displayed.
-  - `settings_backReturnsToPreviousTab`: open Settings from the top bar, press back (`Espresso.pressBack()`), Library placeholder shown again.
+  - `settings_backReturnsToPreviousTab`: open Settings from the top bar, tap Back, Library placeholder shown again.
+  - `backFromOtherTab_returnsToScan`: system back from Make shows Scan. [measured 2026-12-20: under Robolectric, call `onBackPressedDispatcher.onBackPressed()` after `waitForIdle()`, because NavDisplay enables its back handler only once it has recomposed with two entries.]
   - `rotation_keepsSelectedTab` (`StateRestorationTester`): select "Make", emulate save/restore → "Make" still selected.
-  - `wideWindow_showsNavigationRail` (`@Config(qualifiers = "w840dp-h600dp")`): a node with the rail test tag exists; bottom bar tag absent.
-  - `fontScale2_labelsNotClipped` (`@Config(fontScale = 2.0f)`): every label node `assertIsDisplayed()` and has non-zero width.
+  - `wideWindow_showsNavigationRail` (`@Config(qualifiers = "w840dp-h600dp")`): the shell is tagged `shell_rail`, not `shell_bar`; `phoneWidth_showsNavigationBar` checks the reverse.
+  - `fontScale2_labelsStayVisible` (`RuntimeEnvironment.setFontScale(2f)`): every label node inside its navigation item `assertIsDisplayed()` and has non-zero width.
   - Screenshot tests: `shell_phone_light`, `shell_phone_dark`, `shell_fontScale2`, `shell_tablet_rail` (`w840dp-h600dp`).
-- [ ] **Step 2:** Run `./gradlew :app:testDebugUnitTest`. Expected: FAIL.
-- [ ] **Step 3:** Implement. Placeholder screens show the destination name in `headlineMedium` and one line "Coming soon" from resources. Handle insets via `Scaffold`/`NavigationSuiteScaffold` content padding.
-- [ ] **Step 4:** Run tests. Expected: PASS.
-- [ ] **Step 5:** Record and **look at** the four shell screenshots (insets respected, labels not clipped, rail on the tablet). There is no emulator in the sandbox: add the device checks (edge-to-edge, predictive back animation on Android 16+, dark mode, dynamic colour from a real wallpaper) to the CHANGELOG phone-test list instead.
-- [ ] **Step 6:** Commit: `git commit -m "Add four-destination navigation shell"`
+- [x] **Step 2:** Run `./gradlew :app:testDebugUnitTest`. Expected: FAIL.
+- [x] **Step 3:** Implement. Placeholder screens show the destination name in `headlineMedium` and one line "Coming soon" from resources. Handle insets via `Scaffold`/`NavigationSuiteScaffold` content padding.
+- [x] **Step 4:** Run tests. Expected: PASS.
+- [x] **Step 5:** Record and **look at** the four shell screenshots (insets respected, labels not clipped, rail on the tablet). There is no emulator in the sandbox: add the device checks (edge-to-edge, predictive back animation on Android 16+, dark mode, dynamic colour from a real wallpaper) to the CHANGELOG phone-test list instead.
+- [x] **Step 6:** Commit: `git commit -m "Add four-destination navigation shell"`
 
 ### Task 5: Quality gates and CI
 

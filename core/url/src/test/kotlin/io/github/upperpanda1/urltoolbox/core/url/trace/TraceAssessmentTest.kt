@@ -120,4 +120,13 @@ class TraceAssessmentTest {
         result.findings.count { it.kind == FindingKind.KNOWN_SHORTENER } shouldBe 1
         result.findings.map { it.kind } shouldNotContain FindingKind.HTTPS_DOWNGRADE
     }
+
+    @Test
+    fun assess_stoppedBeforeAnyHopFinished_learnsNothing() {
+        // The budget ran out during the first request: no hop, so no reason to warn about transport.
+        val result = assess(stop = TraceStop.Failed(FailReason.TIMEOUT))
+
+        result.verdict shouldBe Verdict.LOOKS_OKAY
+        result.destination shouldBe null
+    }
 }

@@ -115,7 +115,7 @@ class RedirectTracer(
     ): Step {
         val onward =
             when {
-                answer.status in REDIRECTS -> answer.location?.let { it to LeftBy.REDIRECT }
+                answer.status in REDIRECTS -> answer.location?.takeIf { it.isNotBlank() }?.let { it to LeftBy.REDIRECT }
                 answer.status in SUCCESS -> pageRefresh(url, answer)?.let { it to LeftBy.PAGE_REDIRECT }
                 else -> null
             }

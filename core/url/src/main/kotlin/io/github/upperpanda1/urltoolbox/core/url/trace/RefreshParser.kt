@@ -9,7 +9,10 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 object RefreshParser {
     private const val MAX_HTML_CHARS = 65_536
     private val metaTag = Regex("<meta\\b[^>]*>", RegexOption.IGNORE_CASE)
-    private val attribute = Regex("([a-zA-Z-]+)\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s\"'>]+))")
+
+    // A name starts only where no name letter precedes it, and its letters are taken possessively, so
+    // a long name without "=" is scanned once instead of once per letter (linear, not quadratic).
+    private val attribute = Regex("(?<![a-zA-Z-])([a-zA-Z-]++)\\s*+=\\s*+(?:\"([^\"]*+)\"|'([^']*+)'|([^\\s\"'>]++))")
     private val scheme = Regex("^[A-Za-z][A-Za-z0-9+.-]*:")
 
     /**

@@ -41,7 +41,8 @@ fun TraceResult.assess(inspector: UrlInspector): TraceAssessment {
         verdict =
             VerdictScorer.score(
                 findings,
-                isHttps = hops.lastOrNull()?.url?.startsWith("https://") ?: false,
+                // No finished hop says nothing about transport, so it adds no plain-HTTP caution.
+                isHttps = hops.lastOrNull()?.url?.startsWith("https://") ?: true,
                 // The scorer gives SAFE only when no finding is a caution or worse.
                 tracedClean = stop == TraceStop.Destination && allHttps,
             ),

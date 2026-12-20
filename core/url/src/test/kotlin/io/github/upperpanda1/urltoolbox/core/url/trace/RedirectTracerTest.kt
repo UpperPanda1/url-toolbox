@@ -362,4 +362,12 @@ class RedirectTracerTest {
             result.stop shouldBe TraceStop.Destination
             result.hops.size shouldBe 3
         }
+
+    @Test
+    fun trace_blankLocation_isABrokenRedirect() {
+        // An empty Location resolves to the same page; it is a broken redirect, not a loop.
+        val (result, _) = trace("https://a.example/", mapOf("https://a.example/" to redirect("  ")))
+
+        result.stop shouldBe TraceStop.BrokenRedirect
+    }
 }

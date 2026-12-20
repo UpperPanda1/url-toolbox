@@ -131,6 +131,16 @@ class RefreshParserTest {
     }
 
     @Test
+    fun findMetaRefresh_hugeAttributeNameWithoutValue_isFast() {
+        // One long name with no "=" made a backtracking pattern retry from every letter: quadratic.
+        val hostile = "<meta " + "a".repeat(60_000) + ">"
+        val start = System.nanoTime()
+        RefreshParser.findMetaRefresh(hostile, base).shouldBeNull()
+        // Linear takes milliseconds once warm; the quadratic pattern took 37 s. 1 s allows a cold JVM.
+        check((System.nanoTime() - start) / 1_000_000 < 1_000) { "too slow" }
+    }
+
+    @Test
     fun parse_neverThrows() {
         runBlocking {
             checkAll(2_000, Arb.string(0..200, Arb.codepoints())) { text ->

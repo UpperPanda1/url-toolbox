@@ -5,6 +5,7 @@ import okhttp3.CookieJar
 import okhttp3.Dns
 import okhttp3.OkHttpClient
 import java.net.Proxy
+import java.net.ProxySelector
 import java.util.concurrent.TimeUnit
 
 /**
@@ -23,12 +24,14 @@ object TracerHttpClient {
 
     /**
      * @param proxy null to honour the system proxy (Orbot users); tests pass [Proxy.NO_PROXY].
+     * @param systemProxies where the system proxy comes from when [proxy] is null.
      */
     fun create(
         policy: AddressPolicy,
         dns: Dns = Dns.SYSTEM,
         timeouts: Timeouts = Timeouts(),
         proxy: Proxy? = null,
+        systemProxies: () -> ProxySelector? = ProxySelector::getDefault,
     ): OkHttpClient =
         OkHttpClient
             .Builder()
@@ -41,7 +44,7 @@ object TracerHttpClient {
             .connectTimeout(timeouts.connectMillis, TimeUnit.MILLISECONDS)
             .readTimeout(timeouts.readMillis, TimeUnit.MILLISECONDS)
             .callTimeout(timeouts.callMillis, TimeUnit.MILLISECONDS)
-            .apply { if (proxy != null) proxy(proxy) }
+            .apply { if (proxy != null) proxy(proxy) else proxySelector(ResolvingProxySelector(systemProxies)) }
             .addNetworkInterceptor { chain ->
                 chain.proceed(
                     chain

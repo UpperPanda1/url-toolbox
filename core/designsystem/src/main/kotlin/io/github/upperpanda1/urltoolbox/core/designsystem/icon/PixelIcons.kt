@@ -149,6 +149,103 @@ object PixelIcons {
             autoMirror = true,
         )
 
-    /** Every icon: the navigation ones in order, then Settings and Back. */
-    val all: List<ImageVector> = listOf(Scan, Check, Make, Library, Settings, Back)
+    /** A plain cross, for dismissing a dialog or clearing the field. */
+    val Close: ImageVector =
+        pixelIcon(
+            "Close",
+            listOf(
+                "................",
+                "................",
+                "..##........##..",
+                "..###......###..",
+                "...###....###...",
+                "....###..###....",
+                ".....######.....",
+                "......####......",
+                "......####......",
+                ".....######.....",
+                "....###..###....",
+                "...###....###...",
+                "..###......###..",
+                "..##........##..",
+                "................",
+                "................",
+            ),
+        )
+
+    /** An "i" in a circle: a reason that is worth knowing but no warning. */
+    val VerdictInfo: ImageVector =
+        pixelIcon(
+            "VerdictInfo",
+            listOf(
+                "................",
+                ".....######.....",
+                "...##########...",
+                "..####....####..",
+                ".#####....#####.",
+                ".##############.",
+                "#######..#######",
+                "######...#######",
+                "#######..#######",
+                "#######..#######",
+                ".######..######.",
+                ".#####....#####.",
+                "..############..",
+                "...##########...",
+                ".....######.....",
+                "................",
+            ),
+        )
+
+    /** An exclamation mark in a triangle: a reason to be careful. */
+    val VerdictCaution: ImageVector =
+        pixelIcon(
+            "VerdictCaution",
+            listOf(
+                ".......##.......",
+                "......####......",
+                "......####......",
+                ".....######.....",
+                ".....##..##.....",
+                "....###..###....",
+                "....###..###....",
+                "...####..####...",
+                "...####..####...",
+                "..############..",
+                "..#####..#####..",
+                ".######..######.",
+                ".##############.",
+                "################",
+                "################",
+                "................",
+            ),
+        )
+
+    /** A cross cut into an octagon, like a stop sign, so it never reads as Close. */
+    val VerdictDanger: ImageVector =
+        pixelIcon(
+            "VerdictDanger",
+            listOf(
+                "................",
+                ".....######.....",
+                "....########....",
+                "...##########...",
+                "..##.######.##..",
+                ".##...####...##.",
+                ".###...##...###.",
+                ".####......####.",
+                ".#####....#####.",
+                ".####......####.",
+                ".###...##...###.",
+                ".##...####...##.",
+                "..##.######.##..",
+                "...##########...",
+                "....########....",
+                ".....######.....",
+            ),
+        )
+
+    /** Every icon: the navigation ones in order, then Settings, Back, Close and the verdict glyphs. */
+    val all: List<ImageVector> =
+        listOf(Scan, Check, Make, Library, Settings, Back, Close, VerdictInfo, VerdictCaution, VerdictDanger)
 }

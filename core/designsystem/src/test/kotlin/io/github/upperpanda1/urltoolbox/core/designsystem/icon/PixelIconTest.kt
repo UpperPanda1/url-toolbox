@@ -1,9 +1,11 @@
 package io.github.upperpanda1.urltoolbox.core.designsystem.icon
 
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathNode
 import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.unit.dp
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import org.junit.Test
 
 class PixelIconTest {
@@ -51,6 +53,20 @@ class PixelIconTest {
         PixelIcons.all.filter { it.autoMirror }.map { it.name } shouldBe listOf("Back")
     }
 
+    @Test
+    fun pixelRuns_otherCharacter_findsOnlyThatCharacter() {
+        pixelRuns(listOf("of.oo"), 'o') shouldBe
+            listOf(PixelRun(row = 0, start = 0, length = 1), PixelRun(row = 0, start = 3, length = 2))
+    }
+
+    @Test
+    fun verdictDanger_differsFromClose() {
+        // Danger sits on reason rows beside a Close button in dialogs; the two must not look alike.
+        fun pathOf(icon: ImageVector) = (icon.root.first() as VectorPath).pathData
+
+        pathOf(PixelIcons.VerdictDanger) shouldNotBe pathOf(PixelIcons.Close)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun pixelIcon_wrongRowCount_isRejected() {
         pixelIcon("Bad", blank.drop(1))
@@ -74,6 +90,18 @@ class PixelIconTest {
 
     @Test
     fun pixelIcons_allBuildWithTheirNames() {
-        PixelIcons.all.map { it.name } shouldBe listOf("Scan", "Check", "Make", "Library", "Settings", "Back")
+        PixelIcons.all.map { it.name } shouldBe
+            listOf(
+                "Scan",
+                "Check",
+                "Make",
+                "Library",
+                "Settings",
+                "Back",
+                "Close",
+                "VerdictInfo",
+                "VerdictCaution",
+                "VerdictDanger",
+            )
     }
 }

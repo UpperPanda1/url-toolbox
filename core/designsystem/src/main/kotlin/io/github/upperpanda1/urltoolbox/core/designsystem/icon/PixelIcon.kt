@@ -48,7 +48,7 @@ fun pixelIcon(
         }.build()
 }
 
-private fun PathBuilder.rect(run: PixelRun) {
+internal fun PathBuilder.rect(run: PixelRun) {
     moveTo(run.start.toFloat(), run.row.toFloat())
     horizontalLineToRelative(run.length.toFloat())
     verticalLineToRelative(1f)
@@ -56,15 +56,18 @@ private fun PathBuilder.rect(run: PixelRun) {
     close()
 }
 
-/** Splits each row into runs of consecutive `#`, in reading order. */
-internal fun pixelRuns(rows: List<String>): List<PixelRun> =
+/** Splits each row into runs of consecutive [filled] pixels, in reading order. */
+internal fun pixelRuns(
+    rows: List<String>,
+    filled: Char = '#',
+): List<PixelRun> =
     buildList {
         rows.forEachIndexed { y, row ->
             var x = 0
             while (x < row.length) {
-                if (row[x] == '#') {
+                if (row[x] == filled) {
                     val start = x
-                    while (x < row.length && row[x] == '#') x++
+                    while (x < row.length && row[x] == filled) x++
                     add(PixelRun(row = y, start = start, length = x - start))
                 } else {
                     x++

@@ -28,6 +28,8 @@ import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.fontScale
+import io.github.upperpanda1.urltoolbox.core.designsystem.art.Linky
+import io.github.upperpanda1.urltoolbox.core.designsystem.art.LinkyPose
 import io.github.upperpanda1.urltoolbox.core.designsystem.icon.PixelIcons
 import io.github.upperpanda1.urltoolbox.core.designsystem.shape.SteppedCornerShape
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
@@ -95,6 +97,12 @@ class DesignSystemScreenshotTest {
             }
         }
 
+    @Test
+    fun linky_light() = capture("linky_light") { LinkySheet(darkTheme = false) }
+
+    @Test
+    fun linky_dark() = capture("linky_dark") { LinkySheet(darkTheme = true) }
+
     private fun capture(
         name: String,
         options: RoborazziComposeOptions = RoborazziComposeOptions.Builder().build(),
@@ -102,11 +110,44 @@ class DesignSystemScreenshotTest {
     ) = captureRoboImage("src/test/screenshots/$name.png", roborazziComposeOptions = options, content = content)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun IconRow(size: Dp) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.l)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Spacing.l),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s),
+    ) {
         for (icon: ImageVector in PixelIcons.all) {
             Icon(icon, contentDescription = icon.name, modifier = Modifier.size(size))
+        }
+    }
+}
+
+/** Every pose at card size (48 dp) and empty-state size (96 dp), on the surface and on each verdict fill. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LinkySheet(darkTheme: Boolean) {
+    UrlToolboxTheme(darkTheme = darkTheme, dynamicColor = false) {
+        Surface {
+            Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.l),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.s),
+                ) {
+                    LinkyPose.entries.forEach { Linky(it, size = 96.dp) }
+                }
+                val v = MaterialTheme.verdictColors
+                listOf(null, v.safe, v.caution, v.danger).forEach { fill ->
+                    Row(
+                        Modifier
+                            .background(fill ?: Color.Transparent, SteppedCornerShape())
+                            .padding(Spacing.s),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+                    ) {
+                        LinkyPose.entries.forEach { Linky(it) }
+                    }
+                }
+            }
         }
     }
 }
@@ -149,11 +190,14 @@ private fun Swatches(
                 }
                 val v = MaterialTheme.verdictColors
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                    Verdict("Looks safe", v.safe)
+                    Verdict("Looks okay", v.safe)
                     Verdict("Be careful", v.caution)
                     Verdict("Danger", v.danger)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.l)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.l),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.s),
+                ) {
                     for (icon in PixelIcons.all) Icon(icon, contentDescription = icon.name)
                 }
             }

@@ -52,6 +52,7 @@
     <string name="check_hop_page_redirect">%1$d · page redirect</string>
     <string name="check_hop_destination">Destination</string>
     <string name="check_hop_blocked">Not contacted</string>
+    <string name="check_hop_no_answer">No answer</string>
 
     <!-- How a trace ended (url-safety-engine.md §4, hop outcomes) -->
     <string name="check_stop_server_answered">The server answered %1$d.</string>
@@ -60,7 +61,7 @@
     <string name="check_stop_non_web">It sends you on to a link that isn\'t a website, so we stopped.</string>
     <string name="check_stop_tls">Its security certificate isn\'t valid, so we stopped there.</string>
     <string name="check_stop_private">It points inside a private network, so we didn\'t contact it.</string>
-    <string name="check_stop_name_not_found">That site\'s name doesn\'t exist.</string>
+    <string name="check_stop_name_not_found">We couldn\'t find that site. Check your connection, or the name may not exist.</string>
     <string name="check_stop_timeout">The sites took too long to answer.</string>
     <string name="check_stop_offline">You\'re offline. The check above still works without a connection.</string>
     <string name="check_stop_other">We couldn\'t reach the site.</string>

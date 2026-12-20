@@ -61,7 +61,13 @@ internal fun TraceSection(
                                     stringResource(
                                         R.string.check_hop_destination,
                                     )
-                                else -> hopLabel(hop.status, hop.leftBy)
+                                else ->
+                                    hopLabel(
+                                        hop.status,
+                                        hop.leftBy,
+                                        notContacted =
+                                            last && result.stop is TraceStop.PrivateAddress,
+                                    )
                             }
                         HopRow(
                             hop.url,
@@ -101,9 +107,12 @@ private data class HopRow(
 private fun hopLabel(
     status: Int?,
     leftBy: LeftBy?,
+    notContacted: Boolean = false,
 ): String =
     when {
-        status == null -> stringResource(R.string.check_hop_blocked)
+        // A hop with no status was either refused by us (a private address) or never answered.
+        notContacted -> stringResource(R.string.check_hop_blocked)
+        status == null -> stringResource(R.string.check_hop_no_answer)
         leftBy == LeftBy.PAGE_REDIRECT -> stringResource(R.string.check_hop_page_redirect, status)
         else -> stringResource(R.string.check_hop_redirect, status)
     }

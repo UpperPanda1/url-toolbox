@@ -83,6 +83,18 @@ class CheckScreenshotTest {
                         viaProxy = true,
                     ),
                 ),
+            "traceNoAnswer" to
+                CheckUiState(
+                    shortLink,
+                    checked(shortLink),
+                    TraceState.Done(
+                        TraceResult(
+                            listOf(tracedHops.first(), Hop("https://www.example.org/spring-recipes", null)),
+                            TraceStop.Failed(FailReason.NAME_NOT_FOUND),
+                        ).assess(engine),
+                        viaProxy = false,
+                    ),
+                ),
         )
 
     private fun capture(

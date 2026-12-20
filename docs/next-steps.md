@@ -13,7 +13,7 @@ short version of what happens next and why in this order.
 M0 Foundation ──▶ M1a URL engine core ──▶ M1b Check screen + tracer ──▶ M2 Scanner ──▶ M3 Library
      │                                                                       │
      └──▶ M4 QR generator (needs only M0; saving waits for M3) ──────────────┘
-                                         M5 Shortener (needs M1b + M3) ──▶ M6 ──▶ M7 ──▶ M8 Release
+                                         M5 Shortener (needs M1b + M3) ──▶ M6 VirusTotal ──▶ M7 ──▶ M8 Release
 ```
 
 The order front-loads risk: the toolchain (M0 spike), F-Droid reproducibility (M0 CI job) and the
@@ -36,7 +36,7 @@ not blockers and have a planned answer.** Evidence tags as in [testing.md §5](t
 | M1b | Live redirect behaviour of real shorteners | ◐ the sandbox can't reach most shortener hosts (is.gd, t.ly, tinyurl.com, spoo.me blocked here); MockWebServer covers behaviour, live checks happen in CI or on the owner's machine |
 | M2 | zxing-cpp decoding and CameraX | ◐ the JVM can't load zxing-cpp's Android native library and there's no emulator here; covered by the CI emulator job (testing.md layer 3b) plus the owner's phone for live camera scanning |
 | M5 | Shortener API contracts | ✓ spoo.me, is.gd/v.gd, T.LY from official docs; TinyURL [verified] from its OpenAPI 2.4.2 spec. Live smoke tests: owner's machine, tokens in environment variables |
-| M7 | VirusTotal submit/poll endpoint details | ◐ lookup endpoint verified; read the submit and analysis pages when M7 starts |
+| M6 | VirusTotal submit/poll endpoint details | ◐ lookup endpoint verified; read the submit and analysis pages when M6 starts |
 | M8 | Release signing key and F-Droid submission | ○ owner creates the release keystore and adds it as GitHub secrets; owner (or Claude, preparing the files) opens the `fdroiddata` merge request |
 
 Nothing here needs a decision from the owner before M0 starts.

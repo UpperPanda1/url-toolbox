@@ -18,11 +18,11 @@ changelog), and a short manual test on a device/emulator matrix.
 | M3 | Library | Room schema, history, folders, tags, labels, search, export/import | M2 |
 | M4 | QR generator | Typed forms, pixel styles, PNG/SVG export, display mode, save to library | M0 (M3 for saving) |
 | M5 | Shortener | Provider abstraction, spoo.me, is.gd, v.gd, TinyURL & T.LY (BYOK), SmartLnks hand-off, history | M1b, M3 |
-| M6 | Integrations | QS tiles, launcher shortcuts, "Open with" polish, multi-URL text | M1–M5 |
-| M7 | Reputation & rules | VirusTotal BYOK, opt-in rule updates, optional hosts lists | M1 |
+| M6 | Reputation & rules | VirusTotal BYOK, opt-in rule updates, optional hosts lists | M1 |
+| M7 | Integrations | QS tiles, launcher shortcuts, "Open with" polish, multi-URL text | M1–M6 |
 
-Proposed in the 2026-12-20 plan review (waiting on the owner): swap M6 and M7, because VirusTotal is
-part of the owner's feature 4 while the integrations are extras from the competitive analysis.
+Order changed by the owner on 2026-12-20 (decisions log Q11): VirusTotal is part of the owner's
+feature 4, so it now comes before the integrations, which are extras from the competitive analysis.
 | M8 | Release 1.0 | Accessibility & performance pass, localisation scaffold, reproducible build, F-Droid submission | all |
 
 **MVP (v0.1, internal):** M0–M2 plus basic history. Detailed plans: [M0](superpowers/plans/2026-12-19-m0-foundation.md), [M1a](superpowers/plans/2026-12-19-m1a-url-engine-core.md); see [next-steps.md](next-steps.md). **Public beta (v0.5):** + M3–M5.
@@ -100,18 +100,18 @@ part of the owner's feature 4 while the integrations are extras from the competi
 - Client-side rate limiting; friendly 429 handling; results saved as library items.
 - **Exit:** recorded-response tests for every provider + one live smoke test each (manual, documented).
 
-## M6 · Integrations
-
-- Quick Settings tiles: *Scan*, *Clean clipboard* (foreground read via a translucent activity).
-- Launcher shortcuts: Scan, Check clipboard, New QR.
-- Handle texts with several URLs; "Open immediately when it looks safe" option for the VIEW flow.
-- Optional home-screen widget (Glance) — only if size/battery budget allows.
-
-## M7 · Reputation & rules
+## M6 · Reputation & rules
 
 - VirusTotal: key entry, lookup by URL id, optional submit, quota display, limiter.
 - Opt-in rule updates via WorkManager (unmetered, battery not low), hash verification, rollback.
 - Optional hosts/blocklist labels (user picks list URLs, opt-in download).
+
+## M7 · Integrations
+
+- Quick Settings tiles: *Scan*, *Clean clipboard* (foreground read via a translucent activity).
+- Launcher shortcuts: Scan, Check clipboard, New QR.
+- Handle texts with several URLs; "Open immediately when there are no warnings" option for the VIEW flow.
+- Optional home-screen widget (Glance) — only if size/battery budget allows.
 
 ## M8 · Release 1.0
 

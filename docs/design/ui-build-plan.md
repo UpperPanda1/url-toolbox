@@ -38,7 +38,7 @@ How each screen section is written, so every later screen gets the same depth:
 
 ### 2.1 Colour
 
-- **Dynamic colour** on API 31+ when the user hasn't turned it off (Settings, M7). The default is on.
+- **Dynamic colour** on API 31+ when the user hasn't turned it off (an appearance setting, added with the first settings page). The default is on.
 - **Fallback** (API 26–30, or dynamic colour off): the generated constants in `FallbackColors.kt`.
   Light `background`, `surface` and `surfaceBright` are set to Marshmallow #FFF6FA (ui-ux.md §3.1);
   every other role is the generated value. The generator is committed so the scheme can be rebuilt
@@ -153,5 +153,5 @@ line (wrap before or after it, never inside), because that is the part the reade
 
 Planned here, using the eight headings above, before each milestone starts: Check result and verdict
 card (M1b), scanner and permission states (M2), library (M3), QR maker (M4), shortener (M5),
-tiles and shortcuts (M6), VirusTotal and rule updates (M7), and each settings page with the feature it
+VirusTotal and rule updates (M6), tiles and shortcuts (M7), and each settings page with the feature it
 belongs to. Each plan is reviewed against ui-ux.md before code is written.

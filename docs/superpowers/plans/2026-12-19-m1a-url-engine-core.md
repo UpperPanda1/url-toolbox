@@ -8,7 +8,7 @@
 
 **Tech Stack:** Kotlin 2.4.21 (JVM 21 toolchain, `urltoolbox.jvm.library` plugin from M0), kotlinx-serialization-json 1.13.0, OkHttp 5.5.1 (`HttpUrl`, `topPrivateDomain()`), JUnit 4, kotlin.test, Kotest assertions + property 6.3.0, Kover.
 
-**Spec:** [docs/design/url-safety-engine.md](../../design/url-safety-engine.md) §1–3 and §6–7, [docs/research/03-requirements.md](../../research/03-requirements.md) §5–6, [ADR-0007](../../adr/0007-privacy-and-network-policy.md). The redirect tracer (§4), VirusTotal (§5) and UI are **not** in this plan (they are M1b and M7).
+**Spec:** [docs/design/url-safety-engine.md](../../design/url-safety-engine.md) §1–3 and §6–7, [docs/research/03-requirements.md](../../research/03-requirements.md) §5–6, [ADR-0007](../../adr/0007-privacy-and-network-policy.md). The redirect tracer (§4), VirusTotal (§5) and UI are **not** in this plan (they are M1b and M6; VirusTotal was M7 until the owner moved it on 2026-12-20).
 
 ## Global Constraints
 

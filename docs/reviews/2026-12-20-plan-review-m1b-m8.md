@@ -16,8 +16,8 @@ The plan is sound in direction: every one of the owner's five features maps to a
 order still front-loads risk, and the browser hand-off, package visibility, VirusTotal terms and
 F-Droid anti-feature handling already hold up. The review found **12 issues** (4 high, 5 medium,
 3 low). The high ones would have produced false alarms, an overclaiming verdict, an undefined tracer
-state, or a module missing when M1b needs it. All are now fixed in the documents, except one
-ordering change that waits on the owner.
+state, or a module missing when M1b needs it. All are now fixed in the documents; the one
+ordering change (P8) was approved by the owner the same day.
 
 ## Checked against online sources
 
@@ -40,7 +40,7 @@ ordering change that waits on the owner.
 | P5 | Med | M1b's exit test meant visiting 20 live phishing links by hand, which has no device here and is risky | Exit now adds 20 public-list samples to the offline corpus (never visited) plus phone tests with harmless short links |
 | P6 | Med | "Call timeout 20 s" (engine doc) and "total 20 s" (SE-2) could be read as 20 s per hop | One 20 s budget for the whole trace, 5 s connect and read per hop; leaving the screen cancels |
 | P7 | Med | SOCKS proxies also bypass the private-address guard, not only HTTP proxies | Noted, marked [inference] to confirm in OkHttp's source during the M1b plan |
-| P8 | Med | VirusTotal (part of the owner's feature 4) is scheduled after integrations nobody asked for (M6) | **Proposed swap of M6 and M7, waiting on the owner** |
+| P8 | Med | VirusTotal (part of the owner's feature 4) is scheduled after integrations nobody asked for (M6) | Swapped by the owner on 2026-12-20: VirusTotal is now M6, integrations M7 (decisions log Q11) |
 | P9 | Med | Building the offline engine loads all bundled data; done on the main thread it would slow start-up | Architecture: one Hilt singleton created on a background dispatcher |
 | P10 | Low | spoo.me's "stats without visiting" shortcut had no source | Marked unconfirmed; check spoo.me's API docs in the M1b plan |
 | P11 | Low | The tracer works per hop but the engine only takes free text | M1b adds an entry that takes one parsed link |
@@ -53,7 +53,7 @@ ordering change that waits on the owner.
 | 1 Shortener (spoo.me, T.LY, is.gd, SmartLnks, TinyURL) | M5 | None; SmartLnks is a hand-off and TinyURL/T.LY need the user's key (owner's decision) |
 | 2 QR codes from a link or text | M4 | None |
 | 3 Scan and save with folders, labels, tags | M2, M3 | None |
-| 4 Automatic cleaning of scanned links, VirusTotal | M1a (done), M2, M7 | VirusTotal comes late (P8) |
+| 4 Automatic cleaning of scanned links, VirusTotal | M1a (done), M2, M6 | None after the swap (P8) |
 | 5 Where a link really goes, lookalikes, plain HTTP, odd characters | M1a (done), M1b | None after P1–P3 |
 
 ## Sources

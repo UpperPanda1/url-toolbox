@@ -169,7 +169,7 @@ method that worked for M0 and M1a:
 | M3 library | Room 3 release notes and docs (FTS4 with the platform driver), DataStore, Storage Access Framework |
 | M4 QR maker | ZXing core (`QRCodeWriter`, error-correction levels), FileProvider and URI grants |
 | M5 shorteners | Each provider's API page listed in [02-shortener-services.md](research/02-shortener-services.md) (spoo.me docs, is.gd API reference, TinyURL OpenAPI, T.LY docs) and their terms |
-| M7 VirusTotal | docs.virustotal.com: URL object, URL info, public vs premium API limits |
+| M6 VirusTotal | docs.virustotal.com: URL object, URL info, public vs premium API limits |
 | M8 F-Droid | f-droid.org docs: Inclusion Policy, Anti-Features, Submitting quick start, reproducible builds |
 
 **Sandbox limits on research** (measured): unicode.org, IANA and most shortener hosts (is.gd, t.ly,

@@ -20,6 +20,7 @@ dependencyResolutionManagement {
 rootProject.name = "url-toolbox"
 
 include(":app")
+include(":core:datastore")
 include(":core:designsystem")
 include(":core:model")
 include(":core:network")

@@ -41,7 +41,7 @@ check). Every library below is FOSS and available from a repository F-Droid acce
 | Barcode decode | zxing-cpp Android wrapper `io.github.zxing-cpp:android` | 3.2.2 | Apache-2.0 | Fast native decoder, reads ImageProxy directly, inverted/damaged codes; used by Binary Eye on F-Droid; see [ADR-0002](../adr/0002-barcode-engine.md) |
 | Barcode encode | ZXing core `com.google.zxing:core` | 3.5.4 | Apache-2.0 | Pure-Java encoder for QR + 1D formats (zxing-cpp's Android wrapper is decode-only) |
 | QR rendering | **Own renderer** on ZXing `BitMatrix` (Compose `Canvas` + SVG writer) | — | ours | Three module styles are a few hundred lines; avoids QRose pulling Compose Multiplatform artifacts that can duplicate AndroidX Compose (review finding R3). QRose 1.3.1 (MIT) stays the fallback if styling grows. |
-| Custom Tabs | androidx.browser | 1.10.0 | Apache-2.0 | Open links in the user's browser with our toolbar colour |
+| Custom Tabs | androidx.browser | 1.10.0 | Apache-2.0 | Open links in the user's browser. In use from M1b **[measured 2026-12-20: POM licence Apache-2.0, AAR minSdk 23, minCompileSdk 36]** |
 | Splash | core-splashscreen | 1.2.0 | Apache-2.0 | Consistent splash on API 26–30 |
 | Coverage | Kover Gradle plugin (JetBrains) | latest stable | Apache-2.0 | Line coverage gate for `:core:url` |
 | Licenses screen | AboutLibraries (compose-m3 + Gradle plugin) | latest stable | Apache-2.0 | Generates the in-app open-source notices at build time |
@@ -68,7 +68,8 @@ check). Every library below is FOSS and available from a repository F-Droid acce
 | Flow testing | Turbine | 1.2.1 |
 | Assertions / property tests | Kotest assertions + property | 6.3.0 |
 | Mocks (sparingly; prefer fakes) | MockK | 1.14.13 |
-| HTTP fixtures | OkHttp `mockwebserver3` | 5.5.1 |
+| HTTP fixtures | OkHttp `mockwebserver3` | 5.5.1 (in use from M1b: the tracer's fetcher tests) |
+| Test TLS certificates | OkHttp `okhttp-tls` | 5.5.1 (Apache-2.0; a self-signed certificate for the TLS-failure test) |
 | Android unit tests | Robolectric | 4.18.1 (runs API 37 **[measured]**) |
 | Screenshot tests | Roborazzi (+ `roborazzi-compose`, Gradle plugin) | 1.82.0 (Apache-2.0; rendered a Compose screen on Robolectric in the sandbox **[measured]**) |
 | Compose UI tests | ui-test-junit4 | via BOM |
@@ -86,7 +87,7 @@ check). Every library below is FOSS and available from a repository F-Droid acce
 | Brand and shortener lists | GPL-3.0 (ours) | `lists/brands.json` (203 brands, 386 official domains) and `lists/shorteners.txt` (118 hosts), curated in the repo |
 | Pixelify Sans | OFL-1.1, no Reserved Font Name | Variable 400–700, bundled whole (79 KB, Latin, Greek, Cyrillic) from google/fonts `ofl/pixelifysans`; licence in `core/designsystem/src/main/assets/licenses/` **[measured 2026-12-20]** |
 | JetBrains Mono | OFL-1.1, no Reserved Font Name | Variable 100–800 from google/fonts `ofl/jetbrainsmono`, subset by `tools/design/subset_fonts.py` to Latin, Greek, Cyrillic and punctuation with ligatures (`calt`) removed (88 KB); licence beside Pixelify's **[measured 2026-12-20]** |
-| Pixel icons, mascot | GPL-3.0 or CC-BY-SA-4.0 (ours) | Hand-made; no NC/ND licences (avoids *NonFreeAssets*). Icons are drawn in code from 16 × 16 grids (`PixelIcons.kt`) |
+| Pixel icons, mascot | GPL-3.0 or CC-BY-SA-4.0 (ours) | Hand-made; no NC/ND licences (avoids *NonFreeAssets*). Icons are drawn in code from 16 × 16 grids (`PixelIcons.kt`); Linky from 24 × 24 two-colour grids (`art/Linky.kt`) |
 
 ### Design-time tools (not built or shipped)
 

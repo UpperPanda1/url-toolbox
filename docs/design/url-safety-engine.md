@@ -193,6 +193,24 @@ so the trace view never shows a spinner that stops without saying why:
 - **Limits:** JS-heavy redirects (e.g. delayed `setTimeout` chains, interstitial ad pages) can't be
   followed without a browser engine; the UI says "This page may redirect further using scripts".
 
+**As built (M1b, 2026-12-20).**
+- Hop loop: `core/url/.../trace/RedirectTracer.kt` (pure, over `HopFetcher`), refresh parsing in
+  `RefreshParser.kt`, judging the whole chain in `TraceAssessment.kt`; transport in
+  `core/network` (`OkHttpHopFetcher`, `TracerHttpClient`, `GuardedDns`). The app wires them in
+  `app/.../di/OkHttpTraceRunner.kt`.
+- The 20 s budget is enforced by the tracer itself (`withTimeoutOrNull`); running out ends the trace as
+  timed out and keeps the hops that finished. Per hop, OkHttp's 5 s connect, 5 s read and 10 s call
+  limits still apply.
+- Per-hop analysis reuses `UrlInspector.inspectOffline` on each hop's link; no separate entry was
+  needed, because a hop's link is already a single web link.
+- The trace screen notes when a system proxy carries the requests (`ProxySelector`, any non-direct
+  proxy), as R8 asked.
+- Lookalike findings now carry the brand's own address (`Finding.relatedDomain`, the brand's `.com`
+  when it has one, else its first listed domain), which the screen shows instead of the matching key.
+- **Not built in M1b:** the is.gd/v.gd `forward.php` shortcut and the static-JavaScript redirect sniffing
+  (`location.href = "…"`). Meta refresh and the `Refresh` header are followed; script redirects end the
+  trace at that page. Both stay candidates for a later milestone.
+
 ## 5. Reputation (optional, BYOK)
 
 VirusTotal lookup on the final URL as described in

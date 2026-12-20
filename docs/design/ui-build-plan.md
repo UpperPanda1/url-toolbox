@@ -251,9 +251,9 @@ Reasons, one title and one sentence each (evidence shown under it in `UrlTextSty
 | NON_STANDARD_PORT | Uses an unusual port | {port} isn't the usual door for websites. |
 | PUNYCODE_HOST | Uses an international name | Shown as {unicode}; written as {ascii}. Check the letters carefully. |
 | MIXED_SCRIPT_LABEL | Mixes alphabets in the name | Letters from different alphabets can imitate a real name. |
-| CONFUSABLE_LOOKALIKE | Looks like {brand} | Some letters are look-alikes; this is not {brand}'s site. |
-| TYPOSQUAT | Close to {brand} | The name is one or two letters off {brand}'s real address. |
-| BRAND_IN_SUBDOMAIN | Uses {brand}'s name on another site | The site is really {registrable domain}. |
+| CONFUSABLE_LOOKALIKE | Looks like {brand} | Some letters are look-alikes; this is not {brand}. |
+| TYPOSQUAT | Close to {brand} | The name is one or two letters off {brand}. |
+| BRAND_IN_SUBDOMAIN | Uses the name of {brand} | The site is really {registrable domain}. |
 | INVISIBLE_OR_BIDI_CHARS | Has hidden characters | Invisible or direction-changing characters can disguise a link. |
 | ENCODED_HOST_OR_PATH_TRICKS | Uses encoding tricks | Parts of the address are encoded in a way that can mislead. |
 | EXCESSIVE_SUBDOMAINS | Has a very long name | Long chains of names can push the real site out of view. |
@@ -261,7 +261,7 @@ Reasons, one title and one sentence each (evidence shown under it in `UrlTextSty
 | KNOWN_SHORTENER | This is a short link | Trace it to see where it goes. |
 | UNREADABLE_REDIRECT | Redirects somewhere we can't read | It passes you on to a link that isn't a website. |
 | CHECK_INCOMPLETE | We couldn't finish checking | Something in this link stopped the check early. |
-| NON_HTTP_SCHEME | Not a web link | (states above) |
+| NON_HTTP_SCHEME | Not a web link | Apps, not browsers, open links like this. |
 | HTTPS_DOWNGRADE (tracer) | Drops the secure connection | It starts on HTTPS but sends you on over plain HTTP. |
 | TLS_PROBLEM (tracer) | Its security certificate isn't valid | The connection couldn't be checked, so we stopped there. |
 | TOO_MANY_REDIRECTS (tracer) | Too many redirects | We stopped after 10 steps. |
@@ -273,6 +273,29 @@ hidden. Unwrapped: line "Taken out of a {wrapper host} redirect".
 
 Hop rows: "{status} {host}" with the registrable domain bold, then a badge per finding; the last row is
 "Destination". Stop reasons use the hop-outcome table in url-safety-engine.md §4.
+
+**As built (M1b, 2026-12-20).** Changes from the plan above, each found while building and checking
+screenshots:
+
+- **{brand} is the brand's own address** (`paypal.com`), not the engine's matching key (`paypal`), which
+  read poorly on screen; the engine now gives findings a `relatedDomain`. The three brand sentences were
+  reworded to read naturally with an address.
+- **"This is a short link"** is dropped once a trace reaches a page, since its advice is done.
+- **A trace that stops early** (offline, a slow site, a broken redirect) shows the Trace button again.
+- **After a trace reaches a page,** Open, Copy and Share use the cleaned destination, so Open skips the
+  short link's own redirect; the card shows the destination's verdict. A trace that stops early can add
+  a warning but never improves the offline verdict.
+- **"Link copied"** shows only below Android 13; from 13 the system confirms a copy itself
+  [verified 2026-12-20: developer.android.com/develop/ui/compose/touch-input/copy-and-paste, "Android
+  shows a default UI to users when they copy in Android 13 (API level 33) and higher"; manual feedback for
+  12L and lower].
+- **Through a system proxy** the trace notes that only literal addresses are checked before contacting
+  (url-safety-engine.md §4).
+- **Hidden-character tokens** are danger-coloured text on a Deep Plum box, so they stay visible on the
+  danger fill too; **Show all** uses the link's own ink.
+- **Linky's fill** falls back from `primaryContainer` to `primary` when a wallpaper scheme's dark
+  container would hide the Plum Ink face (WCAG 1.4.11, 3:1).
+- **"Cleaned ({n} removed)"** is a plural resource (Android Lint).
 
 ### 4.6 Design language
 

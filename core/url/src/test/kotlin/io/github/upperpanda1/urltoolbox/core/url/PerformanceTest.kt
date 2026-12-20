@@ -19,7 +19,9 @@ class PerformanceTest {
     @Test
     fun performance_typicalUrl_under10ms() {
         val inspector = UrlEngineFactory.create()
-        val url = "https://www.amazon.com/dp/B000123456/ref=sr_1_1?keywords=headphones&utm_source=newsletter&utm_medium=email"
+        val url =
+            "https://www.amazon.com/dp/B000123456/ref=sr_1_1" +
+                "?keywords=headphones&utm_source=newsletter&utm_medium=email"
         repeat(WARM_UP) { inspector.inspectOffline(url) }
 
         val samples = List(SAMPLES) { measureNanoTime { inspector.inspectOffline(url) } }.sorted()

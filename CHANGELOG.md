@@ -3,6 +3,38 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-20 — M1a review fixes: link engine and release workflow
+
+**Request:** finish undone work and verify carefully (owner, 2026-12-20); a fresh reviewer per
+milestone (CLAUDE.md definition of done). Findings and what was done with each:
+[docs/reviews/2026-12-20-m0-m1a-code-review.md](docs/reviews/2026-12-20-m0-m1a-code-review.md).
+
+**What changed:**
+1. Percent-decoding kept characters outside the Basic Multilingual Plane intact (they became `??`, which
+   could end a host early and make a link to evil.com look like paypal.com).
+2. Redirect targets are decoded only as far as the redirector does, so a second layer of encoding can't
+   hide a user-info trick. A redirect whose target isn't a web link now says so (be careful).
+3. The engine never throws: a failure inside a check gives "be careful, the check stopped early".
+4. The length finding no longer appears twice; more reserved addresses and local names count as private.
+5. Release workflow: no shared Gradle cache in the job that signs, and no token left in `.git/config`.
+
+**How it was verified:**
+- 12 new tests written first and seen failing for the expected reason; then all pass. `:core:url`
+  **138 tests**, whole gate **194 JVM tests**, 0 failures; script tests 17; **line coverage 97.9 %**.
+- Property test: 2,000 hostile inputs (any code points, link-like text, hosts with up to 3,000 labels)
+  never throw. A host with 4,000 labels is checked in under a second.
+- Mutations by hand: each of the 11 new address rules removed in turn (all caught, after adding an IPv6
+  multicast case), and the destination character check removed (caught).
+- Corpus unchanged: 61 of 61 deceptive links flagged, 0 of 65 honest links danger.
+- Gate passes locally; `check_apk.py` OK (permissions: INTERNET only). `cache-disabled` checked against
+  the pinned setup-gradle `action.yml`.
+
+**Not verified:** the release workflow change hasn't run on GitHub yet (it runs on pull requests and
+tags). No input was found that makes the bundled rules overflow the stack, so the StackOverflowError
+branch has no test of its own. Punycode labels that fail IDNA2003 still only get a punycode caution.
+
+**What to test on your phone:** nothing new to see yet; M1b adds the Check screen.
+
 ## 2026-12-20 — M1a: offline link engine
 
 **Request:** continue the build step by step with extensive backend tests (owner, 2026-12-20).

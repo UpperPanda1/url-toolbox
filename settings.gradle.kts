@@ -18,3 +18,4 @@ dependencyResolutionManagement {
 rootProject.name = "url-toolbox"
 
 include(":app")
+include(":core:designsystem")

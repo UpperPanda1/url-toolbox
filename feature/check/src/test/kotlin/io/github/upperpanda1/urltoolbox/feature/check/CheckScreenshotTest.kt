@@ -1,11 +1,12 @@
 package io.github.upperpanda1.urltoolbox.feature.check
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.fontScale
@@ -135,9 +136,8 @@ class CheckScreenshotTest {
     @Test
     fun careful_cleanedOpen_light() {
         compose.setContent { Screen(states().getValue("careful"), darkTheme = false, dynamicColor = false) }
-        compose.onNodeWithText("Show").performScrollTo().performClick()
-        // Let the tap's ripple finish, or the image depends on the moment it was taken.
-        compose.mainClock.advanceTimeBy(RIPPLE_SETTLE_MS)
+        // A semantics click, not a touch: no ripple or pressed state, so the image never depends on timing.
+        compose.onNodeWithText("Show").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("src/test/screenshots/check_careful_cleanedOpen_light.png")
     }
@@ -159,5 +159,3 @@ private fun Screen(
 ) = UrlToolboxTheme(darkTheme = darkTheme, dynamicColor = dynamicColor) {
     CheckScreen(state, onEvent = {}, onOpenSettings = {}, onOpenLink = { true })
 }
-
-private const val RIPPLE_SETTLE_MS = 2_000L

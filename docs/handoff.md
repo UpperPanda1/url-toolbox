@@ -1,0 +1,284 @@
+# Handoff: start here
+
+**Updated:** 2026-12-20 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
+open one only when the owner asks) · **State:** M0 and M1a done, CI green; next is M1b.
+
+This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
+is, which files to read in which order, how we research, plan, build, test and verify, and what we
+learned the hard way. It does not repeat the other docs; it tells you which one answers which question.
+Current numbers (tests, coverage, APK size) live only in [CHANGELOG.md](../CHANGELOG.md).
+
+## 1. Prompt for a new session
+
+Paste this as the first message of a new session. Replace the last section with the task.
+
+```text
+You are continuing URL Toolbox, a FOSS Android app for F-Droid (Kotlin, Jetpack Compose, Material You
+with pixel-art accents, GPL-3.0). Repository: github.com/UpperPanda1/url-toolbox. Work on branch
+claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
+
+1. Orient before you change anything. Read, in this order:
+   - CLAUDE.md (my requirements, hard rules, conventions, definition of done)
+   - docs/handoff.md (this handoff: reading order, workflow, lessons learned)
+   - the newest entries in CHANGELOG.md (what was done, what isn't verified)
+   - docs/next-steps.md (what comes next and why)
+   Then read the documents handoff.md §3 lists for the task's area, and the code they point to.
+   Say in a few lines what you found: current state, the next step, and anything in the docs that
+   disagrees with the code (the code wins; fix the doc).
+
+2. Check the environment: in a cloud session the session-start hook installs the Android SDK (on
+   your own computer, see CONTRIBUTING.md). Run the gate from
+   docs/testing.md §1 once and read the evidence (test counts from the XML, not the exit text).
+   If it fails before you changed anything, fix or report that first.
+
+3. Work the way CLAUDE.md asks, step by step:
+   - Critically evaluate the requirement against official documentation before coding
+     (handoff.md §5). Settle gaps from the docs; ask me only about real choices.
+   - Plan before code: for a screen, its section in docs/design/ui-build-plan.md first; then a plan in
+     docs/superpowers/plans/ with a facts table and evidence tags.
+   - Build test-first, in small commits, one plan step each. Clean code per handoff.md §6.
+   - Verify after every step (handoff.md §7): gate, mutation checks, screenshots opened and looked at.
+   - Finish undone work before starting new work. At the end of a milestone, get a fresh read-only
+     review, check each finding, fix the valid ones.
+   - Update the docs in the same change, including a CHANGELOG entry with what isn't verified and a
+     numbered list of what I should test on my phone.
+   - Use skills where they help; handoff.md §7 names the ones that worked here.
+
+4. Hard limits: FOSS only; no scraped or private APIs; no surprise network calls; never put a
+   password, token or key anywhere; no AI attribution lines in commits or PRs; the sandbox has no
+   phone or emulator, so never claim on-device behaviour was tested.
+
+Task: <describe the task, for example "Start M1b: plan the Check screen, then the redirect tracer.">
+```
+
+## 2. The project in one page
+
+**What:** a one-stop Android app for links and codes. The owner's five features (CLAUDE.md has the
+original words): (1) shorten links with spoo.me, T.LY, is.gd, SmartLnks and TinyURL; (2) make QR
+codes; (3) scan QR codes and barcodes and keep them in folders, with labels and tags; (4) clean
+tracking parameters automatically, with VirusTotal checks; (5) show where a link really goes before
+opening it: unshorten, follow redirects, flag lookalike domains, plain HTTP and unusual characters.
+
+**Constraints that shape everything:** F-Droid (FOSS only, reproducible build, no Google services),
+light on battery (no background work), offline by default (network only when the user acts, and the
+UI names the host), Material You plus a cutesy pixel-art look that stays sleek.
+
+**Decisions already made** (don't reopen without the owner): the ADRs in [docs/adr/](adr/README.md)
+and the owner's answers in the [decisions log](open-questions.md). The big ones: Compose + Navigation 3,
+CameraX + zxing-cpp (never ML Kit), OkHttp 5 without Retrofit, Room 3, Hilt, official shortener APIs
+only (SmartLnks is a hand-off because it has no API; TinyURL and T.LY are bring-your-own-key).
+
+**Where things stand** (details and numbers in CHANGELOG.md):
+
+| Milestone | State | What exists |
+|---|---|---|
+| M0 Foundation | Done | Gradle build with convention plugins, F-Droid release setup, design system (theme, fonts, stepped shape, pixel icons), four-tab navigation shell with placeholders, CI with reproducibility check, release workflow |
+| M1a Link engine | Done | `:core:url`: link extraction, parsing, ClearURLs cleaning and unwrapping, host, character, shortener and brand-lookalike checks, verdicts; corpus and property tests; reviewed and fixed 2026-12-20 |
+| M1b Check screen + tracer | **Next** | Nothing yet. Start with the Check screen's section in ui-build-plan.md |
+| M2–M8 | Planned | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
+
+Known gaps carried forward: brand names under four letters (dhl, ups) aren't checked; punycode labels
+that fail IDNA2003's round-trip only get a punycode caution; the URL view must not wrap inside the
+registrable domain (found at font scale 2.0); verdict hue harmonising with dynamic colour is undecided.
+
+## 3. What to read, in order
+
+**Always (about 30 minutes):**
+1. [CLAUDE.md](../CLAUDE.md): requirements, hard rules, conventions, definition of done, commands.
+2. This page.
+3. The newest two or three entries of [CHANGELOG.md](../CHANGELOG.md).
+4. [next-steps.md](next-steps.md): critical path and the immediate step.
+5. [testing.md](testing.md): the gate, the ten test layers, evidence tags, change-entry format.
+
+**For the area you'll touch:**
+
+| Working on | Read | Then the code |
+|---|---|---|
+| Any screen | [ui-ux.md](design/ui-ux.md) (design language), [ui-build-plan.md](design/ui-build-plan.md) (how a screen is planned; M0's sections are the worked example) | `core/designsystem/` (theme, `SteppedCornerShape`, `PixelIcons`), `app/…/ui/UrlToolboxShell.kt` |
+| Link checking, cleaning, tracer | [url-safety-engine.md](design/url-safety-engine.md), especially §3.1 *As built* and §4 *Redirect tracer*; [03-requirements.md §6](research/03-requirements.md) | `core/url/…/UrlInspector.kt` (entry point), `clean/`, `analyze/`, `lookalike/`, `VerdictScorer.kt` |
+| Module layout, flows, DI | [architecture.md](design/architecture.md), [ADR-0008](adr/0008-modularization.md) | `settings.gradle.kts`, `build-logic/convention/` |
+| Libraries, versions, licences | [libraries.md](design/libraries.md) | `gradle/libs.versions.toml` |
+| Scanner, library, folders/tags | [data-model.md](design/data-model.md), [ADR-0002](adr/0002-barcode-engine.md), [ADR-0004](adr/0004-storage-room3.md) | (not built yet) |
+| Shorteners | [02-shortener-services.md](research/02-shortener-services.md), [ADR-0006](adr/0006-shortener-provider-policy.md) | (not built yet) |
+| VirusTotal, privacy, permissions | [03-requirements.md](research/03-requirements.md) §2–4, [ADR-0007](adr/0007-privacy-and-network-policy.md) | (not built yet) |
+| CI, release, F-Droid | [03-requirements.md §1](research/03-requirements.md), testing.md layer 7 | `.github/workflows/`, `scripts/check_apk.py`, `scripts/repro_check.sh`, `fastlane/` |
+| What other apps do | [01-competitive-analysis.md](research/01-competitive-analysis.md) | — |
+
+**Worked examples of the expected depth:** the [M0 plan](superpowers/plans/2026-12-19-m0-foundation.md)
+and [M1a plan](superpowers/plans/2026-12-19-m1a-url-engine-core.md) (task-by-task, facts table,
+measured corrections), and the [M0+M1a code review](reviews/2026-12-20-m0-m1a-code-review.md)
+(how findings are checked before acting).
+
+## 4. Repository map
+
+```
+app/                      Activity, navigation shell (Nav3 back stack, NavigationSuiteScaffold), manifest
+build-logic/convention/   Convention plugins: Android app/library, Compose, Hilt, JVM library
+core/designsystem/        Theme (dynamic + generated fallback colours), type, spacing, verdict colours,
+                          SteppedCornerShape, pixel icons, fonts and their licences
+core/model/               Pure Kotlin data: Finding, FindingKind, Severity, Verdict, UrlInspection
+core/url/                 Pure Kotlin link engine (entry: UrlEngineFactory.create().inspectOffline(text))
+  clean/                  ClearURLs rule parsing and the cleaner (keeps untouched parts byte-for-byte)
+  analyze/                Scheme, host/IP, character and shortener checks
+  lookalike/              Unicode confusables, edit distance, brand index and analyser
+  src/main/resources/     Bundled data with SOURCE/LICENSE files: rules/, unicode/, lists/
+core/testing/             Shared fixtures: corpus/phishing_like.tsv and benign.tsv
+config/detekt/            detekt rules (tuned, see §8)
+scripts/                  check_apk.py, test_summary.py, repro_check.sh, gen_tlds.py, gen_confusables.py
+                          (each Python script has a test_*.py)
+tools/design/             One-off generators: fallback colour scheme, font subsetting
+fastlane/                 F-Droid store metadata
+.claude/hooks/            session-start.sh: Android SDK, Maven mirror, warm-up (cloud sessions only)
+.github/workflows/        ci.yml (gate, APK checks, reproducibility), release.yml (sign outside Gradle)
+docs/                     Research, design, ADRs, plans, reviews, this handoff
+```
+
+Modules are created when a milestone first needs them ([ADR-0008](adr/0008-modularization.md)): M1b
+adds `:core:network` and `:feature:check`; M2 adds `:core:barcode` and `:feature:scanner`.
+
+## 5. Researching a feature in online documentation
+
+The owner asked for requirements to be evaluated critically against official docs before coding. The
+method that worked for M0 and M1a:
+
+1. **Restate the requirement** in one sentence and list what has to be true for it to work (platform
+   API, library behaviour, service contract, policy).
+2. **Go to primary sources, in this order:** the official reference or spec (developer.android.com,
+   the library's own docs or source, the service's API reference or OpenAPI file, RFCs and WHATWG
+   specs, F-Droid's docs); then the source code (AndroidX, OkHttp, AOSP) when docs are thin; release
+   notes and changelogs for version questions. Blog posts and answers on forums are leads, not facts.
+3. **Check versions:** read the docs for the version in `libs.versions.toml`, not the latest.
+4. **Measure when you can:** a throwaway test or build in the sandbox beats any page. Several plan
+   facts were wrong until measured (see the *measured corrections* in both plans).
+5. **Write each fact into the plan's facts table with a tag:** **[verified: source]**, **[measured]**,
+   **[code]** or **[inference]** (testing.md §5). Code and measurements beat docs; when they disagree,
+   fix the doc in the same commit.
+6. **Note gaps and conflicts** with the owner's words (for example: SmartLnks has no API, so it became
+   a hand-off; T.LY's terms forbid using its private site API). Decide from the docs where you can; ask
+   the owner only about a real choice, with the options and what each costs.
+
+**Starting points per upcoming feature** (re-check each at implementation time):
+
+| Feature | Primary sources |
+|---|---|
+| M1b tracer, networking | OkHttp docs and source (interceptors, `Dns`, `followRedirects`), `mockwebserver3`; WHATWG URL spec; RFC 9110 (redirect status codes) |
+| M1b entry points, browser hand-off | developer.android.com: intents and filters (`ACTION_SEND`, `ACTION_PROCESS_TEXT`, `ACTION_VIEW`), Android 17 behaviour changes, Custom Tabs |
+| M2 scanner | CameraX docs (`ImageAnalysis`, lifecycle binding), zxing-cpp's Android wrapper README and source, Photo Picker |
+| M3 library | Room 3 release notes and docs (FTS4 with the platform driver), DataStore, Storage Access Framework |
+| M4 QR maker | ZXing core (`QRCodeWriter`, error-correction levels), FileProvider and URI grants |
+| M5 shorteners | Each provider's API page listed in [02-shortener-services.md](research/02-shortener-services.md) (spoo.me docs, is.gd API reference, TinyURL OpenAPI, T.LY docs) and their terms |
+| M7 VirusTotal | docs.virustotal.com: URL object, URL info, public vs premium API limits |
+| M8 F-Droid | f-droid.org docs: Inclusion Policy, Anti-Features, Submitting quick start, reproducible builds |
+
+**Sandbox limits on research** (measured): unicode.org, IANA and most shortener hosts (is.gd, t.ly,
+tinyurl.com, spoo.me) are blocked from the sandbox; GitHub raw files usually work
+(`raw.githubusercontent.com`), which is where the Unicode data, PSL and ClearURLs rules came from.
+`gh api` only reaches this repository; read other repositories' files through raw.githubusercontent.com.
+
+## 6. Writing clean code here
+
+The conventions are in CLAUDE.md; this is how they look in practice.
+
+- **Rule/adapter split.** Logic lives in a pure Kotlin class with no `android.*` import, tested on the
+  JVM; a thin Android or Compose class calls it. Example: `core/url` is all rules; the Check screen in
+  M1b will be the adapter.
+- **One job per file, small functions.** The analysers share one interface
+  (`analyze/Analyzer.kt`: `fun analyze(url: ParsedHttpUrl): List<Finding>`); each analyser is one
+  file. New checks are new analysers, not branches in old ones.
+- **No speculative abstractions.** Add an interface when there are two implementations or a test needs
+  a fake at a boundary (network, storage, clock), not before. Use cases only when logic spans
+  repositories.
+- **Untrusted input never crashes the app.** Text from QR codes, other apps and the network is hostile:
+  cap lengths (`Limits.kt`), parse leniently, never throw out of a public engine call
+  (`UrlInspector.inspectOffline` returns CHECK_INCOMPLETE instead), never do DNS by accident
+  (`InetAddress.getByName` only on literals).
+- **Data and code apart.** Bundled lists live in `src/main/resources` with a SOURCE file, a licence and
+  a generator script; code never hard-codes a list that has an upstream.
+- **UI:** stateless composables, one ViewModel per screen exposing `StateFlow<UiState>` and `onEvent()`;
+  strings in resources, sentence case; design tokens from `:core:designsystem` (no literal colours or
+  dp values in screens); pixel font only for display text of 22 sp or more; URLs in JetBrains Mono.
+- **Style gates:** ktlint (`ktlint_official`), detekt (config in `config/detekt/detekt.yml`), Android
+  Lint with warnings as errors. Fix the code rather than suppressing; when a suppression is right,
+  write why next to it (see `UrlInspector.kt`).
+- **Names:** tests `whatIsTested_condition_expectedResult`; commits in the imperative, body says why.
+
+## 7. Testing and verification in depth
+
+[testing.md](testing.md) is the method; these are the recipes that made it work.
+
+- **Test first, and see it fail for the right reason.** Add just enough of the new API (an enum value,
+  a field) for the test to compile, run it, read the failure message, then implement.
+- **Read evidence, not exit codes.** `python3 scripts/test_summary.py` sums the XML; check the module
+  you changed actually ran (`> Task :core:url:test`, not `UP-TO-DATE`).
+- **Mutation checks by hand:** for each new rule, remove or flip it with `sed`, run that test class,
+  confirm a named test fails, restore. A loop that copies the file back after each run keeps this safe:
+
+  ```bash
+  F=core/url/src/main/kotlin/io/github/upperpanda1/urltoolbox/core/url/analyze/HostIp.kt
+  cp "$F" /tmp/orig
+  run() { ./gradlew -q :core:url:test --tests '*HostAnalyzerTest*' >/dev/null 2>&1 \
+          && echo "SURVIVED: $1" || echo "killed: $1"; cp /tmp/orig "$F"; }
+  sed -i '/"224.0.0.0\/4",/d' "$F"; run multicast
+  ```
+  A survivor means a missing test (add it) or an equivalent mutant (say so in the CHANGELOG).
+- **Property tests** with Kotest (`checkAll`, `Arb`), wrapped in `runBlocking` inside a `Unit` test
+  function: idempotence of cleaning and "never throws" on hostile text are the examples in
+  `UrlInspectorTest`.
+- **Corpus tests** for anything heuristic: `core/testing/src/main/resources/fixtures/corpus/*.tsv` holds deceptive and honest
+  links with expected findings. A rule change must keep 0 honest links at DANGER; every new false
+  CAUTION needs a written reason.
+- **Screenshots (Roborazzi):** record with `./gradlew recordRoborazziDebug`, then open every new or
+  changed PNG and look at it (light, dark, dynamic colour off, font scale 2.0, phone and tablet width).
+  A passing diff against a wrong golden proves nothing.
+- **Network code** (from M1b): MockWebServer with fixtures built from the official docs; never a live
+  call in tests. Live smoke tests are opt-in scripts the owner runs with tokens in environment variables.
+- **Before calling something done:** re-read the whole diff adversarially (testing.md layer 8), and at
+  a milestone's end ask a fresh read-only reviewer (`feature-dev:code-reviewer`). Check every finding
+  against the code before acting: in the 2026-12-20 review one of nine findings was partly wrong.
+- **Say what isn't verified.** Every CHANGELOG entry lists it, plus a numbered phone-test list.
+
+**Skills that helped** (CLAUDE.md asks for skills where they help): `superpowers:test-driven-development`
+for every rule class, `superpowers:systematic-debugging` for any failure, `superpowers:verification-before-completion`
+before claiming done, `superpowers:receiving-code-review` to check review findings before acting, the
+`feature-dev:code-reviewer` agent for the fresh review, and the `ui-consistency` skills when a screen is
+planned and built.
+
+## 8. Lessons learned (each cost time once)
+
+| Symptom | Cause and fix |
+|---|---|
+| `ktlintCheck` fails on files that `ktlintFormat` just fixed | Run `./gradlew ktlintFormat` as its own command before the gate |
+| `check_apk.py`: "aapt2 not found" | Build-tools must be on `PATH`. The session hook adds it for new sessions; otherwise use the SDK in `local.properties` (`sdk.dir`), e.g. `PATH="$SDK/build-tools/36.0.0:$PATH"` |
+| `stringResource` error inside `navigationSuiteItems` | That lambda isn't composable; resolve labels before it |
+| `mutableListOf(ScanKey)` has the wrong type for the back stack | Write `mutableListOf<NavKey>(ScanKey)` |
+| Robolectric back press does nothing | Call `compose.waitForIdle()` before `onBackPressedDispatcher.onBackPressed()` |
+| Font-scale test finds two "Scan" nodes | Scope with `hasAnyAncestor(hasTestTag(...))` |
+| Kotest property test: "should be void" | Call `checkAll` inside `runBlocking` from a `Unit` function |
+| `yes \| sdkmanager` fails under `pipefail` in CI | Use `(yes \|\| true) \| sdkmanager` |
+| `apksigcopier compare` fails after signing | Sign with apksigner from build-tools 34.0.0 and v1 signing off (pinned in release.yml); 36.0.0, or v1 on, failed the comparison (measured 2026-12-20) |
+| `notes.txt` was treated as a link | The PSL's default rule accepts unknown endings; scheme-less text needs a real TLD (`lists/tlds.txt`) |
+| A redirect target judged as the wrong host | Decode a redirect target only as far as the redirector does; see url-safety-engine.md §3.1 |
+| Gradle runs slowly or thrashes | `org.gradle.jvmargs=-Xmx4g` is set; use `--no-daemon` in the sandbox and run one module's tests while iterating |
+| A long command is moved to the background | Gradle runs take 20–60 s warm; a loop of runs can pass two minutes. Wait for it before reporting |
+
+detekt settings changed on purpose (`config/detekt/detekt.yml`): `MagicNumber` ignores property
+declarations, `ReturnCount` excludes guard clauses. Don't loosen other rules without a reason in the
+file.
+
+## 9. Working with the owner
+
+- They read on a phone, often between other things: lead with the result, keep reports short, plain
+  words, no jargon without explanation.
+- They want small commits (one per plan step), docs updated in the same change, a CHANGELOG entry with
+  a phone-test list, and no AI attribution lines in commits or pull requests.
+- Ask only about real choices, with the options and what each costs; otherwise pick the sensible
+  default, say which, and keep going.
+- Never ask for, store or repeat a password, token or key. Keyed services are tested with recorded
+  fixtures; live checks run on the owner's machine with tokens in environment variables.
+- Don't open a pull request or push to `main` unless they ask.
+
+## 10. Keeping this page true
+
+Update this page when the state, the reading order, a lesson or a convention changes, in the same
+commit as the change. Numbers stay in CHANGELOG.md. If this page and the code disagree, the code wins:
+fix the page.

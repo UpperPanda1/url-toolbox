@@ -3,6 +3,9 @@
 Guidance for Claude (and any contributor) working in this repository. Keep it current: update it
 whenever a decision, convention or requirement changes.
 
+**New session?** Read this file, then [docs/handoff.md](docs/handoff.md): it has the prompt to start a
+session with, the reading order, the workflow (research, plan, build, test, verify) and lessons learned.
+
 ## What this project is
 
 **URL Toolbox** is an Android app: a one-stop shop for URL-related tools.
@@ -147,6 +150,7 @@ in CI from M2.
 
 | Doc | Contents |
 |---|---|
+| [docs/handoff.md](docs/handoff.md) | Start here: new-session prompt, reading order, repo map, research method, clean code, testing recipes, lessons learned |
 | [docs/README.md](docs/README.md) | Index of all docs |
 | [docs/research/01-competitive-analysis.md](docs/research/01-competitive-analysis.md) | F-Droid apps reviewed, features to adopt |
 | [docs/research/02-shortener-services.md](docs/research/02-shortener-services.md) | Each shortener's API, auth, limits, terms |

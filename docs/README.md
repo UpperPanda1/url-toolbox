@@ -1,6 +1,8 @@
 # URL Toolbox documentation
 
-Start with [next steps](next-steps.md), the [roadmap](roadmap.md) and the [decisions log](open-questions.md).
+New to the project? Start with the [handoff](handoff.md): what to read in which order, how we research,
+plan, build and test, and a prompt for starting a new session. Then [next steps](next-steps.md), the
+[roadmap](roadmap.md) and the [decisions log](open-questions.md).
 
 ## Research
 - [01 · Competitive analysis of F-Droid apps](research/01-competitive-analysis.md)

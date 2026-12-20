@@ -4,7 +4,8 @@ Thanks for helping. URL Toolbox is free software (GPL-3.0) aimed at F-Droid, so 
 
 ## Before you start
 
-- Read [CLAUDE.md](CLAUDE.md) for the project rules and [docs/README.md](docs/README.md) for the design.
+- Read [CLAUDE.md](CLAUDE.md) for the project rules, then [docs/handoff.md](docs/handoff.md) for the
+  reading order, workflow and lessons learned; [docs/README.md](docs/README.md) indexes the rest.
 - **FOSS only:** no Google Play Services, Firebase, ML Kit, analytics, ads or proprietary SDKs. A new
   dependency needs a GPL-3.0-compatible licence and a line in
   [docs/design/libraries.md](docs/design/libraries.md).

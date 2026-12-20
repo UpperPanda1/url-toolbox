@@ -10,6 +10,7 @@ private const val HEX_RADIX = 16
 private const val OCTAL_RADIX = 8
 private const val IPV4_BITS = 32
 private const val BYTE_VALUES = BYTE_MASK + 1
+private const val HEX_DIGITS = "0123456789abcdefABCDEF"
 
 /** An IP address written in a host, in the form a browser would read it. */
 internal sealed interface HostIp {
@@ -38,8 +39,8 @@ internal fun parseHostIp(host: String): HostIp? =
     if (':' in host) parseIpv6(host.removePrefix("[").removeSuffix("]")) else parseIpv4(host)
 
 private fun parseIpv6(literal: String): HostIp? {
-    // getByName only skips DNS for literals, so allow nothing but literal characters.
-    val isLiteral = literal.all { it.isLetterOrDigit() || it == ':' || it == '.' || it == '%' }
+    // getByName only skips DNS for literals, so allow nothing but the characters of an IPv6 literal.
+    val isLiteral = literal.isNotEmpty() && literal.all { it in HEX_DIGITS || it == ':' || it == '.' }
     val address = if (isLiteral) runCatching { InetAddress.getByName(literal) }.getOrNull() else null
     return when (address) {
         is Inet6Address -> HostIp.V6(address)
@@ -82,7 +83,11 @@ private fun parseIpv4Number(part: String): Long? =
 
 private fun bytePower(exponent: Int): Long = (1..exponent).fold(1L) { acc, _ -> acc * BYTE_VALUES }
 
-/** Private, loopback, link-local, shared (CGNAT) and unspecified ranges. */
+/**
+ * Addresses that are not ordinary public hosts: private, loopback, link-local, shared (CGNAT),
+ * benchmarking, multicast, broadcast and unspecified. IPv6 forms that carry an IPv4 address
+ * (IPv4-compatible `::a.b.c.d` and NAT64 `64:ff9b::/96`) are judged by that address.
+ */
 internal fun HostIp.isPrivate(): Boolean =
     when (this) {
         is HostIp.V4 ->
@@ -94,8 +99,33 @@ internal fun HostIp.isPrivate(): Boolean =
             address.isLoopbackAddress ||
                 address.isAnyLocalAddress ||
                 address.isLinkLocalAddress ||
-                isUniqueLocal(address)
+                address.isSiteLocalAddress ||
+                address.isMulticastAddress ||
+                isUniqueLocal(address) ||
+                embeddedIpv4(address)?.isPrivate() == true
     }
+
+/** The IPv4 address in the last four bytes of an IPv4-compatible or NAT64 IPv6 address. */
+private fun embeddedIpv4(address: Inet6Address): HostIp.V4? {
+    val bytes = address.address
+    val prefix = bytes.copyOfRange(0, IPV6_PREFIX_BYTES)
+    val carriesIpv4 = prefix.contentEquals(IPV4_COMPATIBLE_PREFIX) || prefix.contentEquals(NAT64_PREFIX)
+    return if (carriesIpv4) {
+        HostIp.V4(
+            bytes.copyOfRange(IPV6_PREFIX_BYTES, bytes.size).fold(0L) { acc, b ->
+                (acc shl Byte.SIZE_BITS) or (b.toLong() and BYTE_MASK)
+            },
+        )
+    } else {
+        null
+    }
+}
+
+private const val IPV6_PREFIX_BYTES = 12
+private val IPV4_COMPATIBLE_PREFIX = ByteArray(IPV6_PREFIX_BYTES)
+
+/** 64:ff9b::/96, the well-known NAT64 prefix (RFC 6052). */
+private val NAT64_PREFIX = byteArrayOf(0, 0x64, 0xff.toByte(), 0x9b.toByte(), 0, 0, 0, 0, 0, 0, 0, 0)
 
 /** fc00::/7: the first seven bits are 1111110. */
 private fun isUniqueLocal(address: Inet6Address): Boolean =
@@ -114,6 +144,9 @@ private val PRIVATE_V4: List<Pair<Long, Int>> =
         "169.254.0.0/16",
         "100.64.0.0/10",
         "0.0.0.0/8",
+        "198.18.0.0/15",
+        "224.0.0.0/4",
+        "255.255.255.255/32",
     ).map { cidr ->
         val (address, bits) = cidr.split('/')
         checkNotNull(parseIpv4(address)).value to bits.toInt()

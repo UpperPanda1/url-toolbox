@@ -43,8 +43,7 @@ class HostAnalyzer : Analyzer {
             }
         }
 
-    private fun isLocalName(host: String): Boolean =
-        host == "localhost" || host.endsWith(".localhost") || host.endsWith(".local")
+    private fun isLocalName(host: String): Boolean = host == "localhost" || LOCAL_SUFFIXES.any { host.endsWith(it) }
 
     private fun scriptsOf(label: String): Set<UnicodeScript> =
         label
@@ -56,6 +55,9 @@ class HostAnalyzer : Analyzer {
 
     private companion object {
         const val PUNYCODE_PREFIX = "xn--"
+
+        /** Names that only resolve on a local network (RFC 6761, RFC 6762, RFC 8375) or by common home use. */
+        val LOCAL_SUFFIXES = listOf(".localhost", ".local", ".lan", ".home.arpa", ".internal")
 
         /** More than this many labels in total counts as unusually deep (url-safety-engine.md §3). */
         const val MAX_LABELS = 4

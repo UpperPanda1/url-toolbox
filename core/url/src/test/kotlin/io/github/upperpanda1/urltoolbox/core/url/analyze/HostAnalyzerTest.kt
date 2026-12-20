@@ -88,6 +88,18 @@ class HostAnalyzerTest {
                     "http://0x7f.1/",
                     "http://[::ffff:192.168.1.1]/",
                     "http://0.0.0.0/",
+                    "http://[::127.0.0.1]/",
+                    "http://[64:ff9b::a00:1]/",
+                    "http://[fec0::1]/",
+                    "http://[ff02::1]/",
+                    "http://198.18.0.1/",
+                    "http://198.19.255.255/",
+                    "http://224.0.0.1/",
+                    "http://239.255.255.250/",
+                    "http://255.255.255.255/",
+                    "http://router.lan/",
+                    "http://nas.home.arpa/",
+                    "http://db.internal/",
                 ),
             negatives =
                 listOf(
@@ -101,6 +113,12 @@ class HostAnalyzerTest {
                     "https://local.example.com/",
                     "http://[2001:db8::1]/",
                     "https://localhost.example.com/",
+                    "http://198.17.255.255/",
+                    "http://198.20.0.1/",
+                    "http://223.255.255.255/",
+                    "http://[64:ff9c::1]/",
+                    "https://lan.example.com/",
+                    "https://internal.example.com/",
                 ),
         )
 

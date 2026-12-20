@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder pixel chain link (two interlocked links). Final icon art comes with the design work. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="@color/ic_launcher_ink"
+        android:pathData="M26,34h4v4h-4zM30,34h4v4h-4zM34,34h4v4h-4zM38,34h4v4h-4zM42,34h4v4h-4zM46,34h4v4h-4zM50,34h4v4h-4zM54,34h4v4h-4zM22,38h4v4h-4zM58,38h4v4h-4zM22,42h4v4h-4zM50,42h4v4h-4zM58,42h4v4h-4zM66,42h4v4h-4zM70,42h4v4h-4zM74,42h4v4h-4zM78,42h4v4h-4zM22,46h4v4h-4zM46,46h4v4h-4zM58,46h4v4h-4zM82,46h4v4h-4zM22,50h4v4h-4zM46,50h4v4h-4zM58,50h4v4h-4zM82,50h4v4h-4zM22,54h4v4h-4zM46,54h4v4h-4zM58,54h4v4h-4zM82,54h4v4h-4zM22,58h4v4h-4zM46,58h4v4h-4zM58,58h4v4h-4zM82,58h4v4h-4zM26,62h4v4h-4zM30,62h4v4h-4zM34,62h4v4h-4zM38,62h4v4h-4zM46,62h4v4h-4zM54,62h4v4h-4zM82,62h4v4h-4zM46,66h4v4h-4zM82,66h4v4h-4zM50,70h4v4h-4zM54,70h4v4h-4zM58,70h4v4h-4zM62,70h4v4h-4zM66,70h4v4h-4zM70,70h4v4h-4zM74,70h4v4h-4zM78,70h4v4h-4z" />
+</vector>

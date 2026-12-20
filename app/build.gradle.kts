@@ -13,6 +13,34 @@ android {
         versionCode = 1
         versionName = "0.0.1"
     }
+
+    buildTypes {
+        release {
+            // R8 full mode is AGP 9's default. Release APKs stay unsigned here: no signing config or
+            // keystore lives in the repository; F-Droid and the release workflow sign them.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+
+    // F-Droid cannot verify AGP's encrypted dependency-metadata block and rejects APKs that carry it
+    // (docs/research/03-requirements.md FD-7). scripts/check_apk.py guards this.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
+    // One APK per ABI plus a universal one. F-Droid needs version codes ordered by ABI when it
+    // builds splits; that mapping lives in its build recipe (VercodeOperation), not here.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            isUniversalApk = true
+        }
+    }
 }
 
 dependencies {

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bubblegum and Plum Ink from docs/design/ui-ux.md. -->
+    <color name="ic_launcher_background">#FF8FB8</color>
+    <color name="ic_launcher_ink">#3B2A4F</color>
+</resources>

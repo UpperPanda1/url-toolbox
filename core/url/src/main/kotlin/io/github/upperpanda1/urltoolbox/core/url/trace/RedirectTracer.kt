@@ -5,8 +5,11 @@ import io.github.upperpanda1.urltoolbox.core.url.net.hostIsBlockedLiteral
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Follows a link's redirects one request at a time (url-safety-engine.md §4). Pure logic: the
@@ -17,11 +20,16 @@ class RedirectTracer(
     private val fetcher: HopFetcher,
     private val policy: AddressPolicy,
     private val maxHops: Int = DEFAULT_MAX_HOPS,
+    private val budget: Duration = DEFAULT_BUDGET,
 ) {
+    /**
+     * The trace as events. The whole trace gets one time [budget] (SE-2): running out stops it as
+     * timed out, keeping the hops that finished.
+     */
     fun trace(start: String): Flow<TraceEvent> =
         flow {
             val hops = mutableListOf<Hop>()
-            val stop = run(start, hops)
+            val stop = withTimeoutOrNull(budget) { run(start, hops) } ?: TraceStop.Failed(FailReason.TIMEOUT)
             emit(TraceEvent.Finished(TraceResult(hops.toList(), stop)))
         }
 
@@ -156,6 +164,7 @@ class RedirectTracer(
 
     private companion object {
         const val DEFAULT_MAX_HOPS = 10
+        val DEFAULT_BUDGET = 20.seconds
         const val TOO_MANY_REQUESTS = 429
         const val CLIENT_ERROR = 400
         val SUCCESS = 200..299

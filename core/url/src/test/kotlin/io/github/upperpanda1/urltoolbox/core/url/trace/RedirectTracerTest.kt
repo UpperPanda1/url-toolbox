@@ -5,12 +5,16 @@ import io.github.upperpanda1.urltoolbox.core.url.net.PublicAddressesOnly
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runTest
 import org.junit.Test
+import kotlin.time.Duration.Companion.seconds
 
 /** One test per row of the hop-outcome table in url-safety-engine.md §4. */
 class RedirectTracerTest {
@@ -305,4 +309,57 @@ class RedirectTracerTest {
         // HopStarted, HopDone, HopStarted: the second fetch never starts once the collector has what it took.
         fetcher.fetched.size shouldBe 1
     }
+
+    @Test
+    fun trace_slowerThanTheBudget_stopsWithATimeoutAndKeepsFinishedHops() =
+        runTest {
+            // Each hop takes 15 s (under OkHttp's per-call limit); two of them exceed the 20 s budget.
+            val slow =
+                object : HopFetcher {
+                    override suspend fun fetch(url: String): HopResponse {
+                        delay(15.seconds)
+                        return redirect(url + "x")
+                    }
+                }
+
+            val result =
+                RedirectTracer(slow, PublicAddressesOnly)
+                    .trace("https://a.example/")
+                    .filterIsInstance<TraceEvent.Finished>()
+                    .first()
+                    .result
+
+            result.stop shouldBe TraceStop.Failed(FailReason.TIMEOUT)
+            result.hops.map { it.url } shouldContainExactly listOf("https://a.example/")
+            currentTime shouldBe 20_000L
+        }
+
+    @Test
+    fun trace_withinTheBudget_isNotCut() =
+        runTest {
+            val quick =
+                object : HopFetcher {
+                    override suspend fun fetch(url: String): HopResponse {
+                        delay(6.seconds) // three hops: 18 s, inside the 20 s budget
+                        return if (url.endsWith(
+                                "xx",
+                            )
+                        ) {
+                            HopResponse.Answer(200, null, null, null)
+                        } else {
+                            redirect(url + "x")
+                        }
+                    }
+                }
+
+            val result =
+                RedirectTracer(quick, PublicAddressesOnly)
+                    .trace("https://a.example/")
+                    .filterIsInstance<TraceEvent.Finished>()
+                    .first()
+                    .result
+
+            result.stop shouldBe TraceStop.Destination
+            result.hops.size shouldBe 3
+        }
 }

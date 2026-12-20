@@ -3,6 +3,33 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-20 — Handoff for new sessions and a docs consistency pass
+
+**Request:** check the requirements and every doc, make sure a new session can learn the project,
+its structure, how to research online docs, build cleanly and test in depth, and give it a
+well-structured start prompt (owner, 2026-12-20).
+
+**What changed:**
+1. New [docs/handoff.md](docs/handoff.md): a prompt to paste into a new session, the project on one
+   page, a tiered reading list by area, a repository map, how to research features in primary
+   sources (with starting points for M1b–M8 and the sandbox's blocked hosts), clean-code rules with
+   examples from the code, testing recipes (test-first, mutation loop, property and corpus tests,
+   screenshots), lessons learned, and how the owner likes to work.
+2. CLAUDE.md, docs/README.md and CONTRIBUTING.md point new sessions to the handoff first.
+3. Stale facts fixed: next-steps.md status, first step and execution approach; README status (M1a
+   built); architecture.md's CI line (now the full gate); ui-build-plan.md's milestone numbers for
+   VirusTotal and settings; testing.md notes that `check_apk.py` needs build-tools on `PATH`.
+
+**How it was verified:** every relative link and heading anchor in the Markdown files resolves
+(script check, 0 broken). Each concrete claim in the handoff was checked against the code or build
+files: versions, file paths, the `Analyzer` interface, the corpus location, test helpers, signing
+tools in release.yml, Gradle memory settings.
+
+**Not verified:** no fresh session has started from the handoff yet; the first one will show what it
+misses.
+
+**What to test on your phone:** nothing; documentation only.
+
 ## 2026-12-20 — M1a review fixes: link engine and release workflow
 
 **Request:** finish undone work and verify carefully (owner, 2026-12-20); a fresh reviewer per

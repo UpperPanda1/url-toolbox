@@ -1,6 +1,7 @@
 # Next steps
 
-**Date:** 2026-12-19 · **Status:** Ready to start M0 (readiness checked, see below)
+**Date:** 2026-12-19, updated 2026-12-20 · **Status:** M0 and M1a done (see [CHANGELOG](../CHANGELOG.md)); next is M1b.
+A new session starts with the [handoff](handoff.md).
 
 All research questions are answered ([decisions log](open-questions.md)), the ADRs are accepted,
 and the plan was reviewed ([plan review](reviews/2026-12-19-plan-review.md)). This page is the
@@ -44,7 +45,7 @@ Nothing here needs a decision from the owner before M0 starts.
 
 | # | Step | Owner | Done when |
 |---|---|---|---|
-| 1 | Review this plan, then merge the docs branch (or open a draft PR for comments) | You | Docs on `main` |
+| 1 | Review the branch, then ask for a pull request when you want it on `main` (none is opened until you ask) | You | Branch merged |
 | 2 | ✓ Execute [M0 Foundation plan](superpowers/plans/2026-12-19-m0-foundation.md) (done 2026-12-20, see CHANGELOG) | Claude | M0 exit criteria met, CI green incl. reproducibility |
 | 3 | ✓ Execute [M1a URL engine core plan](superpowers/plans/2026-12-19-m1a-url-engine-core.md) (done 2026-12-20, see CHANGELOG) | Claude | `koverVerify` ≥ 90 %, corpus results recorded |
 | 4 | **Next:** write the M1b plan (tracer, Check screen, share/`PROCESS_TEXT`/`VIEW` entry, browser hand-off) using M1a's real APIs, with the Check screen's section in [ui-build-plan.md](design/ui-build-plan.md) written first (URL view must not wrap inside the registrable domain; decide verdict hue harmonising) | Claude | Plan reviewed |
@@ -57,16 +58,16 @@ rather than guesses.
 
 Each milestone ends only when:
 1. Its exit criteria in the [roadmap](roadmap.md) are met.
-2. CI is green: lint, ktlint, detekt (if kept), unit tests, APK checks, reproducibility.
+2. CI is green: the gate in [testing.md §1](testing.md#1-the-gate), APK checks, reproducibility.
 3. A whole-branch review (fresh reviewer) passes; findings fixed or written down.
 4. Docs are updated: CLAUDE.md, the relevant design doc/ADR, CHANGELOG (with the owner's phone-test list).
 5. Commits are small: one per plan step (owner's request, 2026-12-19).
 
 ## Execution approach
 
-Recommended: **subagent-driven** for M1a (many small interdependent analysers where a fresh
-reviewer per task catches type and rule drift), **native** for M0 (mostly build configuration that
-is quicker to iterate on in one session). Either way, a final whole-branch review per milestone.
+M0 and M1a were both built in one session, step by step, with a fresh read-only reviewer at the end
+(findings and fixes: [code review](reviews/2026-12-20-m0-m1a-code-review.md)). Keep that for later
+milestones; use subagents for independent pieces of work, each with a brief that stands alone.
 
 ## What could change the plan
 

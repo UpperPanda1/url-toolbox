@@ -153,4 +153,5 @@ line (wrap before or after it, never inside), because that is the part the reade
 
 Planned here, using the eight headings above, before each milestone starts: Check result and verdict
 card (M1b), scanner and permission states (M2), library (M3), QR maker (M4), shortener (M5),
-VirusTotal (M6), settings (M7). Each plan is reviewed against ui-ux.md before code is written.
+tiles and shortcuts (M6), VirusTotal and rule updates (M7), and each settings page with the feature it
+belongs to. Each plan is reviewed against ui-ux.md before code is written.

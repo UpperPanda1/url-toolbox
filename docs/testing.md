@@ -23,6 +23,10 @@ python3 scripts/test_summary.py
 python3 scripts/check_apk.py app/build/outputs/apk/release/app-universal-release-unsigned.apk
 ```
 
+`check_apk.py` needs `aapt2` from build-tools on `PATH` (the session hook adds it; otherwise
+`PATH="<sdk>/build-tools/36.0.0:$PATH"`, with the SDK path from `local.properties`). A new session
+starts with the [handoff](handoff.md), which has worked recipes for these layers.
+
 Then read the evidence, not the exit text:
 
 | Evidence | How to read it |

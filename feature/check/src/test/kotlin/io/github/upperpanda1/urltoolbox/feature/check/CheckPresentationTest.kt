@@ -102,7 +102,7 @@ class CheckPresentationTest {
         view.goesToDomain shouldBe "example.org"
         // Open goes straight to the cleaned destination, skipping the short link's own redirect.
         view.actionLink shouldBe "https://www.example.org/p"
-        view.findings.map { it.kind } shouldNotContain FindingKind.KNOWN_SHORTENER
+        view.reasons.map { it.finding.kind } shouldNotContain FindingKind.KNOWN_SHORTENER
     }
 
     @Test
@@ -115,7 +115,7 @@ class CheckPresentationTest {
         view.goesTo.shouldBeNull()
         view.actionLink shouldBe "https://bit.ly/abc"
         // Not traced to a page, so tracing is still the advice.
-        view.findings.map { it.kind } shouldContain FindingKind.KNOWN_SHORTENER
+        view.reasons.map { it.finding.kind } shouldContain FindingKind.KNOWN_SHORTENER
     }
 
     @Test
@@ -125,16 +125,48 @@ class CheckPresentationTest {
         val view = present("https://bit.ly/abc", trace)
 
         view.verdict shouldBe Verdict.CAUTION
-        view.findings.map { it.kind } shouldContain FindingKind.TLS_PROBLEM
+        view.reasons.map { it.finding.kind } shouldContain FindingKind.TLS_PROBLEM
     }
 
     @Test
     fun present_findings_areMostSeriousFirstWithoutRepeats() {
         val trace = done("http://bit.ly/abc" to 301, "http://example.org/" to 200)
 
-        val kinds = present("http://bit.ly/abc", trace).findings.map { it.kind }
+        val kinds = present("http://bit.ly/abc", trace).reasons.map { it.finding.kind }
 
         kinds.toSet().size shouldBe kinds.size
         kinds.first() shouldBe FindingKind.PLAIN_HTTP
+    }
+
+    @Test
+    fun present_hopReason_isWordedForTheHopItCameFrom() {
+        val trace = done("https://bit.ly/abc" to 301, "https://paypal.login-help.net/" to 200)
+
+        val reason =
+            present("https://bit.ly/abc", trace).reasons.single {
+                it.finding.kind == FindingKind.BRAND_IN_SUBDOMAIN
+            }
+
+        reason.host shouldBe "paypal.login-help.net"
+        reason.registrableDomain shouldBe "login-help.net"
+    }
+
+    @Test
+    fun present_offlineReason_isWordedForTheLinkAsFound() {
+        val reason =
+            present("https://paypal.login-help.net/").reasons.single {
+                it.finding.kind == FindingKind.BRAND_IN_SUBDOMAIN
+            }
+
+        reason.host shouldBe "paypal.login-help.net"
+        reason.registrableDomain shouldBe "login-help.net"
+    }
+
+    @Test
+    fun present_tracedToACleanPage_keepsAnOfflineWarning() {
+        // The destination can't vouch for the link as found: a lookalike stays a lookalike.
+        val view = present("https://paypa1.com/login", done("https://example.org/" to 200))
+
+        view.verdict shouldBe Verdict.DANGER
     }
 }

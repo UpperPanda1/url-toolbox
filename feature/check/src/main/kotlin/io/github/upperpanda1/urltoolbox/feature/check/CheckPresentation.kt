@@ -6,6 +6,7 @@ import io.github.upperpanda1.urltoolbox.core.model.RemovedParam
 import io.github.upperpanda1.urltoolbox.core.model.Severity
 import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
+import io.github.upperpanda1.urltoolbox.core.url.trace.TraceAssessment
 import java.net.URI
 
 /** How the screen offers to open the link (ui-build-plan.md §4.5). */
@@ -27,6 +28,18 @@ data class NonWeb(
 )
 
 /**
+ * One reason with the link it was found on: its copy names that link's host and domain, which for a
+ * hop of a trace is not the link the person pasted.
+ *
+ * @property host the host of the link the finding came from; null for what only the tracer saw.
+ */
+data class Reason(
+    val finding: Finding,
+    val host: String?,
+    val registrableDomain: String?,
+)
+
+/**
  * What one checked link shows (ui-build-plan.md §4.3–4.5).
  *
  * @property cardUrl the link as found, shown on the card.
@@ -43,7 +56,7 @@ data class CheckView(
     val goesToDomain: String?,
     val actionLink: String,
     val open: OpenAction,
-    val findings: List<Finding>,
+    val reasons: List<Reason>,
     val removed: List<RemovedParam>,
     val unwrappedFromHost: String?,
     val traceHost: String?,
@@ -63,7 +76,8 @@ fun present(
     val verdict =
         when {
             assessment == null -> offlineVerdict
-            destination != null -> assessment.verdict
+            // A clean page can lift "it's a short link" but never a warning about the link as found.
+            destination != null && offlineVerdict < Verdict.CAUTION -> assessment.verdict
             // Stopped early: a trace can add a warning but never improve the offline answer.
             else -> maxOf(offlineVerdict, assessment.verdict, compareBy { it.ordinal })
         }
@@ -81,17 +95,31 @@ fun present(
                 verdict <= Verdict.LOOKS_OKAY -> OpenAction.Open
                 else -> OpenAction.OpenAnyway
             },
-        findings =
-            (inspection.findings + assessment?.findings.orEmpty())
-                .distinct()
+        reasons =
+            reasonsOf(inspection, assessment)
                 // "This is a short link: trace it" has done its job once the trace reached a page.
-                .filterNot { destination != null && it.kind == FindingKind.KNOWN_SHORTENER }
-                .sortedByDescending { it.severity },
+                .filterNot { destination != null && it.finding.kind == FindingKind.KNOWN_SHORTENER }
+                .sortedByDescending { it.finding.severity },
         removed = inspection.removedParams,
         unwrappedFromHost = inspection.unwrappedFrom?.let(::hostOf),
         traceHost = inspection.cleanedUrl?.let(::hostOf),
         nonWeb = nonWeb,
     )
+}
+
+/** Each finding once, with the first link it was seen on: the link as found, then each hop in order. */
+private fun reasonsOf(
+    inspection: UrlInspection,
+    assessment: TraceAssessment?,
+): List<Reason> {
+    val sources = listOf(inspection) + assessment?.hopInspections.orEmpty()
+    val seen =
+        sources.flatMap { source ->
+            source.findings.map { Reason(it, source.unicodeHost, source.registrableDomain) }
+        }
+    val tracerOnly =
+        assessment?.findings.orEmpty().map { Reason(it, host = null, registrableDomain = null) }
+    return (seen + tracerOnly).distinctBy { it.finding }
 }
 
 private fun nonWebOf(inspection: UrlInspection): NonWeb? {

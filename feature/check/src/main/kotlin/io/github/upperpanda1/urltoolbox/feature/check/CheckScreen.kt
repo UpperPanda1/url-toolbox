@@ -266,7 +266,7 @@ private fun Checked(
             when {
                 nonWeb?.dangerous == true -> stringResource(R.string.check_dangerous_message)
                 nonWeb != null -> stringResource(R.string.check_not_web_message, nonWeb.scheme)
-                view.findings.any { it.kind == FindingKind.CHECK_INCOMPLETE } ->
+                view.reasons.any { it.finding.kind == FindingKind.CHECK_INCOMPLETE } ->
                     stringResource(
                         R.string.check_incomplete_message,
                     )
@@ -276,7 +276,7 @@ private fun Checked(
         goesToDomain = view.goesToDomain,
     )
     ActionRow(view, actions)
-    Reasons(view.findings, inspection)
+    Reasons(view.reasons)
     if (view.removed.isNotEmpty() || view.unwrappedFromHost != null) Cleaned(view, onEvent)
     view.traceHost?.let { host -> TraceSection(host, trace, onEvent) }
 }

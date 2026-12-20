@@ -24,22 +24,17 @@ import androidx.compose.ui.semantics.semantics
 import io.github.upperpanda1.urltoolbox.core.designsystem.icon.PixelIcons
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlTextStyle
-import io.github.upperpanda1.urltoolbox.core.model.Finding
 import io.github.upperpanda1.urltoolbox.core.model.Severity
-import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 
 @Composable
-internal fun Reasons(
-    findings: List<Finding>,
-    inspection: UrlInspection,
-) {
+internal fun Reasons(reasons: List<Reason>) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         SectionTitle(stringResource(R.string.check_why))
-        if (findings.isEmpty()) {
+        if (reasons.isEmpty()) {
             Text(stringResource(R.string.check_no_reasons), style = MaterialTheme.typography.bodyMedium)
         }
-        findings.forEach { finding ->
-            val copy = finding.copy(inspection.unicodeHost, inspection.registrableDomain)
+        reasons.forEach { (finding, host, registrableDomain) ->
+            val copy = finding.copy(host, registrableDomain)
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 Icon(
                     when (finding.severity) {

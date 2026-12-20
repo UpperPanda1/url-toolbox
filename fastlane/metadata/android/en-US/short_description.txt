@@ -1,0 +1,1 @@
+Scan, check, clean, shorten and make QR codes for links

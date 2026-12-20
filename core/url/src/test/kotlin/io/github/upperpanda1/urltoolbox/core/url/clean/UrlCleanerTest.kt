@@ -72,6 +72,39 @@ class UrlCleanerTest {
         val result = clean("https://www.google.com/pagead?adurl=javascript%3Aalert(1)")
 
         result.unwrappedFrom.shouldBeNull()
+        result.unreadableRedirect shouldBe "javascript:alert(1)"
+    }
+
+    @Test
+    fun clean_redirectTarget_decodedOnlyAsFarAsTheRedirectorDoes() {
+        // One decode gives https://paypal.com%2F@evil.com, which a browser opens on evil.com.
+        // Decoding again would hide the userinfo trick and show paypal.com.
+        val result = clean("https://www.google.com/url?q=https%3A%2F%2Fpaypal.com%25%32%46@evil.com")
+
+        parsed(result.url).asciiHost shouldBe "evil.com"
+    }
+
+    @Test
+    fun clean_doubleEncodedRedirectTarget_stillUnwraps() {
+        val result = clean("https://www.google.com/url?q=https%253A%252F%252Fexample.com%252Fp")
+
+        result.url shouldBe "https://example.com/p"
+    }
+
+    @Test
+    fun clean_redirectTargetWithSupplementaryCharacter_keepsTheRealHost() {
+        val result =
+            clean("https://www.google.com/url?q=https%3A%2F%2Fpaypal.com%F0%9D%90%B1.evil.com%2F%2541")
+
+        parsed(result.url).registrableDomain shouldBe "evil.com"
+    }
+
+    @Test
+    fun clean_unreadableRedirectTarget_isReported() {
+        val result = clean("https://www.google.com/pagead?adurl=%2F%2Fevil.com%2Fx")
+
+        result.unwrappedFrom.shouldBeNull()
+        result.unreadableRedirect shouldBe "//evil.com/x"
     }
 
     @Test

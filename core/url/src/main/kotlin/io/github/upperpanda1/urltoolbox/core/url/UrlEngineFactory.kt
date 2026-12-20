@@ -1,6 +1,5 @@
 package io.github.upperpanda1.urltoolbox.core.url
 
-import io.github.upperpanda1.urltoolbox.core.url.analyze.CharacterAnalyzer
 import io.github.upperpanda1.urltoolbox.core.url.analyze.HostAnalyzer
 import io.github.upperpanda1.urltoolbox.core.url.analyze.SchemeAnalyzer
 import io.github.upperpanda1.urltoolbox.core.url.analyze.ShortenerAnalyzer
@@ -9,7 +8,10 @@ import io.github.upperpanda1.urltoolbox.core.url.clean.UrlCleaner
 import io.github.upperpanda1.urltoolbox.core.url.lookalike.BrandAnalyzer
 import io.github.upperpanda1.urltoolbox.core.url.lookalike.BrandIndex
 
-/** Builds the offline engine from the bundled rules and lists. Load once and reuse; it is thread-safe. */
+/**
+ * Builds the offline engine from the bundled rules and lists. Load once and reuse; it is thread-safe.
+ * The character checks are not in the list: [UrlInspector] runs them on the original text itself.
+ */
 object UrlEngineFactory {
     fun create(removeReferralMarketing: Boolean = true): UrlInspector =
         UrlInspector(
@@ -18,7 +20,6 @@ object UrlEngineFactory {
                 listOf(
                     SchemeAnalyzer,
                     HostAnalyzer(),
-                    CharacterAnalyzer,
                     ShortenerAnalyzer.bundled(),
                     BrandAnalyzer(BrandIndex.bundled()),
                 ),

@@ -1,22 +1,33 @@
 package io.github.upperpanda1.urltoolbox.core.url
 
+import io.github.upperpanda1.urltoolbox.core.model.Finding
 import io.github.upperpanda1.urltoolbox.core.model.FindingKind
 import io.github.upperpanda1.urltoolbox.core.model.Severity
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
+import io.github.upperpanda1.urltoolbox.core.url.analyze.Analyzer
+import io.github.upperpanda1.urltoolbox.core.url.clean.BundledRules
+import io.github.upperpanda1.urltoolbox.core.url.clean.UrlCleaner
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
+import io.kotest.matchers.longs.shouldBeLessThan
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.bind
+import io.kotest.property.arbitrary.choice
+import io.kotest.property.arbitrary.codepoints
 import io.kotest.property.arbitrary.element
+import io.kotest.property.arbitrary.int
 import io.kotest.property.arbitrary.list
+import io.kotest.property.arbitrary.map
+import io.kotest.property.arbitrary.string
 import io.kotest.property.checkAll
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import java.net.URLEncoder
+import kotlin.system.measureNanoTime
 
 class UrlInspectorTest {
     private val inspector = UrlEngineFactory.create()
@@ -122,9 +133,78 @@ class UrlInspectorTest {
 
     @Test
     fun inspect_hugeInput_isTruncatedNotSlow() {
-        val result = inspector.inspectOffline("https://ex.com/?" + "a=1&".repeat(5_000))
+        inspector.inspectOffline("https://ex.com/")
+        val input = "https://ex.com/?" + "a=1&".repeat(5_000)
 
-        result.url.shouldNotBeNull()
+        val nanos = measureNanoTime { inspector.inspectOffline(input).url.shouldNotBeNull() }
+
+        (nanos / 1_000_000L) shouldBeLessThan 200L
+    }
+
+    @Test
+    fun inspect_longTrackedLink_reportsLengthOnce() {
+        val result = inspector.inspectOffline("https://example.com/" + "a".repeat(250) + "?utm_source=x")
+
+        result.findings.count { it.kind == FindingKind.VERY_LONG_URL } shouldBe 1
+    }
+
+    @Test
+    fun inspect_redirectWithUnreadableTarget_isCaution() {
+        val result = inspector.inspectOffline("https://www.google.com/pagead?adurl=%2F%2Fevil.com%2Fx")
+
+        result.findings.map { it.kind } shouldContain FindingKind.UNREADABLE_REDIRECT
+        result.verdict shouldBe Verdict.CAUTION
+    }
+
+    @Test
+    fun inspect_redirectHidingUserinfoUnderSecondEncoding_isNotOkay() {
+        val result = inspector.inspectOffline("https://www.google.com/url?q=https%3A%2F%2Fpaypal.com%25%32%46@evil.com")
+
+        result.registrableDomain shouldBe "evil.com"
+        // The %2F in the destination's address is only visible on the unwrapped link, not the wrapper.
+        result.findings.map { it.kind } shouldContain FindingKind.ENCODED_HOST_OR_PATH_TRICKS
+        result.verdict shouldBe Verdict.DANGER
+    }
+
+    @Test
+    fun inspect_analyzerThrows_returnsCautionInsteadOfCrashing() {
+        val broken =
+            object : Analyzer {
+                override fun analyze(url: ParsedHttpUrl): List<Finding> = error("boom")
+            }
+        val result = UrlInspector(UrlCleaner(BundledRules.load()), listOf(broken)).inspectOffline("https://ex.com/")
+
+        result.url shouldBe "https://ex.com/"
+        result.findings.map { it.kind } shouldBe listOf(FindingKind.CHECK_INCOMPLETE)
+        result.verdict shouldBe Verdict.CAUTION
+    }
+
+    @Test
+    fun inspect_hostWithThousandsOfLabels_doesNotThrowOrStall() {
+        val input = "https://" + "a.".repeat(4_000) + "example.com/?utm_source=x"
+
+        val nanos = measureNanoTime { inspector.inspectOffline(input) }
+
+        (nanos / 1_000_000L) shouldBeLessThan 1_000L
+    }
+
+    @Test
+    fun inspect_hostileText_neverThrows() {
+        runBlocking { checkNeverThrows() }
+    }
+
+    private suspend fun checkNeverThrows() {
+        val anyText = Arb.string(0..400, Arb.codepoints())
+        val urlish =
+            Arb.bind(
+                Arb.element("https://", "http://", "HTTPS://", "javascript:", "//", "www.", ""),
+                Arb.string(0..200, Arb.codepoints()),
+                Arb.element(".com", ".co.uk", "/", "?q=%25%32%46", "%F0%9D%90", "#\u202E", ""),
+            ) { a, b, c -> a + b + c }
+        val manyLabels = Arb.int(1..3_000).map { n -> "https://" + "x-1.".repeat(n) + "com/" }
+        checkAll(2_000, Arb.choice(anyText, urlish, manyLabels)) { text ->
+            inspector.inspectOffline(text)
+        }
     }
 
     @Test

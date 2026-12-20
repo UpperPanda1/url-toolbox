@@ -27,6 +27,12 @@ enum class FindingKind {
     EXCESSIVE_SUBDOMAINS,
     VERY_LONG_URL,
     KNOWN_SHORTENER,
+
+    /** A redirect wrapper whose destination could not be read, so only the wrapper was checked. */
+    UNREADABLE_REDIRECT,
+
+    /** Something went wrong while checking, so the result is incomplete. */
+    CHECK_INCOMPLETE,
 }
 
 /**

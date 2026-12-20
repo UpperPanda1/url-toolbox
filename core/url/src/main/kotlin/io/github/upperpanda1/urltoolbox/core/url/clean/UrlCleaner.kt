@@ -13,12 +13,15 @@ import io.github.upperpanda1.urltoolbox.core.url.UrlParser
  * @property unwrappedFrom the redirect wrapper the link was taken out of, if any.
  * @property blockedByProvider a ClearURLs "complete provider" (an ad or tracking host) that matched;
  *   the link is then left as it is.
+ * @property unreadableRedirect the decoded destination of a redirect wrapper that is not a web link
+ *   (`//host`, `javascript:`, a broken link); the wrapper is then left as it is.
  */
 data class CleanResult(
     val url: String,
     val removed: List<RemovedParam>,
     val unwrappedFrom: String?,
     val blockedByProvider: String?,
+    val unreadableRedirect: String? = null,
 )
 
 /**
@@ -63,7 +66,7 @@ class UrlCleaner(
     ): CleanResult {
         val wrapper = original.takeIf { unwraps > 0 }
         return when (this) {
-            is Pass.Cleaned -> CleanResult(url, removed, wrapper, null)
+            is Pass.Cleaned -> CleanResult(url, removed, wrapper, null, unreadableRedirect)
             is Pass.Blocked -> CleanResult(url, emptyList(), wrapper, provider)
             is Pass.Redirect -> error("redirects are resolved before building a result")
         }
@@ -73,6 +76,7 @@ class UrlCleaner(
         data class Cleaned(
             val url: String,
             val removed: List<RemovedParam>,
+            val unreadableRedirect: String? = null,
         ) : Pass
 
         data class Redirect(
@@ -92,26 +96,23 @@ class UrlCleaner(
         var url = start
         val removed = mutableListOf<RemovedParam>()
         var stop: Pass? = null
+        var unreadable: String? = null
         // The sequence is lazy, so each provider is matched against the link as cleaned so far.
         for (provider in providers.asSequence().filter { it.appliesTo(url) }) {
-            stop = stopFor(provider, url, followRedirects)
+            val target = if (followRedirects && !provider.completeProvider) provider.redirectTarget(url) else null
+            val webLink = target?.let(::webLinkFrom)
+            if (target != null && webLink == null) unreadable = unreadable ?: fullyDecoded(target)
+            stop =
+                when {
+                    provider.completeProvider -> Pass.Blocked(url, provider.name)
+                    webLink != null -> Pass.Redirect(webLink)
+                    else -> null
+                }
             if (stop != null) break
             url = removeTrackingParams(provider, applyRawRules(provider, url, removed), removed)
         }
-        return stop ?: Pass.Cleaned(url, removed)
+        return stop ?: Pass.Cleaned(url, removed, unreadable)
     }
-
-    /** A provider that blocks the link or unwraps it ends this pass. */
-    private fun stopFor(
-        provider: Provider,
-        url: String,
-        followRedirects: Boolean,
-    ): Pass? =
-        when {
-            provider.completeProvider -> Pass.Blocked(url, provider.name)
-            followRedirects -> provider.redirectTarget(url)?.let(::webLinkFrom)?.let { Pass.Redirect(it) }
-            else -> null
-        }
 
     private fun applyRawRules(
         provider: Provider,
@@ -160,16 +161,24 @@ class UrlCleaner(
         return kept.joinToString("&").ifEmpty { null }
     }
 
-    /** Decodes a redirect target (repeatedly, as ClearURLs does) and keeps it only if it is a web link. */
-    private fun webLinkFrom(encoded: String): String? {
-        var decoded = encoded
-        repeat(MAX_DECODE_PASSES) {
-            val next = percentDecode(decoded)
-            if (next == decoded) return@repeat
-            decoded = next
-        }
-        return (UrlParser.parse(decoded) as? ParseResult.Http)?.url?.takeUnless { it.assumedScheme }?.toUrlString()
-    }
+    /**
+     * The web link a redirect target stands for. A redirector decodes a query value once, so the first
+     * decode that gives a web link wins; decoding further could hide a trick the browser would see
+     * (`paypal.com%2F@evil.com` is a link to evil.com). A target encoded twice is decoded again until it reads.
+     */
+    private fun webLinkFrom(encoded: String): String? = decodings(encoded).firstNotNullOfOrNull(::webLinkOrNull)
+
+    private fun webLinkOrNull(text: String): String? =
+        (UrlParser.parse(text) as? ParseResult.Http)?.url?.takeUnless { it.assumedScheme }?.toUrlString()
+
+    /** A target decoded as far as it goes, to show the reader what a wrapper points at. */
+    private fun fullyDecoded(encoded: String): String = decodings(encoded).last()
+
+    /** The text after one decode, two, and so on, while decoding still changes it (at most five). */
+    private fun decodings(encoded: String): Sequence<String> =
+        generateSequence(percentDecode(encoded)) { previous ->
+            percentDecode(previous).takeIf { it != previous }
+        }.take(MAX_DECODE_PASSES)
 
     private companion object {
         const val MAX_UNWRAPS = 5

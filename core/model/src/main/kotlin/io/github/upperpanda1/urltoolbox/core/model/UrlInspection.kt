@@ -51,13 +51,16 @@ enum class FindingKind {
  * One thing the engine noticed.
  *
  * @property evidence the part of the link that triggered it, shown to the reader.
- * @property relatedBrand the brand a lookalike imitates, if any.
+ * @property relatedBrand the brand a lookalike imitates, if any, as the engine matches it (`paypal`).
+ * @property relatedDomain that brand's own address (`paypal.com`), which is how the reader is told
+ *   which brand it is.
  */
 data class Finding(
     val kind: FindingKind,
     val severity: Severity,
     val evidence: String,
     val relatedBrand: String? = null,
+    val relatedDomain: String? = null,
 )
 
 /** A tracking parameter that cleaning removed, and the rule set that matched it. */

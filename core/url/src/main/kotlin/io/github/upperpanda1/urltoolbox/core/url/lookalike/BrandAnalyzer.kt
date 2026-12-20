@@ -62,23 +62,23 @@ class BrandAnalyzer(
         val edits = if (word) null else typoEdits(label, name)
         return when {
             label != name && labelSkeleton == entry.skeleton ->
-                Match(RANK_CONFUSABLE, finding(FindingKind.CONFUSABLE_LOOKALIKE, Severity.DANGER, label, name))
+                Match(RANK_CONFUSABLE, finding(FindingKind.CONFUSABLE_LOOKALIKE, Severity.DANGER, label, entry))
             !word && label == name ->
                 Match(
                     RANK_SAME_NAME,
-                    finding(FindingKind.TYPOSQUAT, Severity.CAUTION, label, name),
+                    finding(FindingKind.TYPOSQUAT, Severity.CAUTION, label, entry),
                 )
-            edits != null -> Match(RANK_TYPO + edits, finding(FindingKind.TYPOSQUAT, Severity.DANGER, label, name))
+            edits != null -> Match(RANK_TYPO + edits, finding(FindingKind.TYPOSQUAT, Severity.DANGER, label, entry))
             inSubdomain(entry, subdomain) ->
                 Match(
                     RANK_SUBDOMAIN,
-                    finding(FindingKind.BRAND_IN_SUBDOMAIN, Severity.DANGER, subdomain.joinToString("."), name),
+                    finding(FindingKind.BRAND_IN_SUBDOMAIN, Severity.DANGER, subdomain.joinToString("."), entry),
                 )
             hyphenUse(
                 label,
                 name,
                 word,
-            ) -> Match(RANK_HYPHEN, finding(FindingKind.TYPOSQUAT, Severity.CAUTION, label, name))
+            ) -> Match(RANK_HYPHEN, finding(FindingKind.TYPOSQUAT, Severity.CAUTION, label, entry))
             else -> null
         }
     }
@@ -124,8 +124,8 @@ class BrandAnalyzer(
         kind: FindingKind,
         severity: Severity,
         evidence: String,
-        brand: String,
-    ) = Finding(kind, severity, evidence, relatedBrand = brand)
+        entry: BrandIndex.Entry,
+    ) = Finding(kind, severity, evidence, relatedBrand = entry.brand.brand, relatedDomain = entry.mainDomain)
 
     private companion object {
         const val RANK_CONFUSABLE = 0

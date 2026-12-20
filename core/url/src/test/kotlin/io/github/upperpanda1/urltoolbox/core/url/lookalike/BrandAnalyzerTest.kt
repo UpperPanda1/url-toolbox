@@ -39,6 +39,20 @@ class BrandAnalyzerTest {
         finding.kind shouldBe FindingKind.CONFUSABLE_LOOKALIKE
         finding.severity shouldBe Severity.DANGER
         finding.relatedBrand shouldBe "paypal"
+        finding.relatedDomain shouldBe "paypal.com"
+    }
+
+    @Test
+    fun mainDomain_prefersTheBrandsDotCom_elseItsFirstDomain() {
+        val index =
+            BrandIndex(
+                listOf(
+                    Brand("acme", linkedSetOf("acme.ne.jp", "acme.com")),
+                    Brand("zeta", linkedSetOf("zeta.co.jp", "zeta.de")),
+                ),
+            )
+
+        index.entries.map { it.mainDomain } shouldBe listOf("acme.com", "zeta.co.jp")
     }
 
     @Test

@@ -26,7 +26,11 @@ class BrandIndex(
         val brand: Brand,
         val skeleton: String,
         val officialDomains: Set<String>,
-    )
+    ) {
+        /** The address the reader is told about: the brand's `.com` when it has one, else its first domain. */
+        val mainDomain: String =
+            brand.domains.firstOrNull { it == "${brand.brand}.com" } ?: brand.domains.firstOrNull() ?: brand.brand
+    }
 
     internal val entries: List<Entry> =
         brands.map { brand ->

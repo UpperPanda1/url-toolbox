@@ -98,7 +98,7 @@ Exact values, components and checks: [ui-build-plan.md §2](../../design/ui-buil
 - Produces: `val UrlTextStyle: TextStyle` (JetBrains Mono 15/22 sp, `calt 0, liga 0`) and `MaterialTheme.typography` with Pixelify Sans 500 on `displayLarge…headlineSmall` only.
 - Produces: `fun pixelIcon(name: String, rows: List<String>): ImageVector` and `object PixelIcons { Scan, Check, Make, Library, Settings }`
 
-- [ ] **Step 1: Write failing tests** (Robolectric, `@Config(sdk = [26, 37])` where noted):
+- [x] **Step 1: Write failing tests** (Robolectric, `@Config(sdk = [26, 37])` where noted):
   - `steppedCorner_outlinePoints_formStaircaseAtEachCorner`: for a 100×60 px size and `step = 4 px`, `steps = 2`, the generic outline path's bounds equal the full rect and the path contains the points `(0,8) (4,8) (4,4) (8,4) (8,0)` at the top-left corner (mirror for the other three).
   - `steppedCorner_tooSmallSize_fallsBackToRectangle`: size 6×6 px → outline is `Outline.Rectangle`.
   - `theme_dynamicColorOnApi31Plus_usesDynamicScheme` (`sdk = 37`): `colorScheme.primary` equals `dynamicLightColorScheme(context).primary`.
@@ -107,10 +107,10 @@ Exact values, components and checks: [ui-build-plan.md §2](../../design/ui-buil
   - `typography_pixelFont_onlyOnRolesAtLeast22sp` and `urlTextStyle_disablesLigatures`.
   - `pixelIcon_rows_mustBe16By16` (bad grids throw) and `pixelIcons_allBuild`.
   - Screenshot tests (Roborazzi, `@GraphicsMode(NATIVE)`), goldens in `core/designsystem/src/test/screenshots/`: `themeSwatches_light`, `themeSwatches_dark`, `themeSwatches_fallbackApi26`, `themeSwatches_fontScale2` (colour roles + verdict colours + `displayLarge` in Pixelify Sans + a URL in `UrlTextStyle`), `steppedCornerCard_light`, `pixelIcons_light`.
-- [ ] **Step 2:** Run `./gradlew :core:designsystem:testDebugUnitTest`. Expected: FAIL.
-- [ ] **Step 3:** Implement. Fallback schemes come from `tools/design/generate_fallback_scheme.py` (seed #FF8FB8 primary, #3B2A4F tertiary, spec 2021 Fidelity); never edit the constants by hand. Verdict colours per ui-build-plan.md §2.1.
-- [ ] **Step 4:** Record goldens (`./gradlew :core:designsystem:recordRoborazziDebug`), **open every PNG and check it** (stepped corners visible, pixel font only on display text, colours match ui-ux.md), then run `verifyRoborazziDebug` and the tests. Expected: PASS.
-- [ ] **Step 5:** Commit: `git commit -m "Add design system theme, stepped shape and fonts"`
+- [x] **Step 2:** Run `./gradlew :core:designsystem:testDebugUnitTest`. Expected: FAIL.
+- [x] **Step 3:** Implement. Fallback schemes come from `tools/design/generate_fallback_scheme.py` (seed #FF8FB8 primary, #3B2A4F tertiary, spec 2021 Fidelity); never edit the constants by hand. Verdict colours per ui-build-plan.md §2.1.
+- [x] **Step 4:** Record goldens (`./gradlew :core:designsystem:recordRoborazziDebug`), **open every PNG and check it** (stepped corners visible, pixel font only on display text, colours match ui-ux.md), then run `verifyRoborazziDebug` and the tests. Expected: PASS.
+- [x] **Step 5:** Commit: `git commit -m "Add design system theme, stepped shape and fonts"`
 
 ### Task 4: Navigation shell with four destinations
 

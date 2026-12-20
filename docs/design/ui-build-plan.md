@@ -142,6 +142,11 @@ Touch targets stay ≥ 48 dp (Material components already do this). Controls use
 
 ## 4. Later screens
 
+Carried into the M1b plan from the design-system screenshots: at font scale 2.0 a long URL wraps inside
+the registrable domain (`example.co` / `.uk`). The URL view must keep the registrable domain on one
+line (wrap before or after it, never inside), because that is the part the reader judges.
+
+
 Planned here, using the eight headings above, before each milestone starts: Check result and verdict
 card (M1b), scanner and permission states (M2), library (M3), QR maker (M4), shortener (M5),
 VirusTotal (M6), settings (M7). Each plan is reviewed against ui-ux.md before code is written.

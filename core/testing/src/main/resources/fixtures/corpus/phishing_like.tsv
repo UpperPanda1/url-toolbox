@@ -1,0 +1,63 @@
+# Synthetic deceptive links (made up for testing; not real phishing sites).
+# url	expected kinds (all must be present, comma-separated)	note
+https://раураl.com/signin	CONFUSABLE_LOOKALIKE,PUNYCODE_HOST	Cyrillic paypal
+https://paypa1.com/login	CONFUSABLE_LOOKALIKE	digit one for l
+https://g00gle.com/	CONFUSABLE_LOOKALIKE	zeros for o
+https://rnicrosoft.com/account	CONFUSABLE_LOOKALIKE	rn for m
+https://instagrarn.com/	CONFUSABLE_LOOKALIKE	rn for m
+https://аpple.com/	CONFUSABLE_LOOKALIKE,PUNYCODE_HOST	Cyrillic a
+https://gοogle.com/	CONFUSABLE_LOOKALIKE,MIXED_SCRIPT_LABEL	Greek omicron
+https://раypal.com/	MIXED_SCRIPT_LABEL	half Cyrillic
+https://micrоsoft.com/	MIXED_SCRIPT_LABEL	Cyrillic o
+https://neтflix.com/	MIXED_SCRIPT_LABEL	Cyrillic t
+https://amaz0n.com/	CONFUSABLE_LOOKALIKE	zero for o
+https://paypall.com/	TYPOSQUAT	extra letter
+https://netflx.com/	TYPOSQUAT	missing letter
+https://amazom.com/	TYPOSQUAT	m for n
+https://bnakofamerica.com/	TYPOSQUAT	swapped letters
+https://bankofamerca.com/	TYPOSQUAT	missing letter
+https://bankofamrca.com/	TYPOSQUAT	two missing letters
+https://coinbsae.com/	TYPOSQUAT	swapped letters
+https://whatsap.com/	TYPOSQUAT	missing letter
+https://vvhatsapp.com/	TYPOSQUAT	vv for w
+https://faceboook.com/	TYPOSQUAT	extra letter
+https://wellsfagro.com/	TYPOSQUAT	swapped letters
+https://linkedln.com/	TYPOSQUAT	l for i
+https://dropbx.com/	TYPOSQUAT	missing letter
+https://paypal-login.com/	TYPOSQUAT	hyphen word
+https://secure-netflix.net/	TYPOSQUAT	hyphen word
+https://amazon-security.info/	TYPOSQUAT	hyphen word
+https://apple-support.com/	TYPOSQUAT	word brand with login word
+https://coinbase-wallet.top/	TYPOSQUAT	hyphen word
+https://paypal.xyz/	TYPOSQUAT	brand on another domain
+https://paypal.com.account-verify.xyz/	BRAND_IN_SUBDOMAIN	brand domain as subdomain
+https://netflix.billing-update.info/	BRAND_IN_SUBDOMAIN	brand as subdomain
+https://apple.com.id-verify.top/	BRAND_IN_SUBDOMAIN	word brand domain spelled out
+https://microsoft.login.office-online.click/	BRAND_IN_SUBDOMAIN	brand as subdomain
+https://coinbase.secure-auth.live/	BRAND_IN_SUBDOMAIN	brand as subdomain
+https://paypal.com@evil.example/	USERINFO_DECEPTION	user info before host
+https://www.google.com@phish.example/login	USERINFO_DECEPTION	user info before host
+https://bank.co.uk:secure@x.example/	USERINFO_DECEPTION	user info with colon
+https://pay\u200Bpal.com/	INVISIBLE_OR_BIDI_CHARS	zero-width space (escaped)
+https://ex.example/\u202Efdp.exe	INVISIBLE_OR_BIDI_CHARS	right-to-left override (escaped)
+https://evil.example%2F@paypal.com/	ENCODED_HOST_OR_PATH_TRICKS,USERINFO_DECEPTION	encoded slash in user info
+https://evil.example\\@paypal.com/	ENCODED_HOST_OR_PATH_TRICKS	backslash in authority (escaped)
+https://ex.example/a%252F..%252Fadmin	ENCODED_HOST_OR_PATH_TRICKS	double encoding
+http://192.168.1.1/login	PLAIN_HTTP,IP_LITERAL_HOST,PRIVATE_ADDRESS	router-style http
+http://0x7f.1/	PLAIN_HTTP,IP_LITERAL_HOST,PRIVATE_ADDRESS	hex loopback
+http://2130706433/	PLAIN_HTTP,IP_LITERAL_HOST,PRIVATE_ADDRESS	decimal loopback
+http://017700000001/	PLAIN_HTTP,IP_LITERAL_HOST,PRIVATE_ADDRESS	octal loopback
+http://[::1]/admin	PLAIN_HTTP,IP_LITERAL_HOST,PRIVATE_ADDRESS	IPv6 loopback
+http://10.0.0.5:8080/	PLAIN_HTTP,IP_LITERAL_HOST,PRIVATE_ADDRESS	private range with port
+http://45.33.22.11/paypal/login.php	PLAIN_HTTP,IP_LITERAL_HOST	public IP with http
+http://xn--80ak6aa92e.com/	PLAIN_HTTP,PUNYCODE_HOST	http on punycode host
+http://раураl.com/	PLAIN_HTTP,CONFUSABLE_LOOKALIKE	http lookalike
+http://paypal-login.com/	PLAIN_HTTP,TYPOSQUAT	http hyphen word
+javascript:alert(document.cookie)	NON_HTTP_SCHEME	script link
+data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==	NON_HTTP_SCHEME	data link
+file:///etc/passwd	NON_HTTP_SCHEME	local file link
+intent://scan/#Intent;scheme=zxing;package=com.example;end	NON_HTTP_SCHEME	intent link
+http://printer.local/	PLAIN_HTTP,PRIVATE_ADDRESS	local name over http
+https://login.secure.account.paypal.com.verify.example/	BRAND_IN_SUBDOMAIN,EXCESSIVE_SUBDOMAINS	deep subdomain with brand
+https://www.goog1e.com/	CONFUSABLE_LOOKALIKE	digit one for l
+https://binnance.com/	TYPOSQUAT	extra letter

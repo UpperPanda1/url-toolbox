@@ -1,0 +1,74 @@
+package io.github.upperpanda1.urltoolbox.core.url
+
+import io.github.upperpanda1.urltoolbox.core.model.FindingKind
+import io.github.upperpanda1.urltoolbox.core.model.Verdict
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.doubles.shouldBeLessThanOrEqual
+import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
+import org.junit.Test
+
+/** Runs the engine over the corpora in :core:testing (url-safety-engine.md §7). */
+class CorpusTest {
+    private val inspector = UrlEngineFactory.create()
+
+    private fun rows(name: String): List<List<String>> =
+        checkNotNull(javaClass.getResourceAsStream("/fixtures/corpus/$name")) { "$name missing" }
+            .bufferedReader()
+            .readLines()
+            .filter { it.isNotBlank() && !it.startsWith("#") }
+            .map { line -> line.split('\t').map(::unescape) }
+
+    /** The TSV writes invisible characters as `\uXXXX` and a backslash as `\\`. */
+    private fun unescape(text: String): String =
+        Regex("""\\u([0-9A-Fa-f]{4})|\\\\""").replace(text) { m ->
+            m.groupValues[1]
+                .takeIf { it.isNotEmpty() }
+                ?.toInt(16)
+                ?.toChar()
+                ?.toString() ?: "\\"
+        }
+
+    @Test
+    fun corpus_phishingLike_allCautionOrDangerWithExpectedKinds() {
+        val rows = rows("phishing_like.tsv")
+        rows.size shouldBeGreaterThanOrEqual 60
+        val misses =
+            rows.mapNotNull { (url, kinds) ->
+                val result = inspector.inspectOffline(url)
+                val expected = kinds.split(',').map { FindingKind.valueOf(it.trim()) }
+                val found = result.findings.map { it.kind }
+                val verdictOk = result.verdict == Verdict.CAUTION || result.verdict == Verdict.DANGER
+                if (verdictOk &&
+                    found.containsAll(expected)
+                ) {
+                    null
+                } else {
+                    "$url: ${result.verdict} $found, expected $expected"
+                }
+            }
+        misses.shouldBeEmpty()
+    }
+
+    @Test
+    fun corpus_benign_noDangerAndFewDocumentedCautions() {
+        val rows = rows("benign.tsv")
+        rows.size shouldBeGreaterThanOrEqual 60
+        val problems = mutableListOf<String>()
+        var cautions = 0
+        for (row in rows) {
+            val url = row[0]
+            val reason = row.getOrNull(1).orEmpty()
+            val result = inspector.inspectOffline(url)
+            when (result.verdict) {
+                Verdict.LOOKS_OKAY -> if (reason.isNotEmpty()) problems += "$url: expected caution ($reason)"
+                Verdict.CAUTION -> {
+                    cautions++
+                    if (reason.isEmpty()) problems += "$url: undocumented caution ${result.findings}"
+                }
+                else -> problems += "$url: ${result.verdict} ${result.findings}"
+            }
+        }
+        problems.shouldBeEmpty()
+        (cautions.toDouble() / rows.size) shouldBeLessThanOrEqual 0.05
+    }
+}

@@ -1,0 +1,67 @@
+# Real, honest links. None may be DANGER; at most 5 % may be CAUTION, each with its reason here.
+# url	allowed caution reason (empty when it must be LOOKS_OKAY)
+https://www.paypal.com/us/home	
+https://www.amazon.com/dp/B08N5WRWNW	
+https://www.amazon.co.uk/gp/help/customer/display.html	
+https://www.amazon.de/	
+https://www.google.com/search?q=weather	
+https://accounts.google.com/	
+https://mail.google.com/mail/u/0/	
+https://www.youtube.com/watch?v=dQw4w9WgXcQ	
+https://youtu.be/dQw4w9WgXcQ	
+https://www.apple.com/iphone/	
+https://support.apple.com/en-us/HT201222	
+https://www.icloud.com/	
+https://www.microsoft.com/en-us/windows	
+https://login.microsoftonline.com/common/oauth2/authorize	
+https://outlook.live.com/mail/	
+https://www.linkedin.com/in/someone	
+https://www.facebook.com/groups/example	
+https://www.instagram.com/p/abc123/	
+https://web.whatsapp.com/	
+https://x.com/someone/status/1	
+https://www.reddit.com/r/Android/	
+https://www.netflix.com/browse	
+https://open.spotify.com/track/abc	
+https://github.com/upperpanda1/url-toolbox	
+https://gitlab.com/fdroid/fdroiddata	
+https://f-droid.org/packages/org.fdroid.fdroid/	
+https://en.wikipedia.org/wiki/URL	
+https://de.wikipedia.org/wiki/Uniform_Resource_Locator	
+https://www.bbc.co.uk/news	
+https://www.theguardian.com/international	
+https://www.nytimes.com/	
+https://www.ebay.com/itm/123456789	
+https://www.etsy.com/listing/123/handmade	
+https://www.booking.com/hotel/fr/example.html	
+https://www.airbnb.com/rooms/123	
+https://www.dropbox.com/s/abc/file.pdf	
+https://docs.github.com/en/get-started	
+https://stackoverflow.com/questions/123/how	
+https://www.bankofamerica.com/	
+https://www.chase.com/	
+https://www.wellsfargo.com/	
+https://www.hsbc.co.uk/	
+https://www.coinbase.com/price/bitcoin	
+https://www.binance.com/en	
+https://www.paypay.ne.jp/	
+https://www.bkash.com/	
+https://www.fedex.com/en-us/tracking.html	
+https://www.dhl.com/global-en/home.html	
+https://www.usps.com/	
+https://www.gov.uk/check-uk-visa	
+https://www.irs.gov/refunds	
+https://cdn.jsdelivr.net/npm/package@1.0.0/dist/file.js	
+https://fonts.googleapis.com/css2?family=Roboto	
+https://d1234567abcdef.cloudfront.net/image.png	
+https://www.cloudflare.com/learning/	
+https://duckduckgo.com/?q=privacy	
+https://www.mozilla.org/en-US/firefox/	
+https://proton.me/mail	
+https://signal.org/download/	
+https://www.apply.com/	
+https://www.cooking.com/	
+https://bit.ly/3abcXYZ	
+http://neverssl.com/	plain http on purpose (a test site for captive portals)
+https://www.bücher.de/	international name, shown as punycode caution
+https://правительство.рф/	international name, shown as punycode caution

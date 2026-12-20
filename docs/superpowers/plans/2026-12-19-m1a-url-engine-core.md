@@ -130,8 +130,8 @@
 - [ ] **Step 2: Write failing tests:**
   - `skeleton_cyrillicPaypal_equalsLatin`: `skeleton("раураl") == skeleton("paypal")`.
   - `skeleton_greekOmicron_mapsToO`: `skeleton("gοοgle") == "google"`.
-  - `skeleton_digitOneVsL`: `skeleton("paypa1")` equals `skeleton("paypal")` only if the table maps `1`→`l`; assert whichever the generated table says and document it (typosquat handles the rest).
-  - `skeleton_asciiUnchanged`: `skeleton("example") == "example"`.
+  - `skeleton_digitOneVsL`: `skeleton("paypa1")` equals `skeleton("paypal")` only if the table maps `1`→`l`; assert whichever the generated table says and document it (typosquat handles the rest). [measured: Unicode 17.0.0 maps `1`→`l`, `0`→`O` and `m`→`rn`, so `paypa1`, `g00gle` and `rnicrosoft` are caught as confusables (rule 2 in Task 6), not as typos.]
+  - `skeleton_asciiUnchanged`: `skeleton("example") == "example"`. [measured 2026-12-20: wrong; Unicode maps `m` to its prototype `rn`, so the skeleton is `exarnple`. A skeleton is a comparison key, never shown. The test now uses `ebay`, and a second test pins `exarnple`.]
 - [ ] **Step 3:** Run `./gradlew :core:url:test --tests "*ConfusablesTest"`. Expected: FAIL.
 - [ ] **Step 4:** Implement `Confusables` (lazy-load the table from resources into `Map<Int, String>`).
 - [ ] **Step 5:** Run the tests. Expected: PASS.

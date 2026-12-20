@@ -1,0 +1,71 @@
+package io.github.upperpanda1.urltoolbox.core.url.analyze
+
+import io.github.upperpanda1.urltoolbox.core.model.Finding
+import io.github.upperpanda1.urltoolbox.core.model.FindingKind
+import io.github.upperpanda1.urltoolbox.core.model.Severity
+import io.github.upperpanda1.urltoolbox.core.url.ParsedHttpUrl
+import java.lang.Character.UnicodeScript
+
+/** Checks on the authority: user info, IP hosts, private addresses, ports, punycode, scripts, depth. */
+class HostAnalyzer : Analyzer {
+    override fun analyze(url: ParsedHttpUrl): List<Finding> =
+        buildList {
+            url.userInfo?.let { add(Finding(FindingKind.USERINFO_DECEPTION, Severity.DANGER, "$it@")) }
+            val ip = parseHostIp(url.asciiHost)
+            if (ip != null) add(Finding(FindingKind.IP_LITERAL_HOST, Severity.CAUTION, ip.toString()))
+            if (ip?.isPrivate() == true || isLocalName(url.asciiHost)) {
+                add(Finding(FindingKind.PRIVATE_ADDRESS, Severity.CAUTION, ip?.toString() ?: url.asciiHost))
+            }
+            if (!url.isDefaultPort) add(Finding(FindingKind.NON_STANDARD_PORT, Severity.INFO, ":${url.port}"))
+            if (ip == null) addAll(nameFindings(url))
+        }
+
+    private fun nameFindings(url: ParsedHttpUrl): List<Finding> =
+        buildList {
+            val asciiLabels = url.asciiHost.split('.')
+            if (asciiLabels.any { it.startsWith(PUNYCODE_PREFIX) }) {
+                add(Finding(FindingKind.PUNYCODE_HOST, Severity.CAUTION, "${url.unicodeHost} (${url.asciiHost})"))
+            }
+            url.unicodeHost.split('.').forEach { label ->
+                val scripts = scriptsOf(label)
+                if (scripts.size > 1 && ALLOWED_SCRIPT_MIXES.none { it.containsAll(scripts) }) {
+                    add(
+                        Finding(
+                            FindingKind.MIXED_SCRIPT_LABEL,
+                            Severity.DANGER,
+                            "$label: ${scripts.joinToString(" + ") { it.name.lowercase() }}",
+                        ),
+                    )
+                }
+            }
+            if (asciiLabels.size > MAX_LABELS) {
+                add(Finding(FindingKind.EXCESSIVE_SUBDOMAINS, Severity.INFO, "${asciiLabels.size} parts"))
+            }
+        }
+
+    private fun isLocalName(host: String): Boolean =
+        host == "localhost" || host.endsWith(".localhost") || host.endsWith(".local")
+
+    private fun scriptsOf(label: String): Set<UnicodeScript> =
+        label
+            .codePoints()
+            .toArray()
+            .map { UnicodeScript.of(it) }
+            .filterNot { it == UnicodeScript.COMMON || it == UnicodeScript.INHERITED }
+            .toSortedSet()
+
+    private companion object {
+        const val PUNYCODE_PREFIX = "xn--"
+
+        /** More than this many labels in total counts as unusually deep (url-safety-engine.md §3). */
+        const val MAX_LABELS = 4
+
+        /** UTS #39 "highly restrictive": one script, or Latin with these East Asian combinations. */
+        val ALLOWED_SCRIPT_MIXES =
+            listOf(
+                setOf(UnicodeScript.LATIN, UnicodeScript.HAN, UnicodeScript.HIRAGANA, UnicodeScript.KATAKANA),
+                setOf(UnicodeScript.LATIN, UnicodeScript.HAN, UnicodeScript.BOPOMOFO),
+                setOf(UnicodeScript.LATIN, UnicodeScript.HAN, UnicodeScript.HANGUL),
+            )
+    }
+}

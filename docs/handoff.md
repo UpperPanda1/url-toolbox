@@ -134,7 +134,9 @@ docs/                     Research, design, ADRs, plans, reviews, this handoff
 ```
 
 Modules are created when a milestone first needs them ([ADR-0008](adr/0008-modularization.md)): M1b
-adds `:core:network` and `:feature:check`; M2 adds `:core:barcode` and `:feature:scanner`.
+adds `:core:network`, `:core:ui`, `:core:datastore` and `:feature:check`; M2 adds `:core:barcode` and
+`:feature:scanner`. Read the [plan review of M1b–M8](reviews/2026-12-20-plan-review-m1b-m8.md) before
+planning M1b.
 
 ## 5. Researching a feature in online documentation
 

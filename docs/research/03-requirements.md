@@ -53,7 +53,7 @@ Targets: **compileSdk/targetSdk 37 (Android 17)**, **minSdk 26 (Android 8.0)** โ
 | AN-4 | `usesCleartextTraffic` being deprecated; use Network Security Config | [Android 17 all-apps changes](https://developer.android.com/about/versions/17/behavior-changes-all) | Redirect tracing must reach `http://` links, so base-config permits cleartext; provider/VT clients enforce HTTPS in code. Documented in [ADR-0007](../adr/0007-privacy-and-network-policy.md). |
 | AN-5 | Certificate Transparency on by default at target 37; ECH where supported | Android 17 target changes | No action; don't pin certificates. |
 | AN-6 | Grant URI permissions explicitly on `ACTION_SEND` (auto-grant ends in Android 18) | Android 17 all-apps changes | Share PNGs via `FileProvider` with `FLAG_GRANT_READ_URI_PERMISSION`; StrictMode `detectImplicitUriPermissionGrant()` in debug. |
-| AN-7 | Local-network access needs `ACCESS_LOCAL_NETWORK` at target 37 | Android 17 target changes | Redirect tracer may hit LAN/RFC1918 hosts (e.g. a QR pointing at a router). We **refuse private/loopback targets by default** (also an SSRF-style safety measure) and show "local address, not contacted". |
+| AN-7 | Local-network access needs the runtime `ACCESS_LOCAL_NETWORK` permission at target 37; without it connections to local addresses time out | [Local network permission](https://developer.android.com/privacy-and-security/local-network-permission) (re-checked 2026-12-20) | Redirect tracer may hit LAN/RFC1918 hosts (e.g. a QR pointing at a router). We **refuse private/loopback targets by default** (also an SSRF-style safety measure) and show "local address, not contacted". |
 | AN-8 | Per-app memory limits | Android 17 all-apps changes | Analyse downscaled frames; no full-res bitmaps in memory; image import decodes with `inSampleSize`. |
 | AN-9 | Background clipboard reads blocked (Android 10+), clipboard access toast (12+) | Platform | Never read the clipboard in the background. QS "clean clipboard" tile opens a tiny transparent activity that reads on focus. Paste chips only on user tap. Mark copied sensitive content (Wi-Fi passwords) `EXTRA_IS_SENSITIVE`. |
 | AN-10 | Camera only with runtime permission; no storage permission for image import | Platform | `CAMERA` runtime request with rationale; system Photo Picker (`PickVisualMedia`) falls back to `ACTION_OPEN_DOCUMENT`. |
@@ -117,8 +117,8 @@ Source: [Public vs Premium API](https://docs.virustotal.com/reference/public-vs-
 | ID | Requirement |
 |---|---|
 | SE-1 | Only `http`/`https` URLs are traced or opened in a browser. `javascript:`, `data:`, `file:`, `content:`, `intent:` from scans are shown as text and flagged. |
-| SE-2 | Tracing caps: 10 hops, 5 s connect / 5 s read per hop, 64 KB body read max (meta-refresh sniffing only), total 20 s. |
+| SE-2 | Tracing caps: 10 hops, 5 s connect / 5 s read per hop, 64 KB body read max (meta-refresh sniffing only), 20 s for the whole trace. Every hop outcome is defined in url-safety-engine.md ยง4. |
 | SE-3 | Never execute JavaScript from traced pages; no WebView for inspection. |
 | SE-4 | Resolve and block private, loopback, link-local and multicast addresses before connecting (DNS rebinding safe: check resolved IPs via a custom OkHttp `Dns`). |
 | SE-5 | Display URLs with bidi-control and zero-width characters made visible; never render untrusted text as HTML. |
-| SE-6 | Opening a link always goes through the verdict screen unless the user has chosen "open immediately when safe". |
+| SE-6 | Opening a link always goes through the verdict screen unless the user has chosen "open immediately when there are no warnings". |

@@ -71,8 +71,11 @@ splitting further (e.g. per-feature api/impl modules) until build times justify 
 
 **Modules are created when a milestone first needs them, not all at M0** (plan review finding R1).
 M0 creates `build-logic`, `:app` and `:core:designsystem`; M1a adds `:core:model`, `:core:url` and
-`:core:testing`; each later milestone adds its own modules (e.g. M2 adds `:core:barcode` and
-`:feature:scanner`).
+`:core:testing`; each later milestone adds its own modules: M1b adds `:core:network`, `:core:ui`,
+`:core:datastore` and `:feature:check`; M2 adds `:core:barcode` and `:feature:scanner`.
+
+The offline engine is created once (`UrlEngineFactory.create()` loads the bundled rules and lists)
+as a Hilt singleton on a background dispatcher, never on the main thread at start-up.
 
 ## 4. Key flows
 

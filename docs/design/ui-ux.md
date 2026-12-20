@@ -37,7 +37,7 @@ current primary (HCT blend, as in Material's `harmonize`) so they sit well with 
 | Seed / *Bubblegum* | `#FF8FB8` | Brand seed for the fallback scheme; primary accents |
 | *Plum Ink* | `#3B2A4F` | Pixel outlines, mascot line art, dark-theme surfaces tint |
 | *Marshmallow* | `#FFF6FA` | Fallback light background (a pink-white, not cream) |
-| *Mint Chip* | `#4FC9A4` | Verdict: looks safe |
+| *Mint Chip* | `#4FC9A4` | Verdict: looks okay / no warnings found (never worded "safe", url-safety-engine.md §6) |
 | *Lemon Drop* | `#FFC94D` | Verdict: be careful |
 | *Cherry* | `#E5484D` | Verdict: danger |
 

@@ -3,6 +3,30 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-20 — Plan review of M1b to M8
+
+**Request:** check that the plan is correct, complete and the best one, against the requirements and
+online docs (owner, 2026-12-20). Full review:
+[docs/reviews/2026-12-20-plan-review-m1b-m8.md](docs/reviews/2026-12-20-plan-review-m1b-m8.md).
+
+**What changed** (plan documents only):
+1. Tracer: an https→http downgrade is now "be careful", not "danger"; every way a hop can end
+   (certificate errors, 4xx/5xx, rate limits, bot checks, timeouts, broken redirects) has a defined
+   result; one 20 s budget for the whole trace.
+2. The best verdict is shown as "No warnings found", never "Safe".
+3. M1b now creates `:core:ui` and `:core:datastore`, which the Check screen needs and the scanner reuses.
+4. M1b's exit test uses public phishing samples offline instead of visiting live phishing links.
+5. Proposed, waiting on the owner: build VirusTotal (M7) before the integrations (M6).
+
+**How it was verified:** five claims checked against primary sources online (Android 17
+local-network permission, VirusTotal limits, zxing-cpp version, browser role, https→http redirects in
+practice); each source page was read, not just its search snippet. All Markdown links resolve.
+
+**Not verified:** the proxy and spoo.me points are marked to confirm in the M1b plan. Same author as
+the plan, so this is not an independent review.
+
+**What to test on your phone:** nothing; documentation only.
+
 ## 2026-12-20 — Handoff for new sessions and a docs consistency pass
 
 **Request:** check the requirements and every doc, make sure a new session can learn the project,

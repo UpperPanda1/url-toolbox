@@ -141,21 +141,55 @@ for hop in 1..MAX_HOPS(10):
                                  and trivially static JS (`location.href = "…"`, `location.replace("…")`)
                                  → next hop (marked "page redirect")
     else stop (final)
-detect loops (seen set), HTTPS→HTTP downgrade (DANGER), cross-domain hop count
+detect loops (seen set), HTTPS→HTTP downgrade (CAUTION), cross-domain hop count
 ```
 
+**Hop outcomes** (plan review 2026-12-20, finding P2). Every way a hop can end has a defined result,
+so the trace view never shows a spinner that stops without saying why:
+
+| Outcome | Result | Finding |
+|---|---|---|
+| 3xx with `Location` (http/https) | Next hop | — |
+| 3xx without `Location`, or `Location` unparsable | Stop: "The redirect is broken" | — |
+| `Location` with another scheme (`intent:`, `market:`, `javascript:`) | Stop, not followed | NON_HTTP_SCHEME (as offline) |
+| 2xx, no page redirect found | Final destination | — |
+| 4xx / 5xx | Final, "The server answered <code>" | — |
+| 429, or a bot check (403/503 with a challenge page) | Stop: "The site stopped us; it may redirect further" | — |
+| TLS failure (bad certificate, wrong host, expired) | Stop, not contacted further | CAUTION "Its security certificate isn't valid" |
+| DNS failure, timeout, no network | Stop with the reason; offline result stays | — |
+| Resolved to a private or local address | Stop, not contacted | PRIVATE_ADDRESS |
+| Hop cap (10) or loop | Stop | CAUTION "Too many redirects" / "Redirects in a loop" |
+
+- **Downgrade is CAUTION, not DANGER** (finding P1): shorteners send https short links to plain-http
+  sites as a matter of course (Twitter moved every wrapped link to https in 2015 while destinations
+  stayed http; Bitly's help uses a plain-http destination as an ordinary example), and the final http
+  page already gets PLAIN_HTTP. The downgrade joins the transport family, so on its own it reads "be careful"; with a
+  lookalike or another family it still becomes danger.
+- **One time budget:** 20 s for the whole trace (SE-2), 5 s connect and 5 s read per hop. Cancelling
+  the screen cancels the trace (coroutine scope of the ViewModel).
+
 - Implemented in `:core:network` on OkHttp with `followRedirects(false)`,
-  `followSslRedirects(false)`, `CookieJar.NO_COOKIES`, no cache, call timeout 20 s.
+  `followSslRedirects(false)`, `CookieJar.NO_COOKIES` and no cache. The hop loop is a pure Kotlin
+  rule class over a small transport interface, so the logic is tested without OkHttp.
 - A guarded `Dns` implementation filters resolved addresses (prevents DNS-rebinding to LAN).
-- **System proxy is honoured** (e.g. Orbot users). Through an HTTP proxy the proxy resolves the
-  name, so the private-address guard only checks the literal host; the trace screen notes "via proxy"
-  (review finding R8).
+- **System proxy is honoured** (e.g. Orbot users). Through an HTTP or SOCKS proxy the proxy resolves
+  the name, so the private-address guard only checks the literal host; the trace screen notes "via
+  proxy" (review finding R8). [inference: OkHttp hands unresolved names to proxies; confirm in the
+  M1b plan from OkHttp's source.]
+- **Android 17 local-network rule** [verified: developer.android.com, Local network permission]:
+  apps targeting API 37 can't reach local-network addresses without the runtime
+  `ACCESS_LOCAL_NETWORK` permission (connections time out). We never ask for it: the guard refuses
+  those addresses before connecting, so no new permission is needed.
 - Per-hop analysis reuses step 3–5 so lookalikes *inside* the chain are caught, and the final
   URL is cleaned again.
-- **Provider shortcuts:** for `is.gd`/`v.gd` links we can call `forward.php` instead of visiting;
-  spoo.me shows stats without visiting. This avoids "click" registration where possible.
+- **Provider shortcuts:** for `is.gd`/`v.gd` links we can call `forward.php` instead of visiting
+  (documented in is.gd's API reference). A spoo.me equivalent is unconfirmed: check its API docs in the
+  M1b plan before relying on it. Shortcuts avoid registering a "click" where possible.
 - **Disclosure:** the trace screen states "Contacting: bit.ly, example.com…" live, and the first use
-  shows a one-time note that visiting a link can reveal to its sender that it was opened.
+  shows a one-time note that visiting a link can reveal to its sender that it was opened. Remembering
+  that the note was shown needs DataStore, so `:core:datastore` arrives in M1b (finding P4).
+- **Per-hop analysis** needs an engine entry that takes one parsed web link, not free text; add it to
+  `UrlInspector` in M1b rather than re-extracting each hop's URL.
 - **Limits:** JS-heavy redirects (e.g. delayed `setTimeout` chains, interstitial ad pages) can't be
   followed without a browser engine; the UI says "This page may redirect further using scripts".
 
@@ -170,9 +204,12 @@ VirusTotal lookup on the final URL as described in
 
 - Verdict = max severity of findings, with two refinements:
   - Two or more CAUTION findings of *different* families (e.g. PLAIN_HTTP + TYPOSQUAT) → DANGER.
-  - SAFE is only shown when the URL is https, has no CAUTION/DANGER findings, **and** its redirect
+  - SAFE is only given when the URL is https, has no CAUTION/DANGER findings, **and** its redirect
     chain has been traced with every hop https and clean. An https URL with only INFO findings that
     hasn't been traced gets LOOKS_OKAY ("Looks okay"); a plain-http URL is at least CAUTION.
+  - **SAFE is shown as "No warnings found", never "Safe"** (finding P3). A clean chain proves the
+    link goes where it says, not that the site is honest: a new phishing site on its own https domain
+    passes every check. The words promise only what was checked.
 - Reasons are ordered by severity and phrased in plain language, each with the evidence
   highlighted in the URL ("The `а` here is Cyrillic, not Latin").
 - The engine **advises; the user decides**. "Open anyway" stays available except for

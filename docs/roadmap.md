@@ -20,6 +20,9 @@ changelog), and a short manual test on a device/emulator matrix.
 | M5 | Shortener | Provider abstraction, spoo.me, is.gd, v.gd, TinyURL & T.LY (BYOK), SmartLnks hand-off, history | M1b, M3 |
 | M6 | Integrations | QS tiles, launcher shortcuts, "Open with" polish, multi-URL text | M1–M5 |
 | M7 | Reputation & rules | VirusTotal BYOK, opt-in rule updates, optional hosts lists | M1 |
+
+Proposed in the 2026-12-20 plan review (waiting on the owner): swap M6 and M7, because VirusTotal is
+part of the owner's feature 4 while the integrations are extras from the competitive analysis.
 | M8 | Release 1.0 | Accessibility & performance pass, localisation scaffold, reproducible build, F-Droid submission | all |
 
 **MVP (v0.1, internal):** M0–M2 plus basic history. Detailed plans: [M0](superpowers/plans/2026-12-19-m0-foundation.md), [M1a](superpowers/plans/2026-12-19-m1a-url-engine-core.md); see [next-steps.md](next-steps.md). **Public beta (v0.5):** + M3–M5.
@@ -43,12 +46,18 @@ changelog), and a short manual test on a device/emulator matrix.
 - `:core:url`: extractor, parser, ClearURLs engine + own overrides, offline analysers (all findings in
   [url-safety-engine.md](design/url-safety-engine.md)), confusables generator task, popular-domains
   and shortener lists, verdict scoring. Test-first, ≥ 90 % line coverage.
-- `:core:network`: client factory, guarded DNS, HTTPS-only interceptor, redirect tracer.
+- `:core:network`: client factory, guarded DNS, HTTPS-only interceptor, redirect tracer (hop
+  outcomes in url-safety-engine.md §4).
+- `:core:ui` (shared `UrlText` that keeps the registrable domain on one line, verdict card) and
+  `:core:datastore` (first-use tracer note; auto-trace opt-in, decisions log Q9), because the Check
+  screen needs them and the scanner reuses them in M2.
 - Check screen: paste field, verdict card, reasons, cleaning diff with restore, trace view, open / copy /
   share; Custom Tabs or chooser to open in the real browser.
 - Entry points: share target, `PROCESS_TEXT`, `ACTION_VIEW` http/https ("Open with URL Toolbox").
-- **Exit:** ≥ 300 analyser test cases; tracer passes MockWebServer suite; manual test with 20 real
-  phishing-style samples (from public lists) shows correct warnings.
+- **Exit:** ≥ 300 analyser test cases; tracer passes the MockWebServer suite, one test per hop
+  outcome; 20 phishing-style samples from public lists added to the offline corpus (a JVM test, never
+  visited) with correct warnings; the owner's phone-test list covers the share sheet, text selection,
+  "Open with", browser hand-off and tracing a few harmless short links.
 
 ## M2 · Scanner
 

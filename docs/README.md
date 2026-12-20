@@ -29,5 +29,6 @@ plan, build and test, and a prompt for starting a new session. Then [next steps]
 - Implementation plans: [M0 foundation](superpowers/plans/2026-12-19-m0-foundation.md), [M1a URL engine core](superpowers/plans/2026-12-19-m1a-url-engine-core.md)
 - [Plan review, 2026-12-19](reviews/2026-12-19-plan-review.md)
 - [Code review of M0 and M1a, 2026-12-20](reviews/2026-12-20-m0-m1a-code-review.md)
+- [Plan review of M1b–M8, 2026-12-20](reviews/2026-12-20-plan-review-m1b-m8.md)
 
 Project rules and the owner's requirements live in [CLAUDE.md](../CLAUDE.md).

@@ -33,8 +33,12 @@ the owner's design language (CLAUDE.md, *Owner's standing instruction for buildi
   fails with 36.0.0, so release.yml pins 34.0.0.
 - APK sizes (release, unsigned): arm64-v8a 1,165,042 bytes; universal 1,214,603 bytes.
 
-**Not verified:** anything on a real device (no emulator in the sandbox); the CI run on GitHub is
-checked separately.
+- GitHub CI (commit c61b76c): all three jobs pass, `tests=54 failures=0`, reproducible build confirmed
+  on the runner too.
+
+**Not verified:** anything on a real device (no emulator in the sandbox). The release workflow's dry
+run hasn't run on GitHub yet: it starts on a pull request that touches it, or by hand once it is on
+`main`; its steps were run locally instead.
 
 **What to test on your phone** (install the debug APK from the CI run's `apks-<commit>` artifact):
 1. Open the app: Scan is selected, the screen says "Coming soon", the bar sits above the gesture area.

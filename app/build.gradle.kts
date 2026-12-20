@@ -46,6 +46,11 @@ android {
 
 dependencies {
     implementation(projects.core.designsystem)
+    implementation(projects.core.datastore)
+    implementation(projects.core.network)
+    implementation(projects.core.url)
+    implementation(projects.feature.check)
+    implementation(libs.androidx.browser)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3.navigation.suite)

@@ -1,8 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only network access in M0. Camera arrives with the scanner (M2). -->
+    <!-- Only network access so far. Camera arrives with the scanner (M2). -->
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Package visibility (Android 11+): Open lists real browsers, and the same query shows which of
+         them offer Custom Tabs, so no wider visibility is needed. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
 
     <application
         android:name=".UrlToolboxApp"
@@ -22,6 +32,46 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Share a link or text to URL Toolbox: it opens in Check (ui-build-plan.md §4.10). -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <!-- Readers who choose URL Toolbox as their browser get every link checked first. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+            </intent-filter>
+        </activity>
+
+        <!-- Text selection: Check link opens Check with the selected text. -->
+        <activity-alias
+            android:name=".CheckLinkAlias"
+            android:exported="true"
+            android:label="@string/process_text_check"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Text selection: Clean link swaps the selected link for its cleaned form. -->
+        <activity
+            android:name=".entry.CleanTextActivity"
+            android:exported="true"
+            android:label="@string/process_text_clean"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
     </application>

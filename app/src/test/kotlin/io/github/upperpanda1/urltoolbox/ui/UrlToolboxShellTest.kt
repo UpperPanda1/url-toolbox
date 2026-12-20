@@ -1,6 +1,10 @@
 package io.github.upperpanda1.urltoolbox.ui
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsAtLeast
@@ -13,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import io.github.upperpanda1.urltoolbox.R
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import org.junit.Rule
 import org.junit.Test
@@ -27,7 +32,16 @@ class UrlToolboxShellTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private fun launch() = compose.setContent { UrlToolboxTheme(dynamicColor = false) { UrlToolboxShell() } }
+    private fun launch() = compose.setContent { Shell() }
+
+    /** The shell with a stand-in Check tab, so these tests need no Hilt. */
+    @Composable
+    private fun Shell(checkRequests: Int = 0) =
+        UrlToolboxTheme(dynamicColor = false) {
+            UrlToolboxShell(checkRequests = checkRequests) { openSettings ->
+                PlaceholderScreen(R.string.destination_check, testTag = "screen_Check", onOpenSettings = openSettings)
+            }
+        }
 
     private fun navItem(label: String) = compose.onNodeWithTag("nav_$label")
 
@@ -81,7 +95,7 @@ class UrlToolboxShellTest {
     @Test
     fun rotation_keepsSelectedTab() {
         val restoration = StateRestorationTester(compose)
-        restoration.setContent { UrlToolboxTheme(dynamicColor = false) { UrlToolboxShell() } }
+        restoration.setContent { Shell() }
         navItem("Make").performClick()
 
         restoration.emulateSavedInstanceStateRestore()
@@ -117,5 +131,30 @@ class UrlToolboxShellTest {
                 .assertIsDisplayed()
                 .assertWidthIsAtLeast(1.dp)
         }
+    }
+
+    @Test
+    fun checkRequest_switchesToCheck() {
+        var requests by mutableIntStateOf(0)
+        compose.setContent { Shell(requests) }
+        navItem("Make").performClick()
+
+        requests = 1
+
+        compose.onNodeWithTag("screen_Check").assertIsDisplayed()
+        navItem("Check").assertIsSelected()
+    }
+
+    @Test
+    fun checkRequest_alreadyHandled_isNotRepeatedAfterRotation() {
+        val restoration = StateRestorationTester(compose)
+        var requests by mutableIntStateOf(1)
+        restoration.setContent { Shell(requests) }
+        compose.onNodeWithTag("screen_Check").assertIsDisplayed()
+        navItem("Make").performClick()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        compose.onNodeWithTag("screen_Make").assertIsDisplayed()
     }
 }

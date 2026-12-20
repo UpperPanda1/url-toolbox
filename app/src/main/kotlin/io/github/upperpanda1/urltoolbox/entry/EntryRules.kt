@@ -1,0 +1,92 @@
+package io.github.upperpanda1.urltoolbox.entry
+
+import io.github.upperpanda1.urltoolbox.core.url.MAX_INPUT_CHARS
+
+/** How text reached the app (ui-build-plan.md §4.10), read from the intent by the activity. */
+enum class IncomingKind { SHARE, VIEW, CHECK_SELECTION, CLEAN_SELECTION, OTHER }
+
+/** The parts of an incoming intent the rules need, so they are plain JVM tests. */
+data class IncomingIntent(
+    val kind: IncomingKind,
+    val text: String?,
+    val readOnly: Boolean = false,
+)
+
+sealed interface EntryRequest {
+    data class Check(
+        val text: String,
+    ) : EntryRequest
+
+    /** Replace the selection with its cleaned link and show nothing. */
+    data class Clean(
+        val text: String,
+    ) : EntryRequest
+
+    data object None : EntryRequest
+}
+
+object EntryRouter {
+    fun route(intent: IncomingIntent): EntryRequest {
+        // Text past the engine's limit is cut: the engine reads no further.
+        val text = intent.text?.takeIf { it.isNotBlank() }?.take(MAX_INPUT_CHARS) ?: return EntryRequest.None
+        return when (intent.kind) {
+            IncomingKind.SHARE, IncomingKind.CHECK_SELECTION -> EntryRequest.Check(text)
+            IncomingKind.VIEW -> if (isWebLink(text)) EntryRequest.Check(text) else EntryRequest.None
+            IncomingKind.CLEAN_SELECTION -> if (intent.readOnly) EntryRequest.Check(text) else EntryRequest.Clean(text)
+            IncomingKind.OTHER -> EntryRequest.None
+        }
+    }
+
+    private fun isWebLink(text: String) =
+        text.startsWith("http://", ignoreCase = true) || text.startsWith("https://", ignoreCase = true)
+}
+
+/**
+ * The browsers that could open a web link. [browsers] are packages that handle a browsable https
+ * view; [defaultPackage] is the one the system resolves to, if the reader chose one.
+ */
+data class BrowserCandidates(
+    val browsers: List<String>,
+    val defaultPackage: String?,
+    val customTabs: Set<String>,
+    val ownPackage: String,
+)
+
+sealed interface BrowserChoice {
+    data class Launch(
+        val packageName: String,
+        val customTab: Boolean,
+    ) : BrowserChoice
+
+    data class Chooser(
+        val packages: List<String>,
+    ) : BrowserChoice
+
+    data object None : BrowserChoice
+}
+
+/**
+ * Open hands the link to a real browser, never back to URL Toolbox (architecture.md §4.2): the
+ * reader's default if it is one, the only browser if there is one, else a chooser of real browsers.
+ */
+object BrowserPicker {
+    fun pick(candidates: BrowserCandidates): BrowserChoice {
+        val real = candidates.browsers.distinct() - candidates.ownPackage
+        val target = candidates.defaultPackage?.takeIf { it in real } ?: real.singleOrNull()
+        return when {
+            target != null -> BrowserChoice.Launch(target, customTab = target in candidates.customTabs)
+            real.isEmpty() -> BrowserChoice.None
+            else -> BrowserChoice.Chooser(real)
+        }
+    }
+}
+
+/**
+ * The selection with its [link] replaced by [cleaned], for the Clean link text action; null when the
+ * link isn't written that way in the selection or nothing was removed, so Check opens instead.
+ */
+fun cleanSelection(
+    selection: String,
+    link: String,
+    cleaned: String,
+): String? = if (cleaned != link && link in selection) selection.replaceFirst(link, cleaned) else null

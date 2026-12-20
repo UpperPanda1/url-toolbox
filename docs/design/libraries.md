@@ -73,7 +73,7 @@ check). Every library below is FOSS and available from a repository F-Droid acce
 | Screenshot tests | Roborazzi (+ `roborazzi-compose`, Gradle plugin) | 1.82.0 (Apache-2.0; rendered a Compose screen on Robolectric in the sandbox **[measured]**) |
 | Compose UI tests | ui-test-junit4 | via BOM |
 | Instrumented | androidx.test.ext:junit | 1.3.0 |
-| Static analysis | Android Lint, ktlint 1.8.0, detekt (1.23.8 stable or 2.0 alpha; verify Kotlin 2.4 support in M0, drop detekt if neither works) | — |
+| Static analysis | Android Lint (warnings as errors), ktlint via the ktlint Gradle plugin 15.0.1, detekt 1.23.8 **[measured 2026-12-20: runs on Kotlin 2.4 sources without type resolution and failed correctly on a planted NestedBlockDepth/MagicNumber file]** | — |
 | Leak detection (debug) | LeakCanary | latest stable 2.x |
 
 ## Bundled data and assets

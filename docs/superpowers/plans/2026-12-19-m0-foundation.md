@@ -50,12 +50,12 @@
 - Produces plugin ids: `urltoolbox.android.application`, `urltoolbox.android.library`, `urltoolbox.android.compose`, `urltoolbox.jvm.library`, `urltoolbox.hilt`.
 - Produces: `@HiltAndroidApp class UrlToolboxApp : Application`, `@AndroidEntryPoint class MainActivity : ComponentActivity` that calls `enableEdgeToEdge()` and `setContent { }`.
 
-- [ ] **Step 1:** Generate the wrapper (`gradle wrapper --gradle-version 9.9.4 --distribution-type bin`) and commit `gradle-wrapper.properties` with `distributionSha256Sum` set.
-- [ ] **Step 2:** Write the version catalog and convention plugins. AGP 9 has built-in Kotlin: do **not** apply `org.jetbrains.kotlin.android`; apply `org.jetbrains.kotlin.plugin.compose` in the Compose plugin and `com.google.devtools.ksp` + `com.google.dagger.hilt.android` in the Hilt plugin. Follow the official "Migrate to built-in Kotlin" guide.
-- [ ] **Step 3:** Build: `./gradlew :app:assembleDebug`. Expected: `BUILD SUCCESSFUL` (the same combination already passed in the throwaway spike; differences now come from the convention plugins).
-- [ ] **Step 4:** Detekt spike: add detekt 1.23.8, run `./gradlew detekt`. If it fails on Kotlin 2.4 metadata, try the latest detekt 2.0 alpha; if both fail, drop detekt and rely on ktlint + Android Lint. Record the outcome.
-- [ ] **Step 5:** Update `docs/design/libraries.md` "Toolchain" table with the confirmed setup (built-in Kotlin yes/no, detekt version or "dropped").
-- [ ] **Step 6:** Commit: `git commit -m "Set up Gradle build with convention plugins"`
+- [x] **Step 1:** Generate the wrapper (`gradle wrapper --gradle-version 9.9.4 --distribution-type bin`) and commit `gradle-wrapper.properties` with `distributionSha256Sum` set.
+- [x] **Step 2:** Write the version catalog and convention plugins. AGP 9 has built-in Kotlin: do **not** apply `org.jetbrains.kotlin.android`; apply `org.jetbrains.kotlin.plugin.compose` in the Compose plugin and `com.google.devtools.ksp` + `com.google.dagger.hilt.android` in the Hilt plugin. Follow the official "Migrate to built-in Kotlin" guide.
+- [x] **Step 3:** Build: `./gradlew :app:assembleDebug`. Expected: `BUILD SUCCESSFUL` (the same combination already passed in the throwaway spike; differences now come from the convention plugins).
+- [x] **Step 4:** Detekt spike: add detekt 1.23.8, run `./gradlew detekt`. If it fails on Kotlin 2.4 metadata, try the latest detekt 2.0 alpha; if both fail, drop detekt and rely on ktlint + Android Lint. Record the outcome.
+- [x] **Step 5:** Update `docs/design/libraries.md` "Toolchain" table with the confirmed setup (built-in Kotlin yes/no, detekt version or "dropped").
+- [x] **Step 6:** Commit: `git commit -m "Set up Gradle build with convention plugins"`
 
 ### Task 2: F-Droid-ready release configuration
 
@@ -67,17 +67,17 @@
 **Interfaces:**
 - Produces: `scripts/check_apk.py <apk> [--allow-permission NAME ...]` exits 0 when the APK has (a) no APK Signing Block entry with ID `0x504b4453` (dependency info) and (b) no permission outside the allow-list; otherwise exits 1 and prints the offending items. Later milestones call it with `--allow-permission android.permission.CAMERA`.
 
-- [ ] **Step 1: Write the failing test** `scripts/test_check_apk.py` (Python `unittest`, no third-party deps):
+- [x] **Step 1: Write the failing test** `scripts/test_check_apk.py` (Python `unittest`, no third-party deps):
   - `test_signing_block_ids_detects_dependency_info`: a synthetic signing block containing pair ID `0x504b4453` → `signing_block_ids(blob)` includes `0x504b4453`.
   - `test_signing_block_ids_without_dependency_info`: block with only `0x7109871a` (v2 signature) → result is `[0x7109871a]`.
   - `test_disallowed_permissions`: `disallowed({"android.permission.INTERNET","android.permission.CAMERA"}, allow={"android.permission.INTERNET"})` → `{"android.permission.CAMERA"}`.
-- [ ] **Step 2:** Run `python3 -m unittest scripts/test_check_apk.py`. Expected: FAIL (module missing).
-- [ ] **Step 3:** Implement `signing_block_ids(blob: bytes) -> list[int]` (parse the APK Signing Block: locate via the End of Central Directory → central directory offset → magic `APK Sig Block 42`; iterate length-prefixed ID/value pairs), `disallowed(perms: set[str], allow: set[str]) -> set[str]`, and a CLI that reads permissions via `aapt2 dump permissions <apk>`.
-- [ ] **Step 4:** Run the unit test. Expected: PASS.
-- [ ] **Step 5:** Configure release: R8 full mode (default in AGP 9), `isMinifyEnabled = true`, `isShrinkResources = true`, `dependenciesInfo { includeInApk = false; includeInBundle = false }`, ABI `splits { abi { isEnable = true; reset(); include("armeabi-v7a","arm64-v8a","x86","x86_64"); isUniversalApk = true } }`; no signing config or keystore in the repo, so release APKs stay unsigned (F-Droid signs its own builds).
-- [ ] **Step 6:** Manifest: `INTERNET` permission; `android:networkSecurityConfig="@xml/network_security_config"` with `<base-config cleartextTrafficPermitted="true">` (ADR-0007); `android:dataExtractionRules`/`android:fullBackupContent` excluding `sharedpref/`/`datastore/` key files (placeholder paths documented for M5/M7); no `usesCleartextTraffic` attribute.
-- [ ] **Step 7:** Verify: `./gradlew :app:assembleRelease && python3 scripts/check_apk.py app/build/outputs/apk/release/app-universal-release-unsigned.apk`. Expected: exit 0, output `OK: no dependency-info block; permissions: android.permission.INTERNET`.
-- [ ] **Step 8:** Commit: `git commit -m "Configure F-Droid-ready release build"`
+- [x] **Step 2:** Run `python3 -m unittest discover -s scripts -p 'test_*.py'`. Expected: FAIL (module missing).
+- [x] **Step 3:** Implement `signing_block_ids(blob: bytes) -> list[int]` (parse the APK Signing Block: locate via the End of Central Directory → central directory offset → magic `APK Sig Block 42`; iterate length-prefixed ID/value pairs), `disallowed(perms: set[str], allow: set[str]) -> set[str]`, and a CLI that reads permissions via `aapt2 dump permissions <apk>`.
+- [x] **Step 4:** Run the unit test. Expected: PASS.
+- [x] **Step 5:** Configure release: R8 full mode (default in AGP 9), `isMinifyEnabled = true`, `isShrinkResources = true`, `dependenciesInfo { includeInApk = false; includeInBundle = false }`, ABI `splits { abi { isEnable = true; reset(); include("armeabi-v7a","arm64-v8a","x86","x86_64"); isUniversalApk = true } }`; no signing config or keystore in the repo, so release APKs stay unsigned (F-Droid signs its own builds).
+- [x] **Step 6:** Manifest: `INTERNET` permission; `android:networkSecurityConfig="@xml/network_security_config"` with `<base-config cleartextTrafficPermitted="true">` (ADR-0007); `android:dataExtractionRules`/`android:fullBackupContent` excluding `sharedpref/`/`datastore/` key files (placeholder paths documented for M5/M7); no `usesCleartextTraffic` attribute.
+- [x] **Step 7:** Verify: `./gradlew :app:assembleRelease && python3 scripts/check_apk.py app/build/outputs/apk/release/app-universal-release-unsigned.apk`. Expected: exit 0, output `OK: no dependency-info block; permissions: android.permission.INTERNET, io.github.upperpanda1.urltoolbox.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` [measured 2026-12-20]. The second one is a signature-level permission that androidx core adds for its own receivers; the checker allows permissions under the app's own package.
+- [x] **Step 8:** Commit: `git commit -m "Configure F-Droid-ready release build"`
 
 ### Task 3: Design system v0
 
@@ -143,7 +143,7 @@
 
 - Produces: `scripts/test_summary.py [root]` — sums `tests`, `failures`, `errors`, `skipped` over every `build/test-results/**/TEST-*.xml` under `root`, prints `tests=N failures=F errors=E skipped=S`, exits 1 if `F+E > 0` or `N == 0`.
 
-- [ ] **Step 0:** TDD `scripts/test_summary.py`: `test_sums_two_files` (two fixture XMLs with 3 and 2 tests → `tests=5`), `test_failure_exits_nonzero`, `test_no_results_exits_nonzero`. Run `python3 -m unittest scripts/test_test_summary.py`: FAIL, implement, PASS.
+- [ ] **Step 0:** TDD `scripts/test_summary.py`: `test_sums_two_files` (two fixture XMLs with 3 and 2 tests → `tests=5`), `test_failure_exits_nonzero`, `test_no_results_exits_nonzero`. Run `python3 -m unittest discover -s scripts -p 'test_*.py'`: FAIL, implement, PASS.
 - [ ] **Step 1:** Run `./gradlew ktlintCheck detekt lint` locally; fix or baseline existing findings (baseline only for generated code).
 - [ ] **Step 2:** Write `ci.yml` (on push/PR to `main` + manual; `permissions: contents: read`; `defaults: run: shell: bash` for pipefail) with jobs: `checks` (the gate from testing.md §1, then `scripts/test_summary.py` and lint categories written to `$GITHUB_STEP_SUMMARY`), `build` (`assembleDebug assembleRelease`, `scripts/check_apk.py`, APK sizes to the summary, upload `apks-<sha>` artifact so the owner can install the debug APK from CI), `reproducible` (`scripts/repro_check.sh`). Use `actions/setup-java` (Temurin 21) and `gradle/actions/setup-gradle`; pin actions by commit SHA. Target: zero `##[warning]` lines in the logs.
 - [ ] **Step 2b:** Write `release.yml` following the assist repo's shape (see [04-assist-repo-review.md](../../research/04-assist-repo-review.md)): tag `v<versionName>` → check tag = `versionName` and `fastlane/.../changelogs/<versionCode>.txt` exists and is ≤ 500 chars → gate → sign the **unsigned** universal APK outside Gradle with `apksigner` (build-tools version pinned in `env:`) → `apksigcopier compare` → separate `publish` job with `contents: write`, tags only. Dry run (throw-away key) on manual dispatch and on PRs touching `release.yml` or `app/build.gradle.kts`. Lint both workflows with `actionlint`. Confirm a dry run passes on the PR; record the apksigner version that works.

@@ -282,7 +282,15 @@ Hop rows: "{status} {host}" with the registrable domain bold, then a badge per f
   (small stepped squares joined by a 2 dp line).
 - **Linky** is drawn in M1b as pixel art from row strings (24 × 24 grid, two colours: Plum Ink outline
   `#3B2A4F` and a fill from `colorScheme.primaryContainer`), shown at 48 dp on the card and 96 dp in the
-  empty state. Four poses share one body; only the eyes and mouth change.
+  empty state. Four poses share one body; only the eyes and mouth change. As built: a round body with a
+  second chain link hooked behind it (`core/designsystem/.../art/Linky.kt`); each pose is stored as an
+  11 × 9 face patch, so a pose cannot alter the body. **Fill rule:** the brand container is #FF8FB8 in
+  both themes (Fidelity keeps the seed), 6.06:1 against Plum Ink [measured]; a wallpaper scheme's dark
+  container (tone 30) would hide the face, so the fill is the first of `primaryContainer`, `primary`
+  that gives the ink 3:1 (WCAG 1.4.11 non-text contrast), else the more readable of the two [code].
+  Linky is decorative (no content description): the verdict word beside it carries the meaning.
+- **Verdict glyphs** differ by shape as well as mark: i in a circle, ! in a triangle, × cut into an
+  octagon, so the danger glyph never reads as the plain Close cross [code].
 - **Plain Material 3** for everything else: text field, buttons, chips, list rows, dialog, snackbar.
 - **Type:** verdict word `headlineSmall` (Pixelify, 24 sp); every other text platform sans; URLs and
   parameters `UrlTextStyle` (JetBrains Mono, registrable domain bold).

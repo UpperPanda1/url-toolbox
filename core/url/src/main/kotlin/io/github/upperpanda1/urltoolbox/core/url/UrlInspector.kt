@@ -19,10 +19,13 @@ class UrlInspector(
     private val cleaner: UrlCleaner,
     private val analyzers: List<Analyzer>,
 ) {
-    // Third-party cleaning rules run on java.util.regex, which can overflow the stack on hostile
-    // input, so StackOverflowError is caught along with any RuntimeException. The exception itself is
-    // dropped on purpose: its message can hold the link, and release builds never log links.
-    /** Inspects the first link in [input]. Parameters named in [keep] are left in (the reader's "Put back"). */
+    /**
+     * Inspects the first link in [input]. Parameters named in [keep] are left in (the reader's "Put back").
+     *
+     * Third-party cleaning rules run on java.util.regex, which can overflow the stack on hostile input,
+     * so StackOverflowError is caught along with any RuntimeException. The exception itself is dropped
+     * on purpose: its message can hold the link, and release builds never log links.
+     */
     @Suppress("TooGenericExceptionCaught", "SwallowedException")
     fun inspectOffline(
         input: String,

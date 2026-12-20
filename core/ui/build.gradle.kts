@@ -1,0 +1,16 @@
+plugins {
+    alias(libs.plugins.urltoolbox.android.library)
+    alias(libs.plugins.urltoolbox.android.compose)
+}
+
+android {
+    namespace = "io.github.upperpanda1.urltoolbox.core.ui"
+}
+
+dependencies {
+    api(projects.core.designsystem)
+    api(projects.core.model)
+    implementation(projects.core.url)
+
+    testImplementation(libs.kotest.property)
+}

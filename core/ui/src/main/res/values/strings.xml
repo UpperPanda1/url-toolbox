@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Verdict words (ui-build-plan.md §4.5). Never "Safe": a clean check proves where a link goes, not that the site is honest. -->
+    <string name="verdict_safe">No warnings found</string>
+    <string name="verdict_looks_okay">Looks okay</string>
+    <string name="verdict_caution">Be careful</string>
+    <string name="verdict_danger">Danger</string>
+    <!-- Label above the final link when the checked link was unwrapped or traced. -->
+    <string name="verdict_goes_to">Goes to</string>
+    <!-- TalkBack reads this instead of the whole link, so a long link isn't read character by character. -->
+    <string name="url_text_link_to">Link to %1$s</string>
+    <!-- TalkBack action that reads the whole link. -->
+    <string name="url_text_read_full">Read full link</string>
+    <string name="url_text_show_all">Show all</string>
+    <string name="url_text_show_less">Show less</string>
+</resources>

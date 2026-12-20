@@ -235,6 +235,7 @@
   "brand": "telegram",
   "domains": [
    "t.me",
+   "telegra.ph",
    "telegram.me",
    "telegram.org"
   ]

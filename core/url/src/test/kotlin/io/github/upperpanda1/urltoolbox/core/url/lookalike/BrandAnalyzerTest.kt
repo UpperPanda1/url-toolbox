@@ -28,6 +28,8 @@ class BrandAnalyzerTest {
             "https://accounts.google.com",
             "https://github.io",
             "https://login.microsoftonline.com",
+            // Telegraph, Telegram's own publishing site (telegram.org/blog/telegraph); was a typosquat.
+            "https://telegra.ph/some-post-08-16",
         )) {
             findings(url).shouldBeEmpty()
         }

@@ -69,4 +69,67 @@ class VerdictScorerTest {
         // SAFE needs a traced redirect chain (M1b), so offline scoring never returns it.
         VerdictScorer.score(emptyList(), isHttps = true) shouldBe Verdict.LOOKS_OKAY
     }
+
+    @Test
+    fun score_tracedCleanHttps_isSafe() {
+        VerdictScorer.score(
+            listOf(f(FindingKind.KNOWN_SHORTENER, Severity.INFO)),
+            isHttps = true,
+            tracedClean = true,
+        ) shouldBe
+            Verdict.SAFE
+    }
+
+    @Test
+    fun score_tracedCleanButNotHttps_isNotSafe() {
+        VerdictScorer.score(emptyList(), isHttps = false, tracedClean = true) shouldBe Verdict.CAUTION
+    }
+
+    @Test
+    fun score_tracedCleanWithCaution_isCaution() {
+        VerdictScorer.score(
+            listOf(f(FindingKind.PUNYCODE_HOST, Severity.CAUTION)),
+            isHttps = true,
+            tracedClean = true,
+        ) shouldBe
+            Verdict.CAUTION
+    }
+
+    @Test
+    fun score_tracedCleanWithDanger_isDanger() {
+        VerdictScorer.score(
+            listOf(f(FindingKind.MIXED_SCRIPT_LABEL, Severity.DANGER)),
+            isHttps = true,
+            tracedClean = true,
+        ) shouldBe
+            Verdict.DANGER
+    }
+
+    @Test
+    fun score_downgradeAlone_isCaution() {
+        // Short links commonly send https to plain-http sites (plan review P1), so this alone is not danger.
+        VerdictScorer.score(listOf(f(FindingKind.HTTPS_DOWNGRADE, Severity.CAUTION)), isHttps = false) shouldBe
+            Verdict.CAUTION
+    }
+
+    @Test
+    fun score_downgradeWithPlainHttp_isCautionAsOneFamily() {
+        val findings =
+            listOf(f(FindingKind.HTTPS_DOWNGRADE, Severity.CAUTION), f(FindingKind.PLAIN_HTTP, Severity.CAUTION))
+        VerdictScorer.score(findings, isHttps = false) shouldBe Verdict.CAUTION
+    }
+
+    @Test
+    fun score_downgradeWithLookalike_isDanger() {
+        val findings =
+            listOf(f(FindingKind.HTTPS_DOWNGRADE, Severity.CAUTION), f(FindingKind.TYPOSQUAT, Severity.CAUTION))
+        VerdictScorer.score(findings, isHttps = false) shouldBe Verdict.DANGER
+    }
+
+    @Test
+    fun score_tlsProblemWithPlainHttp_isCautionAsOneFamily() {
+        val findings =
+            listOf(f(FindingKind.TLS_PROBLEM, Severity.CAUTION), f(FindingKind.PLAIN_HTTP, Severity.CAUTION))
+        VerdictScorer.score(findings, isHttps = false) shouldBe Verdict.CAUTION
+    }
 }

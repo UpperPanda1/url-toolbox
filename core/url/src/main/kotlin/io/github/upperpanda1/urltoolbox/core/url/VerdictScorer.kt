@@ -5,13 +5,15 @@ import io.github.upperpanda1.urltoolbox.core.model.FindingKind
 import io.github.upperpanda1.urltoolbox.core.model.Severity
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 
-/** Turns findings into one verdict (url-safety-engine.md §6). Offline scoring never gives SAFE. */
+/** Turns findings into one verdict (url-safety-engine.md §6). Only a clean trace gives SAFE. */
 object VerdictScorer {
     private enum class Family { TRANSPORT, HOST, LOOKALIKE, ENCODING, OTHER }
 
     private val families: Map<FindingKind, Family> =
         mapOf(
             FindingKind.PLAIN_HTTP to Family.TRANSPORT,
+            FindingKind.HTTPS_DOWNGRADE to Family.TRANSPORT,
+            FindingKind.TLS_PROBLEM to Family.TRANSPORT,
             FindingKind.IP_LITERAL_HOST to Family.HOST,
             FindingKind.PRIVATE_ADDRESS to Family.HOST,
             FindingKind.PUNYCODE_HOST to Family.HOST,
@@ -26,11 +28,13 @@ object VerdictScorer {
     /**
      * DANGER for any danger finding, or for caution findings from two different families (they
      * reinforce each other, such as plain HTTP on a punycode host); CAUTION for any other caution;
-     * LOOKS_OKAY for https with nothing worse than information; CAUTION otherwise.
+     * for https with nothing worse than information, SAFE when the redirect chain was traced clean
+     * ([tracedClean]) and LOOKS_OKAY otherwise; CAUTION otherwise.
      */
     fun score(
         findings: List<Finding>,
         isHttps: Boolean,
+        tracedClean: Boolean = false,
     ): Verdict {
         val cautionFamilies =
             findings
@@ -40,6 +44,7 @@ object VerdictScorer {
         return when {
             findings.any { it.severity == Severity.DANGER } || cautionFamilies.size >= 2 -> Verdict.DANGER
             cautionFamilies.isNotEmpty() || !isHttps -> Verdict.CAUTION
+            tracedClean -> Verdict.SAFE
             else -> Verdict.LOOKS_OKAY
         }
     }

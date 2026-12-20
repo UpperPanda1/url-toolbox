@@ -33,6 +33,18 @@ enum class FindingKind {
 
     /** Something went wrong while checking, so the result is incomplete. */
     CHECK_INCOMPLETE,
+
+    /** Tracing: an https hop sent the browser on over plain http. */
+    HTTPS_DOWNGRADE,
+
+    /** Tracing: a hop's TLS certificate couldn't be verified, so tracing stopped there. */
+    TLS_PROBLEM,
+
+    /** Tracing: the chain was longer than the hop limit. */
+    TOO_MANY_REDIRECTS,
+
+    /** Tracing: a hop sent the browser back to a link already visited. */
+    REDIRECT_LOOP,
 }
 
 /**

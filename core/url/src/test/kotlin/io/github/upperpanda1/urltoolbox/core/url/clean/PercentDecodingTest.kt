@@ -26,4 +26,11 @@ class PercentDecodingTest {
     fun percentDecode_noEscapes_returnsInput() {
         percentDecode("plain") shouldBe "plain"
     }
+
+    @Test
+    fun percentDecode_supplementaryCharacterBesideEscape_keptIntact() {
+        // A surrogate pair must be encoded as one character, not as two broken halves.
+        percentDecode("\uD835\uDC29%41") shouldBe "\uD835\uDC29A"
+        percentDecode("a\uD83D\uDE00%20b") shouldBe "a\uD83D\uDE00 b"
+    }
 }

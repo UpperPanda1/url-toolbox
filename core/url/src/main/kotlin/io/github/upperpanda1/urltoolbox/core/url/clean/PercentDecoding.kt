@@ -19,12 +19,19 @@ internal fun percentDecode(text: String): String {
             out.write(byte)
             i += ESCAPE_LENGTH
         } else {
-            out.write(text[i].toString().toByteArray(Charsets.UTF_8))
-            i++
+            // Copy the whole run up to the next '%' at once, so surrogate pairs are encoded together.
+            val next = nextPercentOrEnd(text, i + 1)
+            out.write(text.substring(i, next).toByteArray(Charsets.UTF_8))
+            i = next
         }
     }
     return out.toString(Charsets.UTF_8)
 }
+
+private fun nextPercentOrEnd(
+    text: String,
+    from: Int,
+): Int = text.indexOf('%', from).takeIf { it >= 0 } ?: text.length
 
 /** The byte a well-formed `%XX` at [index] stands for, or null. */
 private fun escapedByteAt(

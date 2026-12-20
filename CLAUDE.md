@@ -37,6 +37,22 @@ How the owner wants us to work:
 - Use claude.ai skills where they help; check online documentation when implementing something.
 - Maintain this CLAUDE.md with project info and the owner's instructions/requirements.
 
+### Owner's standing instruction for building (2026-12-20)
+
+> "Analyze like a software developer the most efficient and clean way to code and structure the app
+> and build it. Run extensive tests for backend code, do in depth step by step planning for UI/UX look
+> and logic and ensure to follow my design language and plan it out extensively before implementing."
+
+What this means in practice:
+
+| Area | Required before / while building |
+|---|---|
+| **Requirements** | Critically evaluate the owner's requirements against official docs before coding; note gaps or conflicts and settle them from the docs, asking only about real choices. |
+| **Structure** | Choose the most efficient, clean structure: rule/adapter split, small focused files, no speculative abstractions; justify notable choices in the plan's facts/decisions. |
+| **Backend code** (`:core:*` logic, parsers, engine, data, network) | Extensive tests, written first: edge cases, hostile input, property tests where useful, mutation checks; coverage gate on `:core:url`. |
+| **UI/UX** | In-depth, step-by-step plan for every screen *before* implementing: layout, states (empty/loading/error/success), copy, accessibility, motion, and how it applies the design language in [ui-ux.md](docs/design/ui-ux.md) (Material You + pixel accents: stepped corners, pixel icons, Pixelify Sans display, JetBrains Mono URLs, Linky). Verify with Roborazzi screenshots that are opened and checked. |
+| **Verification** | Verify and test after each step; finish undone work before starting new work; commit each small step. |
+
 ## Key decisions (details in docs/adr)
 
 | Area | Decision |

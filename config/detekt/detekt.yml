@@ -1,0 +1,21 @@
+# Layered on detekt's default config (buildUponDefaultConfig = true); only differences are listed.
+naming:
+  FunctionNaming:
+    # Composable functions are PascalCase by Compose convention.
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Za-z0-9_]*'
+complexity:
+  LongParameterList:
+    # Composables take many optional parameters by design (modifier, colors, callbacks).
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    ignoreAnnotatedFunctions: ['Preview']
+style:
+  MagicNumber:
+    # Design tokens (dp, colours) and tests are full of literal numbers on purpose.
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    excludes: ['**/test/**', '**/designsystem/**']
+  UnusedPrivateMember:
+    ignoreAnnotated: ['Preview']

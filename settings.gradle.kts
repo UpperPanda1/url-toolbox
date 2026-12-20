@@ -21,3 +21,6 @@ rootProject.name = "url-toolbox"
 
 include(":app")
 include(":core:designsystem")
+include(":core:model")
+include(":core:testing")
+include(":core:url")

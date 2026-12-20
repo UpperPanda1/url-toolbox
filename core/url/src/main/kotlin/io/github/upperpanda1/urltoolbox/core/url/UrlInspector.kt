@@ -22,8 +22,12 @@ class UrlInspector(
     // Third-party cleaning rules run on java.util.regex, which can overflow the stack on hostile
     // input, so StackOverflowError is caught along with any RuntimeException. The exception itself is
     // dropped on purpose: its message can hold the link, and release builds never log links.
+    /** Inspects the first link in [input]. Parameters named in [keep] are left in (the reader's "Put back"). */
     @Suppress("TooGenericExceptionCaught", "SwallowedException")
-    fun inspectOffline(input: String): UrlInspection {
+    fun inspectOffline(
+        input: String,
+        keep: Set<String> = emptySet(),
+    ): UrlInspection {
         var found: ParsedHttpUrl? = null
         return try {
             val text = input.take(MAX_INPUT_CHARS)
@@ -34,7 +38,7 @@ class UrlInspector(
                     .map(UrlParser::parse)
                     .firstOrNull { it != ParseResult.Invalid }
             when (parsed) {
-                is ParseResult.Http -> inspectWeb(input, parsed.url.also { found = it })
+                is ParseResult.Http -> inspectWeb(input, parsed.url.also { found = it }, keep)
                 is ParseResult.Other -> inspectOther(input, parsed)
                 else -> UrlInspection(input, null, false, null, emptyList(), null, null, null, emptyList(), null)
             }
@@ -65,8 +69,9 @@ class UrlInspector(
     private fun inspectWeb(
         input: String,
         original: ParsedHttpUrl,
+        keep: Set<String>,
     ): UrlInspection {
-        val cleaned = cleaner.clean(original)
+        val cleaned = cleaner.clean(original, keep)
         val destination = (UrlParser.parse(cleaned.url) as? ParseResult.Http)?.url ?: original
         val findings =
             (analyzers.flatMap { it.analyze(destination) } + characterFindings(original, destination, cleaned))

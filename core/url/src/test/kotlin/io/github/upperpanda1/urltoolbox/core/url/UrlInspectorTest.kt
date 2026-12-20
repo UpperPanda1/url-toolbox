@@ -43,6 +43,18 @@ class UrlInspectorTest {
     }
 
     @Test
+    fun inspect_putBack_keepsTheNamedParameter() {
+        val result =
+            inspector.inspectOffline(
+                "https://www.amazon.com/dp/B000?tag=me-20&utm_source=x",
+                keep = setOf("tag"),
+            )
+
+        result.cleanedUrl shouldBe "https://www.amazon.com/dp/B000?tag=me-20"
+        result.removedParams.map { it.name } shouldBe listOf("utm_source")
+    }
+
+    @Test
     fun inspect_javascriptScheme_isDanger() {
         val result = inspector.inspectOffline("javascript:alert(1)")
 

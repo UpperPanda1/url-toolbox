@@ -34,6 +34,39 @@ class UrlCleanerTest {
     }
 
     @Test
+    fun clean_keptParam_staysWithItsEncodingAndPlace() {
+        val result =
+            cleaner.clean(
+                parsed("https://ex.com/a?utm_source=x%20y&id=7&utm_medium=z"),
+                keep = setOf("utm_source"),
+            )
+
+        result.url shouldBe "https://ex.com/a?utm_source=x%20y&id=7"
+        result.removed.map { it.name } shouldBe listOf("utm_medium")
+    }
+
+    @Test
+    fun clean_keptRawRuleMatch_staysInThePath() {
+        val url = "https://www.amazon.com/dp/B000/ref=sr_1_1?th=1"
+        val removedPart = clean(url).removed.single { it.name.contains("ref=") }.name
+
+        val result = cleaner.clean(parsed(url), keep = setOf(removedPart))
+
+        result.url shouldBe "https://www.amazon.com/dp/B000/ref=sr_1_1"
+    }
+
+    @Test
+    fun clean_keepUnknownName_changesNothing() {
+        cleaner.clean(parsed("https://ex.com/a?utm_source=x"), keep = setOf("nope")).url shouldBe "https://ex.com/a"
+    }
+
+    @Test
+    fun clean_keepDoesNotStopUnwrapping() {
+        val wrapper = "https://www.google.com/url?q=https%3A%2F%2Fexample.com%2Fp&sa=D"
+        cleaner.clean(parsed(wrapper), keep = setOf("q", "sa")).url shouldBe "https://example.com/p"
+    }
+
+    @Test
     fun clean_amazonProduct_keepsDpPath() {
         clean("https://www.amazon.com/dp/B000?ref_=abc&tag=me-20&th=1").url shouldBe "https://www.amazon.com/dp/B000"
     }

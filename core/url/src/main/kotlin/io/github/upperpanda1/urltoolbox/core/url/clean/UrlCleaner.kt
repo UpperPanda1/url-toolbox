@@ -39,12 +39,19 @@ class UrlCleaner(
             }.values
             .toList()
 
-    fun clean(url: ParsedHttpUrl): CleanResult {
+    /**
+     * Cleans [url]. Names in [keep] (parameter names, or the text a raw rule matched) are left in
+     * place, which is how the reader puts a removed part back.
+     */
+    fun clean(
+        url: ParsedHttpUrl,
+        keep: Set<String> = emptySet(),
+    ): CleanResult {
         val original = url.toUrlString()
         var current = original
         var unwraps = 0
         while (true) {
-            val outcome = cleanOnce(current)
+            val outcome = cleanOnce(current, keep)
             when (outcome) {
                 is Pass.Redirect ->
                     if (unwraps < MAX_UNWRAPS) {
@@ -53,7 +60,7 @@ class UrlCleaner(
                         continue
                     } else {
                         // Too many wrappers: stop unwrapping and clean the link we have.
-                        return cleanOnce(current, followRedirects = false).toResult(original, unwraps)
+                        return cleanOnce(current, keep, followRedirects = false).toResult(original, unwraps)
                     }
                 else -> return outcome.toResult(original, unwraps)
             }
@@ -91,6 +98,7 @@ class UrlCleaner(
 
     private fun cleanOnce(
         start: String,
+        keep: Set<String>,
         followRedirects: Boolean = true,
     ): Pass {
         var url = start
@@ -109,7 +117,7 @@ class UrlCleaner(
                     else -> null
                 }
             if (stop != null) break
-            url = removeTrackingParams(provider, applyRawRules(provider, url, removed), removed)
+            url = removeTrackingParams(provider, applyRawRules(provider, url, removed, keep), removed, keep)
         }
         return stop ?: Pass.Cleaned(url, removed, unreadable)
     }
@@ -118,20 +126,28 @@ class UrlCleaner(
         provider: Provider,
         url: String,
         removed: MutableList<RemovedParam>,
+        keep: Set<String>,
     ): String =
         provider.rawRules.fold(url) { current, regex ->
-            regex.findAll(current).forEach { removed += RemovedParam(it.value, "", provider.source) }
-            regex.replace(current, "")
+            regex.replace(current) { match ->
+                if (match.value in keep) {
+                    match.value
+                } else {
+                    removed += RemovedParam(match.value, "", provider.source)
+                    ""
+                }
+            }
         }
 
     private fun removeTrackingParams(
         provider: Provider,
         url: String,
         removed: MutableList<RemovedParam>,
+        keep: Set<String>,
     ): String {
         val parts = LinkParts.split(url)
-        val query = filterParams(parts.query, provider, removed)
-        val fragment = filterParams(parts.fragment, provider, removed)
+        val query = filterParams(parts.query, provider, removed, keep)
+        val fragment = filterParams(parts.fragment, provider, removed, keep)
         return parts.copy(query = query, fragment = fragment).join()
     }
 
@@ -140,6 +156,7 @@ class UrlCleaner(
         params: String?,
         provider: Provider,
         removed: MutableList<RemovedParam>,
+        keep: Set<String>,
     ): String? {
         if (params.isNullOrEmpty()) return params
         val kept =
@@ -148,6 +165,7 @@ class UrlCleaner(
                 val name = percentDecode(rawName)
                 val tracking =
                     rawName.isNotEmpty() &&
+                        name !in keep &&
                         (
                             provider.isTrackingParam(name, removeReferralMarketing) ||
                                 provider.isTrackingParam(rawName, removeReferralMarketing)

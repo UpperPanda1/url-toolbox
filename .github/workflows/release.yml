@@ -1,0 +1,136 @@
+# Release: tag v<versionName> -> checks -> unsigned build -> sign outside Gradle -> F-Droid's signature
+# copy check -> publish. Dry runs (throw-away key, no publish) on manual dispatch and on pull requests
+# that touch this file or the app's build script.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - ".github/workflows/release.yml"
+      - "app/build.gradle.kts"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  SDK_PACKAGES: "platforms;android-37.2 build-tools;36.0.0 build-tools;34.0.0"
+  # Signing tool, measured 2026-12-20: apksigcopier compare passes only with apksigner from
+  # build-tools 34.0.0 and v1 signing off; 36.0.0 fails the comparison. Change only with a dry run.
+  SIGNING_BUILD_TOOLS: "34.0.0"
+  UNSIGNED_APK: app/build/outputs/apk/release/app-universal-release-unsigned.apk
+
+jobs:
+  build:
+    name: Build, sign and verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.version.outputs.name }}
+      code: ${{ steps.version.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Install Android SDK packages and apksigcopier
+        run: |
+          # shellcheck disable=SC2086
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" $SDK_PACKAGES > /dev/null
+          python3 -m pip install --user apksigcopier==1.1.1
+      - name: Read and check version
+        id: version
+        run: |
+          name="$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' app/build.gradle.kts)"
+          code="$(sed -n 's/^ *versionCode = \([0-9]*\)$/\1/p' app/build.gradle.kts)"
+          echo "versionName=$name versionCode=$code"
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "v$name" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match versionName $name"; exit 1
+          fi
+          changelog="fastlane/metadata/android/en-US/changelogs/$code.txt"
+          if [[ -f "$changelog" ]]; then
+            chars="$(wc -m < "$changelog")"
+            if (( chars > 500 )); then echo "::error::$changelog has $chars characters (max 500)"; exit 1; fi
+          elif [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            echo "::error::Missing $changelog"; exit 1
+          else
+            echo "::notice::No $changelog yet (dry run continues)"
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - name: Gate and unsigned build
+        run: ./gradlew --no-daemon ktlintCheck detekt lint test verifyRoborazziDebug assembleRelease
+      - name: F-Droid APK check
+        run: PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH" python3 scripts/check_apk.py "$UNSIGNED_APK"
+      - name: Sign outside Gradle
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+        run: |
+          tools="$ANDROID_HOME/build-tools/$SIGNING_BUILD_TOOLS"
+          keystore="$RUNNER_TEMP/release.jks"
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            [[ -n "$KEYSTORE_BASE64" ]] || { echo "::error::Release signing secrets are not set"; exit 1; }
+            base64 -d <<< "$KEYSTORE_BASE64" > "$keystore"
+          else
+            echo "::notice::Dry run: signing with a throw-away key"
+            KEYSTORE_PASSWORD="dry-run-$GITHUB_RUN_ID"
+            KEY_ALIAS="dry-run"
+            keytool -genkeypair -keystore "$keystore" -storepass "$KEYSTORE_PASSWORD" \
+              -keypass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" -keyalg RSA -keysize 4096 \
+              -validity 10000 -dname "CN=URL Toolbox dry run" > /dev/null
+          fi
+          "$tools/apksigner" sign --v1-signing-enabled false --v2-signing-enabled true \
+            --v3-signing-enabled true --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --out "$RUNNER_TEMP/url-toolbox.apk" "$UNSIGNED_APK"
+          rm -f "$keystore"
+          "$tools/apksigner" verify --print-certs "$RUNNER_TEMP/url-toolbox.apk" | grep -v '^Signer #1 certificate DN'
+      - name: F-Droid signature copy check
+        run: |
+          PATH="$ANDROID_HOME/build-tools/$SIGNING_BUILD_TOOLS:$PATH" \
+            python3 -m apksigcopier compare "$RUNNER_TEMP/url-toolbox.apk" --unsigned "$UNSIGNED_APK"
+          echo "apksigcopier compare: OK" >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the signed APK for publishing
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-apk
+          path: ${{ runner.temp }}/url-toolbox.apk
+          retention-days: 3
+
+  publish:
+    name: Publish GitHub release
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-apk
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          CODE: ${{ needs.build.outputs.code }}
+        run: |
+          mv url-toolbox.apk "url-toolbox-$VERSION.apk"
+          gh release create "$GITHUB_REF_NAME" "url-toolbox-$VERSION.apk" \
+            --title "URL Toolbox $VERSION" \
+            --notes-file "fastlane/metadata/android/en-US/changelogs/$CODE.txt" --verify-tag

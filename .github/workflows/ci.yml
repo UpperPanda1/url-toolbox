@@ -1,0 +1,121 @@
+# The gate from docs/testing.md §1, the APK checks and the reproducibility check.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # Keep in step with .claude/hooks/session-start.sh and docs/design/libraries.md.
+  SDK_PACKAGES: "platforms;android-37.2 build-tools;36.0.0"
+
+jobs:
+  checks:
+    name: Lint, tests and screenshots
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Install Android SDK packages
+        run: |
+          # shellcheck disable=SC2086 # the list is meant to split into separate packages
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" $SDK_PACKAGES > /dev/null
+      - name: Script tests
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - name: Gate
+        run: ./gradlew --no-daemon ktlintCheck detekt lint test verifyRoborazziDebug
+      - name: Test and lint summary
+        if: always()
+        run: |
+          {
+            echo "### Tests"
+            echo '```'
+            python3 scripts/test_summary.py .
+            echo '```'
+            echo "### Lint issues by category"
+            echo '```'
+            cat ./*/build/reports/lint-results-*.xml ./*/*/build/reports/lint-results-*.xml 2>/dev/null \
+              | grep -o 'id="[A-Za-z]*"' | sort | uniq -c || echo "none"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/test_summary.py .
+      - name: Upload screenshot differences
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: roborazzi-${{ github.sha }}
+          path: "**/build/outputs/roborazzi/"
+          if-no-files-found: ignore
+
+  build:
+    name: Build and check APKs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Install Android SDK packages
+        run: |
+          # shellcheck disable=SC2086
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" $SDK_PACKAGES > /dev/null
+      - name: Build
+        run: ./gradlew --no-daemon assembleDebug assembleRelease
+      - name: F-Droid APK checks
+        run: |
+          export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
+          for apk in app/build/outputs/apk/release/*-release-unsigned.apk; do
+            python3 scripts/check_apk.py "$apk"
+          done
+      - name: APK sizes
+        run: |
+          {
+            echo "### APK sizes (bytes)"
+            echo '```'
+            find app/build/outputs/apk -name '*.apk' -printf '%s %P\n' | sort -k2
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apks-${{ github.sha }}
+          path: app/build/outputs/apk/
+          retention-days: 14
+
+  reproducible:
+    name: Reproducible release build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install Android SDK packages
+        run: |
+          # shellcheck disable=SC2086
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" $SDK_PACKAGES > /dev/null
+      - name: Build twice and compare
+        run: scripts/repro_check.sh | tee -a "$GITHUB_STEP_SUMMARY"

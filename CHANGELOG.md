@@ -3,6 +3,75 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-20 — M1b: the Check screen and the redirect tracer
+
+**Request:** start M1b with the order swapped as recommended (Check screen planned first), evaluate
+the requirements against online docs, test the backend extensively, and plan the UI step by step in
+the design language before building (owner, 2026-12-20). Plan:
+[M1b plan](docs/superpowers/plans/2026-12-20-m1b-check-screen-tracer.md); screen plan and as-built
+notes: [ui-build-plan.md §4](docs/design/ui-build-plan.md).
+
+**What changed:**
+1. **Check screen** (`:feature:check`): paste or type, and the verdict updates as you type (150 ms
+   pause, offline). Verdict card with Linky, the link with its registrable domain in bold and hidden
+   characters shown as tokens, reasons worded for the link each was found on, the cleaned parts with
+   Put back, and Open / Copy / Share. Open goes to the real browser, never back to URL Toolbox.
+2. **Redirect tracer** (`:core:url/trace`, `:core:network`): runs only after a tap on Trace and, the
+   first time, a note naming the host. HEAD first, GET only when needed (64 KB at most), no cookies,
+   no Referer, refuses private addresses, follows header and page refreshes as browsers do, 10 steps
+   and 20 s at most. Every hop is checked offline, so a lookalike in the middle of a chain is caught.
+3. **Entry points:** share text to URL Toolbox, "Open with" for web links, and two text-selection
+   actions: Check link and Clean link (which replaces the selection with the cleaned link in an
+   editable field). No new permission.
+4. **Shared pieces:** `:core:ui` (link text that keeps the domain on one line, verdict card),
+   `:core:datastore` (the one-time tracer note), Linky in four moods and three verdict glyphs.
+5. **Independent review fixes** ([review](docs/reviews/2026-12-20-m1b-code-review.md)): a page that
+   could freeze the app for 37 s now parses in milliseconds; traces run off the main thread; a proxy
+   set up by name (Orbot on localhost) works; a clean destination no longer hides a warning about the
+   link as found; Trace uses the link as typed and runs once per tap; clearer "No answer" and
+   not-found wording.
+
+New copy for you to read: "Apps, not browsers, open links like this." (non-web links); lookalike
+reasons name the brand by its address ("Looks like paypal.com"); "We couldn't find that site. Check
+your connection, or the name may not exist."; "No answer" for a hop that never replied; the first-use
+tracer note and the proxy note (ui-build-plan.md §4.6).
+
+**How it was verified:**
+- The gate passed on 2026-12-20 (ktlint, detekt, lint, tests, debug and release builds, Roborazzi,
+  Kover): **409 tests, 0 failures** (`core/url` 220, `core/designsystem` 55, `feature/check` 51,
+  `app` 35, `core/ui` 23, `core/network` 20, `core/datastore` 3, `core/model` 2), plus the 126 corpus
+  rows checked one by one and the script tests.
+- Lint: no issues in `app`, `feature/check`, `core/ui`, `core/designsystem`.
+- `:core:url` line coverage 97.9 % (gate 90 %).
+- Mutation checks: every mutant killed in each rule class built or fixed (art 3, Linky 3, link
+  display 8, link text and card 6, view model 8 + 5, entry rules 7, presentation 3, proxy 3).
+- Release APKs: arm64 1,937,491 bytes, universal 2,033,363 (M1a: arm64 1,165,042; budget 8 MB).
+  `check_apk.py`: no dependency-info block; permissions INTERNET plus androidx's own
+  `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.
+- Screenshots opened and looked at: Check screen in 9 states, light and dark, plus API 26 without
+  dynamic colour, font scale 2.0, tablet width and the tracer note; verdict cards; Linky.
+- A fresh read-only reviewer read the whole M1b diff: 12 findings, 11 fixed with tests first, 3 parts
+  accepted with reasons.
+
+**Not verified:**
+- Nothing ran on a phone or emulator (none here): intents, the browser hand-off, Custom Tabs,
+  TalkBack and the first-trace dialog are on the list below.
+- No live shortener was traced: the sandbox blocks most shortener hosts; MockWebServer covers each
+  hop outcome.
+- Roadmap exit item still open: the offline corpus has 61 made-up deceptive links, not yet 20
+  samples from public phishing lists.
+
+**What to test on your phone:**
+1. Share a link from a browser and from a chat app to URL Toolbox.
+2. Select text with a link and use Check link and Clean link, in a field you can edit and in one you
+   can't.
+3. Set URL Toolbox as the default browser and tap a link in another app.
+4. Tap Open: it should go to your real browser, with and without a browser that supports Custom Tabs.
+   With several browsers and none chosen, the chooser may also offer a site's own app.
+5. Trace a few harmless short links you made yourself, once on mobile data and once with Orbot on.
+6. Turn on TalkBack and move over the verdict card; try "Read full link".
+7. Check that the first-trace note looks right and only shows once.
+
 ## 2026-12-20 — Plan review of M1b to M8
 
 **Request:** check that the plan is correct, complete and the best one, against the requirements and

@@ -293,6 +293,12 @@ screenshots:
   (url-safety-engine.md §4).
 - **Hidden-character tokens** are danger-coloured text on a Deep Plum box, so they stay visible on the
   danger fill too; **Show all** uses the link's own ink.
+- **After the code review** ([M1b review](../reviews/2026-12-20-m1b-code-review.md)): a hop with no
+  reply reads "No answer" (only a refused private address reads "Not contacted"); the not-found stop
+  says "We couldn't find that site. Check your connection, or the name may not exist.", because Android
+  reports offline the same way; a clean destination never replaces an offline caution or danger
+  verdict; a tap on Trace during the typing pause traces the text as typed, and a second tap is ignored.
+  New screenshots: the trace with no answer, light and dark.
 - **Linky's fill** falls back from `primaryContainer` to `primary` when a wallpaper scheme's dark
   container would hide the Plum Ink face (WCAG 1.4.11, 3:1).
 - **"Cleaned ({n} removed)"** is a plural resource (Android Lint).

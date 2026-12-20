@@ -207,6 +207,12 @@ so the trace view never shows a spinner that stops without saying why:
   proxy), as R8 asked.
 - Lookalike findings now carry the brand's own address (`Finding.relatedDomain`, the brand's `.com`
   when it has one, else its first listed domain), which the screen shows instead of the matching key.
+- **After the code review:** the refresh parser's attribute pattern is possessive, so a hostile page
+  can't make it backtrack (a 60,000-letter attribute took 37.7 s before, milliseconds after); the trace
+  flow runs on the default dispatcher; an empty `Location` is a broken redirect; an HTTP proxy given by
+  name is resolved with the system resolver (`ResolvingProxySelector`), because the guarded DNS would
+  refuse `localhost`. Through an HTTP proxy, the proxy resolves the links' hosts, so the private-address
+  guard covers only literal addresses there, as the proxy note says.
 - **Not built in M1b:** the is.gd/v.gd `forward.php` shortcut and the static-JavaScript redirect sniffing
   (`location.href = "…"`). Meta refresh and the `Refresh` header are followed; script redirects end the
   trace at that page. Both stay candidates for a later milestone.

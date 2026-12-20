@@ -1,7 +1,7 @@
 # Handoff: start here
 
 **Updated:** 2026-12-20 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
-open one only when the owner asks) · **State:** M0 and M1a done, CI green; next is M1b.
+open one only when the owner asks) · **State:** M0, M1a and M1b done, CI green; next is M2.
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
 is, which files to read in which order, how we research, plan, build, test and verify, and what we
@@ -74,7 +74,8 @@ only (SmartLnks is a hand-off because it has no API; TinyURL and T.LY are bring-
 |---|---|---|
 | M0 Foundation | Done | Gradle build with convention plugins, F-Droid release setup, design system (theme, fonts, stepped shape, pixel icons), four-tab navigation shell with placeholders, CI with reproducibility check, release workflow |
 | M1a Link engine | Done | `:core:url`: link extraction, parsing, ClearURLs cleaning and unwrapping, host, character, shortener and brand-lookalike checks, verdicts; corpus and property tests; reviewed and fixed 2026-12-20 |
-| M1b Check screen + tracer | **Next** | Nothing yet. Start with the Check screen's section in ui-build-plan.md |
+| M1b Check screen + tracer | Done | `:feature:check` (Check screen, view model, finding copy), `:core:url/trace` (tracer, refresh parser, trace verdict), `:core:network` (OkHttp fetcher, guarded DNS, proxy), `:core:ui`, `:core:datastore`; share, "Open with" and text-selection entry; browser hand-off; reviewed and fixed 2026-12-20. Open: 20 public phishing samples for the corpus |
+| M2 Scanner | **Next** | Nothing yet. Start with the scanner's section in ui-build-plan.md |
 | M2–M8 | Planned | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
 
 Known gaps carried forward: brand names under four letters (dhl, ups) aren't checked; punycode labels
@@ -261,6 +262,10 @@ planned and built.
 | `notes.txt` was treated as a link | The PSL's default rule accepts unknown endings; scheme-less text needs a real TLD (`lists/tlds.txt`) |
 | A redirect target judged as the wrong host | Decode a redirect target only as far as the redirector does; see url-safety-engine.md §3.1 |
 | Gradle runs slowly or thrashes | `org.gradle.jvmargs=-Xmx4g` is set; use `--no-daemon` in the sandbox and run one module's tests while iterating |
+| OkHttp: "Unable to load PublicSuffixDatabase" in a Robolectric test | OkHttp on Android reads the suffix list from assets; call `initOkHttpForTests()` first and build the engine `by lazy` |
+| Compose text all on one line in a Robolectric test | Add `@GraphicsMode(GraphicsMode.Mode.NATIVE)`; the legacy mode doesn't lay text out |
+| A screenshot after a tap differs between runs | The ripple animates on the platform's clock. Click with `performSemanticsAction(SemanticsActions.OnClick)` so no pressed state is drawn |
+| A scripted replacement silently matched nothing | `ktlintFormat` had rewrapped the line; re-read the file and assert the old text is present |
 | A long command is moved to the background | Gradle runs take 20–60 s warm; a loop of runs can pass two minutes. Wait for it before reporting |
 
 detekt settings changed on purpose (`config/detekt/detekt.yml`): `MagicNumber` ignores property

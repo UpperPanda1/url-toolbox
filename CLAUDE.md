@@ -11,10 +11,10 @@ session with, the reading order, the workflow (research, plan, build, test, veri
 **URL Toolbox** is an Android app: a one-stop shop for URL-related tools.
 Target store: **F-Droid** (so everything must be FOSS). License: **GPL-3.0** (see `LICENSE`).
 
-Current phase: **M0 foundation and M1a offline link engine built** (build, F-Droid release setup,
-design system, navigation shell, CI; extraction, cleaning, lookalike and structural checks, verdicts);
-status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: M1b (redirect tracer and the Check
-screen), starting with its UI/UX section in [ui-build-plan.md](docs/design/ui-build-plan.md). See
+Current phase: **M0, M1a and M1b built** (build, F-Droid release setup, design system, navigation
+shell, CI; the offline link engine; the Check screen, redirect tracer and share / "Open with" /
+text-selection entry points); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: M2
+(scanner), starting with its UI/UX section in [ui-build-plan.md](docs/design/ui-build-plan.md). See
 [docs/next-steps.md](docs/next-steps.md).
 
 ## Owner's requirements (from the original brief, 2026-12-19)

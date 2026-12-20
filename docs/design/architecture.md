@@ -106,7 +106,7 @@ URL(s) → Check screen.
   browser, a plain `ACTION_VIEW` or a Custom Tab without a package would loop. The app queries
   installed browsers (`<queries>` for `VIEW` + `https`, no `QUERY_ALL_PACKAGES`), excludes its own
   package, and opens the link in the user's chosen browser (setting, default: the first browser that
-  supports Custom Tabs, else a chooser of real browsers).
+  supports Custom Tabs, else a chooser of the apps that open that link, URL Toolbox left out).
 
 ### 4.3 Shorten
 

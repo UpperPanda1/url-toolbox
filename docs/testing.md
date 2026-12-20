@@ -17,7 +17,9 @@ Exactly what CI runs; it must pass before every push:
 
 ```bash
 ./gradlew --no-daemon ktlintCheck detekt lint test assembleDebug assembleRelease \
-  verifyRoborazziDebug koverVerify
+  verifyRoborazziDebug koverVerify   # koverVerify from M1a, when :core:url exists
+python3 -m unittest discover -s scripts -p 'test_*.py'
+python3 scripts/test_summary.py
 python3 scripts/check_apk.py app/build/outputs/apk/release/app-universal-release-unsigned.apk
 ```
 

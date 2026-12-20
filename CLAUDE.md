@@ -8,10 +8,9 @@ whenever a decision, convention or requirement changes.
 **URL Toolbox** is an Android app: a one-stop shop for URL-related tools.
 Target store: **F-Droid** (so everything must be FOSS). License: **GPL-3.0** (see `LICENSE`).
 
-Current phase: **planning complete and reviewed; implementation not started.** All open questions
-were answered on 2026-12-19 ([decisions log](docs/open-questions.md)) and the ADRs are accepted.
-Next step: execute the [M0 Foundation plan](docs/superpowers/plans/2026-12-19-m0-foundation.md),
-then [M1a URL engine core](docs/superpowers/plans/2026-12-19-m1a-url-engine-core.md). See
+Current phase: **M0 foundation built** (Gradle build, F-Droid release setup, design system, navigation
+shell, CI); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step:
+[M1a URL engine core](docs/superpowers/plans/2026-12-19-m1a-url-engine-core.md). See
 [docs/next-steps.md](docs/next-steps.md).
 
 ## Owner's requirements (from the original brief, 2026-12-19)
@@ -121,18 +120,26 @@ Method and commands: [docs/testing.md](docs/testing.md).
    CHANGELOG.md is the only place for current numbers; other docs link to it.
 6. No new permission, dependency or network call without the checks above.
 
-## Commands (once M0 lands)
+## Commands
 
-Cloud sessions run `.claude/hooks/session-start.sh` first (Android SDK, Maven mirror). The gate:
-`./gradlew --no-daemon ktlintCheck detekt lint test assembleDebug assembleRelease verifyRoborazziDebug koverVerify`.
-
+Cloud sessions run `.claude/hooks/session-start.sh` first (Android SDK, Maven mirror). The gate
+(`koverVerify` joins it in M1a, when `:core:url` exists):
+`./gradlew --no-daemon ktlintCheck detekt lint test assembleDebug assembleRelease verifyRoborazziDebug`.
+All of these were run and passed on 2026-12-20.
 
 ```bash
-./gradlew assembleDebug          # build
-./gradlew test                   # JVM unit tests
-./gradlew lint detekt ktlintCheck
-./gradlew connectedDebugAndroidTest   # needs emulator/device
+./gradlew assembleDebug                 # build
+./gradlew test                          # JVM unit, Robolectric and screenshot tests
+./gradlew lint detekt ktlintCheck       # static analysis (ktlintFormat fixes formatting)
+./gradlew recordRoborazziDebug          # re-record goldens, then open every changed PNG
+python3 -m unittest discover -s scripts -p 'test_*.py'   # script tests
+python3 scripts/test_summary.py         # sum test results; exits 1 on failure or zero tests
+python3 scripts/check_apk.py app/build/outputs/apk/release/app-universal-release-unsigned.apk
+scripts/repro_check.sh                  # two clean release builds must match
 ```
+
+Instrumented tests (`connectedDebugAndroidTest`) need an emulator, which the sandbox lacks; they start
+in CI from M2.
 
 ## Documentation map
 
@@ -150,6 +157,8 @@ Cloud sessions run `.claude/hooks/session-start.sh` first (Android SDK, Maven mi
 | [docs/design/ui-ux.md](docs/design/ui-ux.md) | Visual identity, tokens, screens, accessibility |
 | [docs/design/ui-build-plan.md](docs/design/ui-build-plan.md) | Step-by-step UI/UX plan per milestone: exact tokens, states, copy, checks (written before building each screen) |
 | [docs/design/libraries.md](docs/design/libraries.md) | Libraries, versions, licenses, what we avoid |
+| [CHANGELOG.md](CHANGELOG.md) | Change entries with verification, current numbers and phone-test lists |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Build, test and change rules for contributors |
 | [docs/roadmap.md](docs/roadmap.md) | Milestones M0–M8 with exit criteria, risks |
 | [docs/next-steps.md](docs/next-steps.md) | Critical path, immediate steps, milestone gates |
 | [docs/open-questions.md](docs/open-questions.md) | Decisions log (owner's answers, 2026-12-19) |

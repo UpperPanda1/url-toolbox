@@ -11,8 +11,20 @@ A friendly, privacy-respecting Android toolbox for links and codes, built for F-
 
 Kotlin, Jetpack Compose, Material You, a little pixel art. Offline by default; no analytics.
 
-> **Status:** planning. No app code yet. See [docs/](docs/README.md) for the research, architecture
-> and [roadmap](docs/roadmap.md).
+> **Status:** early development. The app frame, theme and F-Droid release setup are built (milestone M0);
+> the tools come next. See [CHANGELOG.md](CHANGELOG.md), the [roadmap](docs/roadmap.md) and [docs/](docs/README.md).
+
+## Build
+
+You need JDK 21 and the Android SDK (`platforms;android-37.2`, `build-tools;36.0.0`).
+
+```bash
+./gradlew assembleDebug   # app/build/outputs/apk/debug/app-debug.apk
+./gradlew test            # unit, UI and screenshot tests on the JVM
+```
+
+Release APKs are built unsigned (`./gradlew assembleRelease`) and signed outside Gradle; see
+[CONTRIBUTING.md](CONTRIBUTING.md) and [docs/testing.md](docs/testing.md).
 
 ## License
 

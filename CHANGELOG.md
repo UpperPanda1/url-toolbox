@@ -1,0 +1,48 @@
+# Changelog
+
+Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
+place for current numbers (tests, lint, APK size); other docs link here.
+
+## 2026-12-20 — M0 foundation: build, design system, navigation shell, CI
+
+**Request:** build the app step by step after planning the UI first, with extensive tests, following
+the owner's design language (CLAUDE.md, *Owner's standing instruction for building*).
+
+**What changed:**
+1. The app opens to a four-tab frame (Scan, Check, Make, Library) with Settings in each screen's top bar.
+   Phones get a bottom bar, windows 600 dp and wider get a rail. Every tool screen says "Coming soon".
+2. Pixel theme: Material You colours on Android 12+, otherwise a Bubblegum-based fallback; Pixelify Sans
+   headlines, JetBrains Mono for links, stepped-corner shape, six pixel icons, placeholder launcher icon.
+3. Release builds are shrunk, unsigned, split per ABI and free of the dependency block F-Droid rejects.
+4. CI: lint, tests, screenshot checks, APK checks, a reproducibility check, and a release workflow that
+   signs outside Gradle and runs F-Droid's signature-copy check (dry run on pull requests).
+5. Docs: [UI/UX build plan](docs/design/ui-build-plan.md) written before the UI, store metadata,
+   CONTRIBUTING.md, build instructions.
+
+**How it was verified:**
+- Gate (`ktlintCheck detekt lint test assembleDebug assembleRelease verifyRoborazziDebug`): passes.
+  **54 JVM tests** (`:core:designsystem` 36, `:app` 18), 0 failures; **13 script tests**; **0 lint issues**.
+- Screenshot goldens, each opened and looked at: 6 design-system (light, dark, API 26 fallback, font
+  scale 2.0, stepped card, icons) and 4 shell (phone light, phone dark, font scale 2.0, tablet rail).
+- Mutations tried by hand: step rounding, small-size fallback, corner order, pixel-run length and the
+  icon character check; all caught (the last after strengthening its test).
+- Contrast measured: verdict ink 9.07 / 12.16 / 4.76 : 1 on Mint / Lemon / Cherry.
+- `check_apk.py`: every release APK OK (INTERNET plus androidx's own signature permission only).
+- Reproducible: two clean builds of the same commit gave the same SHA-256.
+- Signing dry run: `apksigcopier compare` passes with apksigner from build-tools 34.0.0 and v1 off;
+  fails with 36.0.0, so release.yml pins 34.0.0.
+- APK sizes (release, unsigned): arm64-v8a 1,165,042 bytes; universal 1,214,603 bytes.
+
+**Not verified:** anything on a real device (no emulator in the sandbox); the CI run on GitHub is
+checked separately.
+
+**What to test on your phone** (install the debug APK from the CI run's `apks-<commit>` artifact):
+1. Open the app: Scan is selected, the screen says "Coming soon", the bar sits above the gesture area.
+2. Tap Check, Make, Library: each shows its own title. Press Back: you return to Scan; Back again leaves.
+3. Tap the gear: Settings opens; Back returns to the tab you were on.
+4. Rotate, or open on a tablet or unfolded phone: a side rail replaces the bottom bar; nothing is cut off.
+5. Change wallpaper (Android 12+): the bar and highlights pick up its colours.
+6. Dark mode on: colours switch and text stays readable.
+7. Settings > Display > font size at the largest: tab labels and titles still fit.
+8. Android 13+ themed icons on: the launcher icon shows the chain links in your theme colour.
+9. Android 16+: swipe back slowly from Settings; you see the predictive-back preview of the tab.

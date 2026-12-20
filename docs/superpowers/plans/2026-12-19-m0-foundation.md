@@ -166,10 +166,10 @@ Exact values, components and checks: [ui-build-plan.md §2](../../design/ui-buil
 - Create: `fastlane/metadata/android/en-US/title.txt` ("URL Toolbox"), `short_description.txt` ("Scan, check, clean, shorten and make QR codes for links" — under 80 chars, no trailing dot), `full_description.txt`, `changelogs/1.txt`, `images/icon.png` (512×512 placeholder pixel icon), `CHANGELOG.md`, `CONTRIBUTING.md`
 - Modify: `README.md` (build instructions), `CLAUDE.md` (current phase → "M0 done", verified commands)
 
-- [ ] **Step 1:** Write metadata. Check: `wc -m fastlane/metadata/android/en-US/short_description.txt` < 80 and `changelogs/1.txt` ≤ 500 chars.
-- [ ] **Step 2:** Verify every command listed in CLAUDE.md "Commands" runs successfully; update the list to match.
-- [ ] **Step 3:** Run the docs link checker used in the research PR (all relative links resolve).
-- [ ] **Step 4:** Commit: `git commit -m "Add store metadata, changelog and build docs"`
+- [x] **Step 1:** Write metadata. Check: `wc -m fastlane/metadata/android/en-US/short_description.txt` < 80 and `changelogs/1.txt` ≤ 500 chars.
+- [x] **Step 2:** Verify every command listed in CLAUDE.md "Commands" runs successfully; update the list to match.
+- [x] **Step 3:** Run the docs link checker used in the research PR (all relative links resolve).
+- [x] **Step 4:** Commit: `git commit -m "Add store metadata, changelog and build docs"`
 
 ## Exit criteria (from the roadmap)
 

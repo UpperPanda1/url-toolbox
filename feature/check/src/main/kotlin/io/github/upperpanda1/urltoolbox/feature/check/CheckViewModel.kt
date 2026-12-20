@@ -54,14 +54,17 @@ class CheckViewModel
         private val showNote = MutableStateFlow(false)
         private var traceJob: Job? = null
 
-        /** The latest check; kept so a trace request knows which link to trace. */
-        private val result = MutableStateFlow<CheckResult>(CheckResult.Empty)
+        /** A tap on Trace waiting for the check of the current text, or for the note setting. */
+        private var requestJob: Job? = null
+
+        /** The latest check and the text it was for, so a trace never uses a check of older text. */
+        private val latest = MutableStateFlow(Latest("", emptySet(), CheckResult.Empty))
 
         init {
             viewModelScope.launch {
                 combine(input.debounce { if (it.isBlank()) 0 else DEBOUNCE_MS }, keep, ::Pair)
-                    .mapLatest { (text, keep) -> check(text, keep) }
-                    .collect { result.value = it }
+                    .mapLatest { (text, keep) -> Latest(text, keep, check(text, keep)) }
+                    .collect { latest.value = it }
             }
             viewModelScope.launch {
                 pendingInput.text.filterNotNull().collect { text ->
@@ -71,8 +74,8 @@ class CheckViewModel
         }
 
         val uiState: StateFlow<CheckUiState> =
-            combine(input, result, trace, showNote) { input, result, trace, showNote ->
-                CheckUiState(input, if (input.isBlank()) CheckResult.Empty else result, trace, showNote)
+            combine(input, latest, trace, showNote) { input, latest, trace, showNote ->
+                CheckUiState(input, if (input.isBlank()) CheckResult.Empty else latest.result, trace, showNote)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CheckUiState())
 
         fun onEvent(event: CheckEvent) {
@@ -90,9 +93,9 @@ class CheckViewModel
                 CheckEvent.TraceRequested -> requestTrace()
                 CheckEvent.TracerNoteConfirmed -> {
                     showNote.value = false
-                    viewModelScope.launch {
+                    whenNotBusy {
                         settings.markTracerNoteSeen()
-                        startTrace()
+                        currentTarget()?.let(::startTrace)
                     }
                 }
                 CheckEvent.TracerNoteDismissed -> showNote.value = false
@@ -113,18 +116,28 @@ class CheckViewModel
                 }
             }
 
-        private fun traceTarget(): String? = (result.value as? CheckResult.Checked)?.inspection?.cleanedUrl
-
-        private fun requestTrace() {
-            if (traceTarget() == null) return
-            viewModelScope.launch {
-                if (settings.tracerNoteSeen.first()) startTrace() else showNote.value = true
-            }
+        /**
+         * The link a trace would contact, from the check of the text as it is now: a tap during the
+         * debounce waits for that check instead of tracing the link the card still shows.
+         */
+        private suspend fun currentTarget(): String? {
+            val fresh = latest.first { it.text == input.value && it.keep == keep.value }
+            return (fresh.result as? CheckResult.Checked)?.inspection?.cleanedUrl
         }
 
-        private fun startTrace() {
-            val url = traceTarget() ?: return
-            stopTrace()
+        private fun requestTrace() =
+            whenNotBusy {
+                val url = currentTarget() ?: return@whenNotBusy
+                if (settings.tracerNoteSeen.first()) startTrace(url) else showNote.value = true
+            }
+
+        /** Runs [block] unless a trace or an earlier tap is still in progress, so a double tap traces once. */
+        private fun whenNotBusy(block: suspend () -> Unit) {
+            if (requestJob?.isActive == true || traceJob?.isActive == true) return
+            requestJob = viewModelScope.launch { block() }
+        }
+
+        private fun startTrace(url: String) {
             traceJob =
                 viewModelScope.launch {
                     val viaProxy = tracer.usesProxy(url)
@@ -149,10 +162,18 @@ class CheckViewModel
         }
 
         private fun stopTrace() {
+            requestJob?.cancel()
+            requestJob = null
             traceJob?.cancel()
             traceJob = null
             trace.value = TraceState.Idle
         }
+
+        private data class Latest(
+            val text: String,
+            val keep: Set<String>,
+            val result: CheckResult,
+        )
 
         private companion object {
             const val STOP_TIMEOUT_MS = 5_000L

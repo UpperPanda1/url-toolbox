@@ -321,4 +321,56 @@ class CheckViewModelTest {
                 tracer.traced shouldBe listOf("https://bit.ly/abc", "https://bit.ly/abc")
             }
         }
+
+    @Test
+    fun traceRequested_whileANewLinkWaitsToBeChecked_tracesTheNewLink() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            settings.markTracerNoteSeen()
+            vm.uiState.test {
+                vm.onEvent(CheckEvent.InputChanged("https://bit.ly/old"))
+                awaitResult { it.result is CheckResult.Checked }
+                // Typed, then tapped Trace before the debounce ran: the card still shows the old link.
+                vm.onEvent(CheckEvent.InputChanged("https://bit.ly/new"))
+                vm.onEvent(CheckEvent.TraceRequested)
+                awaitResult { it.trace is TraceState.Done }
+                tracer.traced shouldBe listOf("https://bit.ly/new")
+            }
+        }
+
+    @Test
+    fun traceRequested_twiceQuickly_tracesOnce() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            settings.markTracerNoteSeen()
+            tracer.pauseAfterFirstHop = true
+            vm.uiState.test {
+                vm.onEvent(CheckEvent.InputChanged("https://bit.ly/abc"))
+                awaitResult { it.result is CheckResult.Checked }
+                vm.onEvent(CheckEvent.TraceRequested)
+                vm.onEvent(CheckEvent.TraceRequested)
+                awaitResult { (it.trace as? TraceState.Running)?.hops?.size == 1 }
+                vm.onEvent(CheckEvent.TraceRequested)
+                advanceUntilIdle()
+                tracer.traced shouldBe listOf("https://bit.ly/abc")
+                tracer.cancelled shouldBe 0
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun inputChanged_whileATraceRequestWaits_dropsTheRequest() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            settings.markTracerNoteSeen()
+            vm.uiState.test {
+                vm.onEvent(CheckEvent.InputChanged("https://bit.ly/one"))
+                vm.onEvent(CheckEvent.TraceRequested)
+                vm.onEvent(CheckEvent.InputChanged("https://bit.ly/two"))
+                advanceUntilIdle()
+                tracer.traced.shouldBeEmpty()
+                vm.uiState.value.trace shouldBe TraceState.Idle
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
 }

@@ -1,0 +1,142 @@
+package io.github.upperpanda1.urltoolbox.core.url.trace
+
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.shouldBe
+import io.kotest.property.Arb
+import io.kotest.property.arbitrary.codepoints
+import io.kotest.property.arbitrary.string
+import io.kotest.property.checkAll
+import kotlinx.coroutines.runBlocking
+import org.junit.Test
+
+/** Cases follow the WHATWG "shared declarative refresh steps" one step at a time (M1b plan, fact F6). */
+class RefreshParserTest {
+    private val base = "https://example.com/dir/page"
+
+    private fun parse(content: String) = RefreshParser.parse(content, base)
+
+    @Test
+    fun parse_timeSemicolonUrl_resolvesRelativeToBase() {
+        parse("0;url=/a") shouldBe "https://example.com/a"
+        parse("0; url=b") shouldBe "https://example.com/dir/b"
+    }
+
+    @Test
+    fun parse_commaSeparatorAndUppercaseUrl_accepted() {
+        parse("5, URL=https://other.org/x") shouldBe "https://other.org/x"
+        parse("0;Url=https://other.org/y") shouldBe "https://other.org/y"
+    }
+
+    @Test
+    fun parse_spacesAroundEquals_skipped() {
+        parse("0 ;  url  =  https://other.org/z") shouldBe "https://other.org/z"
+    }
+
+    @Test
+    fun parse_quotedUrl_unquotedAndTruncatedAtClosingQuote() {
+        parse("0;url='https://other.org/q' trailing") shouldBe "https://other.org/q"
+        parse("0;url=\"https://other.org/d\"") shouldBe "https://other.org/d"
+    }
+
+    @Test
+    fun parse_unclosedQuote_takesTheRest() {
+        parse("0;url='https://other.org/open") shouldBe "https://other.org/open"
+    }
+
+    @Test
+    fun parse_noUrlPrefix_takesTheRestAsUrl() {
+        parse("0; https://other.org/bare") shouldBe "https://other.org/bare"
+    }
+
+    @Test
+    fun parse_prefixThatIsNotUrl_isPartOfTheUrl() {
+        // "ur" without "l" jumps to parse with the whole remainder, so it's a relative link.
+        parse("0;urx") shouldBe "https://example.com/dir/urx"
+    }
+
+    @Test
+    fun parse_brokenPrefixBeforeEquals_takesTheWholeRemainder() {
+        // "ur" then "=": the prefix broke off at "l", so the spec parses "ur=x", not "x".
+        parse("0;ur=x") shouldBe "https://example.com/dir/ur=x"
+    }
+
+    @Test
+    fun parse_separatorWithoutTime_isNoRefresh() {
+        parse(";url=/x").shouldBeNull()
+        parse(" , url=/x").shouldBeNull()
+    }
+
+    @Test
+    fun parse_leadingDotTime_accepted() {
+        parse(".5;url=/dot") shouldBe "https://example.com/dot"
+        parse("1.5;url=/frac") shouldBe "https://example.com/frac"
+    }
+
+    @Test
+    fun parse_noTime_isNoRefresh() {
+        parse("url=/x").shouldBeNull()
+        parse("").shouldBeNull()
+    }
+
+    @Test
+    fun parse_badSeparatorAfterTime_isNoRefresh() {
+        parse("1x;url=/y").shouldBeNull()
+    }
+
+    @Test
+    fun parse_timeOnly_isNoRedirect() {
+        // A refresh without a URL reloads the same page, which is not a redirect.
+        parse("5").shouldBeNull()
+        parse("5;  ").shouldBeNull()
+    }
+
+    @Test
+    fun parse_javascriptUrl_isRefused() {
+        parse("0;url=javascript:alert(1)").shouldBeNull()
+        parse("0;url=JavaScript:alert(1)").shouldBeNull()
+    }
+
+    @Test
+    fun parse_otherScheme_isReturnedForTheTracerToStop() {
+        parse("0;url=intent://x#Intent;end") shouldBe "intent://x#Intent;end"
+    }
+
+    @Test
+    fun findMetaRefresh_readsFirstRefreshMetaInAnyAttributeOrderAndCase() {
+        val html =
+            """<html><head><meta charset="utf-8"><META CONTENT='0; URL=/next' HTTP-EQUIV="Refresh">""" +
+                """<meta http-equiv=refresh content="0;url=/second"></head>"""
+        RefreshParser.findMetaRefresh(html, base) shouldBe "https://example.com/next"
+    }
+
+    @Test
+    fun findMetaRefresh_decodesHtmlEntitiesInContent() {
+        val html = """<meta http-equiv="refresh" content="0;url=https://other.org/?a=1&amp;b=2&#38;c=3">"""
+        RefreshParser.findMetaRefresh(html, base) shouldBe "https://other.org/?a=1&b=2&c=3"
+    }
+
+    @Test
+    fun findMetaRefresh_ignoresOtherMetaAndMissingContent() {
+        RefreshParser.findMetaRefresh("""<meta name="refresh" content="0;url=/x">""", base).shouldBeNull()
+        RefreshParser.findMetaRefresh("""<meta http-equiv="refresh">""", base).shouldBeNull()
+        RefreshParser.findMetaRefresh("<p>no meta here</p>", base).shouldBeNull()
+    }
+
+    @Test
+    fun findMetaRefresh_64kbOfJunk_isFastAndNull() {
+        val junk = "<meta " + "a=\"b\" ".repeat(10_000) + "<div " + "x".repeat(20_000)
+        val start = System.nanoTime()
+        RefreshParser.findMetaRefresh(junk, base).shouldBeNull()
+        check((System.nanoTime() - start) / 1_000_000 < 200) { "too slow" }
+    }
+
+    @Test
+    fun parse_neverThrows() {
+        runBlocking {
+            checkAll(2_000, Arb.string(0..200, Arb.codepoints())) { text ->
+                RefreshParser.parse(text, base)
+                RefreshParser.findMetaRefresh("<meta http-equiv=refresh content=\"$text\">", base)
+            }
+        }
+    }
+}

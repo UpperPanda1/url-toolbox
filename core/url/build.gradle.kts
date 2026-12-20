@@ -8,6 +8,7 @@ plugins {
 
 dependencies {
     api(projects.core.model)
+    api(libs.kotlinx.coroutines.core)
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
     testImplementation(projects.core.testing)

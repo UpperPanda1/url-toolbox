@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.urltoolbox.android.application)
     alias(libs.plugins.urltoolbox.android.compose)
     alias(libs.plugins.urltoolbox.hilt)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -44,6 +45,12 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.designsystem)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.material3.navigation.suite)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    implementation(libs.kotlinx.serialization.json)
 }

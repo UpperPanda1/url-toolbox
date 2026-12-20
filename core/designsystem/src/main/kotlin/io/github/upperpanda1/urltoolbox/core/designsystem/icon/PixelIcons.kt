@@ -124,6 +124,31 @@ object PixelIcons {
             ),
         )
 
-    /** Every icon, in navigation order then settings. */
-    val all: List<ImageVector> = listOf(Scan, Check, Make, Library, Settings)
+    /** An arrow pointing back; mirrored in right-to-left layouts. */
+    val Back: ImageVector =
+        pixelIcon(
+            "Back",
+            listOf(
+                "................",
+                "................",
+                "......##........",
+                ".....##.........",
+                "....##..........",
+                "...##...........",
+                "..##............",
+                ".##############.",
+                ".##############.",
+                "..##............",
+                "...##...........",
+                "....##..........",
+                ".....##.........",
+                "......##........",
+                "................",
+                "................",
+            ),
+            autoMirror = true,
+        )
+
+    /** Every icon: the navigation ones in order, then Settings and Back. */
+    val all: List<ImageVector> = listOf(Scan, Check, Make, Library, Settings, Back)
 }

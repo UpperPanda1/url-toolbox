@@ -46,6 +46,11 @@ class PixelIconTest {
             )
     }
 
+    @Test
+    fun pixelIcons_onlyBackMirrorsInRightToLeft() {
+        PixelIcons.all.filter { it.autoMirror }.map { it.name } shouldBe listOf("Back")
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun pixelIcon_wrongRowCount_isRejected() {
         pixelIcon("Bad", blank.drop(1))
@@ -69,6 +74,6 @@ class PixelIconTest {
 
     @Test
     fun pixelIcons_allBuildWithTheirNames() {
-        PixelIcons.all.map { it.name } shouldBe listOf("Scan", "Check", "Make", "Library", "Settings")
+        PixelIcons.all.map { it.name } shouldBe listOf("Scan", "Check", "Make", "Library", "Settings", "Back")
     }
 }

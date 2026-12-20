@@ -21,10 +21,12 @@ internal data class PixelRun(
 /**
  * Builds an icon from [rows] of `#` (filled) and `.` (empty), top to bottom. Adjacent pixels in a
  * row are merged into one rectangle, so the path stays small. The fill is black; `Icon` tints it.
+ * Set [autoMirror] for directional icons (such as Back) so they flip in right-to-left layouts.
  */
 fun pixelIcon(
     name: String,
     rows: List<String>,
+    autoMirror: Boolean = false,
 ): ImageVector {
     require(rows.size == PIXEL_GRID) { "$name: needs $PIXEL_GRID rows, has ${rows.size}" }
     rows.forEachIndexed { index, row ->
@@ -40,6 +42,7 @@ fun pixelIcon(
             defaultHeight = ICON_SIZE_DP.dp,
             viewportWidth = PIXEL_GRID.toFloat(),
             viewportHeight = PIXEL_GRID.toFloat(),
+            autoMirror = autoMirror,
         ).path(fill = SolidColor(Color.Black)) {
             runs.forEach { rect(it) }
         }.build()

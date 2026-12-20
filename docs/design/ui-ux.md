@@ -29,8 +29,9 @@ pixel art. The *content* (URLs, text, lists, forms) is set in clean modern type 
 
 Material You drives the palette on Android 12+ (`dynamicLightColorScheme`/`dynamicDarkColorScheme`).
 Below Android 12, or when the user turns dynamic colour off, a branded scheme is generated from
-the seed below. Verdict colours are **semantic and fixed in hue**, then harmonised toward the
-current primary (HCT blend, as in Material's `harmonize`) so they sit well with any wallpaper.
+the seed below. Verdict colours are **semantic and fixed in hue**, the same on every phone; they are
+not harmonised toward the wallpaper, because that would shift the warning colours (decided 2026-12-20,
+[ui-build-plan.md §4.1](ui-build-plan.md)).
 
 | Token | Hex | Role |
 |---|---|---|

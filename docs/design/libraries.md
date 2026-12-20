@@ -45,7 +45,7 @@ check). Every library below is FOSS and available from a repository F-Droid acce
 | Splash | core-splashscreen | 1.2.0 | Apache-2.0 | Consistent splash on API 26–30 |
 | Coverage | Kover Gradle plugin (JetBrains) | latest stable | Apache-2.0 | Line coverage gate for `:core:url` |
 | Licenses screen | AboutLibraries (compose-m3 + Gradle plugin) | latest stable | Apache-2.0 | Generates the in-app open-source notices at build time |
-| Colour harmonising | MaterialKolor (optional) | 5.0.1 | MIT | HCT harmonise of verdict colours with dynamic scheme; or copy the small algorithm |
+| Colour harmonising | ~~MaterialKolor~~ (not used) | — | MIT | Decided 2026-12-20 not to harmonise verdict colours ([ui-build-plan.md §4.1](ui-build-plan.md)) |
 
 **Deliberately not used**
 

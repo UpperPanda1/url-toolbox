@@ -56,7 +56,7 @@ How each screen section is written, so every later screen gets the same depth:
   Because Mint and Lemon are too pale to edge themselves on a light surface (F8), a verdict fill in the
   light theme always has the 2 dp `outline`: that is also the pixel-art outline from ui-ux.md §3.4, so the
   rule and the look agree.
-- **Deferred:** harmonising verdict hues toward the dynamic primary (ui-ux.md §3.1). Compose Material 3
+- **Deferred, then decided against in M1b (§4.1):** harmonising verdict hues toward the dynamic primary (ui-ux.md §3.1). Compose Material 3
   has no `harmonize`; doing it needs HCT colour maths (material-color-utilities). Fixed hues pass the
   contrast checks today, so harmonising is planned with the verdict card (M1b), where its effect can be
   judged on real screens. It must keep `onVerdict` at ≥ 4.5:1, asserted by the same test.
@@ -144,12 +144,214 @@ Touch targets stay ≥ 48 dp (Material components already do this). Controls use
   2.0, tablet rail, all opened and looked at. Phone-test list: edge-to-edge insets with gesture and
   3-button navigation, predictive back on Android 16+, rotation on a real device.
 
-## 4. Later screens
+## 4. Check screen and redirect trace (M1b)
 
-Carried into the M1b plan from the design-system screenshots: at font scale 2.0 a long URL wraps inside
-the registrable domain (`example.co` / `.uk`). The URL view must keep the registrable domain on one
-line (wrap before or after it, never inside), because that is the part the reader judges.
+Written 2026-12-20 before any M1b code, from ui-ux.md §4–§8, url-safety-engine.md §4 and §6, and the
+[M1b–M8 plan review](../reviews/2026-12-20-plan-review-m1b-m8.md). The project has one screen so far
+(the placeholder), so no screen conventions exist yet beyond M0's: a `Scaffold` with a `TopAppBar`
+whose title is `headlineSmall` (pixel) and whose action is Settings, spacing from `Spacing`, colours
+from the theme and `verdictColors`, URLs in `UrlTextStyle`, strings in resources, test tags
+`screen_<Name>`. Everything below follows those.
 
+### 4.1 Facts this section rests on
+
+| # | Fact | Tag |
+|---|---|---|
+| C1 | Android 12+ sends a generic web link to the default browser unless an app is approved for that domain, so "Open with URL Toolbox" reaches us only when the user makes us their default browser. Share and text selection reach everyone. | [verified: developer.android.com, Android 12 behaviour changes, web intent resolution] |
+| C2 | `ACTION_PROCESS_TEXT` gives the selected text in `EXTRA_PROCESS_TEXT` (a `CharSequence`) and can return replacement text in the same extra; `EXTRA_PROCESS_TEXT_READONLY` says whether it can be replaced. | [verified: AOSP `Intent.java`] |
+| C3 | Opening a link needs no `<queries>`; listing browsers needs `<queries>` for `VIEW` + `BROWSABLE` + `https`, which also covers finding Custom Tabs browsers. | [verified: developer.android.com, package visibility use cases] |
+| C4 | A refresh can come from `<meta http-equiv="refresh">` or a `Refresh` header, parsed by the same algorithm (time, `;` or `,`, optional `URL=`, optional quotes); a `javascript:` target is ignored. | [verified: WHATWG HTML source, shared declarative refresh steps] |
+| C5 | A clean trace proves where a link goes, not that the site is honest, so the best verdict reads "No warnings found". | [plan review P3] |
+| C6 | Fixed verdict hues pass contrast in light and dark (M0, F7/F8). Material 3 Compose has no `harmonize`. | [measured] [verified: M0] |
+
+**Decision: verdict hues stay fixed (not harmonised).** ui-ux.md §3.1 planned to blend verdict hues
+toward the wallpaper's primary. Done on a blue wallpaper, Mint drifts toward teal and Lemon toward green,
+which weakens the one signal the screen exists to give, and it would add a dependency (MaterialKolor)
+or a port of the HCT maths for no gain in meaning. Fixed hues keep the meaning identical on every phone; the surface around them still
+follows Material You. ui-ux.md §3.1 is updated to match.
+
+### 4.2 Job
+
+Paste, share or select some text and see at once whether its link is okay to open, where it really
+goes, and what was cleaned out of it; then open it in your real browser, copy it or share it.
+
+### 4.3 Layout
+
+One column, scrolling, at most 640 dp wide and centred at 600 dp and wider (screen edge `Spacing.xl`;
+`Spacing.l` on phones). Regions top to bottom:
+
+```
+TopAppBar  "Check"                                   [Settings]
+┌ Input ───────────────────────────────────────────────────────┐
+│ [ Paste a link or some text            (×) ]  [Paste]          │  OutlinedTextField, 1–4 lines, mono
+└──────────────────────────────────────────────────────────────┘
+┌ Verdict card (stepped corners, verdict fill, 2 dp outline in light) ┐
+│ [Linky pose]  Be careful                    ← headlineSmall, pixel   │
+│ shop.EXAMPLE.CO.UK/deal?…                   ← UrlText on the fill    │
+│ Goes to: example.org/p   (only when unwrapped or traced)             │
+└──────────────────────────────────────────────────────────────────────┘
+[ Open ]  [ Copy ]  [ Share ]                    ← Open is filled; others outlined/text
+Why                                                  ← titleMedium
+  ! Uses plain HTTP                                 ← one row per finding, most serious first
+    Anyone on the network can read or change it.
+  i This is a short link
+    Trace it to see where it goes.
+Cleaned (3 removed)                     [Show]      ← expandable; each row has "Put back"
+Where it goes
+  [ Trace redirects · contacts bit.ly ]             ← tonal button, host named
+  stepping-stone list of hops after tracing
+```
+
+- **Verdict before actions, actions before reasons**: the answer and the way to act fit on a 360 × 640 dp
+  screen at font scale 1.0 without scrolling (ui-ux.md §6.1).
+- **No "Check" button.** The offline check takes under 10 ms, so the result updates as the text changes
+  (debounced 150 ms); the IME action is Done and only hides the keyboard.
+- **Paste** reads the clipboard only when tapped (AN-9). Clear (×) appears when the field has text.
+- At 600 dp and wider the same column is used, centred. Two panes would split the verdict from its
+  reasons, and the column already fits.
+
+### 4.4 States
+
+| State | What shows |
+|---|---|
+| Empty (first open, field empty) | Linky *sleepy*, "Paste a link to see where it really goes.", then "You can also share a link to URL Toolbox from any app, or select text and choose Check link." Paste button. No card, no actions. |
+| No link in the text | Card-less message: "No link found in that text." Field keeps the text. |
+| Web link | Verdict card, actions, reasons, cleaned section, trace section. |
+| Non-web link, safe kind (`mailto:`, `tel:`, `WIFI:`, …) | Card in the *okay* colour, word "Not a web link", line "This is a mailto: link, not a website." Actions: Copy only. (Type-specific cards come in M2.) |
+| Non-web link, dangerous (`javascript:`, `data:`, `file:`, `intent:`, `content:`, `blob:`) | Danger card, "Danger", "Links like this can run code or open files. URL Toolbox won't open it." Actions: Copy as text only. |
+| Check incomplete (engine safety net) | Caution card, "Be careful", "We couldn't finish checking this link." Actions as for a web link. |
+| Tracing | Trace button becomes "Cancel"; banner "Contacting bit.ly…" naming the host of the hop in flight; hops appear one by one. |
+| Traced | Hop list ends with the destination; the verdict card updates to the destination's verdict and its "Goes to" line shows the final link. |
+| Trace stopped early | The last stone says why, in the words of url-safety-engine.md §4's table, and the offline verdict stays. |
+| No network | Trace button shows the error under it: "You're offline. The check above still works without a connection." |
+| No browser installed | Open shows "No browser found. Copy the link instead?" with Copy. |
+
+The first tap on **Trace redirects** shows a one-time dialog before anything is contacted:
+title "Tracing visits the link", body "URL Toolbox will visit bit.ly and every site it redirects to,
+without cookies. The sender of the link may be able to see that it was opened.", buttons "Trace" and
+"Cancel". Choosing Trace remembers it (DataStore); Cancel contacts nothing.
+
+### 4.5 Copy
+
+Verdict words: **No warnings found** (SAFE, after a clean trace), **Looks okay** (LOOKS_OKAY),
+**Be careful** (CAUTION), **Danger** (DANGER). Never "Safe".
+
+Actions: **Open** (verdict okay or better), **Open anyway** (caution or danger; outlined, not filled),
+**Copy** (copies the cleaned link; snackbar "Link copied"), **Share** (cleaned link), **Put back**
+(restores one removed part), **Trace redirects · contacts {host}**, **Cancel**.
+
+Reasons, one title and one sentence each (evidence shown under it in `UrlTextStyle` where it helps):
+
+| Finding | Title | Sentence |
+|---|---|---|
+| PLAIN_HTTP | Uses plain HTTP | Anyone on the same network can read or change what you send. |
+| USERINFO_DECEPTION | Hides its real address | Everything before the @ is ignored; the site is really {host}. |
+| IP_LITERAL_HOST | Uses a number instead of a name | Real sites rarely send you to a bare IP address. |
+| PRIVATE_ADDRESS | Points inside a private network | This goes to a device on a local network, not a public website. |
+| NON_STANDARD_PORT | Uses an unusual port | {port} isn't the usual door for websites. |
+| PUNYCODE_HOST | Uses an international name | Shown as {unicode}; written as {ascii}. Check the letters carefully. |
+| MIXED_SCRIPT_LABEL | Mixes alphabets in the name | Letters from different alphabets can imitate a real name. |
+| CONFUSABLE_LOOKALIKE | Looks like {brand} | Some letters are look-alikes; this is not {brand}'s site. |
+| TYPOSQUAT | Close to {brand} | The name is one or two letters off {brand}'s real address. |
+| BRAND_IN_SUBDOMAIN | Uses {brand}'s name on another site | The site is really {registrable domain}. |
+| INVISIBLE_OR_BIDI_CHARS | Has hidden characters | Invisible or direction-changing characters can disguise a link. |
+| ENCODED_HOST_OR_PATH_TRICKS | Uses encoding tricks | Parts of the address are encoded in a way that can mislead. |
+| EXCESSIVE_SUBDOMAINS | Has a very long name | Long chains of names can push the real site out of view. |
+| VERY_LONG_URL | Is very long | {n} characters; long links can hide where they go. |
+| KNOWN_SHORTENER | This is a short link | Trace it to see where it goes. |
+| UNREADABLE_REDIRECT | Redirects somewhere we can't read | It passes you on to a link that isn't a website. |
+| CHECK_INCOMPLETE | We couldn't finish checking | Something in this link stopped the check early. |
+| NON_HTTP_SCHEME | Not a web link | (states above) |
+| HTTPS_DOWNGRADE (tracer) | Drops the secure connection | It starts on HTTPS but sends you on over plain HTTP. |
+| TLS_PROBLEM (tracer) | Its security certificate isn't valid | The connection couldn't be checked, so we stopped there. |
+| TOO_MANY_REDIRECTS (tracer) | Too many redirects | We stopped after 10 steps. |
+| REDIRECT_LOOP (tracer) | Redirects in a loop | It keeps sending you back to a place it has already been. |
+
+Cleaned section: header "Cleaned ({n} removed)"; each row "{name} = {value}" in `UrlTextStyle` with
+**Put back**; footnote "Tracking parts are removed using ClearURLs rules." Nothing removed: section
+hidden. Unwrapped: line "Taken out of a {wrapper host} redirect".
+
+Hop rows: "{status} {host}" with the registrable domain bold, then a badge per finding; the last row is
+"Destination". Stop reasons use the hop-outcome table in url-safety-engine.md §4.
+
+### 4.6 Design language
+
+- **Pixel accents (the signature, used sparingly):** the verdict card's `SteppedCornerShape`; Linky on the
+  card (happy, squint, alarmed) and in the empty state (sleepy); pixel verdict glyphs on reason rows
+  (i, !, ×) drawn on the same 16 × 16 grid as the M0 icons; the trace list's stepping stones
+  (small stepped squares joined by a 2 dp line).
+- **Linky** is drawn in M1b as pixel art from row strings (24 × 24 grid, two colours: Plum Ink outline
+  `#3B2A4F` and a fill from `colorScheme.primaryContainer`), shown at 48 dp on the card and 96 dp in the
+  empty state. Four poses share one body; only the eyes and mouth change.
+- **Plain Material 3** for everything else: text field, buttons, chips, list rows, dialog, snackbar.
+- **Type:** verdict word `headlineSmall` (Pixelify, 24 sp); every other text platform sans; URLs and
+  parameters `UrlTextStyle` (JetBrains Mono, registrable domain bold).
+- **Colour:** verdict fill and `onVerdict` ink on the card; reason glyphs use `onSurface` (colour never the
+  only signal); "Open anyway" uses an outlined button, not red, so danger isn't decoration.
+
+### 4.7 URL text rules (`UrlText`, shared in `:core:ui`)
+
+- Registrable domain bold, the rest normal weight in `onSurfaceVariant` (on the card: `onVerdict`).
+- **Never break inside the registrable domain:** word joiners (U+2060) go between its characters in the
+  displayed string, and break opportunities (U+200B) after `/ ? & = #` elsewhere. The displayed string
+  is for reading only; Copy and Share always use the real link.
+- **Hidden characters made visible:** each invisible or direction-changing code point is shown as a
+  boxed `U+200B` token in the danger colour, so nothing in the link is invisible (SE-5).
+- Long links show at most 4 lines on the card with "Show all" expanding; the registrable domain is
+  never cut off.
+- TalkBack reads "Link to {registrable domain}" first, then the full link on request (custom action
+  "Read full link"), so a long URL isn't read character by character by default.
+
+### 4.8 Accessibility
+
+- Reading order: title, field, verdict card (marked as a heading), actions, reasons, cleaned, trace.
+- The verdict card is a polite live region, so a changed verdict is announced once (not per keystroke:
+  announced after the debounce).
+- Every verdict has a word, a glyph, a Linky pose and a colour; contrast as measured in M0.
+- Touch targets ≥ 48 dp; Put back and Trace are full rows or buttons, not bare icons.
+- Font scale 2.0: card text wraps, the domain stays whole, actions wrap to a second row instead of
+  shrinking; nothing clips (screenshot check).
+
+### 4.9 Motion
+
+- Verdict card: colour and content cross-fade over 150 ms when the verdict changes; no movement.
+- Hops appear with Material's standard fade-in as they arrive.
+- With animations off, changes are instant (Compose reads the system animator scale).
+- No signature animation on this screen (that belongs to the scan, ui-ux.md §3.5).
+
+### 4.10 Entry points and hand-off
+
+| Entry | Lands on | Notes |
+|---|---|---|
+| Check tab | Check, empty or last input | |
+| Share (`ACTION_SEND` `text/plain`) | Check with the shared text | Back returns to the sharing app |
+| Text selection: **Check link** (`PROCESS_TEXT`) | Check with the selection | |
+| Text selection: **Clean link** (`PROCESS_TEXT`) | Nothing shown: the selection is replaced with the cleaned link, snackbar-free toast "Link cleaned" | If the selection is read-only or has no link, opens Check instead |
+| `ACTION_VIEW` http/https (default-browser users, C1) | Check with the link | |
+
+**Open** hands the cleaned link to a real browser, never to ourselves (architecture.md §4.2): list
+browsers with `MATCH_ALL`, drop our own package, prefer the user's default if it's in the list, use a
+Custom Tab when that browser supports one, else `ACTION_VIEW` with that package; with several and no
+default, the system chooser of real browsers.
+
+### 4.11 Checks
+
+- **Unit (pure Kotlin):** the hop loop for every row of the hop-outcome table; refresh parsing against
+  the WHATWG steps (time forms, separators, `URL=` in any case, quotes, `javascript:` refused); the
+  entry router (each intent shape to the right request); the browser picker (default, several, none,
+  ourselves only); `UrlText`'s display-string builder (no break inside the domain, hidden-character
+  tokens, real link untouched); the ViewModel's state for each row of §4.4.
+- **Compose (Robolectric):** typing shows a verdict; Paste fills the field; Copy puts the cleaned link on
+  the clipboard; Put back restores one part; the trace dialog appears once and Cancel contacts nothing;
+  dangerous schemes have no Open.
+- **Screenshots, opened and looked at:** empty, looks okay, be careful with reasons and cleaned rows,
+  danger, not a web link, tracing, traced, trace stopped; each in light and dark, plus dynamic colour
+  off (API 26), font scale 2.0 and the 840 dp tablet width for the busiest state.
+- **Phone-test list:** share from a browser and a chat app; select text and use Check link and Clean link
+  in an editable and a read-only field; set URL Toolbox as default browser and tap a link; Open picks the
+  real browser (with and without Custom Tabs); trace a few harmless short links; TalkBack on the card.
+
+## 5. Later screens
 
 Planned here, using the eight headings above, before each milestone starts: Check result and verdict
 card (M1b), scanner and permission states (M2), library (M3), QR maker (M4), shortener (M5),

@@ -1,6 +1,6 @@
 # Handoff: start here
 
-**Updated:** 2026-12-20 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
+**Updated:** 2026-12-21 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
 open one only when the owner asks) · **State:** M0, M1a and M1b done, CI green; next is M2.
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
@@ -48,7 +48,8 @@ claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
    password, token or key anywhere; no AI attribution lines in commits or PRs; the sandbox has no
    phone or emulator, so never claim on-device behaviour was tested.
 
-Task: <describe the task, for example "Start M1b: plan the Check screen, then the redirect tracer.">
+Task: <describe the task, for example "Start M2: plan the scanner screens in ui-build-plan.md, then
+the M2 plan, then build it.">
 ```
 
 ## 2. The project in one page
@@ -74,13 +75,16 @@ only (SmartLnks is a hand-off because it has no API; TinyURL and T.LY are bring-
 |---|---|---|
 | M0 Foundation | Done | Gradle build with convention plugins, F-Droid release setup, design system (theme, fonts, stepped shape, pixel icons), four-tab navigation shell with placeholders, CI with reproducibility check, release workflow |
 | M1a Link engine | Done | `:core:url`: link extraction, parsing, ClearURLs cleaning and unwrapping, host, character, shortener and brand-lookalike checks, verdicts; corpus and property tests; reviewed and fixed 2026-12-20 |
-| M1b Check screen + tracer | Done | `:feature:check` (Check screen, view model, finding copy), `:core:url/trace` (tracer, refresh parser, trace verdict), `:core:network` (OkHttp fetcher, guarded DNS, proxy), `:core:ui`, `:core:datastore`; share, "Open with" and text-selection entry; browser hand-off; reviewed and fixed 2026-12-20. Open: 20 public phishing samples for the corpus |
+| M1b Check screen + tracer | Done | `:feature:check` (Check screen, view model, finding copy), `:core:url/trace` (tracer, refresh parser, trace verdict), `:core:network` (OkHttp fetcher, guarded DNS, proxy), `:core:ui`, `:core:datastore`; share, "Open with" and text-selection entry; browser hand-off; reviewed and fixed 2026-12-20; every plan item checked against the code 2026-12-21 ([completion check](reviews/2026-12-21-m1b-completion-check.md)) |
 | M2 Scanner | **Next** | Nothing yet. Start with the scanner's section in ui-build-plan.md |
-| M2–M8 | Planned | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
+| M3–M8 | Planned | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
 
 Known gaps carried forward: brand names under four letters (dhl, ups) aren't checked; punycode labels
-that fail IDNA2003's round-trip only get a punycode caution; the URL view must not wrap inside the
-registrable domain (found at font scale 2.0); verdict hue harmonising with dynamic colour is undecided.
+that fail IDNA2003's round-trip only get a punycode caution; the tracer doesn't use is.gd's
+`forward.php` shortcut or read script redirects (url-safety-engine.md §4 *As built*); an offline check
+misses most phishing on fresh https domains (measured in url-safety-engine.md §7), which VirusTotal
+(M6) is for. Settled in M1b: `UrlText` keeps the registrable domain on one line; verdict hues stay
+fixed, not harmonised (ui-build-plan.md §4.1).
 
 ## 3. What to read, in order
 
@@ -95,8 +99,9 @@ registrable domain (found at font scale 2.0); verdict hue harmonising with dynam
 
 | Working on | Read | Then the code |
 |---|---|---|
-| Any screen | [ui-ux.md](design/ui-ux.md) (design language), [ui-build-plan.md](design/ui-build-plan.md) (how a screen is planned; M0's sections are the worked example) | `core/designsystem/` (theme, `SteppedCornerShape`, `PixelIcons`), `app/…/ui/UrlToolboxShell.kt` |
-| Link checking, cleaning, tracer | [url-safety-engine.md](design/url-safety-engine.md), especially §3.1 *As built* and §4 *Redirect tracer*; [03-requirements.md §6](research/03-requirements.md) | `core/url/…/UrlInspector.kt` (entry point), `clean/`, `analyze/`, `lookalike/`, `VerdictScorer.kt` |
+| Any screen | [ui-ux.md](design/ui-ux.md) (design language), [ui-build-plan.md](design/ui-build-plan.md) (how a screen is planned; §4, the Check screen, is the fullest worked example, with its *As built* notes) | `core/designsystem/` (theme, `SteppedCornerShape`, `PixelIcons`, `art/Linky.kt`), `core/ui/` (`UrlText`, `VerdictCard`, reused by the scanner), `feature/check/` (a whole screen: state, view model, presentation, Compose, screenshots), `app/…/ui/UrlToolboxShell.kt` |
+| Link checking, cleaning, tracer | [url-safety-engine.md](design/url-safety-engine.md), especially §3.1 and §4 *As built*; [03-requirements.md §6](research/03-requirements.md) | `core/url/…/UrlInspector.kt` (entry point), `clean/`, `analyze/`, `lookalike/`, `VerdictScorer.kt`, `trace/` (tracer, refresh parser, trace verdict), `net/AddressPolicy.kt`; `core/network/` (OkHttp transport) |
+| Entry points, browser hand-off | [architecture.md §4.2](design/architecture.md) | `app/…/entry/` (pure `EntryRules.kt`, `BrowserLauncher.kt`, `CleanTextActivity.kt`), `AndroidManifest.xml` |
 | Module layout, flows, DI | [architecture.md](design/architecture.md), [ADR-0008](adr/0008-modularization.md) | `settings.gradle.kts`, `build-logic/convention/` |
 | Libraries, versions, licences | [libraries.md](design/libraries.md) | `gradle/libs.versions.toml` |
 | Scanner, library, folders/tags | [data-model.md](design/data-model.md), [ADR-0002](adr/0002-barcode-engine.md), [ADR-0004](adr/0004-storage-room3.md) | (not built yet) |
@@ -107,23 +112,34 @@ registrable domain (found at font scale 2.0); verdict hue harmonising with dynam
 
 **Worked examples of the expected depth:** the [M0 plan](superpowers/plans/2026-12-19-m0-foundation.md)
 and [M1a plan](superpowers/plans/2026-12-19-m1a-url-engine-core.md) (task-by-task, facts table,
-measured corrections), and the [M0+M1a code review](reviews/2026-12-20-m0-m1a-code-review.md)
-(how findings are checked before acting).
+measured corrections), the [M1b plan](superpowers/plans/2026-12-20-m1b-check-screen-tracer.md) (a
+screen plus networking), the [M0+M1a](reviews/2026-12-20-m0-m1a-code-review.md) and
+[M1b](reviews/2026-12-20-m1b-code-review.md) code reviews (how findings are checked before acting), and
+the [M1b completion check](reviews/2026-12-21-m1b-completion-check.md) (how a finished milestone is held
+against its plan).
 
 ## 4. Repository map
 
 ```
-app/                      Activity, navigation shell (Nav3 back stack, NavigationSuiteScaffold), manifest
+app/                      Activity, navigation shell (Nav3 back stack, NavigationSuiteScaffold), manifest,
+                          entry/ (share, Open with, text selection, browser hand-off), di/ (Hilt wiring)
 build-logic/convention/   Convention plugins: Android app/library, Compose, Hilt, JVM library
 core/designsystem/        Theme (dynamic + generated fallback colours), type, spacing, verdict colours,
                           SteppedCornerShape, pixel icons, fonts and their licences
+core/ui/                  Shared Compose pieces: UrlText (domain kept on one line, hidden characters shown),
+                          VerdictCard
+core/datastore/           Settings (DataStore Preferences): the one-time tracer note
+core/network/             OkHttp transport for the tracer: guarded DNS, proxy handling, hop fetcher
 core/model/               Pure Kotlin data: Finding, FindingKind, Severity, Verdict, UrlInspection
 core/url/                 Pure Kotlin link engine (entry: UrlEngineFactory.create().inspectOffline(text))
   clean/                  ClearURLs rule parsing and the cleaner (keeps untouched parts byte-for-byte)
   analyze/                Scheme, host/IP, character and shortener checks
   lookalike/              Unicode confusables, edit distance, brand index and analyser
+  trace/, net/            Redirect tracer (pure, over a HopFetcher), refresh parser, trace verdict; address policy
   src/main/resources/     Bundled data with SOURCE/LICENSE files: rules/, unicode/, lists/
-core/testing/             Shared fixtures: corpus/phishing_like.tsv and benign.tsv
+core/testing/             Shared fixtures: corpus/phishing_like.tsv (made up), phishing_public.tsv (20 real,
+                          never opened) and benign.tsv
+feature/check/            The Check screen: UI state, view model, presentation rules, finding copy
 config/detekt/            detekt rules (tuned, see §8)
 scripts/                  check_apk.py, test_summary.py, repro_check.sh, gen_tlds.py, gen_confusables.py
                           (each Python script has a test_*.py)
@@ -134,10 +150,9 @@ fastlane/                 F-Droid store metadata
 docs/                     Research, design, ADRs, plans, reviews, this handoff
 ```
 
-Modules are created when a milestone first needs them ([ADR-0008](adr/0008-modularization.md)): M1b
-adds `:core:network`, `:core:ui`, `:core:datastore` and `:feature:check`; M2 adds `:core:barcode` and
-`:feature:scanner`. Read the [plan review of M1b–M8](reviews/2026-12-20-plan-review-m1b-m8.md) before
-planning M1b.
+Modules are created when a milestone first needs them ([ADR-0008](adr/0008-modularization.md)): M2
+adds `:core:barcode` and `:feature:scanner`. Read the [plan review of M1b–M8](reviews/2026-12-20-plan-review-m1b-m8.md)
+(its M2 points) before planning M2.
 
 ## 5. Researching a feature in online documentation
 
@@ -164,8 +179,6 @@ method that worked for M0 and M1a:
 
 | Feature | Primary sources |
 |---|---|
-| M1b tracer, networking | OkHttp docs and source (interceptors, `Dns`, `followRedirects`), `mockwebserver3`; WHATWG URL spec; RFC 9110 (redirect status codes) |
-| M1b entry points, browser hand-off | developer.android.com: intents and filters (`ACTION_SEND`, `ACTION_PROCESS_TEXT`, `ACTION_VIEW`), Android 17 behaviour changes, Custom Tabs |
 | M2 scanner | CameraX docs (`ImageAnalysis`, lifecycle binding), zxing-cpp's Android wrapper README and source, Photo Picker |
 | M3 library | Room 3 release notes and docs (FTS4 with the platform driver), DataStore, Storage Access Framework |
 | M4 QR maker | ZXing core (`QRCodeWriter`, error-correction levels), FileProvider and URI grants |
@@ -174,17 +187,20 @@ method that worked for M0 and M1a:
 | M8 F-Droid | f-droid.org docs: Inclusion Policy, Anti-Features, Submitting quick start, reproducible builds |
 
 **Sandbox limits on research** (measured): unicode.org, IANA and most shortener hosts (is.gd, t.ly,
-tinyurl.com, spoo.me) are blocked from the sandbox; GitHub raw files usually work
+tinyurl.com, spoo.me), openphish.com and phish.co.za are blocked from the sandbox; GitHub raw files usually work
 (`raw.githubusercontent.com`), which is where the Unicode data, PSL and ClearURLs rules came from.
 `gh api` only reaches this repository; read other repositories' files through raw.githubusercontent.com.
+Check a data source's terms before committing any of its data: OpenPhish's terms forbid passing its
+feed on, so the public phishing samples came from the MIT-licensed Phishing.Database instead.
 
 ## 6. Writing clean code here
 
 The conventions are in CLAUDE.md; this is how they look in practice.
 
 - **Rule/adapter split.** Logic lives in a pure Kotlin class with no `android.*` import, tested on the
-  JVM; a thin Android or Compose class calls it. Example: `core/url` is all rules; the Check screen in
-  M1b will be the adapter.
+  JVM; a thin Android or Compose class calls it. Example: `core/url` is all rules; `feature/check/CheckPresentation.kt` turns an
+  inspection and a trace into what the screen shows (pure, unit-tested), and `CheckScreen.kt` only
+  draws it.
 - **One job per file, small functions.** The analysers share one interface
   (`analyze/Analyzer.kt`: `fun analyze(url: ParsedHttpUrl): List<Finding>`); each analyser is one
   file. New checks are new analysers, not branches in old ones.
@@ -230,10 +246,14 @@ The conventions are in CLAUDE.md; this is how they look in practice.
 - **Corpus tests** for anything heuristic: `core/testing/src/main/resources/fixtures/corpus/*.tsv` holds deceptive and honest
   links with expected findings. A rule change must keep 0 honest links at DANGER; every new false
   CAUTION needs a written reason.
+- **View models:** Turbine plus a `StandardTestDispatcher` and fakes (`CheckViewModelTest`); test the
+  race conditions too (a tap during the debounce, a double tap).
 - **Screenshots (Roborazzi):** record with `./gradlew recordRoborazziDebug`, then open every new or
   changed PNG and look at it (light, dark, dynamic colour off, font scale 2.0, phone and tablet width).
   A passing diff against a wrong golden proves nothing.
-- **Network code** (from M1b): MockWebServer with fixtures built from the official docs; never a live
+- **Network code:** logic behind a small interface tested with a fake (`HopFetcher` in
+  `RedirectTracerTest`), transport tested with MockWebServer (`OkHttpHopFetcherTest`, which maps fake
+  host names to the server and also acts as a proxy in `ResolvingProxySelectorTest`); never a live
   call in tests. Live smoke tests are opt-in scripts the owner runs with tokens in environment variables.
 - **Before calling something done:** re-read the whole diff adversarially (testing.md layer 8), and at
   a milestone's end ask a fresh read-only reviewer (`feature-dev:code-reviewer`). Check every finding

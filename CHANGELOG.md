@@ -3,6 +3,48 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-21 — M1b completion check and public phishing samples
+
+**Request:** add 20 links from a public phishing feed and check the app flags each one; verify that
+everything the M1b plan needed is done; bring the handoff and other docs up to date for a new session
+(owner, 2026-12-20).
+
+**What changed:**
+1. `phishing_public.tsv`: 20 real phishing links, text only, never opened, each with the warnings it
+   must get; a new `CorpusTest` case checks them. Source: Phishing.Database (MIT licence, notice in
+   the file). OpenPhish was not used: its terms forbid giving its data to anyone else.
+2. `telegra.ph` (Telegram's own publishing site) is now one of Telegram's official domains; it was
+   flagged as a typosquat. Found by the feed run.
+3. A test for the screen plan's "No browser found" state and its Copy action, the one state with none.
+4. [Completion check](docs/reviews/2026-12-21-m1b-completion-check.md): every plan task, screen state
+   and roadmap exit item held against the code and tests by name. Plan checkboxes ticked, with the two
+   decisions that changed during the build noted.
+5. Handoff: new-session prompt points at M2, state table, known gaps, reading list and repository map
+   cover M1b's modules, two testing recipes, the data-terms lesson. Roadmap, next-steps, docs index and
+   url-safety-engine.md updated.
+
+**What the feed run showed** [measured]: on a random 2,000 of 60,664 active phishing links, 88 % got
+caution or danger, but mostly for plain HTTP; 28 % for a host or lookalike reason. Of the 266 https
+links, 88 % looked okay: an offline check can't see phishing on fresh, unrelated domains. That is the
+gap VirusTotal (M6) and tracing fill; the screen never says "safe" from the offline check alone.
+
+**How it was verified:**
+- The new corpus test fails if any row's expected warning is changed (checked); the Telegraph test
+  failed before the fix.
+- The no-browser test fails if the message or its Copy action is removed (2 of 2 mutants killed).
+- The plan's named mutations for Tasks 1 and 4 re-run on today's code: 5 of 5 killed.
+- The gate passed on 2026-12-21: **411 tests, 0 failures** (`core/url` 221, `core/designsystem` 55,
+  `feature/check` 52, `app` 35, `core/ui` 23, `core/network` 20, `core/datastore` 3, `core/model` 2);
+  lint clean in `app`, `feature/check`, `core/ui`, `core/designsystem`; `:core:url` coverage 97.9 %;
+  release APKs arm64 1,937,499 bytes, universal 2,033,371; `check_apk.py` OK (INTERNET only, plus
+  androidx's own receiver permission); script tests OK.
+
+**Not verified:** the same as the M1b entry (no phone, no live shorteners). The 20 samples were
+chosen to cover each warning kind, so they show the checks work on real links, not how many real
+phishing links are caught; the measurement above answers that.
+
+**What to test on your phone:** the M1b list below; nothing new.
+
 ## 2026-12-20 — M1b: the Check screen and the redirect tracer
 
 **Request:** start M1b with the order swapped as recommended (Check screen planned first), evaluate

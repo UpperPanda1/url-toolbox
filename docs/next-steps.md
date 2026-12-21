@@ -49,7 +49,7 @@ Nothing here needs a decision from the owner before M0 starts.
 | 2 | ✓ Execute [M0 Foundation plan](superpowers/plans/2026-12-19-m0-foundation.md) (done 2026-12-20, see CHANGELOG) | Claude | M0 exit criteria met, CI green incl. reproducibility |
 | 3 | ✓ Execute [M1a URL engine core plan](superpowers/plans/2026-12-19-m1a-url-engine-core.md) (done 2026-12-20, see CHANGELOG) | Claude | `koverVerify` ≥ 90 %, corpus results recorded |
 | 4 | ✓ Execute the [M1b plan](superpowers/plans/2026-12-20-m1b-check-screen-tracer.md) (done 2026-12-20, see CHANGELOG; [review](reviews/2026-12-20-m1b-code-review.md)) | Claude | Gate green, review fixed |
-| 4a | Close M1b's last exit item: 20 samples from public phishing lists in the offline corpus (stored as text, never opened), once you decide whether real phishing addresses may live in the repo | You, then Claude | Corpus test passes with them |
+| 4a | ✓ Close M1b's last exit item: 20 real phishing links from the MIT-licensed Phishing.Database in the offline corpus (owner said yes 2026-12-20; done 2026-12-21, [completion check](reviews/2026-12-21-m1b-completion-check.md)) | Claude | Corpus test passes with them |
 | 4b | **Next:** plan M2 (scanner): its section in [ui-build-plan.md](design/ui-build-plan.md) first, then the plan, reusing `:core:ui`'s link text and verdict card | Claude | Plan reviewed |
 | 5 | Before M5 ships: run the opt-in live smoke test for TinyURL (and T.LY if you have a token) on your machine, with the token in an environment variable | You | Script output pasted into the PR (no token in it) |
 

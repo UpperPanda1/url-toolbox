@@ -246,8 +246,16 @@ VirusTotal lookup on the final URL as described in
   including the well-known IDN homograph examples, userinfo tricks, numeric IP forms, and
   ClearURLs fixtures for the top 30 providers.
 - Corpora in `core/testing/src/main/resources/fixtures/corpus/`: synthetic deceptive links (each
-  must be caution or danger with its expected findings) and real honest links (none danger, at most
-  5 % caution, each documented).
+  must be caution or danger with its expected findings), 20 real links from a public phishing feed
+  (`phishing_public.tsv`, same rule; text only, never opened) and real honest links (none danger, at
+  most 5 % caution, each documented).
+- **How much an offline check can catch** [measured 2026-12-20]: on a random 2,000 of the 60,664
+  active links in the MIT-licensed Phishing.Database, 1,765 (88 %) got caution or danger, but 1,734 of
+  the 2,000 were plain-HTTP links, so that caution alone did most of the work. 567 (28 %) were flagged
+  for a host or lookalike reason (IP address, brand in a subdomain, typosquat, punycode, many labels).
+  Of the 266 https links, 235 (88 %) looked okay: phishing on fresh, unrelated domains has nothing an
+  offline check can see. That gap is why VirusTotal (M6) and tracing exist, and why the screen never
+  says "safe". The same run found one false lookalike (Telegram's own `telegra.ph`), now fixed.
 - Golden tests for verdict wording.
 - Tracer tests with MockWebServer: 301/302/303/307/308 chains, relative Locations, loops,
   HEAD-unsupported servers, meta refresh, HTTPS→HTTP downgrade, hop cap, timeouts,

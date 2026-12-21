@@ -58,6 +58,8 @@ feature 4, so it now comes before the integrations, which are extras from the co
   outcome; 20 phishing-style samples from public lists added to the offline corpus (a JVM test, never
   visited) with correct warnings; the owner's phone-test list covers the share sheet, text selection,
   "Open with", browser hand-off and tracing a few harmless short links.
+- **Status:** M1a and M1b met their exit criteria on the JVM (2026-12-20/21; evidence in the
+  [M1b completion check](reviews/2026-12-21-m1b-completion-check.md)); the phone tests are the owner's.
 
 ## M2 · Scanner
 

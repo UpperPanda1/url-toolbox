@@ -5,6 +5,8 @@ import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -48,6 +50,7 @@ class CheckScreenTest {
     private val storeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val traced = mutableListOf<String>()
     private val opened = mutableListOf<String>()
+    private var browserAvailable = true
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val clipboard get() = context.getSystemService(ClipboardManager::class.java)
 
@@ -75,7 +78,7 @@ class CheckScreenTest {
             UrlToolboxTheme(dynamicColor = false) {
                 CheckRoute(onOpenSettings = {}, onOpenLink = {
                     opened += it
-                    true
+                    browserAvailable
                 }, viewModel = vm)
             }
         }
@@ -137,6 +140,22 @@ class CheckScreenTest {
         compose.onNodeWithText("Open").performClick()
 
         opened shouldBe listOf("https://example.com/p")
+    }
+
+    @Test
+    fun open_noBrowser_offersToCopyInstead() {
+        browserAvailable = false
+        type("https://example.com/p?utm_source=mail")
+
+        compose.onNodeWithText("Open").performClick()
+        compose.onNodeWithText("No browser found. Copy the link instead?").assertIsDisplayed()
+        compose.onAllNodesWithText("Copy").onLast().performClick()
+        compose.waitUntil(5_000) { clipboard.primaryClip != null }
+
+        clipboard.primaryClip!!
+            .getItemAt(0)
+            .text
+            .toString() shouldBe "https://example.com/p"
     }
 
     @Test

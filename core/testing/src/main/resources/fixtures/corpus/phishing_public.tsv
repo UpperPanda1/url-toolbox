@@ -1,0 +1,27 @@
+# Real phishing links from a public feed, for offline tests only. NEVER open, visit or trace them.
+# Source: Phishing.Database, phishing-links-ACTIVE (taken 2026-12-20), a random sample of 2,000 run
+# through the engine, then 20 picked to cover each kind of warning it can give. Rows with a query
+# string or an email address were skipped, so no victim's data is stored.
+# Phishing.Database: MIT License, Copyright (c) 2018-2025 Mitchell Krog, Nissar Chababy and
+# Phishing.Database Contributors (github.com/Phishing-Database/Phishing.Database).
+# url	expected kinds (all must be present, comma-separated)	note
+https://usps-mvu.shop/us	TYPOSQUAT	postal-service lookalike
+https://staencommunity.com/tradofferr/new/partner=86339551	TYPOSQUAT	Steam Community lookalike
+http://americanexpre55.com	TYPOSQUAT,PLAIN_HTTP	digits for letters
+https://trezor-eu.com	TYPOSQUAT	hardware-wallet lookalike
+http://amazun.icu	TYPOSQUAT,PLAIN_HTTP	one letter changed
+http://account-paypal-revise.net/admin	TYPOSQUAT,PLAIN_HTTP	brand inside a hyphenated name
+https://usps.com-trackuys.top/i	BRAND_IN_SUBDOMAIN	brand.com- prefix
+http://amazon.g48j.cn/signin	BRAND_IN_SUBDOMAIN,PLAIN_HTTP	brand as subdomain
+http://account.snapchat.com.days-sa.com	BRAND_IN_SUBDOMAIN,EXCESSIVE_SUBDOMAINS,PLAIN_HTTP	official host as a prefix
+https://appleid.apple.com.yuppiiechef.com/1	BRAND_IN_SUBDOMAIN,EXCESSIVE_SUBDOMAINS	official host as a prefix
+http://aliexpress.pokupay-tovar.top	BRAND_IN_SUBDOMAIN,PLAIN_HTTP	brand as subdomain
+http://airbnb.payhotel.eu/payment/634536567	BRAND_IN_SUBDOMAIN,PLAIN_HTTP	fake payment page
+http://americanexpress.serviciotmkamericanexpress.com/es-mx/beneficios/welcome-hub/the-platinum-credit-card	BRAND_IN_SUBDOMAIN,PLAIN_HTTP	brand twice, wrong domain
+http://54.226.151.116/b.html	IP_LITERAL_HOST,PLAIN_HTTP	bare IP address
+http://221.120.219.3:8080	IP_LITERAL_HOST,NON_STANDARD_PORT,PLAIN_HTTP	IP and unusual port
+http://184.70.150.18:60001/x.php	IP_LITERAL_HOST,NON_STANDARD_PORT,PLAIN_HTTP	IP and unusual port
+https://xn--vigrdemokrati-kmb.se/M3c4aTlFOFUxZDZlMGk=	PUNYCODE_HOST	punycode host
+http://analog-engineer-617f53da.s3.us-east-2.amazonaws.com/use/login.html	EXCESSIVE_SUBDOMAINS,PLAIN_HTTP	login page on cloud storage
+http://anazon.co.jp.check-information.rhjsumt.cn	EXCESSIVE_SUBDOMAINS,PLAIN_HTTP	long chain of labels
+http://581073-dot-n-e-w-me-ss-age-po-rt-al.wl.r.appspot.com	EXCESSIVE_SUBDOMAINS,PLAIN_HTTP	free hosting, many labels

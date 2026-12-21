@@ -29,9 +29,20 @@ class CorpusTest {
         }
 
     @Test
-    fun corpus_phishingLike_allCautionOrDangerWithExpectedKinds() {
-        val rows = rows("phishing_like.tsv")
-        rows.size shouldBeGreaterThanOrEqual 60
+    fun corpus_phishingLike_allCautionOrDangerWithExpectedKinds() = expectWarnings("phishing_like.tsv", atLeast = 60)
+
+    /** Real links from a public phishing feed (roadmap M1b exit): text only, never opened. */
+    @Test
+    fun corpus_publicPhishing_allCautionOrDangerWithExpectedKinds() =
+        expectWarnings("phishing_public.tsv", atLeast = 20)
+
+    /** Every row is caution or danger and has at least the warnings its second column names. */
+    private fun expectWarnings(
+        name: String,
+        atLeast: Int,
+    ) {
+        val rows = rows(name)
+        rows.size shouldBeGreaterThanOrEqual atLeast
         val misses =
             rows.mapNotNull { (url, kinds) ->
                 val result = inspector.inspectOffline(url)

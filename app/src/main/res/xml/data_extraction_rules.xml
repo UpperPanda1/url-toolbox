@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+ backup rules. Encrypted API keys are never backed up or transferred: their Keystore
-     key can't move with them, and they are secrets (docs/research/03-requirements.md PR-4). -->
+<!-- Android 12+ backup rules (data-model.md §5).
+     Encrypted API keys are never backed up or transferred: their Keystore key can't move with them,
+     and they are secrets (docs/research/03-requirements.md PR-4).
+     The library database (saved scans, which can hold Wi-Fi passwords) never goes into cloud backup
+     (owner, decisions log Q13), but a phone-to-phone transfer still carries it.
+     scripts/test_backup_rules.py checks these rules. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="datastore/api_keys.preferences_pb" />
+        <exclude domain="database" path="." />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="datastore/api_keys.preferences_pb" />

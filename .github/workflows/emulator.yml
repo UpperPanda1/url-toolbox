@@ -119,10 +119,24 @@ jobs:
           emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
-          # The action runs each script line on its own; the first records the page size in the log.
+          # The action runs each script line on its own. Line 1 records the page size (API 26 has no
+          # getconf). Line 2 waits for the package and settings services: on the 16 KB image the boot flag
+          # came before them and the test APKs failed to install (2026-12-22).
           script: |
-            adb shell getconf PAGE_SIZE
+            adb shell getconf PAGE_SIZE || echo "page size: getconf not available"
+            adb shell 'until cmd package list packages > /dev/null 2>&1 && settings get global device_provisioned > /dev/null 2>&1; do sleep 2; done'
             ./gradlew --no-daemon :core:barcode:connectedDebugAndroidTest :core:database:connectedDebugAndroidTest
+      - name: Check that the tests ran
+        # AGP reported success when the test APKs failed to install and nothing ran (2026-12-22), so the
+        # job counts the results itself: 4 decode tests and 1 database test.
+        run: |
+          python3 - <<'EOF'
+          import glob, sys, xml.etree.ElementTree as ET
+          ran = sum(1 for path in glob.glob("core/*/build/outputs/androidTest-results/connected/**/*.xml", recursive=True)
+                    for _ in ET.parse(path).getroot().iter("testcase"))
+          print(f"tests that ran: {ran}")
+          sys.exit(0 if ran >= 5 else 1)
+          EOF
       - name: Print failed tests
         if: failure()
         # The reports can't be downloaded from where they are read, so failures go in the log.

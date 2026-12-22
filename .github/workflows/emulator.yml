@@ -122,7 +122,9 @@ jobs:
           # The 16 KB Google APIs image ran out of room inside the emulator for the test APKs (2026-12-22).
           disk-size: ${{ contains(matrix.image, '16 KB') && '8G' || '' }}
           emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          # The 16 KB image's surfaceflinger aborted on the host-rendered GPU ("hasReadColorBufferDma"),
+          # taking the system services down (2026-12-22), so that image renders inside the guest.
+          emulator-options: -no-window -gpu ${{ contains(matrix.image, '16 KB') && 'guest' || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
           # The action runs each script line on its own. Line 1 records the page size (API 26 has no
           # getconf). Lines 2-4 wait until the package and settings services answer, and still answer a

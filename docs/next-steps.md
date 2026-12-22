@@ -1,62 +1,64 @@
 # Next steps
 
-**Date:** 2026-12-19, updated 2026-12-20 · **Status:** M0, M1a and M1b done (see [CHANGELOG](../CHANGELOG.md)); next is M2.
-A new session starts with the [handoff](handoff.md).
+**Date:** 2026-12-19, updated 2026-12-22 · **Status:** M0, M1a and M1b done (see [CHANGELOG](../CHANGELOG.md));
+next is M2a. A new session starts with the [handoff](handoff.md).
 
-All research questions are answered ([decisions log](open-questions.md)), the ADRs are accepted,
-and the plan was reviewed ([plan review](reviews/2026-12-19-plan-review.md)). This page is the
-short version of what happens next and why in this order.
+The plan was reviewed three times: before M0 ([2026-12-19](reviews/2026-12-19-plan-review.md)), before
+M1b ([2026-12-20](reviews/2026-12-20-plan-review-m1b-m8.md)) and before M2
+([2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md)). The last review split M2 in two and moved the
+library database into it. This page is the short version of what happens next and why in this order.
 
 ## Critical path
 
 ```
-M0 Foundation ──▶ M1a URL engine core ──▶ M1b Check screen + tracer ──▶ M2 Scanner ──▶ M3 Library
-     │                                                                       │
-     └──▶ M4 QR generator (needs only M0; saving waits for M3) ──────────────┘
-                                         M5 Shortener (needs M1b + M3) ──▶ M6 VirusTotal ──▶ M7 ──▶ M8 Release
+M0 ─▶ M1a URL engine ─▶ M1b Check screen ─▶ M2a Scan engine + storage ─▶ M2b Scanner screen ─▶ M3 Library ─▶ M5 Shortener
+                                                  └─▶ M4 QR maker (needs M2a's payload builders and schema)
+M6 VirusTotal + rules (needs M1 only) ─▶ M7 Integrations (needs M1–M6) ─▶ M8 Release (needs all)
 ```
 
-The order front-loads risk: the toolchain (M0 spike), F-Droid reproducibility (M0 CI job) and the
-lookalike logic (M1a corpus) are the things most likely to force a redesign, so they come first.
+Planned order: M2a, M2b, M3, M4, M5, M6, M7, M8. Arrows are dependencies; M4 and M6 could move
+earlier without breaking anything.
 
-## Implementation readiness (checked 2026-12-19)
+The order front-loads risk. Done: the toolchain (M0 spike), F-Droid reproducibility (M0 CI job), the
+lookalike logic (M1a corpus), live networking (M1b). Next: the native decoder, which could break
+reproducible builds or 16 KB-page devices, so M2a's first task is a spike that answers both before any
+camera code exists. M2a also builds the database the scanner saves into, so M2b is screen work only.
 
-Do we have everything needed to build? **Yes for M0 and M1a; later milestones have known gaps that are
-not blockers and have a planned answer.** Evidence tags as in [testing.md §5](testing.md#5-evidence-tags).
+## Implementation readiness (checked 2026-12-22)
+
+Evidence tags as in [testing.md §5](testing.md#5-evidence-tags). M0–M1b rows are history now; see the
+CHANGELOG.
 
 | Milestone | Needed | Status |
 |---|---|---|
-| M0 | Toolchain that builds together | ✓ [measured] AGP 9.5.3 + Kotlin 2.4.21 + KSP 2.3.16 + Hilt 2.61 + Room 3.0.3 + Compose BOM 2026.12.00 + compileSdk 37.2 built and ran tests in the sandbox |
-| M0 | Android SDK and dependency downloads in cloud sessions | ✓ [measured] `.claude/hooks/session-start.sh`; Maven Central needs Google's mirror here |
-| M0 | Seeing the UI without an emulator | ✓ [measured] Roborazzi renders Compose to PNG on Robolectric API 37 |
-| M0 | Fonts (Pixelify Sans, JetBrains Mono, OFL) | ✓ [measured] reachable from the sandbox on GitHub |
-| M0 | Fallback colour scheme from seed `#FF8FB8` | ✓ generate once with Material's colour utilities (the `materialyoucolor` Python port is reachable on PyPI) and commit the constants |
-| M1a | ClearURLs rules, Unicode confusables, Public Suffix List | ✓ [measured] ClearURLs and `unicode-org/unicodetools` reachable on GitHub (unicode.org itself is blocked here); PSL ships inside OkHttp |
-| M1a | Brand list for lookalike checks | ✓ curated by us in M1a (decisions log Q5: global brands + banks/payments first) |
-| M1b | Live redirect behaviour of real shorteners | ◐ the sandbox can't reach most shortener hosts (is.gd, t.ly, tinyurl.com, spoo.me blocked here); MockWebServer covers behaviour, live checks happen in CI or on the owner's machine |
-| M2 | zxing-cpp decoding and CameraX | ◐ the JVM can't load zxing-cpp's Android native library and there's no emulator here; covered by the CI emulator job (testing.md layer 3b) plus the owner's phone for live camera scanning |
+| M2a | zxing-cpp Android wrapper | ✓ [measured] 3.2.2 is the latest, Apache-2.0 on Maven Central, `.so` already stripped and 16 KB-aligned; decode-only, so ZXing core stays the encoder |
+| M2a | Decoding tested somewhere real | ◐ the JVM can't load zxing-cpp's native library and the sandbox has no emulator; a CI emulator job decodes sample images (AOSP images for API 26 and 37.2 and a 16 KB-page image exist [measured]). The repository is private, so CI minutes are paid after the allowance: the job runs only when scanner code changes (Q12) |
+| M2a | Room 3 with FTS4 on the platform driver | ◐ compiles [measured 2026-12-19]; a query in a Robolectric test is part of the spike |
+| M2a | Backup policy for saved Wi-Fi passwords | ◐ proposed default: cloud backup only when end-to-end encrypted (Q13) |
+| M2b | Camera screen without a device | ◐ Robolectric and screenshots cover states and layout; live scanning, torch, focus and the 150 ms decode budget are on the owner's phone-test list |
+| M4 | Round-trip tests | ✓ ZXing core's reader decodes on the JVM (same artifact as the encoder); zxing-cpp on the CI emulator |
 | M5 | Shortener API contracts | ✓ spoo.me, is.gd/v.gd, T.LY from official docs; TinyURL [verified] from its OpenAPI 2.4.2 spec. Live smoke tests: owner's machine, tokens in environment variables |
 | M6 | VirusTotal submit/poll endpoint details | ◐ lookup endpoint verified; read the submit and analysis pages when M6 starts |
-| M8 | Release signing key and F-Droid submission | ○ owner creates the release keystore and adds it as GitHub secrets; owner (or Claude, preparing the files) opens the `fdroiddata` merge request |
+| M8 | Public repository, release key, F-Droid submission | ○ repository public (Q12); owner creates the release keystore and adds it as GitHub secrets; owner (or Claude, preparing the files) opens the `fdroiddata` merge request |
 
-Nothing here needs a decision from the owner before M0 starts.
+Nothing here blocks M2a: each open choice has a default that work follows until the owner answers.
 
 ## Immediate steps
 
 | # | Step | Owner | Done when |
 |---|---|---|---|
 | 1 | Review the branch, then ask for a pull request when you want it on `main` (none is opened until you ask) | You | Branch merged |
-| 2 | ✓ Execute [M0 Foundation plan](superpowers/plans/2026-12-19-m0-foundation.md) (done 2026-12-20, see CHANGELOG) | Claude | M0 exit criteria met, CI green incl. reproducibility |
-| 3 | ✓ Execute [M1a URL engine core plan](superpowers/plans/2026-12-19-m1a-url-engine-core.md) (done 2026-12-20, see CHANGELOG) | Claude | `koverVerify` ≥ 90 %, corpus results recorded |
-| 4 | ✓ Execute the [M1b plan](superpowers/plans/2026-12-20-m1b-check-screen-tracer.md) (done 2026-12-20, see CHANGELOG; [review](reviews/2026-12-20-m1b-code-review.md)) | Claude | Gate green, review fixed |
-| 4a | ✓ Close M1b's last exit item: 20 real phishing links from the MIT-licensed Phishing.Database in the offline corpus (owner said yes 2026-12-20; done 2026-12-21, [completion check](reviews/2026-12-21-m1b-completion-check.md)) | Claude | Corpus test passes with them |
-| 4b | **Next:** plan M2 (scanner): its section in [ui-build-plan.md](design/ui-build-plan.md) first, then the plan, reusing `:core:ui`'s link text and verdict card | Claude | Plan reviewed |
-| 4c | **Owner to decide:** check each of the 386 "official" domains in `lists/brands.json` against the brand's own site and add a source note (the list was written from knowledge in M1a, not from a published source; a wrong entry silences a warning, a missing one causes a false one, as `telegra.ph` did) | You, then Claude | Each domain confirmed or listed as unconfirmed |
-| 4d | **Open question for M6:** which known-bad lists the optional blocklist download offers. Check each list's terms first: OpenPhish's forbid passing its data on. The feed test (url-safety-engine.md §7) shows why this matters: most phishing on new https sites passes the offline checks | You, then Claude | Lists and their terms recorded in the M6 plan |
-| 5 | Before M5 ships: run the opt-in live smoke test for TinyURL (and T.LY if you have a token) on your machine, with the token in an environment variable | You | Script output pasted into the PR (no token in it) |
+| 2 | ✓ M0, M1a, M1b and M1b's completion check (done 2026-12-20/21, see CHANGELOG) | Claude | Done |
+| 3 | ✓ Plan review of M2–M8 ([review](reviews/2026-12-22-plan-review-m2-m8.md), 2026-12-22) | Claude | Docs match the new plan |
+| 4 | **Next:** plan M2a in `docs/superpowers/plans/` (facts table, evidence tags), then build it task by task: spike, `FindingCopy` to `:core:ui`, `:core:payload`, `:core:barcode` + CI emulator job, `:core:database` + backup rules ([roadmap](roadmap.md) M2a). M2a has no new screen, so it needs no ui-build-plan section | Claude | M2a exit criteria met, fresh review fixed |
+| 5 | Then M2b: the scanner's section in [ui-build-plan.md](design/ui-build-plan.md) §5 first, then its plan, then the build | Claude | M2b exit criteria met |
+| 6 | **Owner to decide (defaults apply meanwhile):** Q12 make the repository public now or at M8; Q13 cloud backup of the library; Q14 universal or per-ABI APKs for F-Droid ([decisions log](open-questions.md)) | You | Answers in the decisions log |
+| 7 | **Owner to decide:** check each of the 386 "official" domains in `lists/brands.json` against the brand's own site and add a source note (the list was written from knowledge in M1a, not from a published source; a wrong entry silences a warning, a missing one causes a false one, as `telegra.ph` did). Wikidata's "official website" property would be a citable source, but wikidata.org is blocked from the sandbox, so a script for it would run on your machine | You, then Claude | Each domain confirmed or listed as unconfirmed |
+| 8 | **Open question for M6:** which known-bad lists the optional blocklist download offers. Check each list's terms first: OpenPhish's forbid passing its data on. The feed test (url-safety-engine.md §7) shows why this matters: most phishing on new https sites passes the offline checks | You, then Claude | Lists and their terms recorded in the M6 plan |
+| 9 | Before M5 ships: run the opt-in live smoke test for TinyURL (and T.LY if you have a token) on your machine, with the token in an environment variable | You | Script output pasted into the PR (no token in it) |
 
-Plans for M2 onward are written when their milestone starts, so they use the code that exists
-rather than guesses.
+Plans for each milestone are written when it starts, so they use the code that exists rather than
+guesses.
 
 ## Gates between milestones
 
@@ -69,16 +71,19 @@ Each milestone ends only when:
 
 ## Execution approach
 
-M0 and M1a were both built in one session, step by step, with a fresh read-only reviewer at the end
-(findings and fixes: [code review](reviews/2026-12-20-m0-m1a-code-review.md)). Keep that for later
-milestones; use subagents for independent pieces of work, each with a brief that stands alone.
+M0, M1a and M1b were each built in one session, step by step, with a fresh read-only reviewer at the
+end ([M0+M1a review](reviews/2026-12-20-m0-m1a-code-review.md), [M1b review](reviews/2026-12-20-m1b-code-review.md))
+and, for M1b, a completion check against the plan. Keep that for later milestones; use subagents for
+independent pieces of work, each with a brief that stands alone. Push a few commits at a time rather
+than each one: every push runs about 20 minutes of CI on a private repository.
 
 ## What could change the plan
 
 | Trigger | Response |
 |---|---|
 | AGP 9 built-in Kotlin breaks KSP/Hilt | Opt out of built-in Kotlin (documented flag) and record in libraries.md |
-| Reproducibility can't be achieved with zxing-cpp's native libraries | Ship a ZXing-Java build flavour for F-Droid |
+| Reproducibility can't be achieved with zxing-cpp's native libraries (M2a spike) | Ship a ZXing-Java build flavour for F-Droid |
+| The native library fails on the 16 KB-page emulator | Check the APK's zip alignment first (AGP aligns uncompressed `.so`); the library itself is 16 KB-aligned [measured] |
 | Corpus shows > 5 % false CAUTION on benign URLs | Tune thresholds/data, not code paths; update url-safety-engine.md |
-| APK exceeds 8 MB per ABI at M2 | Audit dependencies (APK Analyzer); drop or replace the largest |
+| APK exceeds 8 MB per ABI at M2a (native library) | Audit dependencies (APK Analyzer); drop or replace the largest |
 | A shortener changes or closes its API | Disable that provider via a setting in the next release; fixtures flag it in CI |

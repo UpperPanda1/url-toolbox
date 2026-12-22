@@ -32,5 +32,6 @@ plan, build and test, and a prompt for starting a new session. Then [next steps]
 - [Plan review of M1b–M8, 2026-12-20](reviews/2026-12-20-plan-review-m1b-m8.md)
 - [Code review of M1b, 2026-12-20](reviews/2026-12-20-m1b-code-review.md)
 - [M1b completion check, 2026-12-21](reviews/2026-12-21-m1b-completion-check.md)
+- [Plan review of M2–M8, 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md)
 
 Project rules and the owner's requirements live in [CLAUDE.md](../CLAUDE.md).

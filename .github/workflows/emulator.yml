@@ -91,6 +91,12 @@ jobs:
             "API 37.2, 16 KB pages") echo "api=37.2" >> "$GITHUB_OUTPUT"; echo "target=google_apis_ps16k" >> "$GITHUB_OUTPUT" ;;
             *) echo "api=37.2" >> "$GITHUB_OUTPUT"; echo "target=default" >> "$GITHUB_OUTPUT" ;;
           esac
+      - name: Free disk space
+        # On 2026-12-22 the 16 KB image didn't fit ("No space left on device") and the API 26 emulator
+        # couldn't create its 7.2 GB data partition. Tools this job never uses take the space.
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

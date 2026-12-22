@@ -1,11 +1,11 @@
 # Roadmap
 
-**Date:** 2026-12-19 · **Status:** Accepted (owner, 2026-12-19)
+**Date:** 2026-12-19, updated 2026-12-22 · **Status:** Accepted (owner, 2026-12-19); M2 split on 2026-12-22
 
 Milestones are ordered by dependency and risk, not by the numbering in the owner's brief. The URL
 engine comes first because scanning (auto-clean, warnings), the inspector and the shortener all use it.
 Each milestone ends with: tests green in CI, docs updated (CLAUDE.md, the relevant design doc,
-changelog), and a short manual test on a device/emulator matrix.
+changelog), and the owner's phone-test list (the development sandbox has no device or emulator).
 
 ## Milestone overview
 
@@ -14,18 +14,24 @@ changelog), and a short manual test on a device/emulator matrix.
 | M0 | Foundation | Buildable skeleton, CI, design system v0, F-Droid-ready build config | — |
 | M1a | URL engine core | Pure-Kotlin offline cleaning, lookalike analysis and verdicts, fully tested | M0 |
 | M1b | Check screen + tracer | Redirect tracer, verdict UI, share/VIEW/PROCESS_TEXT entry, browser hand-off | M1a |
-| M2 | Scanner | CameraX + zxing-cpp, image import, typed result sheets, auto-clean/analyse | M1 |
-| M3 | Library | Room schema, history, folders, tags, labels, search, export/import | M2 |
-| M4 | QR generator | Typed forms, pixel styles, PNG/SVG export, display mode, save to library | M0 (M3 for saving) |
+| M2a | Scan engine + storage | Native-library spike, payload parsers, zxing-cpp adapter and CI emulator job, Room schema v1 and saved scans, backup rules | M1b |
+| M2b | Scanner screen | CameraX scanner, image import, typed result sheets, auto-clean/analyse, auto-save, plain history list | M2a |
+| M3 | Library | Folders, tags, labels, search, filters, export/import on the M2a schema | M2b |
+| M4 | QR generator | Typed forms, pixel styles, PNG/SVG export, display mode, save to library | M2a (payload builders, schema) |
 | M5 | Shortener | Provider abstraction, spoo.me, is.gd, v.gd, TinyURL & T.LY (BYOK), SmartLnks hand-off, history | M1b, M3 |
 | M6 | Reputation & rules | VirusTotal BYOK, opt-in rule updates, optional hosts lists | M1 |
 | M7 | Integrations | QS tiles, launcher shortcuts, "Open with" polish, multi-URL text | M1–M6 |
+| M8 | Release 1.0 | Accessibility & performance pass, localisation scaffold, reproducible build, F-Droid submission | all |
 
 Order changed by the owner on 2026-12-20 (decisions log Q11): VirusTotal is part of the owner's
 feature 4, so it now comes before the integrations, which are extras from the competitive analysis.
-| M8 | Release 1.0 | Accessibility & performance pass, localisation scaffold, reproducible build, F-Droid submission | all |
+M2 was split into M2a and M2b on 2026-12-22 ([plan review](reviews/2026-12-22-plan-review-m2-m8.md)
+N1, N3): scans are saved automatically (Q8), so the database comes with the scanner, not after it.
 
-**MVP (v0.1, internal):** M0–M2 plus basic history. Detailed plans: [M0](superpowers/plans/2026-12-19-m0-foundation.md), [M1a](superpowers/plans/2026-12-19-m1a-url-engine-core.md); see [next-steps.md](next-steps.md). **Public beta (v0.5):** + M3–M5.
+**MVP (v0.1, internal):** M0–M2b (scans saved, plain history list). Detailed plans:
+[M0](superpowers/plans/2026-12-19-m0-foundation.md), [M1a](superpowers/plans/2026-12-19-m1a-url-engine-core.md),
+[M1b](superpowers/plans/2026-12-20-m1b-check-screen-tracer.md); see [next-steps.md](next-steps.md).
+**Public beta (v0.5):** + M3–M5.
 **1.0 on F-Droid:** + M6–M8.
 
 ## M0 · Foundation
@@ -50,7 +56,7 @@ feature 4, so it now comes before the integrations, which are extras from the co
   outcomes in url-safety-engine.md §4).
 - `:core:ui` (shared `UrlText` that keeps the registrable domain on one line, verdict card) and
   `:core:datastore` (first-use tracer note; auto-trace opt-in, decisions log Q9), because the Check
-  screen needs them and the scanner reuses them in M2.
+  screen needs them and the scanner reuses them in M2b.
 - Check screen: paste field, verdict card, reasons, cleaning diff with restore, trace view, open / copy /
   share; Custom Tabs or chooser to open in the real browser.
 - Entry points: share target, `PROCESS_TEXT`, `ACTION_VIEW` http/https ("Open with URL Toolbox").
@@ -61,24 +67,61 @@ feature 4, so it now comes before the integrations, which are extras from the co
 - **Status:** M1a and M1b met their exit criteria on the JVM (2026-12-20/21; evidence in the
   [M1b completion check](reviews/2026-12-21-m1b-completion-check.md)); the phone tests are the owner's.
 
-## M2 · Scanner
+## M2a · Scan engine and storage (no new screen)
 
+Built first so the scanner screen stands on reviewed, tested parts, the way M1a carried M1b.
+
+- **Spike first** ([plan review](reviews/2026-12-22-plan-review-m2-m8.md) N6, N7): add zxing-cpp and
+  CameraX to a new `:core:barcode`; build the release twice and compare; keep the already-stripped
+  `.so` files as shipped (`packaging.jniLibs.keepDebugSymbols`), since F-Droid reports stripping as a
+  cause of non-reproducible builds; `check_apk.py` checks 16 KB zip alignment and ELF segment alignment;
+  record the APK size change; decide how F-Droid builds the APK (decisions log Q14); confirm a Room 3
+  `@Fts4` query runs on the platform driver in a Robolectric test (review finding R13).
+- **Shared wording:** move `FindingCopy` and its strings from `:feature:check` to `:core:ui` (N3), so
+  the scan result sheet words reasons exactly as the Check screen does.
+- **`:core:payload` (pure JVM, N9):** parse and build URL, Wi-Fi, vCard/MeCard, mailto, tel, sms, geo,
+  calendar event, EAN/UPC (check digit) and plain text. Test-first, hostile-input property tests
+  ("never throws"), round-trip property tests (`parse(build(x)) == x`), Kover gate 90 %.
+- **`:core:barcode`:** `BarcodeDecoder` over zxing-cpp (`ImageProxy` and `Bitmap`), tested with a fake
+  on the JVM; `BarcodeEncoder` over ZXing core lands with M4.
+- **CI emulator job** (testing.md layer 3b): decodes a bundled set of sample barcode images with
+  zxing-cpp, on API 37.2 for pushes that touch these modules, API 26 and a 16 KB-page image on demand
+  and before the milestone ends.
+- **`:core:database`:** Room 3 schema v1 from [data-model.md](design/data-model.md) in full (items,
+  folders, tags, search), schema exported from the first commit; scan repository with duplicate
+  counting and retention applied on app open; DAO tests on Robolectric.
+- **Backup rules** for the library (N2, decisions log Q13).
+- **Exit:** gate green with the new Kover gate; emulator job decodes every sample; release builds
+  reproducible with the native library; `check_apk.py` passes the alignment checks; fresh review fixed.
+
+## M2b · Scanner screen
+
+- UI plan first: the scanner's section in [ui-build-plan.md](design/ui-build-plan.md) §5 (camera and
+  permission states, no-camera device, result sheets per type, motion, accessibility).
 - CameraX preview + `ImageAnalysis` (KEEP_ONLY_LATEST, ~720p, crop to viewfinder), torch, pinch zoom,
-  tap-to-focus, lifecycle-bound; zxing-cpp decoding; duplicate debounce; haptic + signature animation.
+  tap-to-focus, lifecycle-bound; viewfinder from `camera-compose` or `PreviewView`, chosen in the plan
+  (N14). Analysis pauses while a result sheet is up.
+- **Re-scan rule** (N10, pure and test-first): after a result, the same content is ignored until it has
+  been out of view for a short time, so closing the sheet doesn't reopen it or count a second scan.
 - Image import via Photo Picker; multiple codes per image with selection.
-- CI gains an emulator job (`connectedDebugAndroidTest`, API 26 and 37) that decodes a bundled set of sample barcode images with zxing-cpp; the JVM can't load its Android native library (testing.md layer 3b).
-- Content parsers: URL, Wi-Fi, vCard/MeCard, mailto, tel, sms, geo, calendar event, EAN/UPC, plain text.
-- Result sheet per type; URLs run the offline pipeline automatically (auto-clean on by default).
-- Basic history (saved items list) to be expanded in M3.
-- **Exit:** benchmark on a low-end device (decode < 150 ms/frame; no frame backlog); permission-denied
-  and no-camera paths tested.
+- Result sheet per type; URLs run the offline pipeline automatically (auto-clean on by default) and
+  "Trace redirects" opens the Check screen with that link (one tracer screen).
+- Auto-save with "Scanned before · 3×"; the Library tab shows a plain newest-first list until M3.
+- Manifest: `CAMERA` plus `uses-feature` for `camera.any`, `camera`, `camera.autofocus` with
+  `required="false"`, so devices without a camera can still install and import images (N8).
+- **Exit:** permission-denied, permanently denied and no-camera states tested in Robolectric and on
+  screenshots; result sheet per payload type on screenshots; the owner's phone-test list covers live
+  scanning, torch, focus, haptics and the debug-only decode time per frame against the 150 ms budget
+  (architecture.md §9). The JVM and the emulator can't measure a phone's speed, so that number comes
+  from the phone (N4).
 
 ## M3 · Library
 
-- First, confirm Room 3 still supports `@Fts4` with the platform driver (review finding R13); fallback is an FTS4 table created in a migration callback plus a raw `@Query`.
-- Room 3 schema per [data-model.md](design/data-model.md); FTS4 search; filters; favourites.
+- Builds on the M2a schema (no new database work unless the plan finds a gap; any change is a
+  migration with a test, because the owner's phone already holds saved scans by then).
+- Library screen: FTS4 search; filters; favourites.
 - Folders (1 nesting level), tags, title + colour label; multi-select move/tag/delete with undo.
-- Duplicate scan counting; retention setting.
+- Retention setting UI; "Clear library".
 - JSON/CSV export and import via SAF.
 - **Exit:** migration test harness in place; 1,000-item list scrolls smoothly; export→import round-trip test.
 
@@ -89,7 +132,11 @@ feature 4, so it now comes before the integrations, which are extras from the co
   level; optional centre icon (forces level H).
 - Export PNG (share via FileProvider with explicit URI grant) and SVG; display mode; save to library.
 - "Make QR" action from scan results, check results and short links.
-- **Exit:** every generated style is decoded back by our own scanner in tests (round-trip).
+- Forms build their payloads with `:core:payload` (M2a), so a code made here reads back as the same
+  fields in the scanner.
+- **Exit:** every generated style decodes back to its input: on the JVM with ZXing core's reader
+  (already in the encoder artifact), and on the CI emulator with zxing-cpp, the scanner's decoder (N11).
+  Read ZXing core's release notes first: 3.6.0 is out (libraries.md lists 3.5.4).
 
 ## M5 · Shortener
 
@@ -105,12 +152,16 @@ feature 4, so it now comes before the integrations, which are extras from the co
 ## M6 · Reputation & rules
 
 - VirusTotal: key entry, lookup by URL id, optional submit, quota display, limiter.
-- Opt-in rule updates via WorkManager (unmetered, battery not low), hash verification, rollback.
+- Opt-in rule updates with hash verification and rollback. The M6 plan chooses between WorkManager
+  (unmetered, battery not low) and a check when the app opens (weekly at most, unmetered) plus an
+  "Update now" button, which needs no background component or new library; the second is
+  recommended (N15).
 - Optional hosts/blocklist labels (user picks list URLs, opt-in download).
 
 ## M7 · Integrations
 
-- Quick Settings tiles: *Scan*, *Clean clipboard* (foreground read via a translucent activity).
+- Quick Settings tiles: *Scan*, *Clean clipboard* (foreground read via a translucent activity), started
+  with AndroidX `TileServiceCompat` and a `PendingIntent` (N16; confirm the Android 14 change in the plan).
 - Launcher shortcuts: Scan, Check clipboard, New QR.
 - Handle texts with several URLs; "Open immediately when there are no warnings" option for the VIEW flow.
 - Optional home-screen widget (Glance) — only if size/battery budget allows.
@@ -122,6 +173,7 @@ feature 4, so it now comes before the integrations, which are extras from the co
   the build reproducible.
 - Strings externalised; translation platform choice (Weblate is common for F-Droid apps).
 - Reproducible build verified (build twice from a clean checkout, compare with `apksigcopier`/diffoscope).
+- Repository public (decisions log Q12; F-Droid builds from public source).
 - F-Droid: final fastlane metadata, screenshots, `fdroiddata` merge request with build recipe,
   anti-feature disclosure as advised by reviewers.
 
@@ -131,7 +183,8 @@ feature 4, so it now comes before the integrations, which are extras from the co
 |---|---|---|---|
 | Shortener APIs change or add CAPTCHA/keys | Med | Med | Provider abstraction, fixtures, quick provider disable via settings; spoo.me self-hosting |
 | F-Droid labels app NonFreeNet | Med | Low | Disclose honestly; FOSS default provider; offline core |
-| Native zxing-cpp breaks reproducible builds | Low–Med | Med | Verify early (M2); ZXing-Java fallback flavour |
+| Native zxing-cpp breaks reproducible builds | Low–Med | Med | M2a spike builds twice with the library and keeps its already-stripped `.so` unstripped by AGP; ZXing-Java fallback flavour |
+| CI minutes run out on the private repository | Med | Low | Emulator job only on relevant changes; making the repository public removes the cost (decisions log Q12) |
 | Lookalike false positives annoy users | Med | Med | Conservative thresholds, clear wording, "Not suspicious? Tell us" via issue link, curated lists |
 | Pixel style hurts readability/accessibility | Low | Med | Pixel font only for large display text; accessibility audit each milestone |
 | Scope creep (product lookup, frontends, widgets) | Med | Med | Roadmap gate: new features only after 1.0 unless the owner reprioritises |

@@ -34,4 +34,7 @@ need `sqlite-bundled` (~1 MB per ABI) for no visible benefit at our data sizes.
 - Revisit: FTS5 / bundled SQLite if search quality becomes a complaint.
 
 ## Action Items
-1. [ ] Schema v1 per [data-model.md](../design/data-model.md) in M3, schemas exported to git.
+1. [ ] Schema v1 per [data-model.md](../design/data-model.md) in **M2a** (moved from M3 on 2026-12-22:
+   scans are saved automatically from the first scanner build), schemas exported to git.
+2. [ ] Confirm an `@Fts4` query runs on `AndroidSQLiteDriver` in a Robolectric test (M2a spike);
+   compiling with `@Fts4` was measured on 2026-12-19 (testing.md §2).

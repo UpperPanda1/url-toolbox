@@ -1,6 +1,6 @@
 # Data model and storage
 
-**Date:** 2026-12-19 · **Status:** Accepted (owner, 2026-12-19) · **Modules:** `:core:database`, `:core:datastore`
+**Date:** 2026-12-19, updated 2026-12-22 · **Status:** Accepted (owner, 2026-12-19) · **Modules:** `:core:database`, `:core:datastore`
 
 ## 1. What we store
 
@@ -45,9 +45,14 @@ LibraryItem
   styleJson        TEXT?    -- serialized QrStyle (colors, module shape, logo flag, error correction)
 
 Folder
-  id INTEGER PK, name TEXT UNIQUE (case-insensitive), icon TEXT, color TEXT,
-  parentId INTEGER? FK → Folder(id) ON DELETE CASCADE,   -- nesting allowed, UI limits depth to 2
+  id INTEGER PK, name TEXT, icon TEXT, color TEXT,
+  parentId INTEGER? FK → Folder(id) ON DELETE CASCADE,   -- one nesting level (Q3): a parent is a root folder
   sortOrder INTEGER, createdAt INTEGER
+  -- name unique per parent, case-insensitive, so "Work › Events" and "Home › Events" can both exist.
+  -- SQLite treats NULL parents as distinct, so root folders need the rule too: a unique index on
+  -- (ifnull(parentId, 0), name COLLATE NOCASE), created in a migration callback if Room's annotations
+  -- can't express it [inference: SQLite expression indexes; confirm in the M2a plan]. The repository
+  -- refuses a parent that has a parent itself.
 
 Tag
   id INTEGER PK, name TEXT UNIQUE (case-insensitive), color TEXT
@@ -87,6 +92,14 @@ On scan, look up an item with the same `content` and `kind = SCAN`. If found: in
 - "Save scans automatically" (default on) and "Keep history for: forever / 90 / 30 days".
   Expiry is applied when the app opens (no background job needed).
 - "Clear library" with confirmation; "Clear unsaved history" keeps favourites and foldered items.
+- **Backup** (decided in M2a, because the first saved Wi-Fi password arrives with the scanner; plan
+  review 2026-12-22 N2, decisions log Q13). Databases are in Android's Auto Backup unless excluded
+  [verified: developer.android.com Auto Backup]. Proposed default: the library goes to cloud backup
+  only when that backup is end-to-end encrypted, which needs a screen lock:
+  `<cloud-backup disableIfNoEncryptionCapabilities="true">` on Android 12+, and
+  `requireFlags="clientSideEncryption"` on the database include for Android 9–11. Android 8.x has no
+  such flag, so there the database stays out of cloud backup (an `xml-v28` copy of the rules carries
+  the flag). Device-to-device transfer keeps the library. API keys stay excluded everywhere.
 
 ## 6. Export / import
 
@@ -100,3 +113,11 @@ On scan, look up an item with the same `content` and `kind = SCAN`. If found: in
 
 Room auto-migrations where possible, exported schemas in `core/database/schemas/` committed to git,
 and a migration test for every version step (required before each release).
+
+## 8. When it is built
+
+Schema v1 (all of §2, folders and tags included) is created in **M2a**, with the scan repository
+(save, duplicate counting, retention on open), because scans are saved automatically (Q8) and the
+scanner ships in M2b. M3 adds the library screen on top. Building the whole v1 schema at once means
+the owner's saved scans need no migration when folders and tags arrive; from the first build installed
+on a phone, every schema change is a migration with a test (plan review 2026-12-22 N1).

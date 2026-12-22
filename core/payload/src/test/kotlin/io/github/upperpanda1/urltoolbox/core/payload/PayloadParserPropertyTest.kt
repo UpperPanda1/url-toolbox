@@ -2,6 +2,7 @@ package io.github.upperpanda1.urltoolbox.core.payload
 
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 import io.kotest.matchers.longs.shouldBeLessThan
+import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.choice
 import io.kotest.property.arbitrary.element
@@ -81,10 +82,20 @@ class PayloadParserPropertyTest {
                 "mailto:" + "&".repeat(PayloadParser.MAX_CHARS - 7),
                 "geo:" + "1,".repeat(4_000),
                 "MECARD:" + "TEL:1;".repeat(1_300),
+                "WIFI:" + ";".repeat(PayloadParser.MAX_CHARS - 5),
+                "MECARD:" + "a;".repeat(4_000),
             )
         for (text in inputs) {
             val nanos = measureNanoTime { PayloadParser.parseUnguarded(text, BarcodeFormat.QR_CODE) }
             (nanos / 1_000_000) shouldBeLessThan 500L
+        }
+    }
+
+    @Test
+    fun parse_numberTooLargeForADouble_isNotALocation_andDoesNotThrow() {
+        val huge = "9".repeat(400)
+        for (text in listOf("geo:0,0,$huge", "geo:$huge,0", "geo:0,$huge")) {
+            PayloadParser.parseUnguarded(text, BarcodeFormat.QR_CODE) shouldBe Payload.Text(text)
         }
     }
 }

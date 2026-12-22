@@ -53,7 +53,7 @@ internal class KeyedFields private constructor(
             start: Int,
         ): Parsed {
             val end = indexOfUnescaped(text, ';', start).let { if (it < 0) text.length else it }
-            val colon = indexOfUnescaped(text, ':', start).takeIf { it in start until end }
+            val colon = indexOfUnescaped(text, ':', start, until = end).takeIf { it >= 0 }
             val key = colon?.let { unescape(text.substring(start, it)).trim().uppercase() }
             val field =
                 if (colon == null || key.isNullOrEmpty()) {
@@ -65,14 +65,18 @@ internal class KeyedFields private constructor(
             return Parsed(field, end + 1)
         }
 
-        /** The index of [char] at or after [from] that isn't escaped with a backslash, or -1. */
+        /**
+         * The index of [char] in [from] until [until] that isn't escaped with a backslash, or -1. The
+         * bound keeps a code made of thousands of empty fields linear rather than quadratic.
+         */
         private fun indexOfUnescaped(
             text: String,
             char: Char,
             from: Int,
+            until: Int = text.length,
         ): Int {
             var i = from
-            while (i < text.length) {
+            while (i < until) {
                 when (text[i]) {
                     '\\' -> i++
                     char -> return i

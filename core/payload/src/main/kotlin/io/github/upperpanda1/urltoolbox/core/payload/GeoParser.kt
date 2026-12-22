@@ -34,12 +34,12 @@ internal object GeoParser {
             .orNull()
     }
 
-    /** A plain decimal; `-0` becomes `0` so equal places compare equal. */
+    /** A plain decimal that fits a double; `-0` becomes `0` so equal places compare equal. */
     private fun number(text: String): Double? {
         val digits = text.removePrefix("-")
         val parts = digits.split('.')
         val plain = parts.size in 1..2 && parts.all { p -> p.isNotEmpty() && p.all { it in '0'..'9' } }
-        return if (plain) text.toDouble() + 0.0 else null
+        return if (plain) (text.toDouble() + 0.0).takeIf { it.isFinite() } else null
     }
 
     private const val MIN_COORDINATES = 2

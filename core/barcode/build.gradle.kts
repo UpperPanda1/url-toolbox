@@ -6,10 +6,16 @@ plugins {
 
 android {
     namespace = "io.github.upperpanda1.urltoolbox.core.barcode"
+    defaultConfig {
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
 }
 
 dependencies {
     api(projects.core.model)
     api(libs.androidx.camera.core)
     implementation(libs.zxing.cpp)
+
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
 }

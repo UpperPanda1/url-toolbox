@@ -43,8 +43,8 @@ defaults:
 
 jobs:
   images:
-    # Which images to run: the chosen one on demand; API 37.2 on a push, or all three when the pushed
-    # commit's message says "[all images]" (before a milestone ends, while workflow_dispatch can only run
+    # Which images to run: the chosen one on demand; API 37.2 on a push, all three when the pushed
+    # commit's message says "[all images]", the 16 KB one alone for "[16 KB image]" (before a milestone ends, while workflow_dispatch can only run
     # from the default branch). The tag works only on a push that also matches the path filter above.
     name: Pick images
     runs-on: ubuntu-24.04
@@ -61,6 +61,8 @@ jobs:
             printf 'list=["%s"]\n' "$CHOSEN" >> "$GITHUB_OUTPUT"
           elif [[ "$MESSAGE" == *"[all images]"* ]]; then
             echo 'list=["API 37.2","API 26","API 37.2, 16 KB pages"]' >> "$GITHUB_OUTPUT"
+          elif [[ "$MESSAGE" == *"[16 KB image]"* ]]; then
+            echo 'list=["API 37.2, 16 KB pages"]' >> "$GITHUB_OUTPUT"
           else
             echo 'list=["API 37.2"]' >> "$GITHUB_OUTPUT"
           fi
@@ -116,6 +118,8 @@ jobs:
           arch: x86_64
           # Private-repo runners have 2 vCPUs; the first API 37.2 boot ran past 600 s with the defaults.
           ram-size: 4096M
+          # The 16 KB Google APIs image ran out of room inside the emulator for the test APKs (2026-12-22).
+          disk-size: ${{ contains(matrix.image, '16 KB') && '8G' || '' }}
           emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true

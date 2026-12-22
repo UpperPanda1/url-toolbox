@@ -1,4 +1,4 @@
-package io.github.upperpanda1.urltoolbox.feature.check
+package io.github.upperpanda1.urltoolbox.core.ui
 
 import androidx.test.core.app.ApplicationProvider
 import io.github.upperpanda1.urltoolbox.core.model.Finding

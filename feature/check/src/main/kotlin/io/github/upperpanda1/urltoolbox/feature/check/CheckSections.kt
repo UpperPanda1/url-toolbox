@@ -25,6 +25,7 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.icon.PixelIcons
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlTextStyle
 import io.github.upperpanda1.urltoolbox.core.model.Severity
+import io.github.upperpanda1.urltoolbox.core.ui.copy
 
 @Composable
 internal fun Reasons(reasons: List<Reason>) {

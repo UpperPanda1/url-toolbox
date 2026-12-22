@@ -69,7 +69,7 @@ What this means in practice:
 | Shorteners | Official APIs only, no scraping (owner, 2026-12-19); spoo.me default; is.gd/v.gd anonymous; TinyURL & T.LY bring-your-own-key; SmartLnks as a hand-off (copy link, open smartlnks.com, paste result back) ([ADR-0006](docs/adr/0006-shortener-provider-policy.md)) |
 | Privacy | Offline by default; network only on user action or opt-in setting; no analytics/crash reporting ([ADR-0007](docs/adr/0007-privacy-and-network-policy.md)) |
 | Library items | Folder = one per item (1 nesting level), tags = many, label = custom title + colour label; scans auto-saved; redirects traced only on tap ([decisions log](docs/open-questions.md)) |
-| Modules | `:app`, `:feature:{check,scanner,library,generator,shortener,settings}`, `:core:{designsystem,ui,data,database,datastore,network,barcode,url,model,testing}` ([ADR-0008](docs/adr/0008-modularization.md)); created only when a milestone needs them |
+| Modules | `:app`, `:feature:{check,scanner,library,generator,shortener,settings}`, `:core:{designsystem,ui,data,database,datastore,network,barcode,payload,url,model,testing}` ([ADR-0008](docs/adr/0008-modularization.md)); created only when a milestone needs them |
 
 ## Hard rules
 
@@ -102,7 +102,7 @@ What this means in practice:
 - UDF: stateless composables, one `@HiltViewModel` per screen exposing `StateFlow<UiState>` and `onEvent()`.
 - Use cases only when logic spans repositories or is reused; repositories hide data sources.
 - Coroutines with injected dispatchers; no `GlobalScope`; Flow for streams.
-- `:core:url` and `:core:model` stay pure Kotlin (no Android imports).
+- `:core:url`, `:core:payload` and `:core:model` stay pure Kotlin (no Android imports).
 - Prefer fakes over mocks in tests. Name tests `whatIsTested_condition_expectedResult`.
 - Strings in resources (no hard-coded UI text); sentence case; plain, friendly copy (see ui-ux.md §8).
 - Pixel font only for display text ≥ 22 sp; URLs in JetBrains Mono with the registrable domain bold.

@@ -1,6 +1,6 @@
 # Architecture
 
-**Date:** 2026-12-19 · **Status:** Accepted (owner, 2026-12-19)
+**Date:** 2026-12-19, updated 2026-12-22 · **Status:** Accepted (owner, 2026-12-19)
 
 ## 1. Goals and constraints
 
@@ -8,7 +8,7 @@
 |---|---|
 | F-Droid, FOSS-only | AndroidX + Kotlin + FOSS libs only; no GMS/ML Kit; reproducible build. |
 | Lightweight | Target release APK ≤ 8 MB per ABI split; cold start < 500 ms on a mid-range device; no background services. |
-| Battery efficient | Camera bound to screen lifecycle; analysis throttled; no polling; WorkManager only for opt-in rule updates on unmetered + charging. |
+| Battery efficient | Camera bound to screen lifecycle; analysis throttled; no polling; no background work except, if the M6 plan picks it, opt-in rule updates on unmetered and battery not low (roadmap M6). |
 | Offline-first | Scan, generate, clean, inspect-offline and library work with no network. |
 | Testable core | URL logic in a pure-Kotlin JVM module with exhaustive unit tests. |
 | Clean code | Layered architecture, unidirectional data flow, small focused modules, dependency inversion at boundaries. |
@@ -47,12 +47,13 @@ Gradle multi-module with convention plugins in `build-logic/` (pattern from
  ├─ :feature:settings        ← Privacy centre, providers & keys, rules, appearance, licenses
  │
  ├─ :core:designsystem       ← Theme (Material You + pixel accents), components, icons, fonts
- ├─ :core:ui                 ← Shared composables tied to models (UrlText, VerdictBadge…)
+ ├─ :core:ui                 ← Shared composables tied to models (UrlText, VerdictCard, finding wording)
  ├─ :core:data               ← Repositories (interfaces + impls), use cases
  ├─ :core:database           ← Room 3 schema, DAOs, migrations, FTS
  ├─ :core:datastore          ← Proto/Preferences DataStore, encrypted key store
  ├─ :core:network            ← OkHttp client factory, provider clients, VirusTotal, tracer transport
- ├─ :core:barcode            ← Decoder/encoder abstraction over zxing-cpp + ZXing core
+ ├─ :core:barcode            ← Decoder/encoder adapters over zxing-cpp + ZXing core (Android)
+ ├─ :core:payload (pure JVM) ← Parse and build code contents: Wi-Fi, contact, event, geo, mailto, tel, sms, product
  ├─ :core:url   (pure JVM)   ← URL parsing, cleaning engine, lookalike analysis, verdict scoring
  ├─ :core:model (pure JVM)   ← Plain data classes shared everywhere
  └─ :core:testing            ← Fakes, fixtures, MockWebServer helpers, test rules
@@ -61,7 +62,10 @@ Gradle multi-module with convention plugins in `build-logic/` (pattern from
 Dependency rules (enforced by convention plugins and reviewed in PRs):
 - `feature:*` depend on `core:*`, never on each other. Cross-feature navigation goes through
   `NavKey`s defined in `:app` (or a tiny `:core:navigation` if needed later).
-- `core:url` and `core:model` have **no Android dependency** → fast JVM tests, reusable.
+- `core:url`, `core:payload` and `core:model` have **no Android dependency** → fast JVM tests, reusable.
+- Anything two features show the same way lives in `:core:ui`. The reason wording (`FindingCopy` and
+  its strings) moves there from `:feature:check` at the start of M2a, because the scan result sheet
+  needs it (plan review 2026-12-22 N3).
 - `core:network` exposes interfaces (`ShortenerProvider`, `RedirectTracer`, `VirusTotalClient`);
   OkHttp types never leak out.
 
@@ -72,7 +76,12 @@ splitting further (e.g. per-feature api/impl modules) until build times justify 
 **Modules are created when a milestone first needs them, not all at M0** (plan review finding R1).
 M0 creates `build-logic`, `:app` and `:core:designsystem`; M1a adds `:core:model`, `:core:url` and
 `:core:testing`; each later milestone adds its own modules: M1b adds `:core:network`, `:core:ui`,
-`:core:datastore` and `:feature:check`; M2 adds `:core:barcode` and `:feature:scanner`.
+`:core:datastore` and `:feature:check`; M2a adds `:core:payload`, `:core:barcode` and `:core:database`;
+M2b adds `:feature:scanner`.
+
+`:core:payload` exists because the scanner reads payloads and the QR maker (M4) writes the same ones:
+one pure module that parses and builds each type gets round-trip tests and the coverage gate, which it
+would miss inside the Android `:core:barcode`.
 
 The offline engine is created once (`UrlEngineFactory.create()` loads the bundled rules and lists)
 as a Hilt singleton on a background dispatcher, never on the main thread at start-up.
@@ -84,14 +93,19 @@ as a Hilt singleton on a background dispatcher, never on the main thread at star
 ```
 CameraX ImageAnalysis (KEEP_ONLY_LATEST, ~720p, Y plane)
    → BarcodeDecoder (zxing-cpp) on Dispatchers.Default
-   → debounce identical results (1.5 s), haptic + freeze frame
+   → re-scan rule: a result equal to the last one is ignored until that content has been out of view
+     for a short time (set in the M2b plan), so closing the sheet doesn't reopen it or count it again
+   → haptic + freeze frame
    → ProcessScannedCodeUseCase
-        1. ContentParser: URL / Wi-Fi / vCard / MeCard / geo / tel / sms / mailto / text
+        1. :core:payload parser: URL / Wi-Fi / vCard / MeCard / geo / tel / sms / mailto / event / product / text
         2. if URL: UrlCleaner (offline, ClearURLs rules) → CleanResult(diff)
         3. if URL: OfflineAnalyzer (scheme, punycode, confusables, lookalike, userinfo, IP host…)
         4. optional (setting "inspect automatically"): RedirectTracer → per-hop analysis
-        5. save ScanRecord (raw + cleaned + verdict snapshot) if "save scans" is on
-   → Result sheet: verdict card, actions (Open, Copy, Share, Shorten, Make QR, Save to folder)
+        5. save a SCAN library item (raw + cleaned + verdict snapshot; duplicates bump scanCount) if
+           "save scans" is on
+   → Result sheet: verdict card, reasons (shared wording from :core:ui), actions (Open, Copy, Share,
+     Shorten, Make QR, Save to folder). "Trace redirects" opens the Check screen with the link, so
+     tracing has one screen and one state machine.
 ```
 
 ### 4.2 Shared / intercepted link

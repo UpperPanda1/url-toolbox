@@ -8,11 +8,11 @@
 Clean architecture and testability matter, but the team is small and build speed matters too.
 
 ## Decision
-About 17 Gradle modules as listed in [architecture.md §3](../design/architecture.md#3-module-graph):
+About 18 Gradle modules as listed in [architecture.md §3](../design/architecture.md#3-module-graph):
 `:app`, six `:feature:*`, and `:core:*` (designsystem, ui, data, database, datastore, network,
-barcode, url, model, testing). Shared build config in `build-logic/` convention plugins. Modules are
-created when a milestone first needs them (M0 starts with `:app` and `:core:designsystem`), not scaffolded up front. `:core:url`
-and `:core:model` are pure Kotlin/JVM.
+barcode, payload, url, model, testing). Shared build config in `build-logic/` convention plugins. Modules are
+created when a milestone first needs them (M0 starts with `:app` and `:core:designsystem`), not scaffolded up front. `:core:url`,
+`:core:payload` and `:core:model` are pure Kotlin/JVM.
 
 ## Options Considered
 | Option | Pros | Cons |
@@ -20,6 +20,11 @@ and `:core:model` are pure Kotlin/JVM.
 | Single module | Fastest to start | Weak boundaries, slower incremental builds later, URL core needs Android to test |
 | **Moderate (chosen)** | Clear boundaries, JVM-only core tests, parallel builds | Some setup in M0 |
 | Fine-grained api/impl per feature | Strictest boundaries | Overkill for this size |
+
+## Amendment, 2026-12-22
+`:core:payload` added (plan review 2026-12-22 N9): parsing and building scan and QR contents is pure
+logic with two users, the scanner (M2b) and the QR maker (M4), so it gets its own JVM module with
+round-trip tests and a coverage gate instead of living inside the Android `:core:barcode`.
 
 ## Consequences
 - Feature modules can't depend on each other; shared navigation keys live in `:app`.

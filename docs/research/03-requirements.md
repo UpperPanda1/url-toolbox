@@ -84,7 +84,7 @@ notifications (no background work notifies), `QUERY_ALL_PACKAGES`.
 | PR-2 | Every network call is caused by a user action or by an automatic option the user turned on. The UI says which host is contacted. |
 | PR-3 | Redirect tracing sends no cookies, no `Referer`, a generic User-Agent, and stops at private/loopback addresses. Warn that visiting a link can tell the sender it was opened. |
 | PR-4 | API keys (TinyURL, T.LY, spoo.me, VirusTotal) encrypted at rest with an Android Keystore AES-GCM key; excluded from backups; never logged. |
-| PR-5 | Library data stays on device, except in the user's own Android backup, and there only when that backup is end-to-end encrypted (proposed default, decisions log Q13; [data-model.md §5](../design/data-model.md)). On Android 12+ device-to-device transfer keeps the library; Android 8–11 are confirmed in the M2a plan. Keys are excluded from every backup. User-driven export/import via Storage Access Framework. |
+| PR-5 | Library data stays on device and never goes into Android's cloud backup (owner, 2026-12-22, decisions log Q13; [data-model.md §5](../design/data-model.md)). On Android 12+ a direct phone-to-phone transfer keeps it. Keys are excluded from every backup. User-driven export/import via Storage Access Framework. |
 | PR-6 | Logs: no URLs in release logs (`Timber`-style tree only in debug, or none). |
 
 ## 4. VirusTotal

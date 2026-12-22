@@ -3,6 +3,22 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-22 — Saved scans never go into cloud backup
+
+**Request:** the owner answered decisions-log Q13: "Never in Android cloud backup" (2026-12-22).
+
+**What changed** (documentation only): the decision is recorded in the decisions log, data-model.md
+§5 (exact backup-rule change for M2a), PR-5 in 03-requirements.md, the roadmap's M2a item, next-steps,
+the handoff and the plan review. On Android 12+ a direct phone-to-phone transfer still carries the
+library; on Android 8–11 the same rule file covers both, so there it is left out of transfers too
+(the M2a plan checks whether that can be avoided). Export stays the way to move a library.
+
+**How it was verified:** every relative Markdown link resolves (script check). No code changed.
+
+**Not verified:** the rules themselves are written and tested in M2a.
+
+**What to test on your phone:** nothing new.
+
 ## 2026-12-22 — Plan review of M2 to M8: M2 split, database brought forward
 
 **Request:** critically analyse the current plan and next steps like a software developer, against

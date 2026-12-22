@@ -91,7 +91,8 @@ Built first so the scanner screen stands on reviewed, tested parts, the way M1a 
 - **`:core:database`:** Room 3 schema v1 from [data-model.md](design/data-model.md) in full (items,
   folders, tags, search), schema exported from the first commit; scan repository with duplicate
   counting and retention applied on app open in `:core:data`; DAO tests on Robolectric.
-- **Backup rules** for the library (N2, decisions log Q13).
+- **Backup rules:** the library is left out of Android's cloud backup (owner, 2026-12-22, decisions log
+  Q13; N2).
 - **Exit:** gate green with the new Kover gate; emulator job decodes every sample; release builds
   reproducible with the native library; `check_apk.py` passes the alignment checks; fresh review fixed.
 

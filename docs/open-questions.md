@@ -1,8 +1,8 @@
 # Decisions log (formerly open questions)
 
 All ten questions raised during research were answered by the project owner on **2026-12-19**; Q11 on 2026-12-20.
-Q12–Q14 were raised by the [plan review of 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md); each has a
-recommended default that work follows until the owner answers.
+Q12–Q14 were raised by the [plan review of 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md); Q13 was answered
+the same day, and Q12 and Q14 have a recommended default that work follows until the owner answers.
 New questions go at the bottom with status *Open* until answered.
 
 | # | Question | Decision (2026-12-19) | Affects |
@@ -19,5 +19,5 @@ New questions go at the bottom with status *Open* until answered.
 | Q10 | Self-hosted shorteners after v1? | **Default accepted:** yes, after 1.0 (Shlink, Kutt, YOURLS). | Post-1.0 |
 | Q11 | VirusTotal (feature 4) was planned after the integrations (tiles, shortcuts) nobody asked for. Swap? | **Swap** (owner, 2026-12-20): VirusTotal and rule updates are now M6, integrations M7. | [roadmap](roadmap.md), [plan review](reviews/2026-12-20-plan-review-m1b-m8.md) P8 |
 | Q12 | **Open.** The repository is private. Make it public now, or at M8? | **Default until answered:** stays private; the CI emulator job runs only when scanner code changes. **Recommended:** public now if you are comfortable: GitHub-hosted runners are free for public repositories and twice the size (4 vCPU, 16 GB), and F-Droid builds from public source anyway. Nothing secret is in the repository (no keys or tokens, by rule). | M2a CI, M8, [testing.md](testing.md) layer 3b |
-| Q13 | **Open.** Saved scans can hold Wi-Fi passwords. Should the library go into Android's cloud backup? | **Default until answered (recommended):** only when that backup is end-to-end encrypted (needs a screen lock); device-to-device transfer keeps it on Android 12+ (older versions are checked in the M2a plan); API keys never. Alternatives: never in cloud backup (safest, but a lost phone loses the library unless exported), or always (most convenient, but a backup without a screen lock isn't end-to-end encrypted). | M2a, [data-model.md](design/data-model.md) §5 |
+| Q13 | Saved scans can hold Wi-Fi passwords. Should the library go into Android's cloud backup? | **Never** (owner, 2026-12-22). The database is excluded from cloud backup on every Android version; phone-to-phone transfer keeps it on Android 12+; export is the way to move it otherwise; API keys are never backed up. | M2a, [data-model.md](design/data-model.md) §5 |
 | Q14 | **Open.** F-Droid: one universal APK, or one APK per processor type (ABI)? | **Default until answered (recommended):** universal, which is what the release workflow signs today, about 5.4 MB with the scanner's native library by estimate. Per-ABI APKs are about 2.6 MB smaller each (arm64 about 2.8 MB, since each leaves out the other three processors' native code) but need version codes computed in the build so F-Droid's builds match ours. Revisit if size grows. | M2a spike, M8, [03-requirements.md](research/03-requirements.md) FD-11 |

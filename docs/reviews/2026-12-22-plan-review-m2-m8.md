@@ -110,7 +110,7 @@ go to the M2a plan to confirm.
 | # | Question | Recommended default |
 |---|---|---|
 | Q12 | Make the repository public now, or at M8? | Now, if you are comfortable: CI becomes free with faster runners, and F-Droid needs public source anyway. Until then the emulator job runs only when it matters (N5) |
-| Q13 | Cloud backup of the library (it can hold Wi-Fi passwords)? | Only when the backup is end-to-end encrypted; device-to-device transfer keeps it on Android 12+ |
+| Q13 | Cloud backup of the library (it can hold Wi-Fi passwords)? | **Answered 2026-12-22: never in cloud backup** ([decisions log](../open-questions.md)) |
 | Q14 | F-Droid: one universal APK, or one per ABI? | Universal until size forces splits |
 
 The two items already open in next-steps (checking the brand list's domains, and which blocklists M6

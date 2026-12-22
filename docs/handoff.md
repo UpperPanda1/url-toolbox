@@ -85,8 +85,9 @@ only (SmartLnks is a hand-off because it has no API; TinyURL and T.LY are bring-
 automatically (decisions log Q8), so the database comes with the scanner, not in M3; the scan sheet
 needs the Check screen's reason wording, which must move to `:core:ui` first; and the native decoder
 is the riskiest new piece, so a spike settles reproducibility and 16 KB pages before camera code.
-Three owner choices are open with defaults that work follows meanwhile: Q12 repository public, Q13
-cloud backup of the library, Q14 F-Droid APK shape ([decisions log](open-questions.md)).
+Owner decided 2026-12-22: the library never goes into Android's cloud backup (Q13). Two choices are
+open with defaults that work follows meanwhile: Q12 repository public, Q14 F-Droid APK shape
+([decisions log](open-questions.md)).
 
 Known gaps carried forward: brand names under four letters (dhl, ups) aren't checked; punycode labels
 that fail IDNA2003's round-trip only get a punycode caution; the tracer doesn't use is.gd's

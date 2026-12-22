@@ -93,17 +93,15 @@ On scan, look up an item with the same `content` and `kind = SCAN`. If found: in
 - "Save scans automatically" (default on) and "Keep history for: forever / 90 / 30 days".
   Expiry is applied when the app opens (no background job needed).
 - "Clear library" with confirmation; "Clear unsaved history" keeps favourites and foldered items.
-- **Backup** (decided in M2a, because the first saved Wi-Fi password arrives with the scanner; plan
-  review 2026-12-22 N2, decisions log Q13). Databases are in Android's Auto Backup unless excluded
-  [verified: developer.android.com Auto Backup]. Proposed default: the library goes to cloud backup
-  only when that backup is end-to-end encrypted, which needs a screen lock:
-  `<cloud-backup disableIfNoEncryptionCapabilities="true">` on Android 12+, and
-  `requireFlags="clientSideEncryption"` on the database include for Android 9–11. Android 8.x has no
-  such flag, so there the database stays out of cloud backup (an `xml-v28` copy of the rules carries
-  the flag). On Android 12+ device-to-device transfer keeps the library (its own `<device-transfer>`
-  section). Android 8–11 have one rule file for both kinds, so leaving the database out of cloud backup
-  there may leave it out of a phone-to-phone transfer too; the M2a plan confirms how `requireFlags`
-  (`clientSideEncryption`, `deviceToDeviceTransfer`) behaves there. API keys stay excluded everywhere.
+- **Backup: the library never goes into Android's cloud backup** (owner, 2026-12-22, decisions log
+  Q13; it can hold Wi-Fi passwords). Databases are in Android's Auto Backup unless excluded
+  [verified: developer.android.com Auto Backup], so M2a adds `<exclude domain="database" path="." />`
+  to the `<cloud-backup>` section of `data_extraction_rules.xml` (Android 12+) and to
+  `backup_rules.xml` (Android 8–11). On Android 12+ a direct phone-to-phone transfer (`<device-transfer>`)
+  still carries the library. Android 8–11 use one rule file for both kinds, so there the library is
+  left out of phone-to-phone transfers too; the M2a plan checks whether `requireFlags="deviceToDeviceTransfer"`
+  (Android 9+) can keep it in a transfer without letting it into cloud backup. Export (§6) is the way
+  to move a library otherwise. API keys stay excluded everywhere.
 
 ## 6. Export / import
 

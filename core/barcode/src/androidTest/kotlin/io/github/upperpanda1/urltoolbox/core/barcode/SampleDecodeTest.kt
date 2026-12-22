@@ -31,18 +31,32 @@ class SampleDecodeTest {
     fun imageSettings_readEverySample() {
         val decoder = ZxingCppDecoder(DecoderSettings.IMAGE)
         assertTrue("manifest lists samples", expected.size >= 10)
-        expected.forEach { (file, codes) ->
-            assertEquals(file, codes, decodeFile(decoder, file))
-        }
+        assertNoMismatch(decoder, expected)
     }
 
     @Test
     fun cameraSettings_readEverySingleCodeSample() {
-        val decoder = ZxingCppDecoder(DecoderSettings.CAMERA)
-        expected.filterValues { it.size == 1 }.forEach { (file, codes) ->
-            assertEquals(file, codes, decodeFile(decoder, file))
-        }
+        assertNoMismatch(ZxingCppDecoder(DecoderSettings.CAMERA), expected.filterValues { it.size == 1 })
     }
+
+    /** Checks every file before failing, so one emulator run lists every sample that went wrong. */
+    private fun assertNoMismatch(
+        decoder: BarcodeDecoder,
+        samples: Map<String, Set<Pair<String, BarcodeFormat>>>,
+    ) {
+        val wrong =
+            samples.mapNotNull { (file, codes) ->
+                val found = decodeFile(decoder, file)
+                if (found == codes) null else "$file: expected ${codes.show()}, found ${found.show()}"
+            }
+        assertEquals(wrong.joinToString("\n"), 0, wrong.size)
+    }
+
+    private fun Set<Pair<String, BarcodeFormat>>.show() =
+        joinToString(
+            prefix = "[",
+            postfix = "]",
+        ) { (text, format) -> "$format \"${text.replace("\r", "\\r").replace("\n", "\\n")}\"" }
 
     @Test
     fun cameraSettings_stopAtOneCode() {
@@ -54,8 +68,8 @@ class SampleDecodeTest {
     @Test
     fun textSamples_areNotBinary() {
         val decoder = ZxingCppDecoder(DecoderSettings.IMAGE)
-        val found = expected.keys.flatMap { decoder.decode(bitmap(it)) }
-        assertTrue(found.none { it.isBinary })
+        val binary = expected.keys.filter { file -> decoder.decode(bitmap(file)).any { it.isBinary } }
+        assertEquals(binary.joinToString(), 0, binary.size)
     }
 
     private fun decodeFile(

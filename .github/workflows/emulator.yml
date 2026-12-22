@@ -117,6 +117,18 @@ jobs:
           script: |
             adb shell getconf PAGE_SIZE
             ./gradlew --no-daemon :core:barcode:connectedDebugAndroidTest :core:database:connectedDebugAndroidTest
+      - name: Print failed tests
+        if: failure()
+        # The reports can't be downloaded from where they are read, so failures go in the log.
+        run: |
+          python3 - <<'EOF'
+          import glob, xml.etree.ElementTree as ET
+          for path in glob.glob("core/*/build/outputs/androidTest-results/connected/**/*.xml", recursive=True):
+              for case in ET.parse(path).getroot().iter("testcase"):
+                  for failure in case.findall("failure"):
+                      print(f"FAILED {case.get('classname')}.{case.get('name')}")
+                      print((failure.text or "")[:3000])
+          EOF
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -1,0 +1,30 @@
+package io.github.upperpanda1.urltoolbox.core.payload
+
+import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser.orNull
+
+/**
+ * `WIFI:T:WPA;S:name;P:password;H:true;;` (ZXing wiki; AOSP Settings writes `S`, `T`, `P`, `H` in that
+ * order). Fields in any order; `S` is required; a value in unescaped double quotes is unquoted.
+ */
+internal object WifiParser {
+    fun parse(rest: String): Payload.Wifi? {
+        val fields = KeyedFields.read(rest)
+        val ssid = fields.firstUnquoted("S")?.takeIf { it.isNotEmpty() } ?: return null
+        val security = security(fields.first("T"))
+        val password = if (security == WifiSecurity.OPEN) null else fields.firstUnquoted("P").orNull()
+        // H was once also used for the EAP phase-2 method, so only a literal "true" means hidden.
+        val hidden = fields.first("H").equals("true", ignoreCase = true)
+        return Payload.Wifi(ssid, password, security, hidden)
+    }
+
+    private fun security(type: String?): WifiSecurity {
+        val t = type?.trim()?.uppercase().orEmpty()
+        return when {
+            t.isEmpty() || t == "NOPASS" -> WifiSecurity.OPEN
+            t.startsWith("WEP") -> WifiSecurity.WEP
+            t.startsWith("SAE") || t.startsWith("WPA3") -> WifiSecurity.WPA3
+            t.contains("EAP") -> WifiSecurity.ENTERPRISE
+            else -> WifiSecurity.WPA
+        }
+    }
+}

@@ -11,7 +11,8 @@ Current numbers (tests, coverage, APK size) live only in [CHANGELOG.md](../CHANG
 
 ## 1. Prompt for a new session
 
-Paste this as the first message of a new session. Replace the last section with the task.
+Paste this as the first message of a new session. Replace the last line with the task; the next
+task, M2b, is written out below the prompt, ready to paste in its place.
 
 ```text
 You are continuing URL Toolbox, a FOSS Android app for F-Droid (Kotlin, Jetpack Compose, Material You
@@ -28,9 +29,11 @@ claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
    disagrees with the code (the code wins; fix the doc).
 
 2. Check the environment: in a cloud session the session-start hook installs the Android SDK (on
-   your own computer, see CONTRIBUTING.md). Run the gate from
-   docs/testing.md §1 once and read the evidence (test counts from the XML, not the exit text).
-   If it fails before you changed anything, fix or report that first.
+   your own computer, see CONTRIBUTING.md; if the repository was cloned after the session started,
+   run the hook by hand, handoff.md §8). Run the gate from docs/testing.md §1 once and read the
+   evidence (test counts from the XML, not the exit text). If it fails before you changed anything,
+   fix or report that first. The repository is private, so CI minutes cost money: push a few commits
+   at a time, and read CI and the emulator workflow through `gh api` (handoff.md §7).
 
 3. Work the way CLAUDE.md asks, step by step:
    - Critically evaluate the requirement against official documentation before coding
@@ -38,7 +41,8 @@ claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
    - Plan before code: for a screen, its section in docs/design/ui-build-plan.md first; then a plan in
      docs/superpowers/plans/ with a facts table and evidence tags.
    - Build test-first, in small commits, one plan step each. Clean code per handoff.md §6.
-   - Verify after every step (handoff.md §7): gate, mutation checks, screenshots opened and looked at.
+   - Verify after every step (handoff.md §7): gate, mutation checks, screenshots opened and looked at,
+     and the emulator workflow for anything native, camera-related or database-related.
    - Finish undone work before starting new work. At the end of a milestone, get a fresh read-only
      review, check each finding, fix the valid ones.
    - Update the docs in the same change, including a CHANGELOG entry with what isn't verified and a
@@ -46,11 +50,39 @@ claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
    - Use skills where they help; handoff.md §7 names the ones that worked here.
 
 4. Hard limits: FOSS only; no scraped or private APIs; no surprise network calls; never put a
-   password, token or key anywhere; no AI attribution lines in commits or PRs; the sandbox has no
-   phone or emulator, so never claim on-device behaviour was tested.
+   password, token or key anywhere; no AI attribution lines in commits or PRs. There is no phone
+   here: the sandbox has no emulator, and the CI emulator has no camera feed, so never claim that
+   camera scanning, speed, battery or anything else on a real device was tested.
 
-Task: <describe the task, for example "Start M2b: write the scanner's section in ui-build-plan.md §5,
-then the M2b plan, then build it task by task.">
+5. Report to me briefly in plain words: what you did, how you checked it, what isn't verified, and
+   the next step. Ask only about real choices, with the options and what each costs.
+
+Task: <the task>
+```
+
+**The next task (M2b), ready to paste as the last line:**
+
+```text
+Task: Start M2b, the scanner screen (docs/roadmap.md M2b). Plan the UI/UX in depth before any screen
+code, and follow my design language in docs/design/ui-ux.md (Material You with pixel-art accents,
+stepped corners, Linky, motion and copy voice) and the patterns the Check screen already uses.
+1. Research first: CameraX (ImageAnalysis, lifecycle binding, camera-compose vs PreviewView, torch,
+   zoom, focus), the camera permission flow (denied, permanently denied, no camera), Photo Picker,
+   <uses-feature required="false">, and the intents the result sheets use (add Wi-Fi network,
+   insert contact, insert calendar event, dial, maps). Check each against my requirements in
+   CLAUDE.md and ui-ux.md §5.1-5.2; say where a requirement is unclear or costs more than it gives.
+2. Write the scanner's section in docs/design/ui-build-plan.md §5 with the headings §4 uses (facts,
+   job, layout, states, copy, design language, accessibility, motion, entry points, checks): the
+   camera screen and every permission state, image import with several codes, a result sheet per
+   payload type, the re-scan rule, "Scanned before · 3×", and the plain history list in the Library
+   tab. Check the flow from opening the app to acting on a result, step by step.
+3. Send me a short summary of the UI plan and any real choices; carry on with your defaults unless a
+   choice changes what I'd see.
+4. Then the M2b plan in docs/superpowers/plans/ (facts table, evidence tags) and the build, test-first,
+   task by task. Carry over from M2a: call ScanRepository.applyRetention when the app opens, move
+   @DefaultDispatcher out of :feature:check into a core module, and leave the decoder settings and
+   the 150 ms decode budget for my phone. Screenshots of every state, opened and looked at; the
+   emulator workflow green; a fresh review at the end; a CHANGELOG entry with my phone-test list.
 ```
 
 ## 2. The project in one page
@@ -114,7 +146,7 @@ fixed, not harmonised (ui-build-plan.md §4.1).
 | Entry points, browser hand-off | [architecture.md §4.2](design/architecture.md) | `app/…/entry/` (pure `EntryRules.kt`, `BrowserLauncher.kt`, `CleanTextActivity.kt`), `AndroidManifest.xml` |
 | Module layout, flows, DI | [architecture.md](design/architecture.md), [ADR-0008](adr/0008-modularization.md) | `settings.gradle.kts`, `build-logic/convention/` |
 | Libraries, versions, licences | [libraries.md](design/libraries.md) | `gradle/libs.versions.toml` |
-| Scanner, payloads, library, folders/tags | [plan review 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md) (M2's shape and sources), [data-model.md](design/data-model.md) (§5 backup, §8 timing), [ADR-0002](adr/0002-barcode-engine.md), [ADR-0004](adr/0004-storage-room3.md), [ADR-0008](adr/0008-modularization.md) amendment | [M2a plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md) (what the scanner gets, deviations) | `core/payload/…/PayloadParser.kt` and `PayloadWriter.kt`, `core/barcode/…/BarcodeDecoder.kt`, `core/database/…/LibraryDaos.kt`, `core/data/…/ProcessScannedCode.kt`, `core/ui/…/FindingCopy.kt`, `app/…/di/LibraryModule.kt`, `app/…/navigation/NavKeys.kt` (where "Trace redirects" hands a scanned link to Check) |
+| Scanner, payloads, library, folders/tags | [roadmap.md](roadmap.md) M2b, [ui-ux.md](design/ui-ux.md) §5.1–5.2 (scan screen, result sheet) and §5.6 (library), [M2a plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md) (what the scanner gets, the table "What M2a hands to the M2b screens", deviations), [architecture.md](design/architecture.md) §4 (scan flow), [data-model.md](design/data-model.md), [plan review 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md) (why M2 is split), [ADR-0002](adr/0002-barcode-engine.md), [ADR-0004](adr/0004-storage-room3.md) | `core/payload/…/PayloadParser.kt` and `PayloadWriter.kt`, `core/barcode/…/BarcodeDecoder.kt`, `core/database/…/LibraryDaos.kt`, `core/data/…/ProcessScannedCode.kt`, `core/ui/…/FindingCopy.kt`, `app/…/di/LibraryModule.kt`, `app/…/navigation/NavKeys.kt` (where "Trace redirects" hands a scanned link to Check) |
 | Shorteners | [02-shortener-services.md](research/02-shortener-services.md), [ADR-0006](adr/0006-shortener-provider-policy.md) | (not built yet) |
 | VirusTotal, privacy, permissions | [03-requirements.md](research/03-requirements.md) §2–4, [ADR-0007](adr/0007-privacy-and-network-policy.md) | (not built yet) |
 | CI, release, F-Droid | [03-requirements.md §1](research/03-requirements.md), testing.md layer 7 | `.github/workflows/`, `scripts/check_apk.py`, `scripts/repro_check.sh`, `fastlane/` |
@@ -126,7 +158,8 @@ measured corrections), the [M1b plan](superpowers/plans/2026-12-20-m1b-check-scr
 screen plus networking), the [M0+M1a](reviews/2026-12-20-m0-m1a-code-review.md) and
 [M1b](reviews/2026-12-20-m1b-code-review.md) code reviews (how findings are checked before acting), and
 the [M1b completion check](reviews/2026-12-21-m1b-completion-check.md) (how a finished milestone is held
-against its plan).
+against its plan), and the [M2a plan](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md) (backend
+modules, mutation checks per task, an *As built* section with the measured surprises).
 
 ## 4. Repository map
 
@@ -194,8 +227,8 @@ method that worked for M0 and M1a:
 
 | Feature | Primary sources |
 |---|---|
-| M2a scan engine and storage | zxing-cpp's Android wrapper README and `build.gradle.kts` (raw.githubusercontent.com), the AAR itself from Maven Central (`readelf`, `file`), F-Droid's Reproducible Builds page (native libraries), Android's 16 KB page-size guide, Room 3 docs (FTS4, driver), Auto Backup (`disableIfNoEncryptionCapabilities`, `clientSideEncryption`), `reactivecircus/android-emulator-runner` |
-| M2b scanner screen | CameraX docs (`ImageAnalysis`, lifecycle binding, `camera-compose`), Photo Picker, `<uses-feature>` (CAMERA implies camera features), Wi-Fi `ACTION_WIFI_ADD_NETWORKS` |
+| M2b scanner screen | CameraX docs (`ImageAnalysis` with `KEEP_ONLY_LATEST`, lifecycle binding, `camera-compose` 1.7.0 vs `PreviewView`, torch, zoom, tap to focus), runtime permissions (rationale, permanently denied, opening app settings), Photo Picker, `<uses-feature>` (CAMERA implies camera features), the intents behind the sheets' buttons: `Settings.ACTION_WIFI_ADD_NETWORKS` (Android 11+), `ContactsContract.Intents.Insert`, `CalendarContract` insert, `ACTION_DIAL`, `geo:` for maps; haptics; zxing-cpp's `BarcodeReader` options (its sources jar on Maven Central) |
+| M2a (done) | Kept for reference: zxing-cpp's wrapper and AAR, F-Droid's Reproducible Builds page, Android's 16 KB page-size guide, Room 3 docs and sources (`room3-runtime` sources jar on Google Maven), Auto Backup, `reactivecircus/android-emulator-runner` source |
 | M3 library | Room 3 release notes and docs (FTS4 with the platform driver), DataStore, Storage Access Framework |
 | M4 QR maker | ZXing core (`QRCodeWriter`, error-correction levels), FileProvider and URI grants |
 | M5 shorteners | Each provider's API page listed in [02-shortener-services.md](research/02-shortener-services.md) (spoo.me docs, is.gd API reference, TinyURL OpenAPI, T.LY docs) and their terms |
@@ -209,7 +242,11 @@ WebFetch can't read github.com's file pages (robots); GitHub raw files usually w
 version checks, Google Maven (`dl.google.com/android/maven2/…/maven-metadata.xml`) and Google's Maven
 Central mirror (`maven-central.storage-download.googleapis.com`) answer, and so does Google's
 system-image list (`dl.google.com/android/repository/sys-img/…`).
-`gh api` only reaches this repository; read other repositories' files through raw.githubusercontent.com.
+`gh api` only reaches this repository; read other repositories' files through raw.githubusercontent.com,
+or `git clone --depth 50` a public repository into `/tmp` (worked for the emulator runner action).
+Library sources come as `-sources.jar` from Google Maven or Maven Central. GitHub Actions artifacts
+can't be downloaded (their storage host is blocked), so the emulator workflow prints failures into
+the job log instead.
 Check a data source's terms before committing any of its data: OpenPhish's terms forbid passing its
 feed on, so the public phishing samples came from the MIT-licensed Phishing.Database instead.
 
@@ -271,6 +308,17 @@ The conventions are in CLAUDE.md; this is how they look in practice.
 - **Screenshots (Roborazzi):** record with `./gradlew recordRoborazziDebug`, then open every new or
   changed PNG and look at it (light, dark, dynamic colour off, font scale 2.0, phone and tablet width).
   A passing diff against a wrong golden proves nothing.
+- **Room:** DAO tests on Robolectric with an in-memory database on `AndroidSQLiteDriver`
+  (`core/database/src/test/…/TestDatabase.kt`); Robolectric brings its own SQLite (3.50.6), so the
+  schema and search also run on the platform SQLite in the emulator workflow
+  (`core/database/src/androidTest`). Write a migration and its test for every schema change from now on
+  (data-model.md §7).
+- **Emulator workflow** (`.github/workflows/emulator.yml`): instrumented tests on API 37.2 for pushes
+  that touch the scanner, model, database or build files; a commit message holding `[all images]` runs
+  API 26 and the 16 KB image too. Find the run with
+  `gh api "repos/UpperPanda1/url-toolbox/actions/runs?head_sha=$(git rev-parse HEAD)"`, then
+  `…/runs/<id>/jobs` and `…/jobs/<id>/logs`; the log shows `tests that ran: N` and any failure. No
+  camera feed there: CameraX binding and states can be tested, live scanning can't.
 - **Network code:** logic behind a small interface tested with a fake (`HopFetcher` in
   `RedirectTracerTest`), transport tested with MockWebServer (`OkHttpHopFetcherTest`, which maps fake
   host names to the server and also acts as a proxy in `ResolvingProxySelectorTest`); never a live
@@ -283,8 +331,9 @@ The conventions are in CLAUDE.md; this is how they look in practice.
 **Skills that helped** (CLAUDE.md asks for skills where they help): `superpowers:test-driven-development`
 for every rule class, `superpowers:systematic-debugging` for any failure, `superpowers:verification-before-completion`
 before claiming done, `superpowers:receiving-code-review` to check review findings before acting, the
-`feature-dev:code-reviewer` agent for the fresh review, and the `ui-consistency` skills when a screen is
-planned and built.
+`feature-dev:code-reviewer` agent for the fresh review (tell it not to call the chat tools; its last
+message is its report), and the `ui-consistency` skills (`finding-patterns`, `planning`, `implementing`,
+`verifying`) when a screen is planned and built.
 
 ## 8. Lessons learned (each cost time once)
 

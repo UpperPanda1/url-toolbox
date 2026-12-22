@@ -1,7 +1,8 @@
 # Handoff: start here
 
-**Updated:** 2026-12-21 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
-open one only when the owner asks) · **State:** M0, M1a and M1b done, CI green; next is M2.
+**Updated:** 2026-12-22 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
+open one only when the owner asks) · **State:** M0, M1a and M1b done; plan reviewed again 2026-12-22;
+next is M2a.
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
 is, which files to read in which order, how we research, plan, build, test and verify, and what we
@@ -48,8 +49,8 @@ claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
    password, token or key anywhere; no AI attribution lines in commits or PRs; the sandbox has no
    phone or emulator, so never claim on-device behaviour was tested.
 
-Task: <describe the task, for example "Start M2: plan the scanner screens in ui-build-plan.md, then
-the M2 plan, then build it.">
+Task: <describe the task, for example "Start M2a: write the M2a plan, then build it task by task,
+starting with the native-library spike.">
 ```
 
 ## 2. The project in one page
@@ -76,8 +77,16 @@ only (SmartLnks is a hand-off because it has no API; TinyURL and T.LY are bring-
 | M0 Foundation | Done | Gradle build with convention plugins, F-Droid release setup, design system (theme, fonts, stepped shape, pixel icons), four-tab navigation shell with placeholders, CI with reproducibility check, release workflow |
 | M1a Link engine | Done | `:core:url`: link extraction, parsing, ClearURLs cleaning and unwrapping, host, character, shortener and brand-lookalike checks, verdicts; corpus and property tests; reviewed and fixed 2026-12-20 |
 | M1b Check screen + tracer | Done | `:feature:check` (Check screen, view model, finding copy), `:core:url/trace` (tracer, refresh parser, trace verdict), `:core:network` (OkHttp fetcher, guarded DNS, proxy), `:core:ui`, `:core:datastore`; share, "Open with" and text-selection entry; browser hand-off; reviewed and fixed 2026-12-20; every plan item checked against the code 2026-12-21 ([completion check](reviews/2026-12-21-m1b-completion-check.md)) |
-| M2 Scanner | **Next** | Nothing yet. Start with the scanner's section in ui-build-plan.md |
+| M2a Scan engine + storage | **Next** | Nothing yet. Write the M2a plan (no screen, so no ui-build-plan section): spike, `FindingCopy` to `:core:ui`, `:core:payload`, `:core:barcode` + CI emulator job, `:core:database` + backup rules ([roadmap](roadmap.md) M2a) |
+| M2b Scanner screen | Planned | The scanner's section in ui-build-plan.md §5 first, then the plan |
 | M3–M8 | Planned | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
+
+**Why M2 is split** ([plan review, 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md)): scans are saved
+automatically (decisions log Q8), so the database comes with the scanner, not in M3; the scan sheet
+needs the Check screen's reason wording, which must move to `:core:ui` first; and the native decoder
+is the riskiest new piece, so a spike settles reproducibility and 16 KB pages before camera code.
+Three owner choices are open with defaults that work follows meanwhile: Q12 repository public, Q13
+cloud backup of the library, Q14 F-Droid APK shape ([decisions log](open-questions.md)).
 
 Known gaps carried forward: brand names under four letters (dhl, ups) aren't checked; punycode labels
 that fail IDNA2003's round-trip only get a punycode caution; the tracer doesn't use is.gd's
@@ -104,7 +113,7 @@ fixed, not harmonised (ui-build-plan.md §4.1).
 | Entry points, browser hand-off | [architecture.md §4.2](design/architecture.md) | `app/…/entry/` (pure `EntryRules.kt`, `BrowserLauncher.kt`, `CleanTextActivity.kt`), `AndroidManifest.xml` |
 | Module layout, flows, DI | [architecture.md](design/architecture.md), [ADR-0008](adr/0008-modularization.md) | `settings.gradle.kts`, `build-logic/convention/` |
 | Libraries, versions, licences | [libraries.md](design/libraries.md) | `gradle/libs.versions.toml` |
-| Scanner, library, folders/tags | [data-model.md](design/data-model.md), [ADR-0002](adr/0002-barcode-engine.md), [ADR-0004](adr/0004-storage-room3.md) | (not built yet) |
+| Scanner, payloads, library, folders/tags | [plan review 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md) (M2's shape and sources), [data-model.md](design/data-model.md) (§5 backup, §8 timing), [ADR-0002](adr/0002-barcode-engine.md), [ADR-0004](adr/0004-storage-room3.md), [ADR-0008](adr/0008-modularization.md) amendment | `feature/check/…/FindingCopy.kt` (moves to `:core:ui` in M2a), `core/ui/`, `app/…/navigation/NavKeys.kt` (where "Trace redirects" hands a scanned link to Check), `scripts/check_apk.py` (gains alignment checks); the rest is not built yet |
 | Shorteners | [02-shortener-services.md](research/02-shortener-services.md), [ADR-0006](adr/0006-shortener-provider-policy.md) | (not built yet) |
 | VirusTotal, privacy, permissions | [03-requirements.md](research/03-requirements.md) §2–4, [ADR-0007](adr/0007-privacy-and-network-policy.md) | (not built yet) |
 | CI, release, F-Droid | [03-requirements.md §1](research/03-requirements.md), testing.md layer 7 | `.github/workflows/`, `scripts/check_apk.py`, `scripts/repro_check.sh`, `fastlane/` |
@@ -150,9 +159,9 @@ fastlane/                 F-Droid store metadata
 docs/                     Research, design, ADRs, plans, reviews, this handoff
 ```
 
-Modules are created when a milestone first needs them ([ADR-0008](adr/0008-modularization.md)): M2
-adds `:core:barcode` and `:feature:scanner`. Read the [plan review of M1b–M8](reviews/2026-12-20-plan-review-m1b-m8.md)
-(its M2 points) before planning M2.
+Modules are created when a milestone first needs them ([ADR-0008](adr/0008-modularization.md)): M2a
+adds `:core:payload` (pure JVM), `:core:barcode` and `:core:database`; M2b adds `:feature:scanner`.
+Read the [plan review of M2–M8](reviews/2026-12-22-plan-review-m2-m8.md) before planning M2a.
 
 ## 5. Researching a feature in online documentation
 
@@ -179,7 +188,8 @@ method that worked for M0 and M1a:
 
 | Feature | Primary sources |
 |---|---|
-| M2 scanner | CameraX docs (`ImageAnalysis`, lifecycle binding), zxing-cpp's Android wrapper README and source, Photo Picker |
+| M2a scan engine and storage | zxing-cpp's Android wrapper README and `build.gradle.kts` (raw.githubusercontent.com), the AAR itself from Maven Central (`readelf`, `file`), F-Droid's Reproducible Builds page (native libraries), Android's 16 KB page-size guide, Room 3 docs (FTS4, driver), Auto Backup (`disableIfNoEncryptionCapabilities`, `clientSideEncryption`), `reactivecircus/android-emulator-runner` |
+| M2b scanner screen | CameraX docs (`ImageAnalysis`, lifecycle binding, `camera-compose`), Photo Picker, `<uses-feature>` (CAMERA implies camera features), Wi-Fi `ACTION_WIFI_ADD_NETWORKS` |
 | M3 library | Room 3 release notes and docs (FTS4 with the platform driver), DataStore, Storage Access Framework |
 | M4 QR maker | ZXing core (`QRCodeWriter`, error-correction levels), FileProvider and URI grants |
 | M5 shorteners | Each provider's API page listed in [02-shortener-services.md](research/02-shortener-services.md) (spoo.me docs, is.gd API reference, TinyURL OpenAPI, T.LY docs) and their terms |
@@ -187,8 +197,12 @@ method that worked for M0 and M1a:
 | M8 F-Droid | f-droid.org docs: Inclusion Policy, Anti-Features, Submitting quick start, reproducible builds |
 
 **Sandbox limits on research** (measured): unicode.org, IANA and most shortener hosts (is.gd, t.ly,
-tinyurl.com, spoo.me), openphish.com and phish.co.za are blocked from the sandbox; GitHub raw files usually work
-(`raw.githubusercontent.com`), which is where the Unicode data, PSL and ClearURLs rules came from.
+tinyurl.com, spoo.me), openphish.com, phish.co.za and wikidata.org are blocked from the sandbox, and
+WebFetch can't read github.com's file pages (robots); GitHub raw files usually work
+(`raw.githubusercontent.com`), which is where the Unicode data, PSL and ClearURLs rules came from. For
+version checks, Google Maven (`dl.google.com/android/maven2/…/maven-metadata.xml`) and Google's Maven
+Central mirror (`maven-central.storage-download.googleapis.com`) answer, and so does Google's
+system-image list (`dl.google.com/android/repository/sys-img/…`).
 `gh api` only reaches this repository; read other repositories' files through raw.githubusercontent.com.
 Check a data source's terms before committing any of its data: OpenPhish's terms forbid passing its
 feed on, so the public phishing samples came from the MIT-licensed Phishing.Database instead.
@@ -287,6 +301,9 @@ planned and built.
 | A screenshot after a tap differs between runs | The ripple animates on the platform's clock. Click with `performSemanticsAction(SemanticsActions.OnClick)` so no pressed state is drawn |
 | A scripted replacement silently matched nothing | `ktlintFormat` had rewrapped the line; re-read the file and assert the old text is present |
 | A long command is moved to the background | Gradle runs take 20–60 s warm; a loop of runs can pass two minutes. Wait for it before reporting |
+| No Android SDK although the session hook exists | The hook runs at session start only for a repository that is already there. If the repository was cloned during the session, run it by hand: `CLAUDE_CODE_REMOTE=true CLAUDE_PROJECT_DIR=$PWD bash .claude/hooks/session-start.sh` (about 4 minutes), then `export ANDROID_HOME=$HOME/android-sdk` |
+| `sdkmanager` prints that it is deprecated and downloads an "Android CLI" | Harmless so far: the packages still install (measured 2026-12-22). If it ever stops working, the replacement is `android sdk` in the same `cmdline-tools` folder; update the hook and CI together |
+| CI minutes | The repository is private, so every push costs about 20 job-minutes (three jobs). Push a few commits at a time; the emulator job is path-filtered (testing.md layer 3b) |
 
 detekt settings changed on purpose (`config/detekt/detekt.yml`): `MagicNumber` ignores property
 declarations, `ReturnCount` excludes guard clauses. Don't loosen other rules without a reason in the

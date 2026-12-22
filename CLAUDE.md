@@ -13,8 +13,10 @@ Target store: **F-Droid** (so everything must be FOSS). License: **GPL-3.0** (se
 
 Current phase: **M0, M1a and M1b built** (build, F-Droid release setup, design system, navigation
 shell, CI; the offline link engine; the Check screen, redirect tracer and share / "Open with" /
-text-selection entry points); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: M2
-(scanner), starting with its UI/UX section in [ui-build-plan.md](docs/design/ui-build-plan.md). See
+text-selection entry points); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: M2a
+(scan engine and storage: native-library spike, payload parsers, decoder, database), then M2b (the
+scanner screen, starting with its UI/UX section in [ui-build-plan.md](docs/design/ui-build-plan.md)).
+M2 was split on 2026-12-22 by the [plan review](docs/reviews/2026-12-22-plan-review-m2-m8.md). See
 [docs/next-steps.md](docs/next-steps.md).
 
 ## Owner's requirements (from the original brief, 2026-12-19)
@@ -144,7 +146,8 @@ scripts/repro_check.sh                  # two clean release builds must match
 ```
 
 Instrumented tests (`connectedDebugAndroidTest`) need an emulator, which the sandbox lacks; they start
-in CI from M2.
+in CI from M2a, on a path filter because the repository is private and CI minutes are paid
+(testing.md layer 3b).
 
 ## Documentation map
 

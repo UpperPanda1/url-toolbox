@@ -3,6 +3,71 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-22 — Plan review of M2 to M8: M2 split, database brought forward
+
+**Request:** critically analyse the current plan and next steps like a software developer, against
+the code and online documentation, and update the docs and handoff to the better plan (owner,
+2026-12-22). Full review: [docs/reviews/2026-12-22-plan-review-m2-m8.md](docs/reviews/2026-12-22-plan-review-m2-m8.md).
+
+**What changed** (documentation only, no code):
+1. **M2 is split into M2a and M2b.** M2a (no new screen): a native-library spike, the reason wording
+   moved to `:core:ui`, a new pure `:core:payload` module (read and build Wi-Fi, contact, event and
+   other payloads, shared with the QR maker), the zxing-cpp decoder with a CI emulator job, and the
+   **library database**, moved from M3 because scans are saved automatically from the first scanner
+   build. M2b: the scanner screen on top. M3 becomes the library screen on the same schema.
+2. **Exit checks anyone here can prove:** the low-end-device benchmark and the ZXing-Java comparison
+   are replaced by emulator decoding of sample images plus a debug-only decode time you read on your
+   phone.
+3. **Concrete native-library checks:** keep zxing-cpp's already-stripped `.so` as shipped (F-Droid
+   reports stripping as a cause of non-reproducible builds), check 16 KB alignment in `check_apk.py`,
+   run one emulator pass with 16 KB pages.
+4. **Scanner details found missing:** a re-scan rule so closing the result sheet doesn't reopen it;
+   `uses-feature … required="false"` so phones and tablets without a camera can still install the app;
+   "Trace redirects" from a scan opens the Check screen.
+5. **Three choices for you, each with a default that work follows meanwhile** (decisions log):
+   Q12 make the repository public now or at M8; Q13 cloud backup of saved scans (they can hold Wi-Fi
+   passwords; proposed: only when end-to-end encrypted); Q14 one universal APK or one per ABI for
+   F-Droid (proposed: universal).
+6. Fixed drift: the roadmap's table was cut in two; folder names were unique across the whole library
+   (now per parent); rule-update conditions disagreed between docs; CLAUDE.md and testing.md named one
+   coverage gate where the build has two (`:core:url`, `:core:network`); the privacy rule PR-5 said the
+   library stays on the device while backups would include it; "Binary Eye uses our zxing-cpp artifact"
+   (it uses its own JitPack build; F-Droid accepts ours from Maven Central); the readiness table was
+   from before M0; handoff state, reading list, sources, sandbox limits and three new lessons.
+
+**How it was verified:**
+- Before any change, the gate ran on `b359f75`: **411 tests, 0 failures** (`core/url` 221,
+  `core/designsystem` 55, `feature/check` 52, `app` 35, `core/ui` 23, `core/network` 20,
+  `core/datastore` 3, `core/model` 2); no lint issues; release APKs arm64 1,937,499 bytes, universal
+  2,033,371, identical to the previous entry; `check_apk.py` OK; script tests OK. Line coverage from
+  `koverXmlReport`: `:core:url` 97.7 %, `:core:network` 95.1 % (the 2026-12-21 entry gave 97.9 % for
+  `:core:url`; the difference may be the method, it is above the 90 % gate either way).
+- Claims checked at the source, each page or file read, not just a search snippet: the zxing-cpp
+  wrapper's build files and the published AAR (`readelf`, `file`, POM), Binary Eye's build files and
+  its F-Droid recipe, F-Droid's Inclusion Policy and Reproducible Builds pages, `<uses-feature>` and
+  Auto Backup on developer.android.com, GitHub's runner and billing docs, Google Maven and Maven Central
+  metadata, Google's system-image list. Sources are listed in the review.
+- Every relative Markdown link in the repository resolves (script check, 0 broken).
+
+**Not verified:**
+- No code changed, so nothing new ran on a phone or emulator.
+- Three plan points are inferences marked to confirm in their milestone's plan: whether F-Droid's
+  per-ABI builds could match our universal APK (Q14), the unique index for root folders, and the
+  Android 14 change to `startActivityAndCollapse` (the reference pages didn't load here).
+- The CI run for `b359f75` shows *cancelled* after 3 minutes; the run before it passed and nothing in
+  the code changed. This change's push runs CI again.
+- Same author as the plan, so the review is not independent.
+
+**What to test on your phone:** nothing new; this change is documentation only. The M1b list (entry
+of 2026-12-20) is still open:
+1. Share a link to URL Toolbox from a browser and from a chat app.
+2. Select text with a link and use Check link and Clean link, in an editable and a read-only field.
+3. Set URL Toolbox as the default browser and tap a link in another app.
+4. Tap Open: it should go to your real browser, with and without Custom Tabs support.
+5. Trace a few harmless short links you made yourself, on mobile data and with Orbot on.
+6. Turn on TalkBack and move over the verdict card; try "Read full link".
+7. Check that the first-trace note looks right and only shows once.
+
 ## 2026-12-21 — M1b completion check and public phishing samples
 
 **Request:** add 20 links from a public phishing feed and check the app flags each one; verify that

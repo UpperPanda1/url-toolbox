@@ -8,7 +8,7 @@ pages to Kotlin/Compose.
 
 **Ground rule:** the development sandbox has **no emulator and no phone** (no `/dev/kvm`). So we
 prove everything a JVM can prove (unit, Robolectric, screenshot, contract and build checks), run
-instrumented tests on an emulator in CI from M2, and **never claim real-device behaviour was tested**. What only a device can show goes into a numbered
+instrumented tests on an emulator in CI from M2a, and **never claim real-device behaviour was tested**. What only a device can show goes into a numbered
 phone-test list for the owner in every change entry.
 
 ## 1. The gate

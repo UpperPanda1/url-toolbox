@@ -95,7 +95,7 @@ Touch targets stay ≥ 48 dp (Material components already do this). Controls use
 - Material 3 default shapes everywhere except the four signature places.
 - `SteppedCornerShape(step = 4.dp, steps = 2)`: each corner is a 2-step staircase, 8 dp deep. Below
   `2 × step × steps` in either dimension it falls back to a rectangle, so tiny chips never look broken.
-- Used only on: verdict card (M1b), scan viewfinder (M2), primary floating action button (M2),
+- Used only on: verdict card (M1b), scan viewfinder (M2b), primary floating action button (M2b),
   generated-QR frame (M4). v0 ships the shape and a preview card; no screen uses it yet.
 
 ### 2.5 Pixel icons
@@ -391,6 +391,6 @@ default, the system chooser of real browsers.
 ## 5. Later screens
 
 Planned here, using the eight headings above, before each milestone starts: Check result and verdict
-card (M1b), scanner and permission states (M2), library (M3), QR maker (M4), shortener (M5),
+card (M1b), scanner and permission states (M2b; M2a has no screen), library (M3), QR maker (M4), shortener (M5),
 VirusTotal and rule updates (M6), tiles and shortcuts (M7), and each settings page with the feature it
 belongs to. Each plan is reviewed against ui-ux.md before code is written.

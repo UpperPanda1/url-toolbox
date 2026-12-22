@@ -24,7 +24,7 @@ Source: [Inclusion Policy](https://f-droid.org/en/docs/Inclusion_Policy/),
 | FD-8 | Version name/code in standard Gradle location, one git tag per release (`v1.2.3`) | Static `versionCode`/`versionName` in `app/build.gradle.kts`. |
 | FD-9 | Fastlane metadata (`fastlane/metadata/android/en-US/…`): `short_description.txt` (<80 chars, no trailing dot), `full_description.txt`, `images/icon.png`, `images/phoneScreenshots/`, `changelogs/<versionCode>.txt` (≤500 chars) | Added at M0, kept current per release. |
 | FD-10 | Reproducible builds recommended (hard to adopt later because the signing key can't change) | Target reproducibility from v1.0: pinned toolchain, no build timestamps, no baseline-profile non-determinism, verify with `apksigcopier`/F-Droid verification. |
-| FD-11 | If ABI splits are used, version codes must order armeabi-v7a < arm64-v8a < x86 < x86_64 | Use F-Droid's `VercodeOperation`; scheme documented in the release guide. |
+| FD-11 | If ABI splits are used, version codes must order armeabi-v7a < arm64-v8a < x86 < x86_64 | Decided in the M2a spike (decisions log Q14). `release.yml` publishes one universal APK; for reproducible-build verification F-Droid's build must match it, so either F-Droid builds the universal APK too, or per-ABI version codes are computed in Gradle (the same values `VercodeOperation` would set) and every split is published. |
 
 ### 1.1 The NonFreeNet anti-feature
 
@@ -65,6 +65,11 @@ Targets: **compileSdk/targetSdk 37 (Android 17)**, **minSdk 26 (Android 8.0)** �
 |---|---|---|
 | `INTERNET` (normal) | Shorten, trace redirects, VirusTotal, optional rule updates | Install time; used only on user action or explicit opt-in |
 | `CAMERA` (runtime) | Live scanning | First time the scanner opens |
+
+The `CAMERA` permission implies a required back camera and autofocus, so stores filter out devices
+without them unless the manifest says otherwise [verified: developer.android.com `<uses-feature>`].
+Image import works without a camera, so M2b declares `android.hardware.camera.any`,
+`android.hardware.camera` and `android.hardware.camera.autofocus` with `android:required="false"`.
 Scan haptics use `View.performHapticFeedback` / Compose `LocalHapticFeedback`, which need
 no `VIBRATE` permission.
 
@@ -79,7 +84,7 @@ notifications (no background work notifies), `QUERY_ALL_PACKAGES`.
 | PR-2 | Every network call is caused by a user action or by an automatic option the user turned on. The UI says which host is contacted. |
 | PR-3 | Redirect tracing sends no cookies, no `Referer`, a generic User-Agent, and stops at private/loopback addresses. Warn that visiting a link can tell the sender it was opened. |
 | PR-4 | API keys (TinyURL, T.LY, spoo.me, VirusTotal) encrypted at rest with an Android Keystore AES-GCM key; excluded from backups; never logged. |
-| PR-5 | Library data stays on device; `android:allowBackup` limited via `dataExtractionRules` to exclude keys. User-driven export/import via Storage Access Framework. |
+| PR-5 | Library data stays on device, except in the user's own Android backup, and there only when that backup is end-to-end encrypted (proposed default, decisions log Q13; [data-model.md §5](../design/data-model.md)). Keys are excluded from every backup. User-driven export/import via Storage Access Framework. |
 | PR-6 | Logs: no URLs in release logs (`Timber`-style tree only in debug, or none). |
 
 ## 4. VirusTotal

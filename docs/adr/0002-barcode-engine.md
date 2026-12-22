@@ -21,7 +21,7 @@ Wrap both behind `BarcodeDecoder` / `BarcodeEncoder` interfaces in `:core:barcod
 | Complexity | Low (Maven Central AAR, reads `ImageProxy` directly) |
 | Cost | Free |
 | Performance | Native C++, multi-format, inverted codes; markedly faster than ZXing Java |
-| Precedent | Binary Eye ships zxing-cpp on F-Droid |
+| Precedent | Binary Eye ships zxing-cpp on F-Droid (its maintainer's own JitPack build; we use the official Maven Central artifact, which F-Droid's Inclusion Policy also accepts) |
 
 **Pros:** best FOSS accuracy/speed; less CPU per frame → better battery. **Cons:** native `.so` adds ~1 MB per ABI (use ABI splits); reproducible builds with native code need care.
 
@@ -42,5 +42,13 @@ for the native library.
 - Revisit: if zxing-cpp gains an Android writer API, drop ZXing core.
 
 ## Action Items
-1. [ ] Spike in M2: decode benchmark (fps, CPU) on a low-end device vs ZXing Java.
-2. [ ] ABI split + `VercodeOperation` plan documented in the release guide.
+1. [x] ~~Spike in M2: decode benchmark (fps, CPU) on a low-end device vs ZXing Java.~~ Dropped on
+   2026-12-22 (plan review N4): there is no device in the sandbox and an emulator's timing says nothing
+   about a phone. Replaced by: the CI emulator decodes a sample set (correctness), and a debug-only
+   per-frame timing is checked on the owner's phone against the 150 ms budget.
+2. [ ] M2a spike: release built twice with the native library and compared; `.so` kept as shipped
+   (`packaging.jniLibs.keepDebugSymbols`; they are already stripped, and F-Droid reports stripping as a
+   cause of non-reproducible builds); `check_apk.py` checks 16 KB alignment.
+3. [ ] Decide how F-Droid builds the APK (decisions log Q14): one universal APK, which matches what
+   `release.yml` signs today, or per-ABI APKs with version codes computed in Gradle so the developer's
+   and F-Droid's builds agree.

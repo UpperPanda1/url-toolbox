@@ -160,7 +160,7 @@ annotations only.
 | Manual | Device matrix (API 26, 31, 37; phone + tablet/foldable emulator) | Camera, insets, predictive back |
 
 CI (GitHub Actions): the gate in [testing.md §1](../testing.md#1-the-gate) on every push and PR;
-Kover coverage report for `core:url` with a ≥ 90 % line-coverage gate; a **reproducibility job**
+Kover coverage reports for `core:url` and `core:network` with a ≥ 90 % line-coverage gate (`core:payload` joins in M2a); a **reproducibility job**
 that builds the unsigned release APK twice from clean checkouts and fails if they differ (review
 finding R4: cheaper to keep reproducible from day one than to fix at release).
 

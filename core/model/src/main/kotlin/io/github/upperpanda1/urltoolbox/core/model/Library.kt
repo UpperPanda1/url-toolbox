@@ -1,0 +1,36 @@
+package io.github.upperpanda1.urltoolbox.core.model
+
+/** What a library item is (data-model.md §2). Stored by name: never rename an entry. */
+enum class ItemKind { SCAN, GENERATED, SHORT_LINK }
+
+/** Where an item came from. Stored by name: never rename an entry. */
+enum class ItemSource { CAMERA, IMAGE, SHARE, CLIPBOARD, MANUAL, GENERATOR, SHORTENER }
+
+/** "Keep history for" (data-model.md §5). Only scans the person hasn't kept ever expire. */
+enum class HistoryRetention(
+    val days: Int?,
+) {
+    FOREVER(null),
+    DAYS_90(90),
+    DAYS_30(30),
+}
+
+/**
+ * A scan in the library, as the result sheet and history show it. Times are epoch milliseconds;
+ * [updatedAt] is when it was last scanned.
+ */
+data class SavedScan(
+    val id: Long,
+    val content: String,
+    val contentType: ContentType,
+    val format: BarcodeFormat?,
+    val verdict: Verdict?,
+    val cleanedUrl: String?,
+    val source: ItemSource,
+    val scanCount: Int,
+    val createdAt: Long,
+    val updatedAt: Long,
+) {
+    /** True when this text had been scanned before, for "Scanned before · 3×". */
+    val scannedBefore: Boolean get() = scanCount > 1
+}

@@ -21,6 +21,7 @@ rootProject.name = "url-toolbox"
 
 include(":app")
 include(":core:barcode")
+include(":core:data")
 include(":core:database")
 include(":core:datastore")
 include(":core:designsystem")

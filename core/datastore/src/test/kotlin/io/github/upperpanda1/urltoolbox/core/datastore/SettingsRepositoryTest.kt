@@ -1,6 +1,9 @@
 package io.github.upperpanda1.urltoolbox.core.datastore
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -49,5 +52,31 @@ class SettingsRepositoryTest {
         withRepository(file) { it.markTracerNoteSeen() }
 
         withRepository(file) { it.tracerNoteSeen.first() } shouldBe true
+    }
+
+    @Test
+    fun saveScans_isOnByDefault_andCanBeTurnedOff() {
+        val file = File(folder.root, "d.preferences_pb")
+        withRepository(file) { it.saveScans.first() } shouldBe true
+        withRepository(file) { it.setSaveScans(false) }
+        withRepository(file) { it.saveScans.first() } shouldBe false
+    }
+
+    @Test
+    fun historyRetention_isForeverByDefault_andKeepsTheChoice() {
+        val file = File(folder.root, "e.preferences_pb")
+        withRepository(file) { it.historyRetention.first() } shouldBe HistoryRetention.FOREVER
+        withRepository(file) { it.setHistoryRetention(HistoryRetention.DAYS_30) }
+        withRepository(file) { it.historyRetention.first() } shouldBe HistoryRetention.DAYS_30
+    }
+
+    @Test
+    fun historyRetention_unknownStoredValue_readsAsForever() {
+        val file = File(folder.root, "f.preferences_pb")
+        val scope = CoroutineScope(UnconfinedTestDispatcher() + SupervisorJob())
+        val store = PreferenceDataStoreFactory.create(scope = scope, produceFile = { file })
+        runBlocking { store.edit { it[stringPreferencesKey("history_retention")] = "DAYS_7" } }
+        scope.cancel()
+        withRepository(file) { it.historyRetention.first() } shouldBe HistoryRetention.FOREVER
     }
 }

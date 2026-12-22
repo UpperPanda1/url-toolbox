@@ -1,0 +1,162 @@
+package io.github.upperpanda1.urltoolbox.core.data
+
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.test.core.app.ApplicationProvider
+import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
+import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
+import io.github.upperpanda1.urltoolbox.core.model.ContentType
+import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
+import io.github.upperpanda1.urltoolbox.core.model.ItemSource
+import io.github.upperpanda1.urltoolbox.core.model.SavedScan
+import io.github.upperpanda1.urltoolbox.core.model.Verdict
+import io.github.upperpanda1.urltoolbox.core.payload.Payload
+import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.nulls.shouldNotBeNull
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import okhttp3.OkHttp
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.File
+
+/** Robolectric because, on Android, OkHttp reads the Public Suffix List the engine needs from app assets. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [37])
+class ProcessScannedCodeTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val scope = CoroutineScope(UnconfinedTestDispatcher() + SupervisorJob())
+    private val settings by lazy {
+        SettingsRepository(
+            PreferenceDataStoreFactory.create(scope = scope, produceFile = { File(folder.root, "s.preferences_pb") }),
+        )
+    }
+    private val saved = mutableListOf<NewScan>()
+    private val scans =
+        object : ScanRepository {
+            override suspend fun save(scan: NewScan): SavedScan {
+                saved += scan
+                return SavedScan(
+                    saved.size.toLong(),
+                    scan.content,
+                    scan.contentType,
+                    scan.format,
+                    scan.verdict,
+                    scan.cleanedUrl,
+                    scan.source,
+                    1,
+                    0,
+                    0,
+                )
+            }
+
+            override fun recent(limit: Int): Flow<List<SavedScan>> = emptyFlow()
+
+            override suspend fun applyRetention(retention: HistoryRetention) = 0
+        }
+    private var enginesBuilt = 0
+    private val engine by lazy { UrlEngineFactory.create() }
+
+    private fun process(dispatcherScope: TestScope) =
+        ProcessScannedCode(
+            inspector = {
+                enginesBuilt++
+                engine
+            },
+            scans = scans,
+            settings = settings,
+            dispatcher = StandardTestDispatcher(dispatcherScope.testScheduler),
+        )
+
+    @Before
+    fun initOkHttp() = OkHttp.initialize(ApplicationProvider.getApplicationContext())
+
+    @After
+    fun stop() = scope.cancel()
+
+    @Test
+    fun aLink_isCheckedOfflineAndSavedWithItsVerdictAndCleanedLink() =
+        runTest {
+            val outcome =
+                process(this)("https://example.com/page?utm_source=qr", BarcodeFormat.QR_CODE, ItemSource.CAMERA)
+            outcome.payload shouldBe Payload.Link("https://example.com/page?utm_source=qr")
+            val inspection = outcome.inspection.shouldNotBeNull()
+            inspection.cleanedUrl shouldBe "https://example.com/page"
+            inspection.verdict shouldBe Verdict.LOOKS_OKAY
+            saved.single() shouldBe
+                NewScan(
+                    content = "https://example.com/page?utm_source=qr",
+                    contentType = ContentType.URL,
+                    format = BarcodeFormat.QR_CODE,
+                    source = ItemSource.CAMERA,
+                    verdict = Verdict.LOOKS_OKAY,
+                    cleanedUrl = "https://example.com/page",
+                )
+            outcome.saved.shouldNotBeNull().id shouldBe 1
+        }
+
+    @Test
+    fun textHoldingALink_isCheckedForThatLink() =
+        runTest {
+            val outcome = process(this)("Menu: http://example.com/menu", BarcodeFormat.QR_CODE, ItemSource.IMAGE)
+            outcome.payload.shouldBeInstanceOf<Payload.Text>()
+            outcome.inspection.shouldNotBeNull().url shouldBe "http://example.com/menu"
+            saved.single().verdict shouldBe outcome.inspection?.verdict
+            saved.single().contentType shouldBe ContentType.TEXT
+        }
+
+    @Test
+    fun textWithoutALink_hasNoCheck() =
+        runTest {
+            val outcome = process(this)("just words", BarcodeFormat.QR_CODE, ItemSource.CAMERA)
+            outcome.inspection shouldBe null
+            saved.single().verdict shouldBe null
+            saved.single().cleanedUrl shouldBe null
+        }
+
+    @Test
+    fun aWifiCode_isNotChecked_andNeverLoadsTheEngine() =
+        runTest {
+            val outcome = process(this)("WIFI:S:Home;T:WPA;P:secret;;", BarcodeFormat.QR_CODE, ItemSource.CAMERA)
+            outcome.payload.shouldBeInstanceOf<Payload.Wifi>()
+            outcome.inspection shouldBe null
+            enginesBuilt shouldBe 0
+            saved.single().contentType shouldBe ContentType.WIFI
+        }
+
+    @Test
+    fun aProductCode_keepsItsFormat() =
+        runTest {
+            val outcome = process(this)("4006381333931", BarcodeFormat.EAN_13, ItemSource.CAMERA)
+            outcome.payload.shouldBeInstanceOf<Payload.Product>()
+            saved.single().format shouldBe BarcodeFormat.EAN_13
+            saved.single().contentType shouldBe ContentType.PRODUCT
+        }
+
+    @Test
+    fun savingTurnedOff_stillReadsAndChecks_butSavesNothing() =
+        runTest {
+            settings.setSaveScans(false)
+            val outcome = process(this)("https://example.com", BarcodeFormat.QR_CODE, ItemSource.CAMERA)
+            outcome.inspection.shouldNotBeNull()
+            outcome.saved shouldBe null
+            saved.shouldBeEmpty()
+        }
+}

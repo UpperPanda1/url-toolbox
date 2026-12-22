@@ -20,6 +20,8 @@ style:
     # Design tokens (dp, colours) and tests are full of literal numbers on purpose.
     ignorePropertyDeclaration: true
     ignoreCompanionObjectPropertyDeclaration: true
+    # An enum entry names its arguments (DAYS_30(30)), so they are not magic.
+    ignoreEnums: true
     excludes: ['**/test/**', '**/designsystem/**']
   UnusedPrivateMember:
     ignoreAnnotated: ['Preview']

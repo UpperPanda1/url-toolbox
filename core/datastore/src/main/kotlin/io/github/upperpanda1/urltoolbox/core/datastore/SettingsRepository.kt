@@ -4,6 +4,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -18,7 +20,26 @@ class SettingsRepository(
         store.edit { it[TRACER_NOTE_SEEN] = true }
     }
 
+    /** "Save scans automatically", on by default (Q8). */
+    val saveScans: Flow<Boolean> = store.data.map { it[SAVE_SCANS] ?: true }
+
+    suspend fun setSaveScans(save: Boolean) {
+        store.edit { it[SAVE_SCANS] = save }
+    }
+
+    /** "Keep history for", forever by default (Q8). A value this version doesn't know reads as forever. */
+    val historyRetention: Flow<HistoryRetention> =
+        store.data.map { prefs ->
+            HistoryRetention.entries.firstOrNull { it.name == prefs[HISTORY_RETENTION] } ?: HistoryRetention.FOREVER
+        }
+
+    suspend fun setHistoryRetention(retention: HistoryRetention) {
+        store.edit { it[HISTORY_RETENTION] = retention.name }
+    }
+
     private companion object {
         val TRACER_NOTE_SEEN = booleanPreferencesKey("tracer_note_seen")
+        val SAVE_SCANS = booleanPreferencesKey("save_scans")
+        val HISTORY_RETENTION = stringPreferencesKey("history_retention")
     }
 }

@@ -1,0 +1,23 @@
+// Scans in, saved scans out: the scan repository over Room and the use case the scanner calls
+// (architecture.md §3). Room types stop here; screens get :core:model and :core:payload types.
+plugins {
+    alias(libs.plugins.urltoolbox.android.library)
+}
+
+android {
+    namespace = "io.github.upperpanda1.urltoolbox.core.data"
+}
+
+dependencies {
+    api(projects.core.model)
+    api(projects.core.payload)
+    api(projects.core.url)
+    api(projects.core.datastore)
+    implementation(projects.core.database)
+    implementation(libs.kotlinx.coroutines.core)
+
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.turbine)
+    testImplementation(libs.okhttp)
+}

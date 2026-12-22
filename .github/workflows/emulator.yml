@@ -10,8 +10,12 @@ on:
       - "core/barcode/**"
       - "core/payload/**"
       - "core/database/**"
+      - "core/model/**"
       - "feature/scanner/**"
       - "app/src/main/AndroidManifest.xml"
+      - "app/build.gradle.kts"
+      - "settings.gradle.kts"
+      - "build-logic/**"
       - "gradle/libs.versions.toml"
       - "scripts/gen_barcode_samples.py"
       - ".github/workflows/emulator.yml"
@@ -41,7 +45,7 @@ jobs:
   images:
     # Which images to run: the chosen one on demand; API 37.2 on a push, or all three when the pushed
     # commit's message says "[all images]" (before a milestone ends, while workflow_dispatch can only run
-    # from the default branch).
+    # from the default branch). The tag works only on a push that also matches the path filter above.
     name: Pick images
     runs-on: ubuntu-24.04
     timeout-minutes: 5

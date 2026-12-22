@@ -19,6 +19,8 @@ datastore = "1.3.0"
 browser = "1.10.0"
 zxingCpp = "3.2.2"          # Decode-only native reader (ADR-0002); brings camera-core as an api dependency
 camerax = "1.7.0"
+room3 = "3.0.3"            # androidx.room3, KSP only (ADR-0004)
+androidxSqlite = "2.7.1"   # sqlite-framework: AndroidSQLiteDriver over the platform SQLite (FTS4, no bundled native lib)
 junit4 = "4.13.2"
 kotest = "6.3.0"
 turbine = "1.2.1"
@@ -35,6 +37,9 @@ detekt = "1.23.8"     # works on Kotlin 2.4 sources without type resolution (mea
 androidx-browser = { module = "androidx.browser:browser", version.ref = "browser" }
 zxing-cpp = { module = "io.github.zxing-cpp:android", version.ref = "zxingCpp" }
 androidx-camera-core = { module = "androidx.camera:camera-core", version.ref = "camerax" }
+androidx-room3-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room3" }
+androidx-room3-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room3" }
+androidx-sqlite-framework = { module = "androidx.sqlite:sqlite-framework", version.ref = "androidxSqlite" }
 androidx-datastore-preferences-core = { module = "androidx.datastore:datastore-preferences-core", version.ref = "datastore" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
@@ -89,6 +94,7 @@ kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "ko
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+room3 = { id = "androidx.room3", version.ref = "room3" }
 roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
 kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }

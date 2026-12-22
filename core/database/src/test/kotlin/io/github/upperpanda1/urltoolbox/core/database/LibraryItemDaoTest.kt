@@ -1,0 +1,216 @@
+package io.github.upperpanda1.urltoolbox.core.database
+
+import app.cash.turbine.test
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.nulls.shouldNotBeNull
+import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [37])
+class LibraryItemDaoTest {
+    private val db = testDatabase()
+    private val items = db.items()
+
+    @After
+    fun close() = db.close()
+
+    private suspend fun contents(match: String) = items.search(FtsQuery.of(match)!!, LIMIT).first().map { it.content }
+
+    @Test
+    fun insert_readsBackEveryColumn() =
+        runTest {
+            val full =
+                LibraryItemEntity(
+                    kind = "SHORT_LINK",
+                    title = "Talk",
+                    content = "https://spoo.me/abc",
+                    contentType = "URL",
+                    format = "QR_CODE",
+                    cleanedUrl = "https://spoo.me/abc",
+                    finalUrl = "https://example.com/talk",
+                    verdict = "LOOKS_OKAY",
+                    colorLabel = "teal",
+                    isFavorite = true,
+                    note = "slides",
+                    source = "SHORTENER",
+                    scanCount = 3,
+                    createdAt = 10,
+                    updatedAt = 20,
+                    provider = "SPOO_ME",
+                    longUrl = "https://example.com/talk",
+                    alias = "abc",
+                    expiresAt = 30,
+                    styleJson = "{}",
+                )
+            val id = items.insert(full)
+            items.get(id) shouldBe full.copy(id = id)
+        }
+
+    @Test
+    fun recordScan_newText_isSavedOnce() =
+        runTest {
+            val saved = items.recordScan(scan("hello", at = 5))
+            saved.scanCount shouldBe 1
+            items.get(saved.id) shouldBe saved
+            items.count() shouldBe 1
+        }
+
+    @Test
+    fun recordScan_sameText_countsAgainRefreshesTheSnapshotAndKeepsWhatThePersonAdded() =
+        runTest {
+            val first = items.recordScan(scan("https://a.example", at = 5).copy(verdict = "CAUTION"))
+            items.update(first.copy(title = "Mine", note = "n", isFavorite = true))
+            val again =
+                items.recordScan(
+                    scan(
+                        "https://a.example",
+                        at = 9,
+                    ).copy(contentType = "URL", verdict = "LOOKS_OKAY", source = "IMAGE"),
+                )
+            again.id shouldBe first.id
+            again.scanCount shouldBe 2
+            again.updatedAt shouldBe 9
+            again.createdAt shouldBe 5
+            again.verdict shouldBe "LOOKS_OKAY"
+            again.contentType shouldBe "URL"
+            again.source shouldBe "IMAGE"
+            again.title shouldBe "Mine"
+            again.note shouldBe "n"
+            again.isFavorite shouldBe true
+            items.get(first.id) shouldBe again
+            items.count() shouldBe 1
+        }
+
+    @Test
+    fun recordScan_sameTextOfAnotherKind_isNotADuplicate() =
+        runTest {
+            items.insert(scan("hello", kind = "GENERATED"))
+            items.recordScan(scan("hello")).scanCount shouldBe 1
+            items.count() shouldBe 2
+        }
+
+    @Test
+    fun recordScan_textDifferingOnlyInCase_isNotADuplicate() =
+        runTest {
+            items.recordScan(scan("ABC"))
+            items.recordScan(scan("abc")).scanCount shouldBe 1
+        }
+
+    @Test
+    fun newest_emitsAfterEachWrite_mostRecentlyScannedFirst() =
+        runTest {
+            items.newest("SCAN", LIMIT).test {
+                awaitItem().shouldBeEmpty()
+                items.recordScan(scan("one", at = 1))
+                awaitItem().map { it.content } shouldContainExactly listOf("one")
+                items.recordScan(scan("two", at = 2))
+                awaitItem().map { it.content } shouldContainExactly listOf("two", "one")
+                items.recordScan(scan("one", at = 3))
+                awaitItem().map { it.content } shouldContainExactly listOf("one", "two")
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun newest_onlyListsTheKindAskedFor_andHonoursTheLimit() =
+        runTest {
+            items.insert(scan("generated", kind = "GENERATED"))
+            repeat(3) { items.recordScan(scan("s$it", at = it.toLong())) }
+            items.newest("SCAN", 2).first().map { it.content } shouldContainExactly listOf("s2", "s1")
+        }
+
+    @Test
+    fun search_findsWordsInTitleContentLinksAndNote_ignoringCaseAndAccents() =
+        runTest {
+            items.insert(scan("WIFI:S:Home;;").copy(title = "Café network"))
+            items.insert(
+                scan("https://bit.ly/x").copy(cleanedUrl = "https://bit.ly/x", finalUrl = "https://shop.example/deal"),
+            )
+            items.insert(scan("plain").copy(note = "Grüße from Berlin"))
+            contents("cafe") shouldContainExactly listOf("WIFI:S:Home;;")
+            contents("SHOP") shouldContainExactly listOf("https://bit.ly/x")
+            contents("gru") shouldContainExactly listOf("plain")
+            contents("home") shouldContainExactly listOf("WIFI:S:Home;;")
+        }
+
+    @Test
+    fun search_needsEveryWord_andMatchesWordStarts() =
+        runTest {
+            items.insert(scan("conference badge scan"))
+            items.insert(scan("conference lunch"))
+            contents("conf bad") shouldContainExactly listOf("conference badge scan")
+            contents("ference").shouldBeEmpty()
+        }
+
+    @Test
+    fun search_followsUpdatesAndDeletes() =
+        runTest {
+            val id = items.insert(scan("first"))
+            items.update(items.get(id)!!.copy(title = "renamed"))
+            contents("renamed") shouldContainExactly listOf("first")
+            contents("first") shouldContainExactly listOf("first")
+            items.delete(id) shouldBe 1
+            contents("renamed").shouldBeEmpty()
+            contents("first").shouldBeEmpty()
+        }
+
+    @Test
+    fun search_inputThatLooksLikeQuerySyntax_isPlainText() =
+        runTest {
+            items.insert(scan("a OR b NEAR c"))
+            contents("\"OR* -NEAR (") shouldContainExactly listOf("a OR b NEAR c")
+        }
+
+    @Test
+    fun deleteUnkept_removesOnlyOldScansThatWereNotKept() =
+        runTest {
+            val folder = db.folders().insert(FolderEntity(name = "Work", createdAt = 0))
+            val tag = db.tags().insert(TagEntity(name = "keep"))
+            items.insert(scan("old", at = 1))
+            items.insert(scan("recent", at = 100))
+            items.insert(scan("generated", at = 1, kind = "GENERATED"))
+            items.insert(scan("favourite", at = 1).copy(isFavorite = true))
+            items.insert(scan("foldered", at = 1).copy(folderId = folder))
+            items.insert(scan("titled", at = 1).copy(title = "t"))
+            items.insert(scan("noted", at = 1).copy(note = "n"))
+            items.insert(scan("labelled", at = 1).copy(colorLabel = "red"))
+            val tagged = items.insert(scan("tagged", at = 1))
+            db.tags().link(LibraryItemTagEntity(tagged, tag))
+
+            items.deleteUnkept("SCAN", before = 50) shouldBe 1
+
+            items
+                .newest("SCAN", LIMIT)
+                .first()
+                .map { it.content }
+                .toSet() shouldBe
+                setOf("recent", "favourite", "foldered", "titled", "noted", "labelled", "tagged")
+            items.count() shouldBe 8
+        }
+
+    @Test
+    fun deleteUnkept_keepsAScanLastSeenExactlyAtTheCutoff() =
+        runTest {
+            items.insert(scan("edge", at = 50))
+            items.deleteUnkept("SCAN", before = 50) shouldBe 0
+        }
+
+    @Test
+    fun get_unknownId_isNull() =
+        runTest {
+            items.get(42) shouldBe null
+            items.recordScan(scan("x")).id.shouldNotBeNull()
+        }
+
+    private companion object {
+        const val LIMIT = 50
+    }
+}

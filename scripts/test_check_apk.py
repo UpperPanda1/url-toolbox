@@ -91,5 +91,87 @@ class PermissionsTest(unittest.TestCase):
         )
 
 
+PAGE = 16384
+
+
+def elf64(aligns: list[int], machine: int = 183) -> bytes:
+    """A minimal little-endian ELF64 shared object with one PT_LOAD program header per alignment."""
+    phoff, phentsize = 64, 56
+    header = (
+        b"\x7fELF" + bytes([2, 1, 1]) + bytes(9)
+        + struct.pack("<HHIQQQIHHHHHH", 3, machine, 1, 0, phoff, 0, 0, 64, phentsize, len(aligns), 64, 0, 0)
+    )
+    phdrs = b"".join(struct.pack("<IIQQQQQQ", 1, 5, 0, 0, 0, 16, 16, a) for a in aligns)
+    return header + phdrs
+
+
+def elf32(aligns: list[int]) -> bytes:
+    """A minimal little-endian ELF32 shared object (armeabi-v7a, x86)."""
+    phoff, phentsize = 52, 32
+    header = (
+        b"\x7fELF" + bytes([1, 1, 1]) + bytes(9)
+        + struct.pack("<HHIIIIIHHHHHH", 3, 40, 1, 0, phoff, 0, 0, 52, phentsize, len(aligns), 40, 0, 0)
+    )
+    phdrs = b"".join(struct.pack("<IIIIIIII", 1, 0, 0, 0, 16, 16, 5, a) for a in aligns)
+    return header + phdrs
+
+
+def apk_with_libs(libs: dict[str, bytes], misalign: int = 0, compress: bool = False) -> bytes:
+    """A zip whose lib/ entries start `misalign` bytes past a 16 KB boundary (0: aligned, as AGP writes them)."""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("AndroidManifest.xml", b"x")
+        for name, data in libs.items():
+            info = zipfile.ZipInfo(name)
+            info.compress_type = zipfile.ZIP_DEFLATED if compress else zipfile.ZIP_STORED
+            header_end = buf.tell() + 30 + len(name.encode()) + 4
+            pad = (misalign - header_end) % PAGE
+            # An "extra" field of zeros (id 0xD935, AGP's own alignment id) pushes the data to the boundary.
+            info.extra = struct.pack("<HH", 0xD935, pad) + bytes(pad)
+            z.writestr(info, data)
+    return buf.getvalue()
+
+
+class NativeLibTest(unittest.TestCase):
+    def test_aligned_stored_libs_pass(self):
+        apk = apk_with_libs({"lib/arm64-v8a/liba.so": elf64([PAGE, PAGE]), "lib/x86/libb.so": elf32([PAGE])})
+        self.assertEqual([], check_apk.native_lib_problems(apk))
+
+    def test_lib_at_4k_offset_fails(self):
+        problems = check_apk.native_lib_problems(apk_with_libs({"lib/arm64-v8a/liba.so": elf64([PAGE])}, misalign=4096))
+        self.assertTrue(any("not at a 16 KB offset" in p for p in problems), problems)
+
+    def test_lib_one_byte_off_fails(self):
+        problems = check_apk.native_lib_problems(apk_with_libs({"lib/arm64-v8a/liba.so": elf64([PAGE])}, misalign=1))
+        self.assertTrue(any("not at a 16 KB offset" in p for p in problems), problems)
+
+    def test_compressed_lib_fails(self):
+        problems = check_apk.native_lib_problems(apk_with_libs({"lib/arm64-v8a/liba.so": elf64([PAGE])}, compress=True))
+        self.assertTrue(any("compressed" in p for p in problems), problems)
+
+    def test_4k_load_segment_fails_elf64(self):
+        problems = check_apk.native_lib_problems(apk_with_libs({"lib/arm64-v8a/liba.so": elf64([PAGE, 4096])}))
+        self.assertTrue(any("LOAD segment aligned to 0x1000" in p for p in problems), problems)
+
+    def test_4k_load_segment_fails_elf32(self):
+        problems = check_apk.native_lib_problems(apk_with_libs({"lib/x86/libb.so": elf32([4096])}))
+        self.assertTrue(any("LOAD segment aligned to 0x1000" in p for p in problems), problems)
+
+    def test_exactly_16k_alignment_passes_and_larger_too(self):
+        apk = apk_with_libs({"lib/arm64-v8a/liba.so": elf64([PAGE, 65536])})
+        self.assertEqual([], check_apk.native_lib_problems(apk))
+
+    def test_not_an_elf_fails(self):
+        problems = check_apk.native_lib_problems(apk_with_libs({"lib/arm64-v8a/liba.so": b"nope"}))
+        self.assertTrue(any("not an ELF" in p for p in problems), problems)
+
+    def test_apk_without_native_libs_has_no_problems(self):
+        self.assertEqual([], check_apk.native_lib_problems(make_zip()))
+
+    def test_non_so_files_under_lib_are_ignored(self):
+        apk = apk_with_libs({"lib/arm64-v8a/README": b"text"}, misalign=1)
+        self.assertEqual([], check_apk.native_lib_problems(apk))
+
+
 if __name__ == "__main__":
     unittest.main()

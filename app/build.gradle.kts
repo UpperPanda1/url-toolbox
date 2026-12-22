@@ -32,6 +32,15 @@ android {
         includeInBundle = false
     }
 
+    // Every native library comes prebuilt and already stripped from an AAR (zxing-cpp, CameraX, Compose,
+    // DataStore). AGP would strip them again only where an NDK is installed, so a build with and without
+    // one could differ; F-Droid names stripping as a cause of non-reproducible builds. Keep them as shipped.
+    packaging {
+        jniLibs {
+            keepDebugSymbols += "**/*.so"
+        }
+    }
+
     // One APK per ABI plus a universal one. Whether F-Droid builds the universal APK or per-ABI ones
     // (which would need version codes computed here) is decided in the M2a spike (open-questions Q14).
     splits {
@@ -45,6 +54,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.barcode)
     implementation(projects.core.designsystem)
     implementation(projects.core.datastore)
     implementation(projects.core.network)

@@ -17,6 +17,8 @@ coreSplashscreen = "1.2.0"
 okhttp = "5.5.1"
 datastore = "1.3.0"
 browser = "1.10.0"
+zxingCpp = "3.2.2"          # Decode-only native reader (ADR-0002); brings camera-core as an api dependency
+camerax = "1.7.0"
 junit4 = "4.13.2"
 kotest = "6.3.0"
 turbine = "1.2.1"
@@ -30,6 +32,8 @@ detekt = "1.23.8"     # works on Kotlin 2.4 sources without type resolution (mea
 
 [libraries]
 androidx-browser = { module = "androidx.browser:browser", version.ref = "browser" }
+zxing-cpp = { module = "io.github.zxing-cpp:android", version.ref = "zxingCpp" }
+androidx-camera-core = { module = "androidx.camera:camera-core", version.ref = "camerax" }
 androidx-datastore-preferences-core = { module = "androidx.datastore:datastore-preferences-core", version.ref = "datastore" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }

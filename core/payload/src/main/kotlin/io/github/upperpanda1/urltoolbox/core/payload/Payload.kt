@@ -79,14 +79,29 @@ sealed interface Payload {
         override val type get() = ContentType.SMS
     }
 
-    /** A place: WGS 84 degrees (RFC 5870), metres for [altitude], and an optional search [label]. */
+    /**
+     * A place: WGS 84 degrees (RFC 5870), metres for [altitude], and an optional search [label].
+     * Coordinates are finite and in range (latitude −90..90, longitude −180..180).
+     */
     data class Geo(
         val latitude: Double,
         val longitude: Double,
         val altitude: Double? = null,
         val label: String? = null,
     ) : Payload {
+        init {
+            require(latitude in -MAX_LATITUDE..MAX_LATITUDE && longitude in -MAX_LONGITUDE..MAX_LONGITUDE) {
+                "coordinates out of range"
+            }
+            require(altitude == null || altitude.isFinite()) { "altitude must be finite" }
+        }
+
         override val type get() = ContentType.GEO
+
+        companion object {
+            const val MAX_LATITUDE = 90.0
+            const val MAX_LONGITUDE = 180.0
+        }
     }
 
     data class Event(

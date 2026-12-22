@@ -1,5 +1,7 @@
 package io.github.upperpanda1.urltoolbox.core.payload
 
+import io.github.upperpanda1.urltoolbox.core.payload.Payload.Geo.Companion.MAX_LATITUDE
+import io.github.upperpanda1.urltoolbox.core.payload.Payload.Geo.Companion.MAX_LONGITUDE
 import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser.orNull
 
 /**
@@ -42,6 +44,4 @@ internal object GeoParser {
 
     private const val MIN_COORDINATES = 2
     private const val MAX_COORDINATES = 3
-    private const val MAX_LATITUDE = 90.0
-    private const val MAX_LONGITUDE = 180.0
 }

@@ -1,7 +1,7 @@
 # Next steps
 
-**Date:** 2026-12-19, updated 2026-12-22 · **Status:** M0, M1a and M1b done (see [CHANGELOG](../CHANGELOG.md));
-next is M2a. A new session starts with the [handoff](handoff.md).
+**Date:** 2026-12-19, updated 2026-12-22 · **Status:** M0, M1a, M1b and M2a done (see [CHANGELOG](../CHANGELOG.md));
+next is M2b, the scanner screen. A new session starts with the [handoff](handoff.md).
 
 The plan was reviewed three times: before M0 ([2026-12-19](reviews/2026-12-19-plan-review.md)), before
 M1b ([2026-12-20](reviews/2026-12-20-plan-review-m1b-m8.md)) and before M2
@@ -31,10 +31,7 @@ CHANGELOG.
 
 | Milestone | Needed | Status |
 |---|---|---|
-| M2a | zxing-cpp Android wrapper | ✓ [measured] 3.2.2 is the latest, Apache-2.0 on Maven Central, `.so` already stripped and 16 KB-aligned; decode-only, so ZXing core stays the encoder |
-| M2a | Decoding tested somewhere real | ◐ the JVM can't load zxing-cpp's native library and the sandbox has no emulator; a CI emulator job decodes sample images (AOSP images for API 26 and 37.2 and a 16 KB-page image exist [measured]). The repository is private, so CI minutes are paid after the allowance: the job runs only when scanner code changes (Q12) |
-| M2a | Room 3 with FTS4 on the platform driver | ◐ compiles [measured 2026-12-19]; a query in a Robolectric test is part of the spike |
-| M2a | Backup policy for saved Wi-Fi passwords | ✓ never in cloud backup (owner, 2026-12-22, Q13) |
+| M2a | Native decoder, emulator decoding, database, backup rules | ✓ built 2026-12-22 ([plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md)); the release build stays reproducible with zxing-cpp; the CI emulator workflow decodes the sample pictures and creates the schema on the platform SQLite |
 | M2b | Camera screen without a device | ◐ Robolectric and screenshots cover states and layout; live scanning, torch, focus and the 150 ms decode budget are on the owner's phone-test list |
 | M4 | Round-trip tests | ✓ ZXing core's reader decodes on the JVM (same artifact as the encoder); zxing-cpp on the CI emulator |
 | M5 | Shortener API contracts | ✓ spoo.me, is.gd/v.gd, T.LY from official docs; TinyURL [verified] from its OpenAPI 2.4.2 spec. Live smoke tests: owner's machine, tokens in environment variables |
@@ -50,8 +47,8 @@ Nothing here blocks M2a: each open choice has a default that work follows until 
 | 1 | Review the branch, then ask for a pull request when you want it on `main` (none is opened until you ask) | You | Branch merged |
 | 2 | ✓ M0, M1a, M1b and M1b's completion check (done 2026-12-20/21, see CHANGELOG) | Claude | Done |
 | 3 | ✓ Plan review of M2–M8 ([review](reviews/2026-12-22-plan-review-m2-m8.md), 2026-12-22) | Claude | Docs match the new plan |
-| 4 | **Next:** plan M2a in `docs/superpowers/plans/` (facts table, evidence tags), then build it task by task: spike, `FindingCopy` to `:core:ui`, `:core:payload`, `:core:barcode` + CI emulator workflow, `:core:database` and `:core:data` + backup rules ([roadmap](roadmap.md) M2a). M2a has no new screen, so it needs no ui-build-plan section | Claude | M2a exit criteria met, fresh review fixed |
-| 5 | Then M2b: the scanner's section in [ui-build-plan.md](design/ui-build-plan.md) §5 first, then its plan, then the build | Claude | M2b exit criteria met |
+| 4 | ✓ M2a built 2026-12-22: spike, `FindingCopy` in `:core:ui`, `:core:payload`, `:core:barcode` + CI emulator workflow, `:core:database` and `:core:data` + backup rules (CHANGELOG) | Claude | Done |
+| 5 | **Next:** M2b. The scanner's section in [ui-build-plan.md](design/ui-build-plan.md) §5 first (layout, states, flow, motion, pixel accents, accessibility), then its plan in `docs/superpowers/plans/`, then the build. Carry over from M2a: call `applyRetention` when the app opens, move `@DefaultDispatcher` to a core module, decide the decoder settings on your phone | Claude | M2b exit criteria met |
 | 6 | **Owner to decide (defaults apply meanwhile):** Q12 make the repository public now or at M8; Q14 universal or per-ABI APKs for F-Droid ([decisions log](open-questions.md)) | You | Answers in the decisions log |
 | 7 | **Owner to decide:** check each of the 386 "official" domains in `lists/brands.json` against the brand's own site and add a source note (the list was written from knowledge in M1a, not from a published source; a wrong entry silences a warning, a missing one causes a false one, as `telegra.ph` did). Wikidata's "official website" property would be a citable source, but wikidata.org is blocked from the sandbox, so a script for it would run on your machine | You, then Claude | Each domain confirmed or listed as unconfirmed |
 | 8 | **Open question for M6:** which known-bad lists the optional blocklist download offers. Check each list's terms first: OpenPhish's forbid passing its data on. The feed test (url-safety-engine.md §7) shows why this matters: most phishing on new https sites passes the offline checks | You, then Claude | Lists and their terms recorded in the M6 plan |

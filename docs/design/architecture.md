@@ -27,7 +27,7 @@ Layers follow the [Android app architecture guide](https://developer.android.com
 - **UI layer** — stateless composables + one `ViewModel` per screen exposing `StateFlow<UiState>`
   and accepting `onEvent(...)`. One-off effects (open browser, share sheet) via a `Channel`.
 - **Domain layer** — use cases only where logic spans repositories or is reused
-  (e.g. `ProcessScannedCodeUseCase` = parse → clean → analyse → save). No use-case wrappers
+  (e.g. `ProcessScannedCode` in `:core:data` = parse → clean → analyse → save). No use-case wrappers
   around a single repository call.
 - **Data layer** — repositories own sources of truth; Room for user data, DataStore for
   settings, OkHttp for network, zxing-cpp for decoding.
@@ -77,7 +77,7 @@ splitting further (e.g. per-feature api/impl modules) until build times justify 
 M0 creates `build-logic`, `:app` and `:core:designsystem`; M1a adds `:core:model`, `:core:url` and
 `:core:testing`; each later milestone adds its own modules: M1b adds `:core:network`, `:core:ui`,
 `:core:datastore` and `:feature:check`; M2a adds `:core:payload`, `:core:barcode`, `:core:database` and
-`:core:data` (the scan repository and `ProcessScannedCodeUseCase`); M2b adds `:feature:scanner` and
+`:core:data` (the scan repository and `ProcessScannedCode`, built 2026-12-22); M2b adds `:feature:scanner` and
 `:feature:library`, which starts as the plain newest-first list of saved scans and grows into the full
 library in M3.
 
@@ -98,10 +98,10 @@ CameraX ImageAnalysis (KEEP_ONLY_LATEST, ~720p, Y plane)
    → re-scan rule: a result equal to the last one is ignored until that content has been out of view
      for a short time (set in the M2b plan), so closing the sheet doesn't reopen it or count it again
    → haptic + freeze frame
-   → ProcessScannedCodeUseCase
+   → ProcessScannedCode (built in M2a; parse and check on the default dispatcher)
         1. :core:payload parser: URL / Wi-Fi / vCard / MeCard / geo / tel / sms / mailto / event / product / text
-        2. if URL: UrlCleaner (offline, ClearURLs rules) → CleanResult(diff)
-        3. if URL: OfflineAnalyzer (scheme, punycode, confusables, lookalike, userinfo, IP host…)
+        2–3. a link, or plain text holding one: UrlInspector.inspectOffline (cleaning with ClearURLs
+             rules, then the offline checks) → UrlInspection; other payloads aren't inspected
         4. optional (setting "inspect automatically", Q9): the result sheet opens the Check screen
            with the trace already started, so tracing still has one screen and one state machine
         5. save a SCAN library item (raw + cleaned + verdict snapshot; duplicates bump scanCount) if

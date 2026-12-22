@@ -1,6 +1,6 @@
 # Roadmap
 
-**Date:** 2026-12-19, updated 2026-12-22 · **Status:** Accepted (owner, 2026-12-19); M2 split on 2026-12-22
+**Date:** 2026-12-19, updated 2026-12-22 · **Status:** Accepted (owner, 2026-12-19); M2 split on 2026-12-22; M2a built 2026-12-22
 
 Milestones are ordered by dependency and risk, not by the numbering in the owner's brief. The URL
 engine comes first because scanning (auto-clean, warnings), the inspector and the shortener all use it.
@@ -95,6 +95,7 @@ Built first so the scanner screen stands on reviewed, tested parts, the way M1a 
   Q13; N2).
 - **Exit:** gate green with the new Kover gate; emulator job decodes every sample; release builds
   reproducible with the native library; `check_apk.py` passes the alignment checks; fresh review fixed.
+- **Status:** built 2026-12-22 (CHANGELOG; [plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md)). Exit criteria met on the JVM, in the release build and on the API 26 and API 37.2 emulators. The 16 KB-page emulator can't run tests on GitHub's runners yet (its own graphics service crashes); the release APK's 16 KB alignment is checked statically, and a 16 KB phone is on the owner's test list.
 
 ## M2b · Scanner screen
 

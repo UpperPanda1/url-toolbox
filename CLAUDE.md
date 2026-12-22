@@ -11,11 +11,11 @@ session with, the reading order, the workflow (research, plan, build, test, veri
 **URL Toolbox** is an Android app: a one-stop shop for URL-related tools.
 Target store: **F-Droid** (so everything must be FOSS). License: **GPL-3.0** (see `LICENSE`).
 
-Current phase: **M0, M1a and M1b built** (build, F-Droid release setup, design system, navigation
+Current phase: **M0, M1a, M1b and M2a built** (build, F-Droid release setup, design system, navigation
 shell, CI; the offline link engine; the Check screen, redirect tracer and share / "Open with" /
-text-selection entry points); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: M2a
-(scan engine and storage: native-library spike, payload parsers, decoder, database), then M2b (the
-scanner screen, starting with its UI/UX section in [ui-build-plan.md](docs/design/ui-build-plan.md)).
+text-selection entry points; the scan engine and storage: native decoder, payload parsers and builders,
+library database, CI emulator job); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: M2b
+(the scanner screen, starting with its UI/UX section in [ui-build-plan.md](docs/design/ui-build-plan.md)).
 M2 was split on 2026-12-22 by the [plan review](docs/reviews/2026-12-22-plan-review-m2-m8.md). See
 [docs/next-steps.md](docs/next-steps.md).
 
@@ -54,7 +54,7 @@ What this means in practice:
 |---|---|
 | **Requirements** | Critically evaluate the owner's requirements against official docs before coding; note gaps or conflicts and settle them from the docs, asking only about real choices. |
 | **Structure** | Choose the most efficient, clean structure: rule/adapter split, small focused files, no speculative abstractions; justify notable choices in the plan's facts/decisions. |
-| **Backend code** (`:core:*` logic, parsers, engine, data, network) | Extensive tests, written first: edge cases, hostile input, property tests where useful, mutation checks; 90 % coverage gate on `:core:url` and `:core:network` (and `:core:payload` from M2a). |
+| **Backend code** (`:core:*` logic, parsers, engine, data, network) | Extensive tests, written first: edge cases, hostile input, property tests where useful, mutation checks; 90 % coverage gate on `:core:url`, `:core:network` and `:core:payload`; Room code is tested on Robolectric and, for the platform SQLite, on the CI emulator. |
 | **UI/UX** | In-depth, step-by-step plan for every screen *before* implementing: layout, states (empty/loading/error/success), copy, accessibility, motion, and how it applies the design language in [ui-ux.md](docs/design/ui-ux.md), written into [ui-build-plan.md](docs/design/ui-build-plan.md) (Material You + pixel accents: stepped corners, pixel icons, Pixelify Sans display, JetBrains Mono URLs, Linky). Verify with Roborazzi screenshots that are opened and checked. |
 | **Verification** | Verify and test after each step; finish undone work before starting new work; commit each small step. |
 

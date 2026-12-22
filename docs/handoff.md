@@ -1,8 +1,8 @@
 # Handoff: start here
 
 **Updated:** 2026-12-22 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
-open one only when the owner asks) · **State:** M0, M1a and M1b done; plan reviewed again 2026-12-22;
-next is M2a.
+open one only when the owner asks) · **State:** M0, M1a, M1b and M2a done; next is M2b, the
+scanner screen (its UI/UX section first).
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
 is, which files to read in which order, how we research, plan, build, test and verify, and what we
@@ -49,8 +49,8 @@ claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
    password, token or key anywhere; no AI attribution lines in commits or PRs; the sandbox has no
    phone or emulator, so never claim on-device behaviour was tested.
 
-Task: <describe the task, for example "Start M2a: write the M2a plan, then build it task by task,
-starting with the native-library spike.">
+Task: <describe the task, for example "Start M2b: write the scanner's section in ui-build-plan.md §5,
+then the M2b plan, then build it task by task.">
 ```
 
 ## 2. The project in one page
@@ -77,8 +77,8 @@ only (SmartLnks is a hand-off because it has no API; TinyURL and T.LY are bring-
 | M0 Foundation | Done | Gradle build with convention plugins, F-Droid release setup, design system (theme, fonts, stepped shape, pixel icons), four-tab navigation shell with placeholders, CI with reproducibility check, release workflow |
 | M1a Link engine | Done | `:core:url`: link extraction, parsing, ClearURLs cleaning and unwrapping, host, character, shortener and brand-lookalike checks, verdicts; corpus and property tests; reviewed and fixed 2026-12-20 |
 | M1b Check screen + tracer | Done | `:feature:check` (Check screen, view model, finding copy), `:core:url/trace` (tracer, refresh parser, trace verdict), `:core:network` (OkHttp fetcher, guarded DNS, proxy), `:core:ui`, `:core:datastore`; share, "Open with" and text-selection entry; browser hand-off; reviewed and fixed 2026-12-20; every plan item checked against the code 2026-12-21 ([completion check](reviews/2026-12-21-m1b-completion-check.md)) |
-| M2a Scan engine + storage | **Next** | Nothing yet. Write the M2a plan (no screen, so no ui-build-plan section): spike, `FindingCopy` to `:core:ui`, `:core:payload`, `:core:barcode` + CI emulator workflow, `:core:database` and `:core:data` + backup rules ([roadmap](roadmap.md) M2a) |
-| M2b Scanner screen | Planned | The scanner's section in ui-build-plan.md §5 first, then the plan |
+| M2a Scan engine + storage | Done | `:core:payload` (read and write typed code contents), `:core:barcode` (zxing-cpp decoder), `:core:database` (Room 3 schema v1, FTS4 search), `:core:data` (scan repository, `ProcessScannedCode`), scan settings, backup rules, CI emulator workflow; built 2026-12-22 ([plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md)) |
+| M2b Scanner screen | **Next** | The scanner's section in ui-build-plan.md §5 first, then the plan. Carry over: call `applyRetention` when the app opens; move `@DefaultDispatcher` to a core module; pick the decoder settings on the owner's phone |
 | M3–M8 | Planned | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
 
 **Why M2 is split** ([plan review, 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md)): scans are saved
@@ -114,7 +114,7 @@ fixed, not harmonised (ui-build-plan.md §4.1).
 | Entry points, browser hand-off | [architecture.md §4.2](design/architecture.md) | `app/…/entry/` (pure `EntryRules.kt`, `BrowserLauncher.kt`, `CleanTextActivity.kt`), `AndroidManifest.xml` |
 | Module layout, flows, DI | [architecture.md](design/architecture.md), [ADR-0008](adr/0008-modularization.md) | `settings.gradle.kts`, `build-logic/convention/` |
 | Libraries, versions, licences | [libraries.md](design/libraries.md) | `gradle/libs.versions.toml` |
-| Scanner, payloads, library, folders/tags | [plan review 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md) (M2's shape and sources), [data-model.md](design/data-model.md) (§5 backup, §8 timing), [ADR-0002](adr/0002-barcode-engine.md), [ADR-0004](adr/0004-storage-room3.md), [ADR-0008](adr/0008-modularization.md) amendment | `feature/check/…/FindingCopy.kt` (moves to `:core:ui` in M2a), `core/ui/`, `app/…/navigation/NavKeys.kt` (where "Trace redirects" hands a scanned link to Check), `scripts/check_apk.py` (gains alignment checks); the rest is not built yet |
+| Scanner, payloads, library, folders/tags | [plan review 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md) (M2's shape and sources), [data-model.md](design/data-model.md) (§5 backup, §8 timing), [ADR-0002](adr/0002-barcode-engine.md), [ADR-0004](adr/0004-storage-room3.md), [ADR-0008](adr/0008-modularization.md) amendment | [M2a plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md) (what the scanner gets, deviations) | `core/payload/…/PayloadParser.kt` and `PayloadWriter.kt`, `core/barcode/…/BarcodeDecoder.kt`, `core/database/…/LibraryDaos.kt`, `core/data/…/ProcessScannedCode.kt`, `core/ui/…/FindingCopy.kt`, `app/…/di/LibraryModule.kt`, `app/…/navigation/NavKeys.kt` (where "Trace redirects" hands a scanned link to Check) |
 | Shorteners | [02-shortener-services.md](research/02-shortener-services.md), [ADR-0006](adr/0006-shortener-provider-policy.md) | (not built yet) |
 | VirusTotal, privacy, permissions | [03-requirements.md](research/03-requirements.md) §2–4, [ADR-0007](adr/0007-privacy-and-network-policy.md) | (not built yet) |
 | CI, release, F-Droid | [03-requirements.md §1](research/03-requirements.md), testing.md layer 7 | `.github/workflows/`, `scripts/check_apk.py`, `scripts/repro_check.sh`, `fastlane/` |
@@ -138,9 +138,13 @@ core/designsystem/        Theme (dynamic + generated fallback colours), type, sp
                           SteppedCornerShape, pixel icons, fonts and their licences
 core/ui/                  Shared Compose pieces: UrlText (domain kept on one line, hidden characters shown),
                           VerdictCard
-core/datastore/           Settings (DataStore Preferences): the one-time tracer note
+core/datastore/           Settings (DataStore Preferences): tracer note, save scans, keep history
+core/payload/             Pure Kotlin: scanned text into typed payloads (Wi-Fi, contact, event…) and back
+core/barcode/             zxing-cpp decoder behind BarcodeDecoder; androidTest decodes sample pictures
+core/database/            Room 3 schema v1 (items, folders, tags, FTS4 search), DAOs, exported schemas/
+core/data/                Scan repository and ProcessScannedCode (parse, check offline, save)
 core/network/             OkHttp transport for the tracer: guarded DNS, proxy handling, hop fetcher
-core/model/               Pure Kotlin data: Finding, FindingKind, Severity, Verdict, UrlInspection
+core/model/               Pure Kotlin data: findings, verdicts, UrlInspection, barcode formats, library models
 core/url/                 Pure Kotlin link engine (entry: UrlEngineFactory.create().inspectOffline(text))
   clean/                  ClearURLs rule parsing and the cleaner (keeps untouched parts byte-for-byte)
   analyze/                Scheme, host/IP, character and shortener checks
@@ -151,19 +155,19 @@ core/testing/             Shared fixtures: corpus/phishing_like.tsv (made up), p
                           never opened) and benign.tsv
 feature/check/            The Check screen: UI state, view model, presentation rules, finding copy
 config/detekt/            detekt rules (tuned, see §8)
-scripts/                  check_apk.py, test_summary.py, repro_check.sh, gen_tlds.py, gen_confusables.py
-                          (each Python script has a test_*.py)
+scripts/                  check_apk.py, test_summary.py, repro_check.sh, gen_tlds.py, gen_confusables.py,
+                          gen_barcode_samples.py (each Python script has a test_*.py); test_backup_rules.py
 tools/design/             One-off generators: fallback colour scheme, font subsetting
 fastlane/                 F-Droid store metadata
 .claude/hooks/            session-start.sh: Android SDK, Maven mirror, warm-up (cloud sessions only)
-.github/workflows/        ci.yml (gate, APK checks, reproducibility), release.yml (sign outside Gradle)
+.github/workflows/        ci.yml (gate, APK checks, reproducibility), emulator.yml (instrumented tests on
+                          emulators, path-filtered), release.yml (sign outside Gradle)
 docs/                     Research, design, ADRs, plans, reviews, this handoff
 ```
 
 Modules are created when a milestone first needs them ([ADR-0008](adr/0008-modularization.md)): M2a
-adds `:core:payload` (pure JVM), `:core:barcode`, `:core:database` and `:core:data`; M2b adds
+added `:core:payload` (pure JVM), `:core:barcode`, `:core:database` and `:core:data`; M2b adds
 `:feature:scanner` and `:feature:library` (a plain list of saved scans until M3).
-Read the [plan review of M2–M8](reviews/2026-12-22-plan-review-m2-m8.md) before planning M2a.
 
 ## 5. Researching a feature in online documentation
 
@@ -306,9 +310,18 @@ planned and built.
 | No Android SDK although the session hook exists | The hook runs at session start only for a repository that is already there. If the repository was cloned during the session, run it by hand: `CLAUDE_CODE_REMOTE=true CLAUDE_PROJECT_DIR=$PWD bash .claude/hooks/session-start.sh` (about 4 minutes), then `export ANDROID_HOME=$HOME/android-sdk` |
 | `sdkmanager` prints that it is deprecated and downloads an "Android CLI" | Harmless so far: the packages still install (measured 2026-12-22). If it ever stops working, the replacement is `android sdk` in the same `cmdline-tools` folder; update the hook and CI together |
 | CI minutes | The repository is private, so every push costs about 20 job-minutes (three jobs). Push a few commits at a time; the emulator workflow is path-filtered (testing.md layer 3b) |
+| A mutation check reports a mutant killed or surviving wrongly | Python reused a stale `__pycache__` (same size and same second). Delete `scripts/__pycache__` and run with `python3 -B` |
+| FTS search for a word start finds nothing | In FTS4 the star goes inside the quotes: `"gru*"` is a prefix, `"gru"*` is not. Build queries with `FtsQuery.of` (measured 2026-12-22) |
+| JUnit: "Method … should be void" on a test using `runBlocking` | The block's last expression is its value (kotest's `shouldBe` returns one); write `runBlocking<Unit> { … }` |
+| The emulator stays "device offline" and the job times out | Private-repo runners have 2 vCPUs. `ram-size: 4096M` and `emulator-boot-timeout: 900` made API 37.2 boot (2026-12-22) |
+| An emulator job shows success but its tests never ran | AGP's `connected…AndroidTest` passed when the test APKs failed to install ("Can't find service: package"). The workflow now waits for the package and settings services and counts the result files itself |
+| The 16 KB emulator job fails with "System has crashed" | Its `surfaceflinger` aborts on a graphics assertion (`adb logcat -b crash`); not the app. The job is `continue-on-error` until a newer emulator or image fixes it; retry with a commit message holding `[16 KB image]` |
+| The emulator job fails with "No space left on device" or "Not enough space to create userdata partition" | The runner's disk is nearly full. The workflow deletes unused toolchains (.NET, GHC, CodeQL, Boost) first |
+| An emulator test failed but its report won't download | Artifact storage is blocked from the sandbox. The emulator workflow prints failed tests into the job log; read it with `gh api …/actions/jobs/<id>/logs` |
+| `workflow_dispatch` can't be used on this branch | GitHub runs it only for workflows on the default branch. Until the branch is merged, a pushed commit whose message holds `[all images]` runs every emulator image |
 
 detekt settings changed on purpose (`config/detekt/detekt.yml`): `MagicNumber` ignores property
-declarations, `ReturnCount` excludes guard clauses. Don't loosen other rules without a reason in the
+declarations and enum entries' arguments, `ReturnCount` excludes guard clauses. Don't loosen other rules without a reason in the
 file.
 
 ## 9. Working with the owner

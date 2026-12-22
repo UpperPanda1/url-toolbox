@@ -3,6 +3,74 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-22 — M2a: scan engine and storage
+
+**Request:** proceed with M2a planning and implementation: a step-by-step plan, research in official
+documentation, clean structure, extensive backend tests, and the saved scans never in Android's cloud
+backup (owner, 2026-12-22). M2a has no screen; the scanner's UI/UX section comes first in M2b.
+
+**What changed:**
+1. **Saved scans stay off cloud backup.** The library database is excluded from cloud backup on every
+   Android version; a phone-to-phone transfer on Android 12+ still carries it. On Android 8–11 one rule
+   set covers both, so it stays out of both (`requireFlags` would need include-only rules; data-model.md §5).
+2. **The native barcode reader is in the app.** zxing-cpp 3.2.2 behind `BarcodeDecoder`
+   (`:core:barcode`), with camera and picture settings. The release APK carries its library from now on.
+3. **Scanned text becomes typed content** (`:core:payload`, pure JVM): links, Wi-Fi, contacts (MECARD,
+   BIZCARD, vCard 2.1–4.0), events, email, phone, SMS, location, product codes (check digit, UPC-E to
+   UPC-A) and text, plus writers for the QR maker in M4. Anything unreadable stays plain text.
+4. **The library database, schema v1 in full** (`:core:database`, Room 3 on the platform SQLite):
+   items, folders, tags, search. A repeated scan is counted, not duplicated; "keep history" deletes
+   only scans you haven't kept (favourite, folder, tag, title, note or colour label).
+5. **One call for the scanner** (`:core:data`): `ProcessScannedCode` reads the code, checks a link
+   offline (also a link inside plain text), and saves it when "Save scans automatically" is on
+   (default on; "Keep history" default forever).
+6. **Reason wording moved to `:core:ui`**, so a scan's warnings will read exactly like the Check screen's.
+7. **CI emulator workflow** (`emulator.yml`): decodes 12 sample pictures with the real reader and
+   creates the schema on the phone's own SQLite; API 37.2 on pushes that touch these modules (about 12
+   runner minutes), all three images (API 26, 37.2, 37.2 with 16 KB pages) when a commit message holds
+   `[all images]`.
+
+**How it was verified:**
+- Gate on `700fdb4` (code unchanged since): **565 Gradle tests, 0 failures** (`core/url` 221,
+  `core/payload` 96, `core/designsystem` 55, `feature/check` 45, `app` 36, `core/ui` 30,
+  `core/database` 28, `core/network` 20, `core/data` 15, `core/barcode` 11, `core/datastore` 6,
+  `core/model` 2) and **38 script tests**; ktlint, detekt and lint clean (no lint issues). Line coverage:
+  `:core:payload` 97.9 %, `:core:url` 97.7 %, `:core:network` 95.1 % (gate 90 %).
+- Mutation checks (each change made by hand, the named test failed, change reverted): payload 31 of 31,
+  `check_apk.py` 5 of 5, decoder mapping 5 of 5, database and scan pipeline 17 of 17, backup rules
+  7 of 7. Property tests: 5,000 hostile inputs never throw; writers round-trip.
+- Release APKs: arm64 **2,854,009** bytes (M1b: 1,937,499), universal **5,683,313** (2,033,371);
+  armeabi-v7a 2,658,819, x86 2,980,735, x86_64 2,962,290. `check_apk.py`: every native library stored,
+  at a 16 KB offset, ELF segments 16 KB-aligned (20 in the universal APK); `zipalign -c -P 16` agrees.
+- Release build **reproducible** with the native library: `scripts/repro_check.sh` on `2948e78`
+  (669752629b54…, two clean builds identical; later commits changed tests, workflow and one mapping
+  function).
+- Emulator (GitHub-hosted, results read through the API): on **API 26 and API 37.2** all 5
+  instrumented tests pass (12 samples decoded with camera and picture settings, the second code in a
+  two-code picture found, no text read as binary; the schema created and searched on the platform
+  SQLite). The **16 KB-page image** boots with 16 KB pages, but its own graphics service crashes and
+  takes Android down before our tests install, with either renderer tried; that job no longer fails the
+  workflow. Getting the workflow working took about 100 billed runner minutes.
+- Measured surprises, now pinned by tests: in FTS4 `"gru"*` is not a prefix search, `"gru*"` is;
+  zxing-cpp reports UPC-A as EAN-13 with a leading 0, now shown as UPC-A.
+- Fresh read-only review of the M2a code: no high or medium findings; 4 low. Fixed: a 400-digit geo
+  number tripped the safety net; codes of thousands of empty fields scanned quadratically; the
+  emulator path filter. Left for M4: phone numbers and links in written vCards are TEXT-escaped.
+
+**Not verified:**
+- Nothing ran on a phone. Camera decoding, decode time and battery are M2b phone tests.
+- No test ran on a 16 KB-page system (the emulator image crashes on its own); 16 KB readiness rests on
+  `check_apk.py` and `zipalign -c -P 16`.
+- The two decoder settings (rotation, inversion, how hard to look) are first guesses until M2b.
+- Expiry runs only when something calls it; M2b calls it when the app opens.
+- Cloud backup and phone-to-phone transfer themselves were not exercised; a script test reads the rules.
+
+**What to test on your phone:**
+1. Install the new APK over the old one. Expected: it opens as before, and Check works as before
+   (the database is created only when a scan is saved, from M2b).
+2. If you have a phone with 16 KB pages (Android 15+ developer option "Boot with 16 KB page size" on
+   Pixel 8 and later): turn it on and open the app. Expected: it opens; no "not 16 KB compatible" notice.
+
 ## 2026-12-22 — Saved scans never go into cloud backup
 
 **Request:** the owner answered decisions-log Q13: "Never in Android cloud backup" (2026-12-22).

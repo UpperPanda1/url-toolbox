@@ -1,6 +1,6 @@
 # Data model and storage
 
-**Date:** 2026-12-19, updated 2026-12-22 · **Status:** Accepted (owner, 2026-12-19) · **Modules:** `:core:database`, `:core:datastore`
+**Date:** 2026-12-19, updated 2026-12-22 · **Status:** Accepted (owner, 2026-12-19); schema v1 built in M2a · **Modules:** `:core:database`, `:core:data`, `:core:datastore`
 
 ## 1. What we store
 
@@ -48,23 +48,26 @@ Folder
   id INTEGER PK, name TEXT, icon TEXT, color TEXT,
   parentId INTEGER? FK → Folder(id) ON DELETE CASCADE,   -- one nesting level (Q3): a parent is a root folder
   sortOrder INTEGER, createdAt INTEGER
-  -- name unique per parent, case-insensitive, so "Work › Events" and "Home › Events" can both exist.
-  -- SQLite treats NULL parents as distinct, so root folders need the rule too: a unique index on
-  -- (ifnull(parentId, 0), name COLLATE NOCASE), created in Room's `onCreate` callback (and in a
-  -- migration for later versions) if Room's annotations can't express it [inference: SQLite expression
-  -- indexes, and whether Room's schema check accepts an index it didn't declare; confirm in the M2a plan]. The repository
-  -- refuses a parent that has a parent itself.
+  -- name unique per parent, ignoring case, so "Work › Events" and "Home › Events" can both exist:
+  -- a unique index on (parentId, name) with name COLLATE NOCASE (M2a). SQLite treats two NULL parents
+  -- as different, so the index doesn't cover root folders; the repository refuses a duplicate root
+  -- name (M3). An expression index on ifnull(parentId, 0) was rejected: Room checks a migrated schema
+  -- against the indices it declares. NOCASE folds ASCII letters only. The repository also refuses a
+  -- parent that has a parent itself.
 
 Tag
-  id INTEGER PK, name TEXT UNIQUE (case-insensitive), color TEXT
+  id INTEGER PK, name TEXT UNIQUE (NOCASE, ASCII letters), color TEXT
 
 LibraryItemTag (itemId FK CASCADE, tagId FK CASCADE, PK(itemId, tagId))
 
-LibraryItemFts  (FTS4, external content = LibraryItem: title, content, cleanedUrl, finalUrl, note)
+LibraryItemFts  (FTS4, tokenizer unicode61, external content = LibraryItem: title, content, cleanedUrl, finalUrl, note)
 ```
 
-Indexes: `(kind, createdAt DESC)`, `(folderId)`, `(isFavorite)`, `(content, kind)` for
-duplicate detection.
+Indexes: `(kind, updatedAt)` for history (most recently scanned first, so a rescan moves an item to
+the top), `(folderId)`, `(isFavorite)`, `(content, kind)` for duplicate detection. Kinds, content types,
+formats, verdicts and sources are stored as enum names in plain text; `:core:data` maps them back
+with a fallback (an unknown content type reads as text), so a value from another version never stops
+the library from loading.
 
 ### Folders vs tags vs labels — how they differ
 
@@ -78,30 +81,44 @@ The owner confirmed this meaning of folders, tags and labels on 2026-12-19 ([dec
 
 ## 3. Search
 
-FTS4 virtual table kept in sync by Room (`@Fts4(contentEntity = LibraryItem::class)`).
+FTS4 virtual table kept in sync by Room (`@Fts4(contentEntity = LibraryItem::class)`) with the
+`unicode61` tokenizer: it splits links at punctuation (`example.com/path` is three words) and folds
+case and accents (`Grüße` is found by `grü` and `GRU`) [measured: Robolectric's SQLite 3.50.6, M2a
+DAO tests; on the platform SQLite in the emulator workflow]. What a person types becomes quoted prefix
+terms (`FtsQuery`): `"gru*"` matches word starts, while `"gru"*` does not act as a prefix in FTS4
+[measured], and quoting makes operators in the input plain text.
 FTS4 is chosen over FTS5 because Room 3's `@Fts5` needs an SQLite build with FTS5, and we use the
 platform SQLite (via `AndroidSQLiteDriver`) to avoid shipping ~1 MB native `sqlite-bundled` per ABI.
 Filters combine with search: kind, folder, tag(s), colour label, favourite, verdict, date range.
 
 ## 4. Duplicates
 
-On scan, look up an item with the same `content` and `kind = SCAN`. If found: increment
-`scanCount`, bump `updatedAt`, show "Scanned before · 3×" in the result sheet. Configurable.
+On scan, look up an item with the same `content` (exact, case-sensitive text) and `kind = SCAN`. If
+found: increment `scanCount`, bump `updatedAt`, refresh the engine's snapshot (content type, format,
+cleaned link, verdict, source, since rules may have changed) and keep what the person added; show
+"Scanned before · 3×" in the result sheet. One transaction (`LibraryItemDao.recordScan`). Configurable.
 
 ## 5. Retention and privacy
 
 - "Save scans automatically" (default on) and "Keep history for: forever / 90 / 30 days".
-  Expiry is applied when the app opens (no background job needed).
-- "Clear library" with confirmation; "Clear unsaved history" keeps favourites and foldered items.
+  Expiry is applied when the app opens (no background job needed), to scans last scanned before the
+  cutoff that the person hasn't kept: kept means a favourite, in a folder, tagged, or given a title,
+  note or colour label (M2a widened the plan's list with note and colour label, which are also signs
+  of keeping).
+- "Clear library" with confirmation; "Clear unsaved history" deletes the scans that aren't kept, by the same rule.
 - **Backup: the library never goes into Android's cloud backup** (owner, 2026-12-22, decisions log
   Q13; it can hold Wi-Fi passwords). Databases are in Android's Auto Backup unless excluded
   [verified: developer.android.com Auto Backup], so M2a adds `<exclude domain="database" path="." />`
   to the `<cloud-backup>` section of `data_extraction_rules.xml` (Android 12+) and to
   `backup_rules.xml` (Android 8–11). On Android 12+ a direct phone-to-phone transfer (`<device-transfer>`)
   still carries the library. Android 8–11 use one rule file for both kinds, so there the library is
-  left out of phone-to-phone transfers too; the M2a plan checks whether `requireFlags="deviceToDeviceTransfer"`
-  (Android 9+) can keep it in a transfer without letting it into cloud backup. Export (§6) is the way
-  to move a library otherwise. API keys stay excluded everywhere.
+  left out of phone-to-phone transfers too. `requireFlags="deviceToDeviceTransfer"` could keep it in a
+  transfer on 9–11, but only on `<include>`, which switches the whole file to include-only, and it
+  needs a separate rule file for 8.x [verified: developer.android.com Auto Backup], so M2a doesn't use
+  it. Export (§6) is the way to move a library otherwise. API keys stay excluded everywhere.
+  Android 16 QPR2 adds `<cross-platform-transfer platform="ios">`, which matches an iOS app by bundle
+  and team ID; there is no iOS app, so nothing receives it [inference]. `scripts/test_backup_rules.py`
+  checks the rule files.
 
 ## 6. Export / import
 
@@ -118,7 +135,8 @@ and a migration test for every version step (required before each release).
 
 ## 8. When it is built
 
-Schema v1 (all of §2, folders and tags included) is created in **M2a**, with the scan repository
+Schema v1 (all of §2, folders and tags included) was created in **M2a** (exported to
+`core/database/schemas/…/1.json`), with the scan repository
 (save, duplicate counting, retention on open), because scans are saved automatically (Q8) and the
 scanner ships in M2b. M3 adds the library screen on top. Building the whole v1 schema at once means
 the owner's saved scans need no migration when folders and tags arrive; from the first build installed

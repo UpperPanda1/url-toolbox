@@ -2,7 +2,7 @@
 
 > Steps use checkbox (`- [ ]`) syntax for tracking. Build each task test-first, gate it, commit it.
 
-**Status:** in progress (started 2026-12-22).
+**Status:** built 2026-12-22; results and deviations in *As built* at the end, numbers in the CHANGELOG.
 
 **Goal:** Everything the scanner screen (M2b) stands on, built and tested before any camera code: the
 native decoder proven reproducible and 16 KB-safe, the code contents read into typed payloads (and
@@ -48,7 +48,7 @@ Q8, Q9, Q13 (never in cloud backup), Q14 (universal APK until decided).
 | F5 | F-Droid reports stripping native libraries as a cause of non-reproducible builds and says turning it off can help. | [verified: F-Droid Reproducible Builds] |
 | F6 | Room 3 lives in `androidx.room3`, needs KSP, takes a `SQLiteDriver` (`setDriver`, call it last), and every DAO function is `suspend` unless it returns an observable type such as `Flow`. Callbacks and migrations get a `SQLiteConnection` and are `suspend`. | [verified: developer.android.com, Migrate from Room 2 to Room 3] |
 | F7 | `room3-runtime` 3.0.3 depends on `androidx.sqlite:sqlite-async` 2.7.1; `sqlite-framework` 2.7.1 is the newest stable (it holds `AndroidSQLiteDriver`, the platform SQLite). | [measured: Google Maven POM and group index] |
-| F8 | Room 3.0.3 compiles an `@Fts4` entity with KSP. Whether an FTS4 query runs on Robolectric's SQLite through `AndroidSQLiteDriver` is measured in Task 5. | [measured 2026-12-19: testing.md §2] [to measure] |
+| F8 | Room 3.0.3 compiles an `@Fts4` entity with KSP, and FTS4 with the `unicode61` tokenizer runs on Robolectric's SQLite (3.50.6) through `AndroidSQLiteDriver` and on the API 37.2 emulator's platform SQLite. | [measured 2026-12-19: testing.md §2] [measured 2026-12-22: DAO tests, emulator workflow] |
 | F9 | Databases are backed up by Auto Backup unless excluded; `<exclude domain="database" …>` works in both `full-backup-content` (Android 8–11) and `data-extraction-rules` `<cloud-backup>` (12+); 12+ has a separate `<device-transfer>` section. | [verified: developer.android.com Auto Backup] |
 | F10 | Wi-Fi codes: `WIFI:` then `T:` (WEP, WPA, WPA2-EAP, SAE, nopass or absent), `S:` (required), `P:`, `H:` (hidden, `true`), any order, `;` after each field and `;;` at the end; `\`, `;`, `,`, `"`, `:` are escaped with a backslash, and a value may be wrapped in double quotes. Android's own Wi-Fi sharing writes `WIFI:S:…;T:…;P:…;H:…;;` with `T` one of `nopass`, `WEP`, `WPA`, `SAE`, escaping `\ , ; :`. | [verified: ZXing wiki *Barcode Contents*; code: AOSP Settings `WifiQrCode.java`, `WifiNetworkConfig.java` via aosp-mirror] |
 | F11 | MECARD: `MECARD:N:Owen,Sean;ADR:…;TEL:…;EMAIL:…;;`, escaping as for Wi-Fi; MATMSG and BIZCARD are similar de facto formats; `SMSTO:number:message`, `MMSTO:`, `URLTO:` are seen in the wild. | [verified: ZXing wiki *Barcode Contents*] |
@@ -60,6 +60,11 @@ Q8, Q9, Q13 (never in cloud backup), Q14 (universal APK until decided).
 | F17 | `tel:` numbers may hold `+` and visual separators (`-`, `.`, `(`, `)`); `sms:` takes one or more numbers and `?body=` (RFC 5724). | [inference: RFC 3966 and RFC 5724 not reachable from the sandbox; behaviour pinned by tests] |
 | F18 | AOSP `default` x86_64 system images exist for API 26 and 37.2; `google_apis_ps16k` x86_64 for 16 KB pages; GitHub-hosted Linux runners have hardware acceleration for the emulator. | [measured: Google sys-img XML] [verified: GitHub runner reference] |
 | F19 | GitHub Actions filters by changed paths per workflow, not per job. | [verified: plan review 2026-12-22, fresh-review point 4] [inference: from the workflow syntax docs, rechecked when the workflow is written] |
+| F20 | In FTS4 a quoted term is a prefix only with the star inside the quotes (`"gru*"`); `"gru"*` matches the whole word only. | [measured 2026-12-22: Robolectric probe] |
+| F21 | `requireFlags` exists only on `<include>` in the Android 8–11 rules (from Android 9); any `<include>` switches the file to include-only. | [verified: developer.android.com Auto Backup] |
+| F22 | zxing-cpp 3.2.2 reports a UPC-A symbol as EAN-13 with a leading 0 (default options). | [measured 2026-12-22: emulator, API 37.2] |
+| F24 | The `google_apis_ps16k` x86_64 Android 17 image on emulator 37.3.10 crashes `surfaceflinger` ("hasReadColorBufferDma" assertion) under `-gpu swiftshader_indirect` on GitHub's runners; `-gpu guest` crashed at boot. | [measured 2026-12-22: crash log in the job] |
+| F23 | The action accepts `api-level: 37.2` (passed to `sdkmanager` as text); on a 2-vCPU private-repo runner the API 37.2 image needed `ram-size: 4096M` and a 900 s boot timeout; `workflow_dispatch` runs only for workflows on the default branch. | [code: android-emulator-runner v2.38.0] [measured 2026-12-22] [verified: GitHub docs] |
 
 ## Decisions
 
@@ -126,35 +131,35 @@ Every saved scan also has `scanCount` and `updatedAt`, so the sheet can show "Sc
 
 ### Task 1 — Spike: native decoder in the APK, reproducible, 16 KB-safe
 
-- [ ] Add versions and libraries to the catalog (zxing-cpp, CameraX core); create `:core:barcode` with
+- [x] Add versions and libraries to the catalog (zxing-cpp, CameraX core); create `:core:barcode` with
   the dependency; `:app` depends on it.
-- [ ] `app/build.gradle.kts`: `packaging.jniLibs.keepDebugSymbols += "**/libzxingcpp_android.so"`
+- [x] `app/build.gradle.kts`: `packaging.jniLibs.keepDebugSymbols += "**/libzxingcpp_android.so"`
   (F4, F5).
-- [ ] `check_apk.py`, test-first in `test_check_apk.py`: fail when a stored `.so` isn't at a 16 KB offset
+- [x] `check_apk.py`, test-first in `test_check_apk.py`: fail when a stored `.so` isn't at a 16 KB offset
   in the zip, when one is compressed, or when an ELF `LOAD` segment's alignment is below 0x4000.
   Synthetic zip and ELF fixtures built in the test.
-- [ ] Measure and record: APK sizes (universal and arm64) against the M1b entry; `scripts/repro_check.sh`
+- [x] Measure and record: APK sizes (universal and arm64) against the M1b entry; `scripts/repro_check.sh`
   twice-build result; `check_apk.py` on every release APK; `zipalign -c -P 16` as a cross-check.
 - **Mutation checks:** drop the offset check, drop the ELF check, off-by-one in the alignment: each kills a
   named test.
 
 ### Task 2 — Shared reason wording
 
-- [ ] Move `FindingCopy.kt`, its `finding_*` strings and its tests from `:feature:check` to `:core:ui`
+- [x] Move `FindingCopy.kt`, its `finding_*` strings and its tests from `:feature:check` to `:core:ui`
   (package `core.ui`), update imports. No behaviour change: all `:feature:check` tests and screenshots
   pass unchanged.
 
 ### Task 3 — `:core:payload`, test-first
 
-- [ ] Module (JVM, Kover 90 %), enums in `:core:model`, the `Payload` types.
-- [ ] Shared field reader for `KEY:value;` formats (Wi-Fi, MECARD, BIZCARD, MATMSG) with backslash
+- [x] Module (JVM, Kover 90 %), enums in `:core:model`, the `Payload` types.
+- [x] Shared field reader for `KEY:value;` formats (Wi-Fi, MECARD, BIZCARD, MATMSG) with backslash
   escapes and quoted values; shared content-line reader for vCard/iCalendar (unfolding, parameters,
   TEXT escapes, quoted-printable for vCard 2.1).
-- [ ] Parsers: Wi-Fi, contact (MECARD, BIZCARD, vCard 2.1/3.0/4.0), event (VEVENT, with or without
+- [x] Parsers: Wi-Fi, contact (MECARD, BIZCARD, vCard 2.1/3.0/4.0), event (VEVENT, with or without
   VCALENDAR), email (`mailto:`, MATMSG), phone, SMS (`sms:`, `smsto:`, `mms:`, `mmsto:`), location,
   link (`http(s)`, `URLTO:`), product (EAN-13, EAN-8, UPC-A, UPC-E, check digits).
-- [ ] Builders for every type except product and link (text in, text out), with escaping.
-- [ ] Tests: spec examples (F10–F16) one by one; malformed input of each type falls back to text;
+- [x] Builders for every type except product and link (text in, text out), with escaping.
+- [x] Tests: spec examples (F10–F16) one by one; malformed input of each type falls back to text;
   property tests: `parse` never throws on arbitrary strings and prefixed junk, and `parse(build(p)) == p`
   for generated payloads of each type, including every character that needs escaping.
 - **Mutation checks:** unescape off, quote stripping off, folding off, a field swap (S/P), the UPC-E
@@ -163,29 +168,29 @@ Every saved scan also has `scanCount` and `updatedAt`, so the sheet can show "Sc
 
 ### Task 4 — `:core:barcode` and the emulator workflow
 
-- [ ] `DecodedBarcode`, `BarcodeDecoder`, `ZxingCppDecoder` with the two settings; result mapping
+- [x] `DecodedBarcode`, `BarcodeDecoder`, `ZxingCppDecoder` with the two settings; result mapping
   (format table, binary content flagged, empty results dropped) tested on the JVM with Robolectric (F2).
-- [ ] `tools/samples/gen_barcode_samples.py` (segno, python-barcode; not shipped) writes PNGs and a
+- [x] `tools/samples/gen_barcode_samples.py` (segno, python-barcode; not shipped) writes PNGs and a
   manifest of expected text and format: QR (link, Wi-Fi, vCard, UTF-8 text, inverted, rotated 90°, two
   codes in one image), EAN-13, EAN-8, UPC-A, Code 128. Script test checks the manifest matches the files.
-- [ ] Instrumented test (`androidTest`) decodes every sample with `ZxingCppDecoder` and checks text and
+- [x] Instrumented test (`androidTest`) decodes every sample with `ZxingCppDecoder` and checks text and
   format against the manifest.
-- [ ] `.github/workflows/emulator.yml` (own workflow, F19): on pushes touching the scanner modules, the
+- [x] `.github/workflows/emulator.yml` (own workflow, F19): on pushes touching the scanner modules, the
   manifest or the workflow, API 37.2 AOSP image; `workflow_dispatch` choice of API 26, API 37.2 or the
   16 KB image. Confirm the action accepts `37.2` as an API level; if not, use 37.0 and say so.
 
 ### Task 5 — `:core:database` and `:core:data`
 
-- [ ] Room 3 schema v1 (data-model.md §2): `LibraryItem`, `Folder`, `Tag`, `LibraryItemTag`,
+- [x] Room 3 schema v1 (data-model.md §2): `LibraryItem`, `Folder`, `Tag`, `LibraryItemTag`,
   `LibraryItemFts` (FTS4 over title, content, cleaned and final link, note), indices; schema exported
   to `core/database/schemas/`. Measure F8 first with one FTS query test; if Robolectric's SQLite can't
   run FTS4, run DAO tests in the instrumented job and say so.
-- [ ] DAO tests (Robolectric, in-memory): insert and read back every column, duplicate lookup by content
+- [x] DAO tests (Robolectric, in-memory): insert and read back every column, duplicate lookup by content
   and kind, scan count bump, newest-first `Flow` emits after a write, FTS finds a word in a title and in a
   link, retention deletes only unkept scans, folder delete sets items' folder to none, tag delete removes
   links, folder unique per parent.
-- [ ] Settings in `:core:datastore`: save scans (default on), keep history (default forever).
-- [ ] `ScanRepository`: save (new or duplicate with count), recent scans, retention; `ProcessScannedCode`:
+- [x] Settings in `:core:datastore`: save scans (default on), keep history (default forever).
+- [x] `ScanRepository`: save (new or duplicate with count), recent scans, retention; `ProcessScannedCode`:
   parse, inspect links offline (the existing engine), save when on, return a `ScanOutcome`. Tests with
   a fixed clock and fakes where Room isn't the point.
 - **Mutation checks:** duplicate lookup ignoring kind, count not bumped, retention ignoring favourites or
@@ -193,18 +198,18 @@ Every saved scan also has `scanCount` and `updatedAt`, so the sheet can show "Sc
 
 ### Task 6 — Library out of cloud backup
 
-- [ ] `data_extraction_rules.xml`: `<exclude domain="database" path="." />` in `<cloud-backup>` only;
+- [x] `data_extraction_rules.xml`: `<exclude domain="database" path="." />` in `<cloud-backup>` only;
   `backup_rules.xml`: the same. JVM test parses both files: the database excluded from cloud backup on
   both, kept in device transfer, API keys still excluded everywhere.
 - **Mutation checks:** remove each exclusion; add one to device transfer: each kills a named test.
 
 ### Task 7 — Wiring, review, docs
 
-- [ ] Hilt in `:app`: database (platform driver, IO context), DAOs, repository, decoder binding; the
+- [x] Hilt in `:app`: database (platform driver, IO context), DAOs, repository, decoder binding; the
   existing `AppModule` pattern. A Robolectric test builds the graph's database pieces.
-- [ ] Gate, script tests, `check_apk.py`, reproducibility, emulator workflow green; numbers read.
-- [ ] Fresh read-only review of the whole M2a diff; each finding checked; valid ones fixed test-first.
-- [ ] Docs: CHANGELOG entry (numbers, not verified, phone-test list), roadmap status, next-steps,
+- [x] Gate, script tests, `check_apk.py`, reproducibility, emulator workflow green; numbers read.
+- [x] Fresh read-only review of the whole M2a diff; each finding checked; valid ones fixed test-first.
+- [x] Docs: CHANGELOG entry (numbers, not verified, phone-test list), roadmap status, next-steps,
   handoff, architecture, data-model, libraries.md, testing.md, CLAUDE.md where rules changed.
 
 ## Exit criteria (roadmap M2a)
@@ -218,3 +223,38 @@ findings fixed.
 The scanner screen, camera binding, permission states, result sheets, the re-scan rule, the history list
 and the `uses-feature` entries are M2b (its UI plan in ui-build-plan.md §5 comes first). The QR encoder
 (`BarcodeEncoder` over ZXing core) is M4.
+
+## As built (2026-12-22)
+
+Every task is done; the CHANGELOG entry has the numbers. Where the build differs from the plan above:
+
+- **Sample generator** lives in `scripts/gen_barcode_samples.py` (with the other scripts and their CI
+  test run), not `tools/samples/`. QR rotated 30°, not 90°, which also exercises a tilted finder pattern.
+- **The UPC-A sample came back as EAN-13 "0…"** on the emulator (F22). `:core:barcode` now reports a
+  13-digit EAN starting with 0 as UPC-A with 12 digits, as ZXing's own UPC-A reader does; JVM tests pin it.
+- **Emulator workflow:** needed more memory and boot time (F23); a small first job picks the images:
+  API 37.2 on a push, all three when the commit message holds `[all images]`, the chosen one on
+  `workflow_dispatch` once the workflow is on the default branch. It also runs `:core:database`'s
+  instrumented test (schema and search on the platform SQLite) and prints failed tests into the log.
+  Its path filter also covers `core/model`, `app/build.gradle.kts`, `settings.gradle.kts` and `build-logic`.
+  It also frees runner disk space (the 16 KB image and API 26's data partition didn't fit), waits until
+  Android's package and settings services stay up, and counts the result files, because AGP reported
+  success once when the test APKs failed to install. API 26 and API 37.2 pass all 5 instrumented tests.
+  The 16 KB image boots with 16 KB pages, but its surfaceflinger aborts on a graphics assertion and takes
+  the system services down before the tests install (guest rendering crashed at boot); its job is
+  `continue-on-error` until a newer emulator or image fixes it (F24).
+- **Retention keeps more:** a note or colour label also marks a scan as kept (data-model.md §5).
+  The cutoff is on `updatedAt` (last scanned), so a rescanned item starts again.
+- **History orders by `updatedAt`**, so the index is `(kind, updatedAt)` rather than `(kind, createdAt)`.
+- **A rescan refreshes the engine's snapshot** (type, format, cleaned link, verdict, source) and keeps
+  what the person added.
+- **Backup rules are checked by a script test** (`scripts/test_backup_rules.py`), not a JVM test: it
+  runs with the other script tests in CI. The Android 8–11 rules stay exclude-only (F21).
+- **No decoder binding in Hilt:** a zxing-cpp reader isn't for concurrent use, so the scanner owns one
+  per setting (M2b). `LibraryModule` provides the database, the clock, the repository and the use case.
+- **Fresh review (read-only, 2026-12-22):** no high or medium findings. Fixed: a 400-digit geo number
+  made `Payload.Geo` throw behind the safety net; thousands of empty fields scanned the rest of the
+  text for every field (now bounded); the emulator path filter. Left for M4: `CardWriter` TEXT-escapes
+  `TEL` and `URL`, which vCard readers may show with a backslash; decide when M4 writes contact codes.
+  Noted for M2b: call `ScanRepository.applyRetention` when the app opens; move `@DefaultDispatcher`
+  from `:feature:check` to a core module when the scanner needs it.

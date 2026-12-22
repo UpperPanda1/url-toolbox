@@ -33,7 +33,7 @@ check). Every library below is FOSS and available from a repository F-Droid acce
 | DI | Hilt (Dagger) + androidx.hilt | 2.61 / 1.4.0 | Apache-2.0 | Compile-time DI; see [ADR-0005](../adr/0005-dependency-injection-hilt.md) |
 | Async | kotlinx-coroutines | latest 1.x | Apache-2.0 | Structured concurrency, Flow |
 | Serialization | kotlinx-serialization-json | 1.13.0 | Apache-2.0 | Reflection-free JSON for APIs, rules, export |
-| Database | Room 3 (`androidx.room3`) | 3.0.3 | Apache-2.0 | KSP-only, coroutine-first, `SQLiteDriver`; see [ADR-0004](../adr/0004-storage-room3.md) |
+| Database | Room 3 (`androidx.room3`) | 3.0.3 | Apache-2.0 | KSP-only, coroutine-first, `SQLiteDriver`; see [ADR-0004](../adr/0004-storage-room3.md) In use from M2a with the `androidx.room3` Gradle plugin (schema export) and `androidx.sqlite:sqlite-framework` 2.7.1 (`AndroidSQLiteDriver`, the platform SQLite). FTS4 with `unicode61` runs on Robolectric's SQLite 3.50.6 [measured 2026-12-22]; adds no native library |
 | Settings | DataStore Preferences | 1.3.0 | Apache-2.0 | Async key/value |
 | Background (opt-in only) | WorkManager | 2.12.0 | Apache-2.0 | Rule-list updates on unmetered + battery-not-low, **if** the M6 plan chooses it over a check when the app opens (roadmap M6) |
 | HTTP | OkHttp | 5.5.1 | Apache-2.0 | Manual redirect control, guarded DNS, bundled Public Suffix List; see [ADR-0003](../adr/0003-networking-okhttp.md) |
@@ -95,3 +95,4 @@ check). Every library below is FOSS and available from a repository F-Droid acce
 |---|---|---|
 | materialyoucolor 3.1.0 (Python) | MIT; port of material-color-utilities (Apache-2.0) | `tools/design/generate_fallback_scheme.py` writes `FallbackColors.kt` |
 | fontTools 4.69.1 (Python) | MIT | `tools/design/subset_fonts.py` subsets JetBrains Mono |
+| segno 1.6.6, python-barcode 0.16.1 and Pillow 13.0.0 (Python) | BSD-3, MIT, MIT-CMU (HPND) | `scripts/gen_barcode_samples.py` renders the emulator test's sample barcodes (M2a) |

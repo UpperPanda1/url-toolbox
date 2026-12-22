@@ -1,6 +1,7 @@
-# Decodes the committed sample pictures with the real native reader on an emulator (docs/testing.md
-# layer 3b). Separate from ci.yml because GitHub path filters work per workflow, and an emulator run
-# costs minutes on a private repo: it runs only when the scanner code, the samples or this file change.
+# On an emulator (docs/testing.md layer 3b): decodes the committed sample pictures with the real native
+# reader, and creates the library schema on the platform SQLite. Separate from ci.yml because GitHub
+# filters paths per workflow, and an emulator run costs minutes on a private repo: it runs only when the
+# scanner or library code, the samples or this file change.
 name: Emulator
 
 on:
@@ -37,10 +38,38 @@ defaults:
     shell: bash
 
 jobs:
-  decode:
-    name: Decode samples (${{ inputs.image || 'API 37.2' }})
+  images:
+    # Which images to run: the chosen one on demand; API 37.2 on a push, or all three when the pushed
+    # commit's message says "[all images]" (before a milestone ends, while workflow_dispatch can only run
+    # from the default branch).
+    name: Pick images
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 5
+    outputs:
+      list: ${{ steps.pick.outputs.list }}
+    steps:
+      - id: pick
+        env:
+          CHOSEN: ${{ inputs.image }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          if [ -n "$CHOSEN" ]; then
+            printf 'list=["%s"]\n' "$CHOSEN" >> "$GITHUB_OUTPUT"
+          elif [[ "$MESSAGE" == *"[all images]"* ]]; then
+            echo 'list=["API 37.2","API 26","API 37.2, 16 KB pages"]' >> "$GITHUB_OUTPUT"
+          else
+            echo 'list=["API 37.2"]' >> "$GITHUB_OUTPUT"
+          fi
+
+  decode:
+    name: Decode samples (${{ matrix.image }})
+    needs: images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(needs.images.outputs.list) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -51,7 +80,7 @@ jobs:
       - name: Pick the system image
         id: image
         env:
-          IMAGE: ${{ inputs.image || 'API 37.2' }}
+          IMAGE: ${{ matrix.image }}
         run: |
           case "$IMAGE" in
             "API 26") echo "api=26" >> "$GITHUB_OUTPUT"; echo "target=default" >> "$GITHUB_OUTPUT" ;;
@@ -63,24 +92,33 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Check emulator acceleration
+        run: |
+          ls -l /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" -accel-check || true
       - name: Build the test APK
-        run: ./gradlew --no-daemon :core:barcode:assembleDebugAndroidTest
+        run: ./gradlew --no-daemon :core:barcode:assembleDebugAndroidTest :core:database:assembleDebugAndroidTest
       - name: Decode on the emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ steps.image.outputs.api }}
           target: ${{ steps.image.outputs.target }}
           arch: x86_64
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          # Private-repo runners have 2 vCPUs; the first API 37.2 boot ran past 600 s with the defaults.
+          ram-size: 4096M
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
           # The action runs each script line on its own; the first records the page size in the log.
           script: |
             adb shell getconf PAGE_SIZE
-            ./gradlew --no-daemon :core:barcode:connectedDebugAndroidTest
+            ./gradlew --no-daemon :core:barcode:connectedDebugAndroidTest :core:database:connectedDebugAndroidTest
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: emulator-reports
-          path: core/barcode/build/reports/androidTests/
+          name: emulator-reports-${{ strategy.job-index }}
+          path: |
+            core/barcode/build/reports/androidTests/
+            core/database/build/reports/androidTests/
           retention-days: 7

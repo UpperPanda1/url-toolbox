@@ -86,10 +86,11 @@ Built first so the scanner screen stands on reviewed, tested parts, the way M1a 
   on the JVM; `BarcodeEncoder` over ZXing core lands with M4.
 - **CI emulator job** (testing.md layer 3b): decodes a bundled set of sample barcode images with
   zxing-cpp, on API 37.2 for pushes that touch these modules, API 26 and a 16 KB-page image on demand
-  and before the milestone ends.
+  and before the milestone ends. Its own workflow file (`emulator.yml`), because GitHub filters paths
+  per workflow, not per job.
 - **`:core:database`:** Room 3 schema v1 from [data-model.md](design/data-model.md) in full (items,
   folders, tags, search), schema exported from the first commit; scan repository with duplicate
-  counting and retention applied on app open; DAO tests on Robolectric.
+  counting and retention applied on app open in `:core:data`; DAO tests on Robolectric.
 - **Backup rules** for the library (N2, decisions log Q13).
 - **Exit:** gate green with the new Kover gate; emulator job decodes every sample; release builds
   reproducible with the native library; `check_apk.py` passes the alignment checks; fresh review fixed.
@@ -97,7 +98,8 @@ Built first so the scanner screen stands on reviewed, tested parts, the way M1a 
 ## M2b · Scanner screen
 
 - UI plan first: the scanner's section in [ui-build-plan.md](design/ui-build-plan.md) §5 (camera and
-  permission states, no-camera device, result sheets per type, motion, accessibility).
+  permission states, no-camera device, result sheets per type, motion, accessibility) and the plain
+  history list in the Library tab (empty state, item row, tap opens the saved result).
 - CameraX preview + `ImageAnalysis` (KEEP_ONLY_LATEST, ~720p, crop to viewfinder), torch, pinch zoom,
   tap-to-focus, lifecycle-bound; viewfinder from `camera-compose` or `PreviewView`, chosen in the plan
   (N14). Analysis pauses while a result sheet is up.
@@ -106,7 +108,8 @@ Built first so the scanner screen stands on reviewed, tested parts, the way M1a 
 - Image import via Photo Picker; multiple codes per image with selection.
 - Result sheet per type; URLs run the offline pipeline automatically (auto-clean on by default) and
   "Trace redirects" opens the Check screen with that link (one tracer screen).
-- Auto-save with "Scanned before · 3×"; the Library tab shows a plain newest-first list until M3.
+- Auto-save with "Scanned before · 3×"; the Library tab (`:feature:library`) shows a plain
+  newest-first list until M3.
 - Manifest: `CAMERA` plus `uses-feature` for `camera.any`, `camera`, `camera.autofocus` with
   `required="false"`, so devices without a camera can still install and import images (N8).
 - **Exit:** permission-denied, permanently denied and no-camera states tested in Robolectric and on

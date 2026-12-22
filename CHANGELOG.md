@@ -10,7 +10,7 @@ the code and online documentation, and update the docs and handoff to the better
 2026-12-22). Full review: [docs/reviews/2026-12-22-plan-review-m2-m8.md](docs/reviews/2026-12-22-plan-review-m2-m8.md).
 
 **What changed** (documentation only, no code):
-1. **M2 is split into M2a and M2b.** M2a (no new screen): a native-library spike, the reason wording
+1. **M2 is split into M2a and M2b.** M2a (no new screen, adds `:core:data` for the scan repository): a native-library spike, the reason wording
    moved to `:core:ui`, a new pure `:core:payload` module (read and build Wi-Fi, contact, event and
    other payloads, shared with the QR maker), the zxing-cpp decoder with a CI emulator job, and the
    **library database**, moved from M3 because scans are saved automatically from the first scanner
@@ -48,6 +48,10 @@ the code and online documentation, and update the docs and handoff to the better
   Auto Backup on developer.android.com, GitHub's runner and billing docs, Google Maven and Maven Central
   metadata, Google's system-image list. Sources are listed in the review.
 - Every relative Markdown link in the repository resolves (script check, 0 broken).
+- A fresh read-only reviewer read the changed documents against the code: 10 points, each checked,
+  all fixed or moved to the M2a plan to confirm (list in the review). Two code comments changed with
+  them (manifest, `app/build.gradle.kts`); after that, lint and the release build passed again and the
+  release APKs kept the sizes given above to the byte.
 
 **Not verified:**
 - No code changed, so nothing new ran on a phone or emulator.

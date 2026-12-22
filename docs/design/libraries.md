@@ -43,7 +43,7 @@ check). Every library below is FOSS and available from a repository F-Droid acce
 | QR rendering | **Own renderer** on ZXing `BitMatrix` (Compose `Canvas` + SVG writer) | — | ours | Three module styles are a few hundred lines; avoids QRose pulling Compose Multiplatform artifacts that can duplicate AndroidX Compose (review finding R3). QRose 1.3.1 (MIT) stays the fallback if styling grows. |
 | Custom Tabs | androidx.browser | 1.10.0 | Apache-2.0 | Open links in the user's browser. In use from M1b **[measured 2026-12-20: POM licence Apache-2.0, AAR minSdk 23, minCompileSdk 36]** |
 | Splash | core-splashscreen | 1.2.0 | Apache-2.0 | Consistent splash on API 26–30 |
-| Coverage | Kover Gradle plugin (JetBrains) | latest stable | Apache-2.0 | Line coverage gate for `:core:url` |
+| Coverage | Kover Gradle plugin (JetBrains) | latest stable | Apache-2.0 | Line coverage gate (90 %) for `:core:url` and `:core:network`; `:core:payload` joins in M2a |
 | Licenses screen | AboutLibraries (compose-m3 + Gradle plugin) | latest stable | Apache-2.0 | Generates the in-app open-source notices at build time |
 | Colour harmonising | ~~MaterialKolor~~ (not used) | — | MIT | Decided 2026-12-20 not to harmonise verdict colours ([ui-build-plan.md §4.1](ui-build-plan.md)) |
 

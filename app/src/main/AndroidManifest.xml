@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only network access so far. Camera arrives with the scanner (M2). -->
+    <!-- Only network access so far. Camera arrives with the scanner (M2b). -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Package visibility (Android 11+): Open lists real browsers, and the same query shows which of

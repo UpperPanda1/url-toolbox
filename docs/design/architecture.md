@@ -76,8 +76,10 @@ splitting further (e.g. per-feature api/impl modules) until build times justify 
 **Modules are created when a milestone first needs them, not all at M0** (plan review finding R1).
 M0 creates `build-logic`, `:app` and `:core:designsystem`; M1a adds `:core:model`, `:core:url` and
 `:core:testing`; each later milestone adds its own modules: M1b adds `:core:network`, `:core:ui`,
-`:core:datastore` and `:feature:check`; M2a adds `:core:payload`, `:core:barcode` and `:core:database`;
-M2b adds `:feature:scanner`.
+`:core:datastore` and `:feature:check`; M2a adds `:core:payload`, `:core:barcode`, `:core:database` and
+`:core:data` (the scan repository and `ProcessScannedCodeUseCase`); M2b adds `:feature:scanner` and
+`:feature:library`, which starts as the plain newest-first list of saved scans and grows into the full
+library in M3.
 
 `:core:payload` exists because the scanner reads payloads and the QR maker (M4) writes the same ones:
 one pure module that parses and builds each type gets round-trip tests and the coverage gate, which it
@@ -100,7 +102,8 @@ CameraX ImageAnalysis (KEEP_ONLY_LATEST, ~720p, Y plane)
         1. :core:payload parser: URL / Wi-Fi / vCard / MeCard / geo / tel / sms / mailto / event / product / text
         2. if URL: UrlCleaner (offline, ClearURLs rules) → CleanResult(diff)
         3. if URL: OfflineAnalyzer (scheme, punycode, confusables, lookalike, userinfo, IP host…)
-        4. optional (setting "inspect automatically"): RedirectTracer → per-hop analysis
+        4. optional (setting "inspect automatically", Q9): the result sheet opens the Check screen
+           with the trace already started, so tracing still has one screen and one state machine
         5. save a SCAN library item (raw + cleaned + verdict snapshot; duplicates bump scanCount) if
            "save scans" is on
    → Result sheet: verdict card, reasons (shared wording from :core:ui), actions (Open, Copy, Share,

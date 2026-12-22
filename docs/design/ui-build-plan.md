@@ -217,7 +217,7 @@ Where it goes
 | Empty (first open, field empty) | Linky *sleepy*, "Paste a link to see where it really goes.", then "You can also share a link to URL Toolbox from any app, or select text and choose Check link." Paste button. No card, no actions. |
 | No link in the text | Card-less message: "No link found in that text." Field keeps the text. |
 | Web link | Verdict card, actions, reasons, cleaned section, trace section. |
-| Non-web link, safe kind (`mailto:`, `tel:`, `WIFI:`, …) | Card in the *okay* colour, word "Not a web link", line "This is a mailto: link, not a website." Actions: Copy only. (Type-specific cards come in M2.) |
+| Non-web link, safe kind (`mailto:`, `tel:`, `WIFI:`, …) | Card in the *okay* colour, word "Not a web link", line "This is a mailto: link, not a website." Actions: Copy only. (Type-specific cards come in M2b.) |
 | Non-web link, dangerous (`javascript:`, `data:`, `file:`, `intent:`, `content:`, `blob:`) | Danger card, "Danger", "Links like this can run code or open files. URL Toolbox won't open it." Actions: Copy as text only. |
 | Check incomplete (engine safety net) | Caution card, "Be careful", "We couldn't finish checking this link." Actions as for a web link. |
 | Tracing | Trace button becomes "Cancel"; banner "Contacting bit.ly…" naming the host of the hop in flight; hops appear one by one. |

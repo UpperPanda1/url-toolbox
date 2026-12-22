@@ -77,7 +77,7 @@ only (SmartLnks is a hand-off because it has no API; TinyURL and T.LY are bring-
 | M0 Foundation | Done | Gradle build with convention plugins, F-Droid release setup, design system (theme, fonts, stepped shape, pixel icons), four-tab navigation shell with placeholders, CI with reproducibility check, release workflow |
 | M1a Link engine | Done | `:core:url`: link extraction, parsing, ClearURLs cleaning and unwrapping, host, character, shortener and brand-lookalike checks, verdicts; corpus and property tests; reviewed and fixed 2026-12-20 |
 | M1b Check screen + tracer | Done | `:feature:check` (Check screen, view model, finding copy), `:core:url/trace` (tracer, refresh parser, trace verdict), `:core:network` (OkHttp fetcher, guarded DNS, proxy), `:core:ui`, `:core:datastore`; share, "Open with" and text-selection entry; browser hand-off; reviewed and fixed 2026-12-20; every plan item checked against the code 2026-12-21 ([completion check](reviews/2026-12-21-m1b-completion-check.md)) |
-| M2a Scan engine + storage | **Next** | Nothing yet. Write the M2a plan (no screen, so no ui-build-plan section): spike, `FindingCopy` to `:core:ui`, `:core:payload`, `:core:barcode` + CI emulator job, `:core:database` + backup rules ([roadmap](roadmap.md) M2a) |
+| M2a Scan engine + storage | **Next** | Nothing yet. Write the M2a plan (no screen, so no ui-build-plan section): spike, `FindingCopy` to `:core:ui`, `:core:payload`, `:core:barcode` + CI emulator workflow, `:core:database` and `:core:data` + backup rules ([roadmap](roadmap.md) M2a) |
 | M2b Scanner screen | Planned | The scanner's section in ui-build-plan.md §5 first, then the plan |
 | M3–M8 | Planned | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
 
@@ -160,7 +160,8 @@ docs/                     Research, design, ADRs, plans, reviews, this handoff
 ```
 
 Modules are created when a milestone first needs them ([ADR-0008](adr/0008-modularization.md)): M2a
-adds `:core:payload` (pure JVM), `:core:barcode` and `:core:database`; M2b adds `:feature:scanner`.
+adds `:core:payload` (pure JVM), `:core:barcode`, `:core:database` and `:core:data`; M2b adds
+`:feature:scanner` and `:feature:library` (a plain list of saved scans until M3).
 Read the [plan review of M2–M8](reviews/2026-12-22-plan-review-m2-m8.md) before planning M2a.
 
 ## 5. Researching a feature in online documentation
@@ -303,7 +304,7 @@ planned and built.
 | A long command is moved to the background | Gradle runs take 20–60 s warm; a loop of runs can pass two minutes. Wait for it before reporting |
 | No Android SDK although the session hook exists | The hook runs at session start only for a repository that is already there. If the repository was cloned during the session, run it by hand: `CLAUDE_CODE_REMOTE=true CLAUDE_PROJECT_DIR=$PWD bash .claude/hooks/session-start.sh` (about 4 minutes), then `export ANDROID_HOME=$HOME/android-sdk` |
 | `sdkmanager` prints that it is deprecated and downloads an "Android CLI" | Harmless so far: the packages still install (measured 2026-12-22). If it ever stops working, the replacement is `android sdk` in the same `cmdline-tools` folder; update the hook and CI together |
-| CI minutes | The repository is private, so every push costs about 20 job-minutes (three jobs). Push a few commits at a time; the emulator job is path-filtered (testing.md layer 3b) |
+| CI minutes | The repository is private, so every push costs about 20 job-minutes (three jobs). Push a few commits at a time; the emulator workflow is path-filtered (testing.md layer 3b) |
 
 detekt settings changed on purpose (`config/detekt/detekt.yml`): `MagicNumber` ignores property
 declarations, `ReturnCount` excludes guard clauses. Don't loosen other rules without a reason in the

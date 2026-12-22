@@ -32,8 +32,8 @@ android {
         includeInBundle = false
     }
 
-    // One APK per ABI plus a universal one. F-Droid needs version codes ordered by ABI when it
-    // builds splits; that mapping lives in its build recipe (VercodeOperation), not here.
+    // One APK per ABI plus a universal one. Whether F-Droid builds the universal APK or per-ABI ones
+    // (which would need version codes computed here) is decided in the M2a spike (open-questions Q14).
     splits {
         abi {
             isEnable = true

@@ -64,10 +64,10 @@ recommended default, so work can start without waiting.
 | # | Sev | Finding | Fix (where) |
 |---|---|---|---|
 | N1 | High | Scans are auto-saved by default (decisions log Q8) and M2 promises "basic history", but the database (`:core:database`, Room schema) is scheduled for M3. M2 would have to build throwaway storage, or ship without saving | The database moves into M2: schema v1 from data-model.md in full (items, folders, tags, search), exported from the first commit; scans saved with duplicate counting; a plain newest-first list in the Library tab. M3 builds folders, tags, labels, search and export on the same schema ([roadmap](../roadmap.md), [data-model](../design/data-model.md) §8, ADR-0004) |
-| N2 | High | Saved scans can hold Wi-Fi passwords, and today's backup rules send the whole database to Android's cloud backup. The plan left this (P12) to M3, but the first saved password arrives in M2. It also contradicts PR-5 | Default proposed: library in cloud backup only when that backup is end-to-end encrypted (flags above; on Android 8.x, which has no such flag, the database is left out of cloud backup); device-to-device transfer keeps everything except keys. Owner can choose otherwise (Q13). Built in M2a ([data-model](../design/data-model.md) §5, [03-requirements](../research/03-requirements.md) PR-5) |
+| N2 | High | Saved scans can hold Wi-Fi passwords, and today's backup rules send the whole database to Android's cloud backup. The plan left this (P12) to M3, but the first saved password arrives in M2. It also contradicts PR-5 | Default proposed: library in cloud backup only when that backup is end-to-end encrypted (flags above; on Android 8.x, which has no such flag, the database is left out of cloud backup); device-to-device transfer keeps everything except keys on Android 12+ (8–11 share one rule file for both, checked in the M2a plan). Owner can choose otherwise (Q13). Built in M2a ([data-model](../design/data-model.md) §5, [03-requirements](../research/03-requirements.md) PR-5) |
 | N3 | High | The reason wording (`FindingCopy` and its strings) lives in `:feature:check`; the scanner's result sheet needs the same wording, and feature modules can't depend on each other (ADR-0008) | First M2 task moves `FindingCopy` and its strings to `:core:ui` with its tests. The scan sheet shows the verdict card, reasons and Open / Copy / Share; "Trace redirects" opens the Check screen with that link, so there is one tracer screen and one tracer state machine ([architecture](../design/architecture.md) §4.1) |
 | N4 | High | M2's exit asks for "a benchmark on a low-end device (decode < 150 ms/frame)" and ADR-0002 for a spike against ZXing Java on a low-end device. There is no device here, and an emulator's timing says nothing about a phone | Exit is now what can be proven: decoding a bundled sample set on the CI emulator, the permission and no-camera states in Robolectric, and the re-scan rule (N10) in unit tests. The 150 ms budget is checked on the owner's phone with a debug-only timing line (no content logged). The ZXing-Java comparison is dropped: the choice is made and nobody here can measure it (ADR-0002) |
-| N5 | Med | Two emulator jobs (API 26 and 37) on every push would about double CI time on a private repository that pays per minute; F-Droid also needs public source by M8 | The emulator job runs on pushes that touch the scanner, barcode, payload or database modules or the manifest, and on demand; API 37.2 on those pushes, API 26 and the 16 KB-page image on demand and before each milestone ends ([testing](../testing.md) layer 3b). Making the repository public (free minutes, faster runners) is the owner's call (Q12) |
+| N5 | Med | Two emulator jobs (API 26 and 37) on every push would about double CI time on a private repository that pays per minute; F-Droid also needs public source by M8 | The emulator job runs on pushes that touch the scanner, barcode, payload or database modules or the manifest, and on demand; API 37.2 on those pushes, API 26 and the 16 KB-page image on demand and before each milestone ends. GitHub filters paths per workflow, not per job, so this is its own workflow file, `emulator.yml` ([testing](../testing.md) layer 3b). Making the repository public (free minutes, faster runners) is the owner's call (Q12) |
 | N6 | Med | Native-library reproducibility and 16 KB pages were "verify early" with no concrete check | M2a's first task is a spike: add the libraries, build the release twice and compare, keep the `.so` as shipped (`packaging.jniLibs.keepDebugSymbols`, since they are already stripped), and teach `check_apk.py` to check 16 KB zip alignment and ELF segment alignment ([roadmap](../roadmap.md) M2a) |
 | N7 | Med | ABI version codes: the release workflow signs and publishes only the universal APK with one static `versionCode`, but the docs say F-Droid would build ABI splits with `VercodeOperation`. If F-Droid builds per-ABI APKs with recipe version codes, our published APK can't match its build, and reproducible-build verification fails [inference: F-Droid's reproducible-builds page doesn't cover splits] | Decided in the M2a spike, when the first native library lands. Recommended: F-Droid builds the universal APK (what release.yml already signs, about 5.4 MB with zxing-cpp by our estimate) until size forces splits; then per-ABI version codes are computed in Gradle so both builds agree (Q14) |
 | N8 | Med | `CAMERA` implies required camera features (see sources) | M2 adds `uses-feature` for `camera.any`, `camera` and `camera.autofocus` with `required="false"`; `check_apk.py`'s allow-list gains `CAMERA` ([03-requirements](../research/03-requirements.md) permissions) |
@@ -86,18 +86,31 @@ M2 splits into two halves, the way M1 did (M1a engine, M1b screen), so there is 
 working base before any camera code:
 
 - **M2a, scan engine and storage (no new screen):** spike (N6, N7); `FindingCopy` to `:core:ui` (N3);
-  `:core:payload` (N9); `:core:barcode` with zxing-cpp and the CI emulator job (N5); `:core:database`
-  schema v1 with the scan repository and backup rules (N1, N2).
+  `:core:payload` (N9); `:core:barcode` with zxing-cpp and the CI emulator workflow (N5); `:core:database`
+  schema v1 and `:core:data` with the scan repository, plus backup rules (N1, N2).
 - **M2b, scanner screen:** UI plan in ui-build-plan.md §5 first; camera screen with permission and
   no-camera states, torch, zoom, focus, image import; result sheets per type; re-scan rule (N10);
-  auto-save and the plain history list; `uses-feature` (N8).
+  auto-save and the plain history list in `:feature:library`; `uses-feature` (N8).
+
+## Fresh review of this change
+
+A read-only reviewer (`feature-dev:code-reviewer`) read the changed documents against the code and
+reported 10 points. Each was checked before acting; all were valid or worth recording, and all are
+fixed: device-to-device transfer keeps the library only on Android 12+ as written (8–11 share one rule
+file, to confirm in M2a); per-ABI APKs are about 2.6 MB smaller, not 1 MB; M2a also needs `:core:data`
+and M2b `:feature:library` for the history list, which joins the M2b UI plan; GitHub filters paths per
+workflow, so the emulator job is its own `emulator.yml`; auto-trace after a scan opens the Check screen
+rather than tracing inside the use case; libraries.md still named one coverage gate; two "M2" comments
+(manifest, ui-build-plan.md) and the ABI comment in `app/build.gradle.kts` were stale; root-folder
+index wording (`onCreate`, and Room's schema check) and whether the emulator action accepts API 37.2
+go to the M2a plan to confirm.
 
 ## What the owner decides
 
 | # | Question | Recommended default |
 |---|---|---|
 | Q12 | Make the repository public now, or at M8? | Now, if you are comfortable: CI becomes free with faster runners, and F-Droid needs public source anyway. Until then the emulator job runs only when it matters (N5) |
-| Q13 | Cloud backup of the library (it can hold Wi-Fi passwords)? | Only when the backup is end-to-end encrypted; device-to-device transfer keeps it |
+| Q13 | Cloud backup of the library (it can hold Wi-Fi passwords)? | Only when the backup is end-to-end encrypted; device-to-device transfer keeps it on Android 12+ |
 | Q14 | F-Droid: one universal APK, or one per ABI? | Universal until size forces splits |
 
 The two items already open in next-steps (checking the brand list's domains, and which blocklists M6

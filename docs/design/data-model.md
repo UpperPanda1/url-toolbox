@@ -50,8 +50,9 @@ Folder
   sortOrder INTEGER, createdAt INTEGER
   -- name unique per parent, case-insensitive, so "Work › Events" and "Home › Events" can both exist.
   -- SQLite treats NULL parents as distinct, so root folders need the rule too: a unique index on
-  -- (ifnull(parentId, 0), name COLLATE NOCASE), created in a migration callback if Room's annotations
-  -- can't express it [inference: SQLite expression indexes; confirm in the M2a plan]. The repository
+  -- (ifnull(parentId, 0), name COLLATE NOCASE), created in Room's `onCreate` callback (and in a
+  -- migration for later versions) if Room's annotations can't express it [inference: SQLite expression
+  -- indexes, and whether Room's schema check accepts an index it didn't declare; confirm in the M2a plan]. The repository
   -- refuses a parent that has a parent itself.
 
 Tag
@@ -99,7 +100,10 @@ On scan, look up an item with the same `content` and `kind = SCAN`. If found: in
   `<cloud-backup disableIfNoEncryptionCapabilities="true">` on Android 12+, and
   `requireFlags="clientSideEncryption"` on the database include for Android 9–11. Android 8.x has no
   such flag, so there the database stays out of cloud backup (an `xml-v28` copy of the rules carries
-  the flag). Device-to-device transfer keeps the library. API keys stay excluded everywhere.
+  the flag). On Android 12+ device-to-device transfer keeps the library (its own `<device-transfer>`
+  section). Android 8–11 have one rule file for both kinds, so leaving the database out of cloud backup
+  there may leave it out of a phone-to-phone transfer too; the M2a plan confirms how `requireFlags`
+  (`clientSideEncryption`, `deviceToDeviceTransfer`) behaves there. API keys stay excluded everywhere.
 
 ## 6. Export / import
 

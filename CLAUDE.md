@@ -146,7 +146,7 @@ scripts/repro_check.sh                  # two clean release builds must match
 ```
 
 Instrumented tests (`connectedDebugAndroidTest`) need an emulator, which the sandbox lacks; they start
-in CI from M2a, on a path filter because the repository is private and CI minutes are paid
+in CI from M2a, in their own path-filtered workflow because the repository is private and CI minutes are paid
 (testing.md layer 3b).
 
 ## Documentation map

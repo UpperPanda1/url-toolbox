@@ -15,9 +15,23 @@ internal fun List<BarcodeReader.Result>.toDecoded(): List<DecodedBarcode> =
                 text,
                 result.format.toBarcodeFormat(),
                 result.contentType == BarcodeReader.ContentType.BINARY,
-            )
+            ).asUpcAWhenZeroLed()
         }
     }.distinctBy { it.text to it.format }
+
+/**
+ * An EAN-13 that starts with 0 is a UPC-A with a leading zero (GS1), and zxing-cpp 3.2.2 reports UPC-A
+ * symbols that way [measured: emulator, 2026-12-22]. Shown as UPC-A with the 12 digits printed under the
+ * bars, as ZXing's own UPC-A reader does.
+ */
+private fun DecodedBarcode.asUpcAWhenZeroLed(): DecodedBarcode =
+    if (format == BarcodeFormat.EAN_13 && text.length == EAN_13_DIGITS && text[0] == '0') {
+        copy(text = text.substring(1), format = BarcodeFormat.UPC_A)
+    } else {
+        this
+    }
+
+private const val EAN_13_DIGITS = 13
 
 /** Variants of one symbology map to one format; anything else, including group values, to OTHER. */
 internal fun Format.toBarcodeFormat(): BarcodeFormat =

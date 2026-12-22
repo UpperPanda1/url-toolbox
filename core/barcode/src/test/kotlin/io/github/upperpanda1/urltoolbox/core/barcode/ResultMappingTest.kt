@@ -55,6 +55,28 @@ class ResultMappingTest {
     }
 
     @Test
+    fun toDecoded_ean13StartingWithZero_isTheUpcAPrintedOnIt() {
+        // zxing-cpp 3.2.2 reported a UPC-A sample as EAN-13 "0036000291452" on the emulator (2026-12-22)
+        listOf(result(Format.EAN_13, "0036000291452")).toDecoded().single().let {
+            it.format shouldBe BarcodeFormat.UPC_A
+            it.text shouldBe "036000291452"
+        }
+    }
+
+    @Test
+    fun toDecoded_otherEan13_staysEan13() {
+        listOf(result(Format.EAN_13, "4006381333931"), result(Format.ISBN, "9780306406157"))
+            .toDecoded()
+            .map { it.format to it.text } shouldContainExactly
+            listOf(BarcodeFormat.EAN_13 to "4006381333931", BarcodeFormat.EAN_13 to "9780306406157")
+    }
+
+    @Test
+    fun toDecoded_aZeroLedNonEanFormat_isLeftAlone() {
+        listOf(result(Format.CODE_128, "0036000291452")).toDecoded().single().format shouldBe BarcodeFormat.CODE_128
+    }
+
+    @Test
     fun toDecoded_dropsEmptyAndMissingText() {
         listOf(result(Format.QR_CODE, ""), result(Format.QR_CODE, null)).toDecoded().shouldBeEmpty()
     }

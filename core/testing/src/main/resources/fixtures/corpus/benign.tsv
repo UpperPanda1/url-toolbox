@@ -1,5 +1,5 @@
 # Real, honest links. None may be DANGER; at most 5 % may be CAUTION, each with its reason here.
-# url	allowed caution reason (empty when it must be LOOKS_OKAY)
+# url	allowed caution reason, or "short link" for UNKNOWN (empty when it must be LOOKS_OKAY)
 https://www.paypal.com/us/home	
 https://www.amazon.com/dp/B08N5WRWNW	
 https://www.amazon.co.uk/gp/help/customer/display.html	
@@ -61,7 +61,7 @@ https://proton.me/mail
 https://signal.org/download/	
 https://www.apply.com/	
 https://www.cooking.com/	
-https://bit.ly/3abcXYZ	
+https://bit.ly/3abcXYZ	short link
 http://neverssl.com/	plain http on purpose (a test site for captive portals)
 https://www.bücher.de/	international name, shown as punycode caution
 https://правительство.рф/	international name, shown as punycode caution

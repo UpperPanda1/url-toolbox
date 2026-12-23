@@ -124,17 +124,17 @@ class UrlInspectorTest {
     }
 
     @Test
-    fun inspect_plainHttpOnPrivateIp_isDanger() {
-        // Plain http and an IP host are cautions from two families, which together make danger.
-        inspector.inspectOffline("http://192.168.1.1:8080/").verdict shouldBe Verdict.DANGER
+    fun inspect_plainHttpOnPrivateIp_isCaution() {
+        // A router or printer: plain http is normal there, so it adds nothing to the private-address caution.
+        inspector.inspectOffline("http://192.168.1.1:8080/").verdict shouldBe Verdict.CAUTION
     }
 
     @Test
-    fun inspect_shortener_looksOkayWithInfo() {
+    fun inspect_shortener_isUnknownWithInfo() {
         val result = inspector.inspectOffline("https://bit.ly/abc")
 
         result.findings.map { it.kind } shouldBe listOf(FindingKind.KNOWN_SHORTENER)
-        result.verdict shouldBe Verdict.LOOKS_OKAY
+        result.verdict shouldBe Verdict.UNKNOWN
     }
 
     @Test

@@ -21,6 +21,7 @@ object VerdictScorer {
             FindingKind.CONFUSABLE_LOOKALIKE to Family.LOOKALIKE,
             FindingKind.TYPOSQUAT to Family.LOOKALIKE,
             FindingKind.BRAND_IN_SUBDOMAIN to Family.LOOKALIKE,
+            FindingKind.BRAND_NAME to Family.LOOKALIKE,
             FindingKind.ENCODED_HOST_OR_PATH_TRICKS to Family.ENCODING,
             FindingKind.INVISIBLE_OR_BIDI_CHARS to Family.ENCODING,
         )
@@ -28,22 +29,30 @@ object VerdictScorer {
     /**
      * DANGER for any danger finding, or for caution findings from two different families (they
      * reinforce each other, such as plain HTTP on a punycode host); CAUTION for any other caution;
-     * for https with nothing worse than information, SAFE when the redirect chain was traced clean
-     * ([tracedClean]) and LOOKS_OKAY otherwise; CAUTION otherwise.
+     * for https with nothing worse than information, UNKNOWN when the link hides where it goes
+     * ([destinationHidden]), SAFE when the redirect chain was traced clean ([tracedClean]) and LOOKS_OKAY
+     * otherwise; CAUTION otherwise.
+     *
+     * Plain HTTP on a private address is normal (routers, printers), so there it adds nothing to the
+     * private-address caution instead of making the two together a danger.
      */
     fun score(
         findings: List<Finding>,
         isHttps: Boolean,
         tracedClean: Boolean = false,
+        destinationHidden: Boolean = false,
     ): Verdict {
+        val onPrivateAddress = findings.any { it.kind == FindingKind.PRIVATE_ADDRESS }
         val cautionFamilies =
             findings
                 .filter { it.severity == Severity.CAUTION }
+                .filterNot { onPrivateAddress && it.kind == FindingKind.PLAIN_HTTP }
                 .map { families[it.kind] ?: Family.OTHER }
                 .toSet()
         return when {
             findings.any { it.severity == Severity.DANGER } || cautionFamilies.size >= 2 -> Verdict.DANGER
             cautionFamilies.isNotEmpty() || !isHttps -> Verdict.CAUTION
+            destinationHidden -> Verdict.UNKNOWN
             tracedClean -> Verdict.SAFE
             else -> Verdict.LOOKS_OKAY
         }

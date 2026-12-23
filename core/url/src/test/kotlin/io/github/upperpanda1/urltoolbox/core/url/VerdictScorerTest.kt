@@ -132,4 +132,48 @@ class VerdictScorerTest {
             listOf(f(FindingKind.TLS_PROBLEM, Severity.CAUTION), f(FindingKind.PLAIN_HTTP, Severity.CAUTION))
         VerdictScorer.score(findings, isHttps = false) shouldBe Verdict.CAUTION
     }
+
+    @Test
+    fun score_plainHttpOnAPrivateAddress_isOneCaution() {
+        val home =
+            listOf(
+                f(FindingKind.PLAIN_HTTP, Severity.CAUTION),
+                f(FindingKind.IP_LITERAL_HOST, Severity.CAUTION),
+                f(FindingKind.PRIVATE_ADDRESS, Severity.CAUTION),
+            )
+        VerdictScorer.score(home, isHttps = false) shouldBe Verdict.CAUTION
+        // A lookalike on the home network is still two different warnings.
+        VerdictScorer.score(home + f(FindingKind.TYPOSQUAT, Severity.CAUTION), isHttps = false) shouldBe Verdict.DANGER
+    }
+
+    @Test
+    fun score_plainHttpOnAPublicIp_isStillDanger() {
+        val findings =
+            listOf(f(FindingKind.PLAIN_HTTP, Severity.CAUTION), f(FindingKind.IP_LITERAL_HOST, Severity.CAUTION))
+        VerdictScorer.score(findings, isHttps = false) shouldBe Verdict.DANGER
+    }
+
+    @Test
+    fun score_hiddenDestination_isUnknownEvenAfterACleanTrace() {
+        val info = listOf(f(FindingKind.KNOWN_SHORTENER, Severity.INFO))
+        VerdictScorer.score(info, isHttps = true, destinationHidden = true) shouldBe Verdict.UNKNOWN
+        VerdictScorer.score(info, isHttps = true, tracedClean = true, destinationHidden = true) shouldBe Verdict.UNKNOWN
+    }
+
+    @Test
+    fun score_hiddenDestinationWithAWarning_keepsTheWarning() {
+        val http = listOf(f(FindingKind.PLAIN_HTTP, Severity.CAUTION))
+        VerdictScorer.score(http, isHttps = false, destinationHidden = true) shouldBe Verdict.CAUTION
+        val danger = listOf(f(FindingKind.TYPOSQUAT, Severity.DANGER))
+        VerdictScorer.score(danger, isHttps = true, destinationHidden = true) shouldBe Verdict.DANGER
+    }
+
+    @Test
+    fun score_brandNameAndPlainHttp_isDanger() {
+        val findings = listOf(f(FindingKind.BRAND_NAME, Severity.CAUTION), f(FindingKind.PLAIN_HTTP, Severity.CAUTION))
+        VerdictScorer.score(findings, isHttps = false) shouldBe Verdict.DANGER
+        // Two lookalike warnings are one family.
+        val twice = listOf(f(FindingKind.BRAND_NAME, Severity.CAUTION), f(FindingKind.TYPOSQUAT, Severity.CAUTION))
+        VerdictScorer.score(twice, isHttps = true) shouldBe Verdict.CAUTION
+    }
 }

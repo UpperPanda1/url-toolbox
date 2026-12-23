@@ -71,7 +71,9 @@ class CorpusTest {
             val reason = row.getOrNull(1).orEmpty()
             val result = inspector.inspectOffline(url)
             when (result.verdict) {
-                Verdict.LOOKS_OKAY -> if (reason.isNotEmpty()) problems += "$url: expected caution ($reason)"
+                Verdict.LOOKS_OKAY -> if (reason.isNotEmpty()) problems += "$url: looks okay, expected: $reason"
+                Verdict.UNKNOWN ->
+                    if (reason != SHORT_LINK) problems += "$url: hides its destination, ${result.findings}"
                 Verdict.CAUTION -> {
                     cautions++
                     if (reason.isEmpty()) problems += "$url: undocumented caution ${result.findings}"
@@ -81,5 +83,10 @@ class CorpusTest {
         }
         problems.shouldBeEmpty()
         (cautions.toDouble() / rows.size) shouldBeLessThanOrEqual 0.05
+    }
+
+    private companion object {
+        /** The reason column of an honest link whose verdict is UNKNOWN. */
+        const val SHORT_LINK = "short link"
     }
 }

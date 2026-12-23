@@ -43,7 +43,7 @@ class UrlInspector(
             when (parsed) {
                 is ParseResult.Http -> inspectWeb(input, parsed.url.also { found = it }, keep)
                 is ParseResult.Other -> inspectOther(input, parsed)
-                else -> UrlInspection(input, null, false, null, emptyList(), null, null, null, emptyList(), null)
+                else -> UrlInspection(input, null, null, false, null, emptyList(), null, null, null, emptyList(), null)
             }
         } catch (e: RuntimeException) {
             incomplete(input, found)
@@ -59,6 +59,7 @@ class UrlInspector(
         UrlInspection(
             input = input,
             url = url?.toUrlString(),
+            matchedText = url?.raw,
             assumedScheme = url?.assumedScheme ?: false,
             cleanedUrl = null,
             removedParams = emptyList(),
@@ -83,6 +84,7 @@ class UrlInspector(
         return UrlInspection(
             input = input,
             url = original.toUrlString(),
+            matchedText = original.raw,
             assumedScheme = original.assumedScheme,
             cleanedUrl = cleaned.url,
             removedParams = cleaned.removed,
@@ -90,7 +92,12 @@ class UrlInspector(
             registrableDomain = destination.registrableDomain,
             unicodeHost = destination.unicodeHost,
             findings = findings,
-            verdict = VerdictScorer.score(findings, isHttps = destination.scheme == "https"),
+            verdict =
+                VerdictScorer.score(
+                    findings,
+                    isHttps = destination.scheme == "https",
+                    destinationHidden = findings.any { it.kind == FindingKind.KNOWN_SHORTENER },
+                ),
         )
     }
 
@@ -126,6 +133,7 @@ class UrlInspector(
         return UrlInspection(
             input = input,
             url = other.raw,
+            matchedText = other.raw,
             assumedScheme = false,
             cleanedUrl = null,
             removedParams = emptyList(),

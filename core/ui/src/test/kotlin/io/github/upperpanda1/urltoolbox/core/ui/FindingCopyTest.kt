@@ -72,6 +72,20 @@ class FindingCopyTest {
     }
 
     @Test
+    fun copy_brandName_doesNotClaimAMisspelling() {
+        finding(FindingKind.BRAND_NAME, "paypal-login", brand = "paypal").copy(null, null).read() shouldBe
+            ("Uses the name of paypal.com" to "It isn't one of the addresses we know for paypal.com.")
+    }
+
+    @Test
+    fun copy_internationalNameThatLooksHonest_doesNotWarn() {
+        Finding(FindingKind.PUNYCODE_HOST, Severity.INFO, "münchen.de (xn--mnchen-3ya.de)")
+            .copy(null, null)
+            .read()
+            .second shouldBe "Shown as münchen.de; written as xn--mnchen-3ya.de."
+    }
+
+    @Test
     fun copy_userInfo_namesTheRealHost() {
         finding(FindingKind.USERINFO_DECEPTION, "paypal.com@").copy("evil.example", "example").read().second shouldBe
             "Everything before the @ is ignored; the site is really evil.example."

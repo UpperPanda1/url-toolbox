@@ -5,9 +5,10 @@ enum class Severity { INFO, CAUTION, DANGER }
 
 /**
  * The overall answer for a link, best to worst. [LOOKS_OKAY] is the best an untraced https link can
- * get; [SAFE] is only reachable after tracing redirects (url-safety-engine.md §6).
+ * get; [SAFE] is only reachable after tracing redirects (url-safety-engine.md §6). [UNKNOWN] is a link that
+ * hides its destination: nothing is wrong with what can be seen, but that isn't where it goes.
  */
-enum class Verdict { SAFE, LOOKS_OKAY, CAUTION, DANGER }
+enum class Verdict { SAFE, LOOKS_OKAY, UNKNOWN, CAUTION, DANGER }
 
 /** What a finding is about (url-safety-engine.md §3). */
 enum class FindingKind {
@@ -22,6 +23,9 @@ enum class FindingKind {
     CONFUSABLE_LOOKALIKE,
     TYPOSQUAT,
     BRAND_IN_SUBDOMAIN,
+
+    /** A brand's real name, spelled right, on an address that isn't one of the brand's own. */
+    BRAND_NAME,
     INVISIBLE_OR_BIDI_CHARS,
     ENCODED_HOST_OR_PATH_TRICKS,
     EXCESSIVE_SUBDOMAINS,
@@ -33,6 +37,9 @@ enum class FindingKind {
 
     /** Something went wrong while checking, so the result is incomplete. */
     CHECK_INCOMPLETE,
+
+    /** Tracing: the last page redirects with a script, so where it leads can't be seen. */
+    SCRIPT_REDIRECT,
 
     /** Tracing: an https hop sent the browser on over plain http. */
     HTTPS_DOWNGRADE,
@@ -75,6 +82,7 @@ data class RemovedParam(
  *
  * @property input the text that was inspected.
  * @property url the link found in it, or null when there was none.
+ * @property matchedText the link exactly as written in [input], or null when there was none.
  * @property assumedScheme true when the link had no scheme and https was assumed.
  * @property cleanedUrl the link with tracking parameters removed and redirect wrappers unwrapped.
  * @property unwrappedFrom the wrapper link (such as a search engine's redirect) the link was taken out of.
@@ -85,6 +93,7 @@ data class RemovedParam(
 data class UrlInspection(
     val input: String,
     val url: String?,
+    val matchedText: String?,
     val assumedScheme: Boolean,
     val cleanedUrl: String?,
     val removedParams: List<RemovedParam>,

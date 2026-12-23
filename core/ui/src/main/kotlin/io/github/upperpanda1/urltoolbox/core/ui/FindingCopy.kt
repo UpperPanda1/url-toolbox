@@ -3,6 +3,7 @@ package io.github.upperpanda1.urltoolbox.core.ui
 import androidx.annotation.StringRes
 import io.github.upperpanda1.urltoolbox.core.model.Finding
 import io.github.upperpanda1.urltoolbox.core.model.FindingKind
+import io.github.upperpanda1.urltoolbox.core.model.Severity
 
 /**
  * One reason as the reader sees it (ui-build-plan.md §4.5): a title, a sentence, and the evidence in
@@ -45,12 +46,14 @@ fun Finding.copy(
             FindingCopy(
                 R.string.finding_punycode_title,
                 emptyList(),
-                R.string.finding_punycode_text,
+                if (severity == Severity.INFO) R.string.finding_international_text else R.string.finding_punycode_text,
                 listOf(unicode, ascii),
                 null,
             )
         }
-        FindingKind.CONFUSABLE_LOOKALIKE, FindingKind.TYPOSQUAT, FindingKind.BRAND_IN_SUBDOMAIN ->
+        FindingKind.CONFUSABLE_LOOKALIKE, FindingKind.TYPOSQUAT, FindingKind.BRAND_IN_SUBDOMAIN,
+        FindingKind.BRAND_NAME,
+        ->
             brandCopy(
                 registrableDomain,
             )
@@ -83,6 +86,8 @@ private fun Finding.brandCopy(registrableDomain: String?): FindingCopy {
                 brand,
                 evidence,
             )
+        FindingKind.BRAND_NAME ->
+            FindingCopy(R.string.finding_brand_name_title, brand, R.string.finding_brand_name_text, brand, evidence)
         else ->
             FindingCopy(
                 R.string.finding_brand_subdomain_title,
@@ -121,6 +126,7 @@ private val fixedCopy: Map<FindingKind, FixedCopy> =
         FindingKind.CHECK_INCOMPLETE to
             FixedCopy(R.string.finding_incomplete_title, R.string.finding_incomplete_text, false),
         FindingKind.NON_HTTP_SCHEME to FixedCopy(R.string.finding_non_web_title, R.string.finding_non_web_text, true),
+        FindingKind.SCRIPT_REDIRECT to FixedCopy(R.string.finding_script_title, R.string.finding_script_text, false),
         FindingKind.HTTPS_DOWNGRADE to
             FixedCopy(R.string.finding_downgrade_title, R.string.finding_downgrade_text, true),
         FindingKind.TLS_PROBLEM to FixedCopy(R.string.finding_tls_title, R.string.finding_tls_text, true),

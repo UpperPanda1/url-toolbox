@@ -47,6 +47,7 @@ fun VerdictCard(
     val fill =
         when (look.tone) {
             VerdictTone.Safe -> colors.safe
+            VerdictTone.Neutral -> MaterialTheme.colorScheme.surfaceContainerHigh
             VerdictTone.Caution -> colors.caution
             VerdictTone.Danger -> colors.danger
         }

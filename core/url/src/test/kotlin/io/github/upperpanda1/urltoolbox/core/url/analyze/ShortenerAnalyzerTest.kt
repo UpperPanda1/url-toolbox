@@ -30,6 +30,14 @@ class ShortenerAnalyzerTest {
                     "https://bitly.example.com/",
                     "https://notbit.ly.example/",
                     "https://t.com/",
+                    // Always one known service, or a page of its own: nothing is hidden.
+                    "https://youtu.be/dQw4w9WgXcQ",
+                    "https://t.me/channel",
+                    "https://linktr.ee/someone",
+                    "https://flic.kr/p/abc",
+                    // The service's own front page.
+                    "https://bit.ly/",
+                    "https://tinyurl.com",
                 ),
         )
 

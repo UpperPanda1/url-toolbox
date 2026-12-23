@@ -3,7 +3,10 @@
     <!-- Verdict words (ui-build-plan.md §4.5). Never "Safe": a clean check proves where a link goes, not that the site is honest. -->
     <string name="verdict_safe">No warnings found</string>
     <string name="verdict_looks_okay">Looks okay</string>
-    <string name="verdict_caution">Be careful</string>
+    <!-- A link that hides its destination, such as a short link before tracing. -->
+    <string name="verdict_unknown">Can\'t tell yet</string>
+    <!-- Not "Be careful": the pixel font's B reads as an 8 (ui-ux.md §3.6). -->
+    <string name="verdict_caution">Careful</string>
     <string name="verdict_danger">Danger</string>
     <!-- Label above the final link when the checked link was unwrapped or traced. -->
     <string name="verdict_goes_to">Goes to</string>
@@ -21,11 +24,12 @@
     <string name="finding_ip_title">Uses a number instead of a name</string>
     <string name="finding_ip_text">Real sites rarely send you to a bare IP address.</string>
     <string name="finding_private_title">Points inside a private network</string>
-    <string name="finding_private_text">This goes to a device on a local network, not a public website.</string>
+    <string name="finding_private_text">This is a device on your own network, such as a router or printer.</string>
     <string name="finding_port_title">Uses an unusual port</string>
     <string name="finding_port_text">%1$s isn\'t the usual door for websites.</string>
     <string name="finding_punycode_title">Uses an international name</string>
     <string name="finding_punycode_text">Shown as %1$s; written as %2$s. Check the letters carefully.</string>
+    <string name="finding_international_text">Shown as %1$s; written as %2$s.</string>
     <string name="finding_mixed_script_title">Mixes alphabets in the name</string>
     <string name="finding_mixed_script_text">Letters from different alphabets can imitate a real name.</string>
     <string name="finding_confusable_title">Looks like %1$s</string>
@@ -34,6 +38,8 @@
     <string name="finding_typosquat_text">The name is one or two letters off %1$s.</string>
     <string name="finding_brand_subdomain_title">Uses the name of %1$s</string>
     <string name="finding_brand_subdomain_text">The site is really %1$s.</string>
+    <string name="finding_brand_name_title">Uses the name of %1$s</string>
+    <string name="finding_brand_name_text">It isn\'t one of the addresses we know for %1$s.</string>
     <string name="finding_hidden_title">Has hidden characters</string>
     <string name="finding_hidden_text">Invisible or direction-changing characters can disguise a link.</string>
     <string name="finding_encoded_title">Uses encoding tricks</string>
@@ -50,6 +56,8 @@
     <string name="finding_incomplete_text">Something in this link stopped the check early.</string>
     <string name="finding_non_web_title">Not a web link</string>
     <string name="finding_non_web_text">Apps, not browsers, open links like this.</string>
+    <string name="finding_script_title">May send you on by itself</string>
+    <string name="finding_script_text">This page redirects with a script, and we don\'t run scripts.</string>
     <string name="finding_downgrade_title">Drops the secure connection</string>
     <string name="finding_downgrade_text">It starts on HTTPS but sends you on over plain HTTP.</string>
     <string name="finding_tls_title">Its security certificate isn\'t valid</string>

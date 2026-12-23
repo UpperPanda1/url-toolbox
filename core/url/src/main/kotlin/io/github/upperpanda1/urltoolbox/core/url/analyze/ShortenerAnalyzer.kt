@@ -5,13 +5,22 @@ import io.github.upperpanda1.urltoolbox.core.model.FindingKind
 import io.github.upperpanda1.urltoolbox.core.model.Severity
 import io.github.upperpanda1.urltoolbox.core.url.ParsedHttpUrl
 
-/** Known link shorteners: the link hides its destination, so tracing it is worth offering. */
+/**
+ * Known link shorteners: the link hides its destination, so tracing it is worth offering. The service's own
+ * front page (no path) hides nothing.
+ */
 class ShortenerAnalyzer(
     private val hosts: Set<String>,
 ) : Analyzer {
     override fun analyze(url: ParsedHttpUrl): List<Finding> {
         val host = url.asciiHost.removePrefix("www.")
-        return if (host in hosts) listOf(Finding(FindingKind.KNOWN_SHORTENER, Severity.INFO, host)) else emptyList()
+        return if (host in hosts &&
+            url.path != "/"
+        ) {
+            listOf(Finding(FindingKind.KNOWN_SHORTENER, Severity.INFO, host))
+        } else {
+            emptyList()
+        }
     }
 
     companion object {

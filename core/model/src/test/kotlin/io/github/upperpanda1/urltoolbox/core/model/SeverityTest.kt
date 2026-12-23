@@ -12,6 +12,7 @@ class SeverityTest {
 
     @Test
     fun verdict_order_isBestToWorst() {
-        Verdict.entries shouldBe listOf(Verdict.SAFE, Verdict.LOOKS_OKAY, Verdict.CAUTION, Verdict.DANGER)
+        Verdict.entries shouldBe
+            listOf(Verdict.SAFE, Verdict.LOOKS_OKAY, Verdict.UNKNOWN, Verdict.CAUTION, Verdict.DANGER)
     }
 }

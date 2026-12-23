@@ -1,5 +1,7 @@
 # Link shorteners: a link on one of these hosts hides its destination. Ours (GPL-3.0), curated.
 # One host per line, lower case, without "www.".
+# Left out on purpose: hosts that only lead to one known service (youtu.be, t.me, flic.kr, fb.me, pin.it,
+# g.co, apple.co, db.tt) and landing pages that redirect nowhere (linktr.ee). They hide nothing.
 1ink.cc
 1url.com
 2.gp
@@ -9,7 +11,6 @@ adf.ly
 aka.ms
 amzn.eu
 amzn.to
-apple.co
 b.link
 bc.vc
 bfy.tw
@@ -29,15 +30,11 @@ clicky.me
 cort.as
 cutt.ly
 cutt.us
-db.tt
 dlvr.it
 dub.sh
 dyn.ee
-fb.me
 fifo.cc
-flic.kr
 fur.ly
-g.co
 gg.gg
 git.io
 go.aws
@@ -56,7 +53,6 @@ kutt.it
 l.ead.me
 lc.chat
 lihi.cc
-linktr.ee
 lnk.to
 lnkd.in
 mcaf.ee
@@ -67,7 +63,6 @@ n9.cl
 nyti.ms
 ouo.io
 ow.ly
-pin.it
 po.st
 qps.ru
 qr.ae
@@ -91,7 +86,6 @@ su.pr
 surl.li
 t.co
 t.ly
-t.me
 t2m.io
 tinu.be
 tiny.cc
@@ -115,6 +109,5 @@ x.co
 xurl.es
 y2u.be
 yhoo.it
-youtu.be
 zii.bz
 zpr.io

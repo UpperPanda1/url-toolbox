@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Asked for on the Scan tab, once the reader taps Allow camera. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- The camera permission would make all of these required, and hide the app from devices without a camera or
+         without autofocus. Codes in pictures can be scanned on any device. -->
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+</manifest>

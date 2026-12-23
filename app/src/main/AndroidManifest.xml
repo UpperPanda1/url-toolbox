@@ -2,14 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Asked for on the Scan tab, once the reader taps Allow camera. -->
-    <uses-permission android:name="android.permission.CAMERA" />
-
-    <!-- The camera permission would make all of these required, and hide the app from devices without a camera or
-         without autofocus. Codes in pictures can be scanned on any device. -->
-    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
-    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <!-- The camera permission comes with the scanner module, :feature:scanner. -->
 
     <!-- Package visibility (Android 11+): Open lists real browsers, and the same query shows which of
          them offer Custom Tabs, so no wider visibility is needed. -->

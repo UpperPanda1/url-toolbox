@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>URL Toolbox identity mock</title>
+<!-- A direction mock, not the app. Design rules: ../ui-ux.md §3.6. Render: 1640 px wide. -->
+<style>
+@font-face{font-family:Pix;src:url(../../../core/designsystem/src/main/res/font/pixelify_sans.ttf);font-weight:400 700}
+@font-face{font-family:Mono;src:url(../../../core/designsystem/src/main/res/font/jetbrains_mono.ttf);font-weight:100 800}
+*{box-sizing:border-box;margin:0}
+body{background:#d9d3da;padding:28px 28px 28px;font:14px/20px Roboto,"Liberation Sans",Arial,sans-serif;width:820px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+figure{margin:0}figcaption{font-size:14px;line-height:20px;color:#2a2030;padding:0 4px 10px;min-height:50px}
+.phone{--bg:#FFF6FA;--on:#22191C;--dim:#544247;--pri:#9B3E64;--onpri:#fff;--box:#FBEAED;--box2:#F5E4E7;--sel:#FDC2D4;--ink:#3B2A4F;--fill:#FF8FB8;--lip:#6d2443;--line:#3B2A4F;
+ width:368px;height:740px;background:var(--bg);color:var(--on);position:relative;overflow:hidden;border-radius:22px}
+.blue{--bg:#101418;--on:#E0E2E8;--dim:#C2C7CF;--pri:#9ECAFC;--onpri:#003257;--box:#1C2024;--box2:#272A2F;--sel:#3A4857;--ink:#0b1a2a;--fill:#9ECAFC;--lip:#4f7fab;--line:#8C9199}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 10px;font:500 24px/32px Pix}
+.body{padding:4px 16px;display:flex;flex-direction:column;gap:14px}
+.st{--s:4px;clip-path:polygon(0 calc(2*var(--s)),var(--s) calc(2*var(--s)),var(--s) var(--s),calc(2*var(--s)) var(--s),calc(2*var(--s)) 0,calc(100% - 2*var(--s)) 0,calc(100% - 2*var(--s)) var(--s),calc(100% - var(--s)) var(--s),calc(100% - var(--s)) calc(2*var(--s)),100% calc(2*var(--s)),100% calc(100% - 2*var(--s)),calc(100% - var(--s)) calc(100% - 2*var(--s)),calc(100% - var(--s)) calc(100% - var(--s)),calc(100% - 2*var(--s)) calc(100% - var(--s)),calc(100% - 2*var(--s)) 100%,calc(2*var(--s)) 100%,calc(2*var(--s)) calc(100% - var(--s)),var(--s) calc(100% - var(--s)),var(--s) calc(100% - 2*var(--s)),0 calc(100% - 2*var(--s)))}
+.st1{clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
+.card{background:var(--line);padding:2px}.card>div{padding:16px;display:flex;flex-direction:column;gap:10px}
+.word{font:600 24px/28px Pix}.row{display:flex;align-items:center;gap:14px}
+.url{font:15px/22px Mono;overflow-wrap:anywhere}.url b{font-weight:700}.url s{text-decoration-thickness:1px}
+/* key: a face on a darker lip, so it reads as something to press */
+.key{display:inline-block;background:var(--lip);padding-bottom:4px}
+.key>span{display:block;background:var(--pri);color:var(--onpri);padding:12px 18px;font-weight:500;text-align:center}
+.key.alt{background:var(--line);padding:2px 2px 4px}.key.alt>span{background:var(--bg);color:var(--on);padding:10px 14px}
+.keys{display:flex;gap:8px}.grow{flex:1}
+h4{font-size:16px;line-height:24px;font-weight:500}.sub{color:var(--dim)}
+.nav{position:absolute;left:0;right:0;bottom:0;height:76px;background:var(--box);display:grid;grid-template-columns:repeat(4,1fr);padding-top:8px;text-align:center;font-size:12px;line-height:16px;border-top:2px solid var(--line)}
+.nav i{display:block;width:56px;height:32px;margin:0 auto 2px;padding-top:4px}.nav .on i{background:var(--sel)}
+svg{display:block;flex:none;shape-rendering:crispEdges}.nav svg{margin:auto}
+.field{background:var(--box2);padding:10px 14px;font:14px/20px Mono;color:var(--dim);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.field span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hop{min-height:44px;display:grid;grid-template-columns:28px 1fr;gap:12px}
+</style></head><body><div class="grid" id="g"></div>
+<script>
+(()=>{
+// ---- pixel drawing: rows of characters, one rect per pixel
+const px=(rows,map,u)=>`<svg width="${rows[0].length*u}" height="${rows.length*u}">`+rows.map((r,y)=>[...r].map((c,x)=>map[c]?`<rect x="${x*u}" y="${y*u}" width="${u}" height="${u}" fill="${map[c]}"/>`:'').join('')).join('')+'</svg>';
+const grid=(w,h)=>Array.from({length:h},()=>Array(w).fill('.'));
+function pill(g,x,y,w,h,r,out,fill){ // r = list of insets per row from the edge
+  for(let j=0;j<h;j++){const k=Math.min(j,h-1-j),i=r[k]||0;for(let c=x+i;c<x+w-i;c++){const next=(r[k-1]??0);
+    const edge=k===0||c===x+i||c===x+w-1-i||(k>0&&(c<x+(r[k-1]??0)||c>x+w-1-(r[k-1]??0)));
+    if(edge)g[y+j][c]=out;else if(fill)g[y+j][c]=fill;}}}
+function ring(g,x,y,w,h){pill(g,x,y,w,h,[3,1,1],'o','f');for(let j=3;j<h-3;j++)for(let c=x+3;c<x+w-3;c++)g[y+j][c]=(j===3||j===h-4||c===x+3||c===x+w-4)?'o':'.';}
+const faces={
+ happy:["..oo....oo..","..oo....oo..","..oo....oo..","............",".o........o.","..oooooooo.."],
+ look: ["..oo....oo..","..oo....oo..","..oo....oo..","............",".....oo.....",".....oo....."],
+ wary: [".ooo....ooo.","..oo....oo..","..oo....oo..","............","...oooooo...","............"]};
+function linky(face,right){const g=grid(40,18);ring(g,0,4,13,10);
+ if(right==='link')ring(g,27,4,13,10);
+ if(right==='gone')for(const[x,y]of[[30,4],[33,4],[36,5],[38,7],[38,10],[36,13],[33,13],[30,13]]){g[y][x]='d';}
+ pill(g,8,1,24,16,[5,3,2,1,1],'o','f');
+ faces[face].forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='o')g[6+y][14+x]='o'}));
+ return px(g.map(r=>r.join('')),{o:'var(--ink)',f:'var(--fill)',d:'var(--dim)'},2);}
+function chain(n){ // vertical links joining the hops of a trace
+ const g=grid(9,14);pill(g,0,0,9,14,[2,1],'o','f');for(let j=3;j<11;j++)for(let c=3;c<6;c++)g[j][c]=(j===3||j===10||c===3||c===5)?'o':'.';
+ for(let j=4;j<10;j++)g[j][4]='.';return px(g.map(r=>r.join('')),{o:'var(--line)',f:n},3);}
+const I={scan:["#####......#####","#####......#####","##............##","##............##","##............##","................","......####......","......####......","......####......","......####......","................","##............##","##............##","##............##","#####......#####","#####......#####"],
+check:["................","....######......","...########.....","..###....###....",".###......###...",".##........##...",".##........##...",".##........##...",".##........##...",".###......###...","..###....####...","...##########...","....######.###..","............###.",".............###","..............##"],
+make:[".......##.......",".......##....#..",".......##...###.","......####...#..","......####......",".....######.....","...##########...","################","################","...##########...",".....######.....","......####......","......####......",".......##.......",".......##.......",".......##......."],
+lib:["................","..############..","..#..........#..","..############..","................",".##############.",".#............#.",".#....####....#.",".#............#.",".##############.","................","################","#..............#","#.....####.....#","#..............#","################"],
+gear:["......####......","..##..####..##..",".####.####.####.","..############..","...####..####...","..###......###..","####........####","####........####","####........####","####........####","..###......###..","...####..####...","..############..",".####.####.####.","..##..####..##..","......####......"],
+warn:[".......##.......","......####......","......####......",".....######.....",".....##..##.....","....###..###....","....###..###....","...####..####...","...####..####...","..############..","..#####..#####..",".######..######.",".##############.","################","################","................"]};
+const ic=(n,c='currentColor')=>px(I[n],{'#':c},1.5);
+const top=t=>`<div class="top"><span>${t}</span>${ic('gear')}</div>`;
+const nav=a=>`<div class="nav">${[['scan','Scan'],['check','Check'],['make','Make'],['lib','Library']].map(([i,l])=>`<div class="${a===l?'on':''}"><i class="st1">${ic(i)}</i>${l}</div>`).join('')}</div>`;
+const key=(t,c='')=>`<span class="key st1 ${c}"><span class="st1">${t}</span></span>`;
+const card=(bg,inner,on='#1A0E20')=>`<div class="card st"><div class="st" style="background:${bg};color:${on}">${inner}</div></div>`;
+const field=t=>`<div class="field st1"><span>${t}</span><span style="color:var(--on);font:500 14px Roboto,'Liberation Sans',sans-serif">Edit</span></div>`;
+const s1=`<div class="phone">${top('Check')}<div class="body">${field('https://bit.ly/3xYz?utm_source=newsletter')}
+${card('var(--box2)',`<div class="row">${linky('look','gone')}<span class="word">Can’t tell yet</span></div><div class="url">https://<b>bit.ly</b>/3xYz</div><div>This short link hides where it goes.</div>`,'var(--on)')}
+<div class="keys">${key('See where it goes','grow')}${key('Copy','alt')}</div><div class="sub">Asks bit.ly for the address. Your browser stays closed.</div>
+<h4>Cleaned</h4><div class="url"><s>utm_source=newsletter</s></div></div>${nav('Check')}</div>`;
+const hop=(c,l,u,last)=>`<div class="hop"><div>${chain(c)}</div><div><div style="font-weight:500">${l}</div><div class="url">${u}</div></div></div>`;
+const s2=`<div class="phone">${top('Check')}<div class="body">${field('https://bit.ly/3xYz?utm_source=newsletter')}
+${card('#4FC9A4',`<div class="row">${linky('happy','link')}<span class="word">No warnings<br>found</span></div><div class="url">https://www.<b>example.org</b>/<wbr>spring-recipes</div>`)}
+<div class="keys">${key('Open','grow')}${key('Copy','alt')}${key('Share','alt')}</div>
+<h4>The chain</h4><div style="display:flex;flex-direction:column;gap:0">${hop('var(--fill)','Short link','https://<b>bit.ly</b>/3xYz')}${hop('var(--fill)','Passes through','https://<b>news.example</b>/r/81')}${hop('#4FC9A4','Ends here','https://www.<b>example.org</b>/<wbr>spring-recipes')}</div></div>${nav('Check')}</div>`;
+const s3=`<div class="phone">${top('Check')}<div class="body">${field('http://shop.example.com:8080/cart?utm_so')}
+${card('#FFC94D',`<div class="row">${linky('wary','link')}<span class="word">Careful</span></div><div class="url">http://shop.<b>example.com</b>:8080/<wbr>cart<s>?utm_source=mail&amp;<wbr>utm_campaign=sale&amp;<wbr>fbclid=abc</s></div><div>3 trackers removed</div>`)}
+<div class="keys">${key('Copy','grow')}${key('Open anyway','alt')}${key('Share','alt')}</div>
+<h4>Why</h4><div class="row" style="align-items:flex-start">${ic('warn')}<div><div style="font-weight:500">Uses plain HTTP</div><div class="sub">Anyone on the same network can read or change what you send.</div></div></div></div>${nav('Check')}</div>`;
+// a stand-in code: finder patterns plus a fixed pattern, not a real QR code
+const q=grid(21,21);for(let y=0;y<21;y++)for(let x=0;x<21;x++)if(((x*7+y*13+x*y*3)%5)<2)q[y][x]='#';
+for(const[a,b]of[[0,0],[14,0],[0,14]])for(let y=-1;y<8;y++)for(let x=-1;x<8;x++){const X=a+x,Y=b+y;if(X<0||Y<0||X>20||Y>20)continue;const m=Math.max(Math.abs(x-3),Math.abs(y-3));q[Y][X]=(m===3||m<2)?'#':'.';}
+const corner=r=>`<div style="position:absolute;${r}">${px(["######..","######..","##......","##......","##......","##......","........","........"],{'#':'var(--pri)'},6)}</div>`;
+const s4=`<div class="phone blue"><div style="position:absolute;inset:0 0 76px;background:#3d4147"></div><div style="position:relative">${top('Scan')}</div>
+<div style="position:absolute;left:56px;top:150px;width:256px;height:256px">${corner('left:0;top:0')}${corner('right:0;top:0;transform:scaleX(-1)')}${corner('left:0;bottom:0;transform:scaleY(-1)')}${corner('right:0;bottom:0;transform:scale(-1)')}
+<div style="position:absolute;left:44px;top:44px;background:#f4f4f2;padding:10px">${px(q.map(r=>r.join('')),{'#':'#17191c'},7)}</div></div>
+<div style="position:absolute;left:0;right:0;top:432px;text-align:center">Point at a QR code or barcode</div>
+<div class="keys" style="position:absolute;left:16px;right:16px;bottom:100px">${key('Light','alt')}${key('Scan an image','grow')}${key('1×','alt')}</div>${nav('Scan')}</div>`;
+document.getElementById('g').innerHTML=[['Short link, not traced yet. A new neutral state replaces the green “Looks okay”; Linky’s next link is missing.',s1],['After tracing. The redirects are drawn as the chain they are, and the card shows the link that Open uses.',s2],['Trackers are struck out in place, so the address appears once instead of twice.',s3],['The scanner in dark mode with a blue wallpaper: keys, frame and selected tab follow Material You.',s4]].map(([c,s])=>`<figure><figcaption>${c}</figcaption>${s}</figure>`).join('');
+})();
+</script></body></html>

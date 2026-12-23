@@ -15,7 +15,7 @@ plan, build and test, and a prompt for starting a new session. Then [next steps]
 - [Architecture](design/architecture.md)
 - [URL safety engine](design/url-safety-engine.md)
 - [Data model and storage](design/data-model.md)
-- [UI/UX design direction](design/ui-ux.md)
+- [UI/UX design direction](design/ui-ux.md), with the [identity mock](design/mockups/identity.png)
 - [UI/UX build plan](design/ui-build-plan.md): exact tokens, components, states and checks per milestone, written before each screen is built
 - [Libraries and toolchain](design/libraries.md)
 
@@ -33,5 +33,6 @@ plan, build and test, and a prompt for starting a new session. Then [next steps]
 - [Code review of M1b, 2026-12-20](reviews/2026-12-20-m1b-code-review.md)
 - [M1b completion check, 2026-12-21](reviews/2026-12-21-m1b-completion-check.md)
 - [Plan review of M2–M8, 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md)
+- [App and plan review, 2026-12-23](reviews/2026-12-23-app-and-plan-review.md)
 
 Project rules and the owner's requirements live in [CLAUDE.md](../CLAUDE.md).

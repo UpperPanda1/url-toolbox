@@ -1,6 +1,6 @@
 # Architecture
 
-**Date:** 2026-12-19, updated 2026-12-22 · **Status:** Accepted (owner, 2026-12-19)
+**Date:** 2026-12-19, updated 2026-12-23 · **Status:** Accepted (owner, 2026-12-19)
 
 ## 1. Goals and constraints
 
@@ -79,7 +79,7 @@ M0 creates `build-logic`, `:app` and `:core:designsystem`; M1a adds `:core:model
 `:core:datastore` and `:feature:check`; M2a adds `:core:payload`, `:core:barcode`, `:core:database` and
 `:core:data` (the scan repository and `ProcessScannedCode`, built 2026-12-22); M2b adds `:feature:scanner` and
 `:feature:library`, which starts as the plain newest-first list of saved scans and grows into the full
-library in M3.
+library in M3, and `:feature:settings` with its first rows (scans save themselves, so the switch must exist).
 
 `:core:payload` exists because the scanner reads payloads and the QR maker (M4) writes the same ones:
 one pure module that parses and builds each type gets round-trip tests and the coverage gate, which it
@@ -116,6 +116,9 @@ CameraX ImageAnalysis (KEEP_ONLY_LATEST, ~720p, Y plane)
 `ACTION_SEND text/plain`, `PROCESS_TEXT`, or `ACTION_VIEW http(s)` → `IntentRouter` extracts the
 URL(s) → Check screen.
 
+- **Back stacks (M1c, review 2026-12-23 A5, A6):** each tab keeps its own stack and state, so a result in Check
+  is still there after a look at the Library. Today choosing a tab clears the stack and the ViewModel with
+  it. An outside link starts with Check alone, so Back returns to the app it came from and never opens the camera.
 - To receive tapped links, the app declares a browsable `VIEW` filter for `http`/`https`, which
   makes it eligible for Android's *default browser* role (URLCheck works the same way). Users who
   want every link checked set URL Toolbox as the default browser; others use the share sheet.

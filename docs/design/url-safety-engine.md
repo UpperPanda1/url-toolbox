@@ -217,6 +217,19 @@ so the trace view never shows a spinner that stops without saying why:
   (`location.href = "…"`). Meta refresh and the `Refresh` header are followed; script redirects end the
   trace at that page. Both stay candidates for a later milestone.
 
+**Wrong until M1c** ([review, 2026-12-23](../reviews/2026-12-23-app-and-plan-review.md) A1–A4, A7–A9, A16; all measured
+except A16). What changes:
+
+| Today | From M1c |
+|---|---|
+| A trace that ends on a shortener's own page, or on a page that redirects by script, can be SAFE | Never SAFE and no destination: UNKNOWN. Simple `location = "…"`, `location.href = "…"` and `location.replace("…")` in the first 64 KB count as "may send you on"; they are not followed or run (SE-3) |
+| A short link is LOOKS_OKAY before tracing | UNKNOWN, a new verdict between LOOKS_OKAY and CAUTION. Any caution or danger still wins |
+| Plain HTTP + private address = two families = DANGER | On a private address, plain HTTP joins the host family: CAUTION |
+| `paypallogin.com` passes | Brand joined to a phishing word, before or after it: TYPOSQUAT, CAUTION |
+| Only HEAD answers 403, 405 and 501 are asked again with GET | Any 4xx or 5xx except 429, once |
+| Links must start a word; only the first is checked | `http(s)://` is found inside a word; all links (at most 20) are checked, worst first |
+| A site that redirects to itself is a loop, CAUTION | A self-redirect is INFO, "needs cookies"; a loop through other links stays CAUTION |
+
 ## 5. Reputation (optional, BYOK)
 
 VirusTotal lookup on the final URL as described in

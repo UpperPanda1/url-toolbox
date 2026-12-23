@@ -1,6 +1,7 @@
 # UI/UX design direction
 
-**Date:** 2026-12-19 · **Status:** Accepted (owner, 2026-12-19; decisions log Q6)
+**Date:** 2026-12-19, updated 2026-12-23 · **Status:** Accepted (owner, 2026-12-19; decisions log Q6); §3.6 is the
+stronger identity proposed on 2026-12-23, followed by default until the owner answers Q15
 
 Exact values, components and per-screen plans that implement this direction: [ui-build-plan.md](ui-build-plan.md).
 
@@ -60,7 +61,7 @@ display/headline roles.
 ### 3.3 Shape language: the signature
 
 - **Stepped corners.** A custom Compose `Shape` that cuts each corner as a 2-step pixel staircase
-  (step = 4 dp). Used *only* on: the verdict card, the scan viewfinder, the primary floating action
+  (step = 4 dp). Widened by §3.6 to what you press. Until 2026-12-23 used *only* on: the verdict card, the scan viewfinder, the primary floating action
   button and the generated-QR frame. Everything else uses standard Material 3 rounded shapes. The
   contrast is what makes the pixel bits feel deliberate.
 - **Pixel icons.** A small custom icon set drawn on a 16 × 16 grid, exported as vector drawables and
@@ -80,6 +81,36 @@ One signature moment: on a successful scan the viewfinder corners snap inward an
 pixel sparkle plays with a haptic tick, then the result sheet rises. All other motion is Material's
 standard response motion (sheet expand, predictive-back peek). With animations off (system animator
 scale 0 or "Remove animations"), the sparkle is skipped and the sheet appears without movement.
+
+### 3.6 Identity v1: the chain and the keys (M1c)
+
+Why: with stepped corners allowed in four places only, every control stayed stock Material, and the
+"handheld gadget" of §2 never showed ([review, 2026-12-23](../reviews/2026-12-23-app-and-plan-review.md) §2). The
+owner wants an identity of its own. [Mock](mockups/identity.png) (an HTML drawing, not the app;
+[source](mockups/identity.html)).
+
+**One idea: the app is about chains of links, so it shows chains.**
+
+| Element | Rule |
+|---|---|
+| **Linky** (replaces the shape in §3.4) | A chubby link in the middle of a chain, a smaller link on each side. The left one is where the link came from, the right one where it goes. Destination unknown: the right link is only dotted. The old shape read as an open padlock |
+| **Poses** | *Happy* (nothing found), *curious* (can't tell yet, right link dotted), *wary* (careful), *alarmed* (danger), *sleepy* (empty states). Same body, only the face and the right link change |
+| **The chain** | A trace is drawn as one pixel link per hop, joined; the last takes the verdict's colour. While tracing, each answer adds a link. This replaces the stepping stones of §5.3 |
+| **Pixel keys** | What you press to act (Open, Paste, See where it goes, Shorten, Scan an image) has one-step corners and a 4 dp darker lip. Pressed, the face sinks onto the lip. At most one filled key per screen; the others are outlined |
+| **Selected tab** | A one-step stepped shape instead of Material's pill |
+| **Stays plain Material** | Text, lists, switches, dialogs, sheets, spacing, small text buttons. If a new element wants pixels, something else gives them up |
+
+**Verdict words** avoid letters Pixelify Sans draws badly: its "B" reads as 8 or G at every weight [measured:
+rendered at 400 to 700]. "Be careful" becomes **"Careful"**; the new state is **"Can't tell yet"**. The same check
+applies to every new pixel heading and, later, to every translation.
+
+**Colour:** keys use `primary`/`onPrimary`, Linky and the chain `primaryContainer`, the selected tab
+`secondaryContainer`, so all of it follows Material You. The neutral card uses `surfaceContainerHigh` with
+`onSurface`: 14.0:1 in the brand's light scheme [measured]. Struck-out text keeps the full ink colour: dimmed to 80 % it is 3.8:1 on the danger red, under the
+4.5:1 it needs [measured].
+
+**Motion:** a pressed key moves 4 dp with no easing, two positions like a real button; a new chain link
+appears in two steps. Both are instant when animations are off.
 
 ## 4. Information architecture
 
@@ -139,6 +170,8 @@ copy-password fallback below that), contact (add to contacts via intent, no
 permission), event, geo (open in maps app), phone, SMS, email, product code.
 
 ### 5.3 Redirect chain
+
+*From M1c the stones are chain links (§3.6).*
 
 A vertical "path" of pixel stepping stones: each hop shows status code, host (bold registrable
 domain) and any finding badge; the last stone is the destination with its own verdict. A banner

@@ -11,13 +11,12 @@ session with, the reading order, the workflow (research, plan, build, test, veri
 **URL Toolbox** is an Android app: a one-stop shop for URL-related tools.
 Target store: **F-Droid** (so everything must be FOSS). License: **GPL-3.0** (see `LICENSE`).
 
-Current phase: **M0, M1a, M1b and M2a built** (build, F-Droid release setup, design system, navigation
+Current phase: **M0, M1a, M1b, M1c and M2a built** (build, F-Droid release setup, design system, navigation
 shell, CI; the offline link engine; the Check screen, redirect tracer and share / "Open with" /
 text-selection entry points; the scan engine and storage: native decoder, payload parsers and builders,
-library database, CI emulator job); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: **M1c,
-trust and identity** (fix what the [2026-12-23 review](docs/reviews/2026-12-23-app-and-plan-review.md) found
-and give the app its own look), then M2b, the scanner screen. The order of all milestones is in
-[docs/next-steps.md](docs/next-steps.md).
+library database, CI emulator job; corrected verdicts and the app's own look, M1c); status and numbers in
+[CHANGELOG.md](CHANGELOG.md). Next step: the owner's first phone run, then **M2b, the scanner screen**. The order of
+all milestones is in [docs/next-steps.md](docs/next-steps.md).
 
 ## Owner's requirements (from the original brief, 2026-12-19)
 
@@ -174,7 +173,7 @@ minutes are free.
 | [docs/roadmap.md](docs/roadmap.md) | Milestones M0–M8 with exit criteria, risks |
 | [docs/next-steps.md](docs/next-steps.md) | Critical path, immediate steps, milestone gates |
 | [docs/open-questions.md](docs/open-questions.md) | Decisions log (owner's answers, 2026-12-19) |
-| [docs/superpowers/plans/](docs/superpowers/plans/) | Task-by-task implementation plans (M0, M1a, M1b) |
+| [docs/superpowers/plans/](docs/superpowers/plans/) | Task-by-task implementation plans (M0, M1a, M1b, M2a, M1c) |
 | [docs/reviews/](docs/reviews/2026-12-19-plan-review.md) | Plan and code reviews and their fixes |
 | [docs/adr/](docs/adr/README.md) | Architecture decision records |
 

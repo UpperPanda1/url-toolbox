@@ -26,7 +26,7 @@ plan, build and test, and a prompt for starting a new session. Then [next steps]
 - [Roadmap](roadmap.md)
 - [Next steps](next-steps.md)
 - [Decisions log](open-questions.md)
-- Implementation plans: [M0 foundation](superpowers/plans/2026-12-19-m0-foundation.md), [M1a URL engine core](superpowers/plans/2026-12-19-m1a-url-engine-core.md), [M1b Check screen and tracer](superpowers/plans/2026-12-20-m1b-check-screen-tracer.md)
+- Implementation plans: [M0 foundation](superpowers/plans/2026-12-19-m0-foundation.md), [M1a URL engine core](superpowers/plans/2026-12-19-m1a-url-engine-core.md), [M1b Check screen and tracer](superpowers/plans/2026-12-20-m1b-check-screen-tracer.md), [M2a scan engine and storage](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md), [M1c trust and identity](superpowers/plans/2026-12-23-m1c-trust-identity.md)
 - [Plan review, 2026-12-19](reviews/2026-12-19-plan-review.md)
 - [Code review of M0 and M1a, 2026-12-20](reviews/2026-12-20-m0-m1a-code-review.md)
 - [Plan review of M1b–M8, 2026-12-20](reviews/2026-12-20-plan-review-m1b-m8.md)

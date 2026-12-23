@@ -1,5 +1,8 @@
 # App and plan review, 2026-12-23
 
+**Status:** A1–A17 fixed in M1c the same day ([plan](../superpowers/plans/2026-12-23-m1c-trust-identity.md)); the text below
+is the review as it was written.
+
 **Asked:** critically analyse the app as it is (code structure, correctness, UI/UX, pixel-art identity)
 and the plan ahead, against the original brief; scraping is now allowed; update the docs and handoff to
 the better plan (owner, 2026-12-23).

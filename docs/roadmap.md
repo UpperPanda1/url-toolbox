@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-19, updated 2026-12-23 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16)
 
-**Build order: M1c → M2b → M5a → M4 → M3 → M5b → M6 → M7 → M8.** The numbers are names, kept so links in older
+**Build order: M1c (done) → M2b → M5a → M4 → M3 → M5b → M6 → M7 → M8.** The numbers are names, kept so links in older
 documents still work; they no longer give the order ([review, 2026-12-23](reviews/2026-12-23-app-and-plan-review.md) P1–P5).
 
 Milestones are ordered by dependency and risk, not by the numbering in the owner's brief. The URL
@@ -72,9 +72,9 @@ N1, N3): scans are saved automatically (Q8), so the database comes with the scan
 - **Status:** M1a and M1b met their exit criteria on the JVM (2026-12-20/21; evidence in the
   [M1b completion check](reviews/2026-12-21-m1b-completion-check.md)); the phone tests are the owner's.
 
-## M1c · Trust and identity
+## M1c · Trust and identity (built 2026-12-23)
 
-Comes first because the scanner reuses the verdict card, the buttons and the verdicts, and starts storing
+Came first because the scanner reuses the verdict card, the buttons and the verdicts, and starts storing
 verdicts on the phone. Findings A1–A17 and the tests that showed them are in the
 [review](reviews/2026-12-23-app-and-plan-review.md) §1.
 

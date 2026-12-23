@@ -74,3 +74,31 @@ endings that don't exist, links carried inside other sites' parameters (tracing 
 Per task: named tests failing first, then the module's tests. At the end: testing.md §1, mutation checks on each new
 rule, all goldens opened (light, dark, blue wallpaper, API 26, font scale 2.0, tablet), reproducible build, CI.
 On the phone (owner): the list in the CHANGELOG entry.
+
+## As built (2026-12-23)
+
+All ten tasks are done, one commit each. What changed on the way:
+
+- **More bugs than the audit listed.** Found while building: a fake wrapper (`google.evil.example/url?q=…paypal…`) was
+  judged as the link inside it; scam endings (`usps.com-track.top`) passed; the brand list, checked on real sites, was
+  both too short (honest country sites flagged) and too generous (redirects are no proof of ownership, certificates are).
+- **Rules were tuned on real lists**, not by judgement: url-safety-engine.md §7 has the numbers.
+- **Names:** `PixelButton`, `FoldCard` and `pixelTabMarker` (the plan said pixel key and `FoldSection`).
+
+**Fresh read-only review of the whole diff**, ten findings, each checked in the code before fixing:
+
+| # | Finding | Outcome |
+|---|---|---|
+| 1 | Proofpoint links were cut in two at `__https://` | Fixed, tested through the extractor |
+| 2 | One odd character (`\|`, `%`, `_`) hid the trace button, because `java.net.URI` gives up | Fixed: `webHostOf` |
+| 3 | `paypal-com.evil.top` looked okay | Fixed: danger |
+| 4 | Only the first 20 links were checked, silently | Fixed: 100, and the screen says when a text was longer |
+| 5 | A page padded past 64 KB, an `onload` redirect or a `Refresh` without a link could earn "No warnings found" | Fixed |
+| 6 | A hostile page could make two patterns slow | Fixed; 60,000 open tags now take under a second |
+| 7 | `co-op.co.uk` was flagged as a fake ending | Fixed after counting endings in a million honest and 60,678 phishing links |
+| 8 | A share after a rotation might not open Check | Fixed: both counters are saved. Not tested on a device |
+| 9 | In the list of links a copied name looked like the real one | Fixed: shown as `xn--…` |
+| 10 | `File:https://…` hid the web link | Fixed |
+
+Found while fixing: `amazon.com.be` in the brand list made every site under `com.be` official. Such addresses are now
+trusted alone, and a test checks every entry.

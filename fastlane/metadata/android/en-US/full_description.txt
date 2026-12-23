@@ -1,6 +1,8 @@
 A friendly pocket toolbox for links and codes. It works offline by default and never contacts a server without you asking first.
 
-<b>Planned features</b> (this early version only has the app's frame):
+<b>Works now</b>: check a link (also shared from another app, tapped, or selected in text), clean it, and trace where it goes.
+
+<b>The plan</b>:
 
 <ul>
 <li><b>Scan</b> QR codes and barcodes, and keep them in folders with tags and colour labels.</li>

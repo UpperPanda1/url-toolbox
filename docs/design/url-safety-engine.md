@@ -114,7 +114,7 @@ What the code does where it differs from or sharpens the table above. Numbers ar
 | Typosquat | Only for brand names of 6+ letters: 1 edit (6–8 letters) or 2 (9+), after mapping rn, vv, 0, 1. Exact name on another domain (`paypal.xyz`) is TYPOSQUAT CAUTION | 4–5 letter names gave false alarms on honest words (`easy` vs etsy, `temp` vs temu) **[measured]** |
 | Word brands | Brands that are ordinary words (apple, booking, target…) are marked `"word": true` in `brands.json`: matched by look-alike characters, or with a login-style word (`apple-support`) or their own domain spelled out (`apple.com.evil.top`) | `apply.com`, `cooking.com`, `apple-pie-recipes.com` stay quiet |
 | One brand finding | Only the closest brand is reported (strongest kind, then fewest edits) | `paypa1` imitates paypal, not paypay |
-| Brand list | 203 brands, 386 official domains (target ~500 stays) | Grown with the corpus |
+| Brand list | 203 brands, 928 official domains since M1c (386 in M1a); sources in [libraries.md](libraries.md) | Grown with the corpus and real sites |
 | Short names | Brand names under 4 letters are skipped (dhl, ups, irs) | Known gap: `dhl-parcel.com` is not flagged |
 | Non-web links | `javascript:`, `vbscript:`, `data:`, `file:`, `intent:`, `content:`, `blob:` are DANGER; other schemes (`mailto:`, `WIFI:`, `tel:`) are INFO with verdict LOOKS_OKAY | A Wi-Fi or contact code shouldn't read as "be careful"; the UI shows type-specific cards |
 | Cleaning | Untouched parameters keep their order and encoding (ClearURLs re-encodes them); redirect targets are unwrapped only when they are web links, at most 5 times | Shows the reader their own link minus the trackers; a `javascript:` target stays inside its wrapper |
@@ -217,18 +217,31 @@ so the trace view never shows a spinner that stops without saying why:
   (`location.href = "…"`). Meta refresh and the `Refresh` header are followed; script redirects end the
   trace at that page. Both stay candidates for a later milestone.
 
-**Wrong until M1c** ([review, 2026-12-23](../reviews/2026-12-23-app-and-plan-review.md) A1–A4, A7–A9, A16; all measured
-except A16). What changes:
+### 4.1 As built in M1c (2026-12-23)
 
-| Today | From M1c |
+Why each changed: [review](../reviews/2026-12-23-app-and-plan-review.md) A1–A17 and the
+[plan's audit](../superpowers/plans/2026-12-23-m1c-trust-identity.md) B1–B14. Where this differs from anything above, this
+wins.
+
+| Area | As built |
 |---|---|
-| A trace that ends on a shortener's own page, or on a page that redirects by script, can be SAFE | Never SAFE and no destination: UNKNOWN. Simple `location = "…"`, `location.href = "…"` and `location.replace("…")` in the first 64 KB count as "may send you on"; they are not followed or run (SE-3) |
-| A short link is LOOKS_OKAY before tracing | UNKNOWN, a new verdict between LOOKS_OKAY and CAUTION. Any caution or danger still wins |
-| Plain HTTP + private address = two families = DANGER | On a private address, plain HTTP joins the host family: CAUTION |
-| `paypallogin.com` passes | Brand joined to a phishing word, before or after it: TYPOSQUAT, CAUTION |
-| Only HEAD answers 403, 405 and 501 are asked again with GET | Any 4xx or 5xx except 429, once |
-| Links must start a word; only the first is checked | `http(s)://` is found inside a word; all links (at most 20) are checked, worst first |
-| A site that redirects to itself is a loop, CAUTION | A self-redirect is INFO, "needs cookies"; a loop through other links stays CAUTION |
+| Verdict | `UNKNOWN` ("Can't tell yet") sits between LOOKS_OKAY and CAUTION: a short link before tracing, and a trace that ends on a shortener's own page or on a page that redirects by script. Any caution or danger still wins |
+| "No warnings found" | Only for a trace that reached a page, all https, no findings, **and** the page was read whole. A page longer than the 64 KB read limit that sets `location` gives "Looks okay" at most |
+| Script redirects | `location = …`, `location.href = …`, `.replace(…)`, `.assign(…)` in a `<script>` or in `onload`/`onerror`, on a page showing next to no text, is SCRIPT_REDIRECT. It is reported, never followed or run (SE-3) |
+| Meta refresh | Comments, scripts and same-site `<noscript>` are skipped; a page that only reloads itself is the destination |
+| Loops | One site redirecting to itself needs cookies (INFO, `TraceStop.NeedsCookies`); a loop across sites stays a caution |
+| HEAD and GET | One GET after any HEAD answer of 400 or more, except 429; also when a `Refresh` header names no link. A 416 keeps the HEAD answer |
+| Finding links | `http(s)://` is found inside a word and after full-width punctuation; app links (`tg://…`) are recognised; `File:https://…` is a label before a web link. Every link is checked, worst first (at most 100 in 8,192 characters; the screen says when a text was longer) |
+| Home network | Plain HTTP on a private address counts once: CAUTION. Names without a dot (`https://intranet/`) are private. No trace is offered, because it would be refused |
+| International names | Own RFC 3492 decoder (`text/Punycode.kt`), as `java.net.IDN` can't decode all of them. A name is a caution only if its letters pass for Latin ones; `münchen.de` is a note |
+| Hidden characters | Also U+3164, U+061C and other invisible letters; joiners inside Persian or Bengali words are spelling, not tricks |
+| Brands | Name joined to a login-style word (`paypallogin.com`), name with other words (BRAND_NAME), copies in a subdomain (`paypa1.evil.com`, `paypal-com.evil.com`), accents on short names. Self-hosted software (`gitlab.gnome.org`) isn't flagged. An official address on a shared suffix (`amazon.com.be`) is trusted alone, never its neighbours |
+| Fake endings | FAKE_ENDING (caution): a domain that starts with an ending and a hyphen behind another name, such as `usps.com-track.top`. Only `com-`, `org-`, `de-`, `pl-`, `uk-`: the others are mostly honest names (`co-op`, `net-…`) |
+| Wrappers | Own rules beside ClearURLs' (`rules/urltoolbox.json`): Outlook safelinks, Slack, Threads, Bing, Google AMP, Proofpoint, and more click ids. A wrapper is only unwrapped when the wrapper itself is genuine: `google.evil.example/url?q=https://paypal.com` is judged as `evil.example` |
+| Short hosts | 109. `youtu.be`, `t.me`, `linktr.ee` and others that show what they are were removed; a shortener's own front page isn't a short link |
+
+**Considered, not added** (outside the brief): notes on links to app files (`.apk`), on endings that don't exist, and
+on links carried in other sites' parameters (tracing shows those).
 
 ## 5. Reputation (optional, BYOK)
 
@@ -269,6 +282,17 @@ VirusTotal lookup on the final URL as described in
   Of the 266 https links, 235 (88 %) looked okay: phishing on fresh, unrelated domains has nothing an
   offline check can see. That gap is why VirusTotal (M6) and tracing exist, and why the screen never
   says "safe". The same run found one false lookalike (Telegram's own `telegra.ph`), now fixed.
+- **Measured again for M1c** [measured 2026-12-23, old and new engine on the same links, never opened]:
+
+  | Links | Before M1c | After M1c |
+  |---|---|---|
+  | 19,935 most visited sites (Chrome UX Report list): flagged | 161, 36 of them danger | 22, 11 of them danger |
+  | 3,000 active https phishing links (Phishing.Database): flagged | 323 (11 %) | 425 (14 %) |
+  | 6,000 active phishing links, http and https: "Looks okay" | 697 (12 %) | 670 (11 %) |
+
+  Several of the 22 are copies themselves (`google.188w.plus`, `amazon-br.net`). The rules were tuned on these same
+  lists, so expect somewhat less on new links. The conclusion of 2026-12-20 stands: most https phishing has nothing an
+  offline check can see.
 - Golden tests for verdict wording.
 - Tracer tests with MockWebServer: 301/302/303/307/308 chains, relative Locations, loops,
   HEAD-unsupported servers, meta refresh, HTTPS→HTTP downgrade, hop cap, timeouts,

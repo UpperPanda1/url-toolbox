@@ -71,8 +71,7 @@ display/headline roles.
 
 ### 3.4 Mascot: "Linky"
 
-A small pixel chain-link creature. Four poses: *happy* (safe), *squint* (caution), *alarmed* (danger),
-*sleepy* (empty states / offline). It appears on the verdict card, empty states and errors only,
+A small pixel chain-link creature, drawn as in §3.6 since M1c: *happy*, *curious*, *wary*, *alarmed* and *sleepy*. It appears on the verdict card, empty states and errors only,
 never as ambient decoration. Drawn in Plum Ink outlines with a fill that follows the primary colour.
 
 ### 3.5 Motion
@@ -82,7 +81,7 @@ pixel sparkle plays with a haptic tick, then the result sheet rises. All other m
 standard response motion (sheet expand, predictive-back peek). With animations off (system animator
 scale 0 or "Remove animations"), the sparkle is skipped and the sheet appears without movement.
 
-### 3.6 Identity v1: Linky's chain and the pixel keys (M1c)
+### 3.6 Identity v1: Linky's chain and the pixel keys (built in M1c)
 
 **The owner's line (2026-12-23): "a pixel art theme but with modern and minimal presentation."** Pixel shapes at
 Material's own sizes; when in doubt, smaller and quieter.

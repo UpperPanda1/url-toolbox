@@ -12,7 +12,8 @@ A friendly, privacy-respecting Android toolbox for links and codes, built for F-
 Kotlin, Jetpack Compose, Material You, a little pixel art. Offline by default; no analytics.
 
 > **Status:** early development. The app frame, theme and F-Droid release setup are built (milestone M0),
-> the offline link-checking engine (M1a), and the Check screen with its redirect tracer (M1b); the scanner comes next. See [CHANGELOG.md](CHANGELOG.md), the [roadmap](docs/roadmap.md) and [docs/](docs/README.md).
+> the offline link-checking engine (M1a), the Check screen with its redirect tracer (M1b), the scan engine and storage (M2a),
+> and the app's own look (M1c); the scanner screen comes next. See [CHANGELOG.md](CHANGELOG.md), the [roadmap](docs/roadmap.md) and [docs/](docs/README.md).
 
 ## Build
 

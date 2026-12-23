@@ -1,8 +1,8 @@
 # Handoff: start here
 
 **Updated:** 2026-12-23 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
-open one only when the owner asks) · **State:** M0, M1a, M1b and M2a done; next is **M1c, trust and
-identity**, then M2b, the scanner screen.
+open one only when the owner asks) · **State:** M0, M1a, M1b, M1c and M2a done; next is **M2b, the
+scanner screen**, after the owner's first phone run (next-steps.md step 6b).
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
 is, which files to read in which order, how we research, plan, build, test and verify, and what we
@@ -12,7 +12,7 @@ Current numbers (tests, coverage, APK size) live only in [CHANGELOG.md](../CHANG
 ## 1. Prompt for a new session
 
 Paste this as the first message of a new session. Replace the last line with the task; the next
-task, M1c, is written out below the prompt, ready to paste in its place, and M2b after it.
+task, M2b, is written out below the prompt, ready to paste in its place.
 
 ```text
 You are continuing URL Toolbox, a FOSS Android app for F-Droid (Kotlin, Jetpack Compose, Material You
@@ -61,31 +61,10 @@ claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
 Task: <the task>
 ```
 
-**The next task (M1c), ready to paste as the last line:**
+**The next task (M2b), ready to paste as the last line:**
 
 ```text
-Task: Build M1c, trust and identity (docs/roadmap.md M1c). Read docs/reviews/2026-12-23-app-and-plan-review.md
-first: §1 has every wrong behaviour with the exact input that shows it, §2 the look.
-1. Check the decisions log for my answers to Q15 (look: pixel art, modern and minimal), Q16 (order) and Q17 (SmartLnks); the defaults apply
-   if I haven't answered.
-2. Write the M1c plan in docs/superpowers/plans/ (facts table, evidence tags). Settle the points marked
-   "confirm" in docs/design/ui-build-plan.md §4.12.
-3. Engine, tracer and navigation first (roadmap M1c 1-4). For each of A1-A11, turn the review's input into a
-   failing test, see it fail, then fix it. Add UNKNOWN to Verdict and follow the compiler and every
-   comparison of verdicts (CheckPresentation.kt, ScanRepository.kt, SeverityTest.kt). Run the corpus after
-   A3, A7 and A8.
-4. Then the look and the Check screen (roadmap M1c 5-6): the pixel key at Material's size, Linky as a chain link,
-   the neutral card, then the screen. Compare with docs/design/mockups/identity.png; the mock is a direction, the
-   rules in ui-ux.md §3.6 decide. Re-record every screenshot and open each one, also with a blue
-   wallpaper scheme in light and dark.
-5. Fresh review at the end, a CHANGELOG entry with my phone-test list, and the docs that describe today's
-   behaviour (url-safety-engine.md, ui-build-plan.md §4, architecture.md §4.2) brought up to date.
-```
-
-**After that (M2b):**
-
-```text
-Task: Start M2b, the scanner screen (docs/roadmap.md M2b). Plan the UI/UX in depth before any screen
+Task: Start M2b, the scanner screen (docs/roadmap.md M2b). If I sent notes from my phone run, fix those first. Plan the UI/UX in depth before any screen
 code, and follow my design language in docs/design/ui-ux.md (Material You with pixel-art accents,
 stepped corners, Linky, motion and copy voice) and the patterns the Check screen already uses.
 1. Research first: CameraX (ImageAnalysis, lifecycle binding, camera-compose vs PreviewView, torch,
@@ -97,8 +76,8 @@ stepped corners, Linky, motion and copy voice) and the patterns the Check screen
    job, layout, states, copy, design language, accessibility, motion, entry points, checks): the
    camera screen and every permission state, image import with several codes, a result sheet per
    payload type, the re-scan rule, "Scanned before · 3×", and the plain history list in the Library
-   tab with delete and undo, and the first Settings screen (roadmap M2b). Use M1c's parts: pixel keys, Linky,
-   the neutral card. Check the flow from opening the app to acting on a result, step by step.
+   tab with delete and undo, and the first Settings screen (roadmap M2b). Use M1c's parts: `PixelButton`,
+   `FoldCard`, `VerdictCard`, Linky. Check the flow from opening the app to acting on a result, step by step.
 3. Send me a short summary of the UI plan and any real choices; carry on with your defaults unless a
    choice changes what I'd see.
 4. Then the M2b plan in docs/superpowers/plans/ (facts table, evidence tags) and the build, test-first,
@@ -133,8 +112,8 @@ scraping within limits (allowed since 2026-12-23, ADR-0006; T.LY stays bring-you
 | M1a Link engine | Done | `:core:url`: link extraction, parsing, ClearURLs cleaning and unwrapping, host, character, shortener and brand-lookalike checks, verdicts; corpus and property tests; reviewed and fixed 2026-12-20 |
 | M1b Check screen + tracer | Done | `:feature:check` (Check screen, view model, finding copy), `:core:url/trace` (tracer, refresh parser, trace verdict), `:core:network` (OkHttp fetcher, guarded DNS, proxy), `:core:ui`, `:core:datastore`; share, "Open with" and text-selection entry; browser hand-off; reviewed and fixed 2026-12-20; every plan item checked against the code 2026-12-21 ([completion check](reviews/2026-12-21-m1b-completion-check.md)) |
 | M2a Scan engine + storage | Done | `:core:payload` (read and write typed code contents), `:core:barcode` (zxing-cpp decoder), `:core:database` (Room 3 schema v1, FTS4 search), `:core:data` (scan repository, `ProcessScannedCode`), scan settings, backup rules, CI emulator workflow; built 2026-12-22 ([plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md)) |
-| M1c Trust and identity | **Next** | Fixes for the wrong verdicts, missed links and lost tab state the [2026-12-23 review](reviews/2026-12-23-app-and-plan-review.md) found, and the app's own look (ui-ux.md §3.6) |
-| M2b Scanner screen | After M1c | The scanner's section in ui-build-plan.md §5 first, then the plan. Carry over: call `applyRetention` when the app opens; move `@DefaultDispatcher` to a core module; pick the decoder settings on the owner's phone |
+| M1c Trust and identity | Done | Every finding A1–A17 of the [2026-12-23 review](reviews/2026-12-23-app-and-plan-review.md) and B1–B14 of the link-logic audit fixed; every link in a text checked; tabs keep their state; pixel buttons, chain-link Linky, folding cards, reworked Check screen ([plan, As built](superpowers/plans/2026-12-23-m1c-trust-identity.md)) |
+| M2b Scanner screen | **Next** | The scanner's section in ui-build-plan.md §5 first, then the plan. Carry over: call `applyRetention` when the app opens; move `@DefaultDispatcher` to a core module; pick the decoder settings on the owner's phone |
 | M5a, M4, M3, M5b, M6–M8 | Planned, in this order | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
 
 **Why M2 is split** ([plan review, 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md)): scans are saved
@@ -145,12 +124,9 @@ Owner decided 2026-12-22: the library never goes into Android's cloud backup (Q1
 public (Q12). Open, each with a default that work follows meanwhile: Q14 F-Droid APK shape, Q16
 the order, Q17 SmartLnks ([decisions log](open-questions.md)).
 
-**Why M1c comes before the scanner:** the scanner reuses the verdict card, buttons and verdicts, and starts
-storing verdicts on the phone, so what is wrong there is cheapest to fix now.
-
-Known gaps carried forward: brand names under four letters (dhl, ups) aren't checked; punycode labels
-that fail IDNA2003's round-trip only get a punycode caution; the tracer doesn't use is.gd's
-`forward.php` shortcut or read script redirects (url-safety-engine.md §4 *As built*); an offline check
+Known gaps carried forward: brand names under four letters (dhl, ups) aren't checked; the tracer reports script
+redirects but doesn't follow them, and doesn't use is.gd's `forward.php` shortcut; about 386 brand domains from M1a
+aren't confirmed one by one (next-steps.md step 7); an offline check
 misses most phishing on fresh https domains (measured in url-safety-engine.md §7), which VirusTotal
 (M6) is for. Settled in M1b: `UrlText` keeps the registrable domain on one line; verdict hues stay
 fixed, not harmonised (ui-build-plan.md §4.1).
@@ -399,6 +375,10 @@ find a direction before building it.
 | The 16 KB emulator job fails with "System has crashed" | Its `surfaceflinger` aborts on a graphics assertion (`adb logcat -b crash`); not the app. The job is `continue-on-error` until a newer emulator or image fixes it; retry with a commit message holding `[16 KB image]` |
 | The emulator job fails with "No space left on device" or "Not enough space to create userdata partition" | The runner's disk is nearly full. The workflow deletes unused toolchains (.NET, GHC, CodeQL, Boost) first |
 | An emulator test failed but its report won't download | Artifact storage is blocked from the sandbox. The emulator workflow prints failed tests into the job log; read it with `gh api …/actions/jobs/<id>/logs` |
+| A list entry silences more than it should (`amazon.com.be` made all of `com.be` official) | `domains` in `brands.json` must be registrable domains; an address on a shared suffix goes in `hosts`. A test checks every entry |
+| `java.net.URI` has no host for links with a lone `%`, `\|` or an underscore in the name | Use `webHostOf` (OkHttp), or one odd character switches a feature off |
+| A screenshot of a pressed button differs from run to run | Material's ripple sparkle is random; turn it off in that sheet with `LocalRippleConfiguration provides null` |
+| Rules tuned by hand flag honest sites | Measure on real lists: popular sites for false alarms, a phishing feed for hits, old and new engine on the same links (url-safety-engine.md §7). `co-`, `net-` and `gov-` looked like scam endings and are mostly honest |
 | `workflow_dispatch` can't be used on this branch | GitHub runs it only for workflows on the default branch. Until the branch is merged, a pushed commit whose message holds `[all images]` runs every emulator image |
 
 detekt settings changed on purpose (`config/detekt/detekt.yml`): `MagicNumber` ignores property

@@ -388,11 +388,11 @@ default, the system chooser of real browsers.
   in an editable and a read-only field; set URL Toolbox as default browser and tap a link; Open picks the
   real browser (with and without Custom Tabs); trace a few harmless short links; TalkBack on the card.
 
-### 4.12 M1c: identity and the reworked Check screen (planned 2026-12-23)
+### 4.12 M1c: identity and the reworked Check screen (built 2026-12-23)
 
 The rules are in [ui-ux.md §3.6](ui-ux.md), the reasons in the
 [review](../reviews/2026-12-23-app-and-plan-review.md). Where this differs from §4.3–4.9, this wins once built.
-The M1c plan adds its facts table; points marked *confirm* are checked there first.
+Built to the mock the owner approved on 2026-12-23. What came out differently is listed at the end.
 
 **Shared parts** (`:core:designsystem`, `:core:ui`)
 
@@ -435,6 +435,20 @@ as "removed: …".
 **Checks:** unit tests for the card's link text and link order; Compose tests for the
 pressed key, both sections folding, tab switching with a result and Back after a share; every §4.11 screenshot re-recorded and
 opened, plus: can't tell yet, several links, home network, script page, a blue wallpaper scheme in light and dark.
+
+**As built, where it differs from the plan above**
+
+- Names in code: `PixelButton` with `PixelButtonStyle` (Filled, Tonal, Outlined), `FoldCard`, `Modifier.pixelTabMarker`.
+- *Confirmed:* material3 1.5's navigation items take no indicator shape, so Material's is transparent and ours is drawn
+  behind the icon.
+- With several links the rows show the whole host, the domain that counts in bold; a name that imitates Latin letters
+  shows as `xn--…` there, or it would look like the real one.
+- Reasons don't repeat each other: a home-network address isn't also blamed for being a number, and a brand in a
+  subdomain isn't also reported as a fake ending. The home network leads.
+- A private address gets no "Where it goes" card: the trace would be refused.
+- The last step of a trace that stopped there reads "Answered 200", not "200 · redirect".
+- A text over the limit says "This text is very long, so only its first part was checked."
+- Buttons that wrap at large font sizes keep 4 dp between the rows.
 
 ## 5. Later screens
 

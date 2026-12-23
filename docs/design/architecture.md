@@ -116,9 +116,10 @@ CameraX ImageAnalysis (KEEP_ONLY_LATEST, ~720p, Y plane)
 `ACTION_SEND text/plain`, `PROCESS_TEXT`, or `ACTION_VIEW http(s)` → `IntentRouter` extracts the
 URL(s) → Check screen.
 
-- **Back stacks (M1c, review 2026-12-23 A5, A6):** each tab keeps its own stack and state, so a result in Check
-  is still there after a look at the Library. Today choosing a tab clears the stack and the ViewModel with
-  it. An outside link starts with Check alone, so Back returns to the app it came from and never opens the camera.
+- **Back stacks (M1c):** `ShellNavigation` (immutable: tab, root tab, settings open) decides what Back does; the shell
+  keeps the decorated entries of every tab (`rememberDecoratedNavEntries`) and shows the current ones, so a result
+  in Check, with its ViewModel, is still there after a look at the Library. An outside link makes Check the root, so
+  Back returns to the app it came from and never opens the camera. Typed text is in `SavedStateHandle`.
 - To receive tapped links, the app declares a browsable `VIEW` filter for `http`/`https`, which
   makes it eligible for Android's *default browser* role (URLCheck works the same way). Users who
   want every link checked set URL Toolbox as the default browser; others use the share sheet.

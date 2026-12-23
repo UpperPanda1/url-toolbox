@@ -21,30 +21,6 @@
 
     <string name="check_partial">This text is very long, so only its first part was checked.</string>
 
-    <!-- Card messages -->
-    <string name="check_hides_message">This short link hides where it goes.</string>
-    <string name="check_sends_on_message">This page may send you on by itself. We can\'t see where.</string>
-    <string name="check_not_web_word">Not a web link</string>
-    <string name="check_not_web_message">This is a %1$s: link, not a website.</string>
-    <string name="check_dangerous_message">Links like this can run code or open files. URL Toolbox won\'t open it.</string>
-    <string name="check_incomplete_message">We couldn\'t finish checking this link.</string>
-
-    <!-- Actions -->
-    <string name="check_open">Open</string>
-    <string name="check_open_anyway">Open anyway</string>
-    <string name="check_copy">Copy</string>
-    <string name="check_copy_text">Copy as text</string>
-    <string name="check_share">Share</string>
-    <string name="check_copied">Link copied</string>
-    <string name="check_no_browser">No browser found. Copy the link instead?</string>
-
-    <!-- Reasons -->
-    <string name="check_why">Why</string>
-    <!-- TalkBack reads these before a reason, where the eye sees a glyph. -->
-    <string name="check_weight_note">Note</string>
-    <string name="check_weight_warning">Warning</string>
-    <string name="check_weight_danger">Danger</string>
-
     <!-- Cleaned section -->
     <plurals name="check_cleaned">
         <item quantity="one">Cleaned (%1$d removed)</item>

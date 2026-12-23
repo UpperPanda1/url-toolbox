@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.Lazy
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.upperpanda1.urltoolbox.core.data.DefaultDispatcher
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
 import io.github.upperpanda1.urltoolbox.core.url.MAX_INPUT_CHARS
 import io.github.upperpanda1.urltoolbox.core.url.UrlInspector

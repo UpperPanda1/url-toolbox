@@ -1,11 +1,11 @@
 package io.github.upperpanda1.urltoolbox.di
 
+import io.github.upperpanda1.urltoolbox.core.data.DefaultDispatcher
 import io.github.upperpanda1.urltoolbox.core.network.OkHttpHopFetcher
 import io.github.upperpanda1.urltoolbox.core.network.TracerHttpClient
 import io.github.upperpanda1.urltoolbox.core.url.net.PublicAddressesOnly
 import io.github.upperpanda1.urltoolbox.core.url.trace.RedirectTracer
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceEvent
-import io.github.upperpanda1.urltoolbox.feature.check.DefaultDispatcher
 import io.github.upperpanda1.urltoolbox.feature.check.TraceRunner
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow

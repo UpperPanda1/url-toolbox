@@ -1,4 +1,4 @@
-package io.github.upperpanda1.urltoolbox.feature.check
+package io.github.upperpanda1.urltoolbox.core.ui
 
 import io.github.upperpanda1.urltoolbox.core.model.FindingKind
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
@@ -6,6 +6,7 @@ import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.github.upperpanda1.urltoolbox.core.url.trace.FailReason
 import io.github.upperpanda1.urltoolbox.core.url.trace.Hop
 import io.github.upperpanda1.urltoolbox.core.url.trace.LeftBy
+import io.github.upperpanda1.urltoolbox.core.url.trace.TraceAssessment
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceResult
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceStop
 import io.github.upperpanda1.urltoolbox.core.url.trace.assess
@@ -20,10 +21,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** The pure part of the Check screen: what the card, the actions and the reasons show. */
+/** The pure part of a checked link: what the card, the buttons and the reasons show. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [37])
-class CheckPresentationTest {
+class LinkPresentationTest {
     // Lazy: building the engine reads the suffix list, which needs OkHttp initialised first.
     private val engine by lazy { UrlEngineFactory.create() }
 
@@ -32,16 +33,13 @@ class CheckPresentationTest {
 
     private fun present(
         text: String,
-        trace: TraceState = TraceState.Idle,
+        trace: TraceAssessment? = null,
     ) = present(engine.inspectOffline(text), trace)
 
     private fun done(
         vararg hops: Pair<String, Int?>,
         stop: TraceStop = TraceStop.Destination,
-    ) = TraceState.Done(
-        TraceResult(hops.map { (url, status) -> Hop(url, status, LeftBy.REDIRECT) }, stop).assess(engine),
-        viaProxy = false,
-    )
+    ) = TraceResult(hops.map { (url, status) -> Hop(url, status, LeftBy.REDIRECT) }, stop).assess(engine)
 
     @Test
     fun present_webLink_actsOnTheCleanedLink() {

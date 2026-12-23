@@ -10,7 +10,8 @@ android {
 dependencies {
     api(projects.core.designsystem)
     api(projects.core.model)
-    implementation(projects.core.url)
+    api(projects.core.url)
 
     testImplementation(libs.kotest.property)
+    testImplementation(libs.okhttp)
 }

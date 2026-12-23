@@ -71,4 +71,25 @@
     <string name="finding_too_many_text">We stopped after 10 steps.</string>
     <string name="finding_loop_title">Redirects in a loop</string>
     <string name="finding_loop_text">It keeps sending you back to a place it has already been.</string>
+
+    <!-- A checked link: its card's one line of context (ui-build-plan.md §4.12) -->
+    <string name="link_hides_message">This short link hides where it goes.</string>
+    <string name="link_sends_on_message">This page may send you on by itself. We can\'t see where.</string>
+    <string name="link_not_web_word">Not a web link</string>
+    <string name="link_not_web_message">This is a %1$s: link, not a website.</string>
+    <string name="link_dangerous_message">Links like this can run code or open files. URL Toolbox won\'t open it.</string>
+    <string name="link_incomplete_message">We couldn\'t finish checking this link.</string>
+    <!-- Its buttons -->
+    <string name="link_open">Open</string>
+    <string name="link_open_anyway">Open anyway</string>
+    <string name="link_copy">Copy</string>
+    <string name="link_copy_text">Copy as text</string>
+    <string name="link_share">Share</string>
+    <string name="link_copied">Link copied</string>
+    <string name="link_no_browser">No browser found. Copy the link instead?</string>
+    <!-- Its reasons. TalkBack reads the last three before a reason, where the eye sees a glyph. -->
+    <string name="link_why">Why</string>
+    <string name="link_weight_note">Note</string>
+    <string name="link_weight_warning">Warning</string>
+    <string name="link_weight_danger">Danger</string>
 </resources>

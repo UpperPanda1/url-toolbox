@@ -41,6 +41,9 @@ data class HopOnTheWay(
 )
 
 sealed interface TraceState {
+    /** What a finished trace found, or null before that. */
+    val assessment: TraceAssessment? get() = null
+
     data object Idle : TraceState
 
     /**
@@ -55,7 +58,7 @@ sealed interface TraceState {
     ) : TraceState
 
     data class Done(
-        val assessment: TraceAssessment,
+        override val assessment: TraceAssessment,
         val viaProxy: Boolean,
     ) : TraceState
 }

@@ -1,4 +1,4 @@
-package io.github.upperpanda1.urltoolbox.feature.check
+package io.github.upperpanda1.urltoolbox.core.ui
 
 import io.github.upperpanda1.urltoolbox.core.model.Finding
 import io.github.upperpanda1.urltoolbox.core.model.FindingKind
@@ -59,7 +59,7 @@ enum class CardContext {
 }
 
 /**
- * What one checked link shows (ui-build-plan.md §4.12).
+ * What one checked link shows, on the Check screen and in a scan's result (ui-build-plan.md §4.12, §5.4).
  *
  * @property cardUrl the link on the card: the destination when it was unwrapped or traced to a page, else the
  *   link as found. What it has beyond [actionLink] is crossed out.
@@ -67,7 +67,7 @@ enum class CardContext {
  *   cleaned link; for a non-web link, the link as written (copied as text only).
  * @property traceHost the host a trace would contact first, or null when the link can't be traced.
  */
-data class CheckView(
+data class LinkView(
     val verdict: Verdict,
     val cardUrl: String,
     val cardDomain: String?,
@@ -81,14 +81,14 @@ data class CheckView(
     val nonWeb: NonWeb?,
 )
 
+/** @param assessment what a finished trace found; null when the link hasn't been traced. */
 fun present(
     inspection: UrlInspection,
-    trace: TraceState,
-): CheckView {
+    assessment: TraceAssessment? = null,
+): LinkView {
     val url = requireNotNull(inspection.url) { "present() needs an inspection that found a link" }
     val offlineVerdict = requireNotNull(inspection.verdict)
     val nonWeb = nonWebOf(inspection)
-    val assessment = (trace as? TraceState.Done)?.assessment
     val destination = assessment?.destination
     val destinationInspection = assessment?.hopInspections?.lastOrNull()?.takeIf { destination != null }
     val verdict =
@@ -101,7 +101,7 @@ fun present(
         }
     // Nothing about a mailto: link was checked, so it gets neither the green card nor a warning.
     val shown = if (nonWeb != null && !nonWeb.dangerous) Verdict.UNKNOWN else verdict
-    return CheckView(
+    return LinkView(
         verdict = shown,
         cardUrl = destination ?: inspection.cleanedUrl.takeIf { inspection.unwrappedFrom != null } ?: url,
         cardDomain = destinationInspection?.registrableDomain ?: inspection.registrableDomain,

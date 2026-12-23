@@ -15,6 +15,7 @@ dependencies {
     api(projects.core.datastore)
     implementation(projects.core.database)
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.javax.inject)
 
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)

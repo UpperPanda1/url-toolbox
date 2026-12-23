@@ -1,13 +1,8 @@
 package io.github.upperpanda1.urltoolbox.feature.check
 
-import android.content.ClipData
-import android.content.Intent
-import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -23,7 +18,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -33,23 +27,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.upperpanda1.urltoolbox.core.designsystem.art.Linky
-import io.github.upperpanda1.urltoolbox.core.designsystem.art.LinkyPose
-import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
-import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButtonStyle
 import io.github.upperpanda1.urltoolbox.core.designsystem.icon.PixelIcons
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
-import io.github.upperpanda1.urltoolbox.core.ui.VerdictCard
+import io.github.upperpanda1.urltoolbox.core.ui.LinkActions
+import io.github.upperpanda1.urltoolbox.core.ui.LinkAnswer
+import io.github.upperpanda1.urltoolbox.core.ui.LinkyMessage
+import io.github.upperpanda1.urltoolbox.core.ui.Reasons
+import io.github.upperpanda1.urltoolbox.core.ui.present
+import io.github.upperpanda1.urltoolbox.core.ui.rememberLinkActions
 import kotlinx.coroutines.launch
 
 /** The Check tab, wired to its ViewModel. [onOpenLink] returns false when no browser can open it. */
@@ -75,7 +68,8 @@ fun CheckScreen(
     modifier: Modifier = Modifier,
 ) {
     val snackbar = remember { SnackbarHostState() }
-    val actions = rememberLinkActions(onEvent, onOpenLink, snackbar)
+    val actions = rememberLinkActions(onOpenLink, snackbar)
+    val paste = rememberPaste(onEvent)
 
     Scaffold(
         modifier = modifier.testTag("screen_Check"),
@@ -101,9 +95,13 @@ fun CheckScreen(
                     .padding(horizontal = edge, vertical = Spacing.l),
                 verticalArrangement = Arrangement.spacedBy(Spacing.l),
             ) {
-                CheckInput(state.input, foldable = state.result is CheckResult.Checked, onEvent, actions.paste)
+                CheckInput(state.input, foldable = state.result is CheckResult.Checked, onEvent, paste)
                 when (val result = state.result) {
-                    CheckResult.Empty -> EmptyState()
+                    CheckResult.Empty ->
+                        LinkyMessage(
+                            stringResource(R.string.check_empty_title),
+                            stringResource(R.string.check_empty_hint),
+                        )
                     CheckResult.NoLink ->
                         Text(stringResource(R.string.check_no_link), style = MaterialTheme.typography.bodyLarge)
                     is CheckResult.Checked -> Checked(result, state.trace, onEvent, actions)
@@ -114,90 +112,22 @@ fun CheckScreen(
 
     val inspection = (state.result as? CheckResult.Checked)?.inspection
     if (state.showTracerNote && inspection != null) {
-        TracerNote(present(inspection, state.trace).traceHost.orEmpty(), onEvent)
+        TracerNote(present(inspection).traceHost.orEmpty(), onEvent)
     }
 }
 
-/** Open, Copy, Share and Paste, with the snackbars that report on them. */
+/** Puts the clipboard's text in the field, when the reader asks for it. */
 @Composable
-private fun rememberLinkActions(
-    onEvent: (CheckEvent) -> Unit,
-    onOpenLink: (String) -> Boolean,
-    snackbar: SnackbarHostState,
-): LinkActions {
+private fun rememberPaste(onEvent: (CheckEvent) -> Unit): () -> Unit {
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboard.current
     val context = LocalContext.current
-    val copied = stringResource(R.string.check_copied)
-    val noBrowser = stringResource(R.string.check_no_browser)
-    val copyLabel = stringResource(R.string.check_copy)
-
-    fun copy(text: String) {
+    return {
         scope.launch {
-            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, text)))
-            // Android 13 and later confirm a copy themselves; a second message would repeat it.
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) snackbar.showSnackbar(copied)
+            val clip = clipboard.getClipEntry()?.clipData?.takeIf { it.itemCount > 0 }
+            val text = clip?.getItemAt(0)?.coerceToText(context)
+            if (!text.isNullOrBlank()) onEvent(CheckEvent.InputChanged(text.toString()))
         }
-    }
-    return LinkActions(
-        open = { link ->
-            if (!onOpenLink(link)) {
-                scope.launch {
-                    if (snackbar.showSnackbar(noBrowser, actionLabel = copyLabel) ==
-                        SnackbarResult.ActionPerformed
-                    ) {
-                        copy(link)
-                    }
-                }
-            }
-        },
-        copy = ::copy,
-        share = { link ->
-            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link)
-            context.startActivity(Intent.createChooser(send, null))
-        },
-        paste = {
-            scope.launch {
-                val text =
-                    clipboard
-                        .getClipEntry()
-                        ?.clipData
-                        ?.takeIf { it.itemCount > 0 }
-                        ?.getItemAt(
-                            0,
-                        )?.coerceToText(context)
-                if (!text.isNullOrBlank()) onEvent(CheckEvent.InputChanged(text.toString()))
-            }
-        },
-    )
-}
-
-private class LinkActions(
-    val open: (String) -> Unit,
-    val copy: (String) -> Unit,
-    val share: (String) -> Unit,
-    val paste: () -> Unit,
-)
-
-@Composable
-private fun EmptyState() {
-    Column(
-        Modifier.fillMaxWidth().padding(top = Spacing.xl),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Spacing.m),
-    ) {
-        Linky(LinkyPose.Sleepy, pixel = EMPTY_LINKY_PIXEL)
-        Text(
-            stringResource(R.string.check_empty_title),
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            stringResource(R.string.check_empty_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
@@ -212,65 +142,14 @@ private fun Checked(
         Text(stringResource(R.string.check_partial), style = MaterialTheme.typography.bodyMedium)
     }
     if (result.links.size > 1) LinkPicker(result, onEvent)
-    val view = present(result.inspection, trace)
-    VerdictCard(
-        verdict = view.verdict,
-        url = view.cardUrl,
-        registrableDomain = view.cardDomain,
-        modifier = Modifier.testTag("check_card"),
-        cleaned = view.actionLink,
-        word = if (view.context == CardContext.NotWeb) stringResource(R.string.check_not_web_word) else null,
-        message = view.context?.let { contextText(it, view.nonWeb?.scheme.orEmpty()) },
-    )
-    ActionRow(view, actions)
-    if (view.reasons.isNotEmpty()) Reasons(view.reasons)
+    val view = present(result.inspection, trace.assessment)
+    LinkAnswer(view, actions, Modifier.testTag("check_card"))
+    Reasons(view.reasons)
     view.unwrappedFromHost?.let {
         Text(stringResource(R.string.check_unwrapped, it), style = MaterialTheme.typography.bodyMedium)
     }
     if (view.removed.isNotEmpty()) Cleaned(view.removed, onEvent)
     view.traceHost?.let { host -> TraceSection(host, trace, onEvent) }
-}
-
-@Composable
-private fun contextText(
-    context: CardContext,
-    scheme: String,
-): String =
-    when (context) {
-        CardContext.HidesDestination -> stringResource(R.string.check_hides_message)
-        CardContext.MaySendOn -> stringResource(R.string.check_sends_on_message)
-        CardContext.NotWeb -> stringResource(R.string.check_not_web_message, scheme)
-        CardContext.Dangerous -> stringResource(R.string.check_dangerous_message)
-        CardContext.Incomplete -> stringResource(R.string.check_incomplete_message)
-    }
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ActionRow(
-    view: CheckView,
-    actions: LinkActions,
-) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
-    ) {
-        when (view.open) {
-            OpenAction.Open ->
-                PixelButton(onClick = { actions.open(view.actionLink) }, style = PixelButtonStyle.Filled) {
-                    Text(stringResource(R.string.check_open))
-                }
-            OpenAction.OpenAnyway ->
-                PixelButton(onClick = { actions.open(view.actionLink) }) {
-                    Text(stringResource(R.string.check_open_anyway))
-                }
-            OpenAction.None -> Unit
-        }
-        val copyText = if (view.nonWeb?.dangerous == true) R.string.check_copy_text else R.string.check_copy
-        PixelButton(onClick = { actions.copy(view.actionLink) }) { Text(stringResource(copyText)) }
-        if (view.nonWeb == null) {
-            PixelButton(onClick = { actions.share(view.actionLink) }) { Text(stringResource(R.string.check_share)) }
-        }
-    }
 }
 
 @Composable
@@ -297,4 +176,3 @@ private fun TracerNote(
 
 private val WIDE_SCREEN = 600.dp
 private val MAX_COLUMN_WIDTH = 640.dp
-private val EMPTY_LINKY_PIXEL = 4.dp

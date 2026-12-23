@@ -9,6 +9,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.data)
     implementation(projects.core.ui)
     implementation(projects.core.url)
     implementation(projects.core.datastore)

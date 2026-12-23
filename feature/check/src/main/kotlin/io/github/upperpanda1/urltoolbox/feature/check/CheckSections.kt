@@ -1,6 +1,5 @@
 package io.github.upperpanda1.urltoolbox.feature.check
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,12 +23,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -38,7 +35,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import io.github.upperpanda1.urltoolbox.core.designsystem.icon.PixelIcons
 import io.github.upperpanda1.urltoolbox.core.designsystem.shape.SteppedCornerShape
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlTextStyle
@@ -47,7 +43,7 @@ import io.github.upperpanda1.urltoolbox.core.model.RemovedParam
 import io.github.upperpanda1.urltoolbox.core.model.Severity
 import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.ui.FoldCard
-import io.github.upperpanda1.urltoolbox.core.ui.copy
+import io.github.upperpanda1.urltoolbox.core.ui.SectionTitle
 import io.github.upperpanda1.urltoolbox.core.ui.look
 import io.github.upperpanda1.urltoolbox.core.url.webHostOf
 
@@ -105,45 +101,6 @@ private fun siteName(link: UrlInspection): AnnotatedString {
     }
 }
 
-@Composable
-internal fun Reasons(reasons: List<Reason>) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        SectionTitle(stringResource(R.string.check_why))
-        reasons.forEach { (finding, host, registrableDomain) ->
-            val copy = finding.copy(host, registrableDomain)
-            // Read as one: "Warning. Uses plain HTTP. Anyone on the same network…"
-            Row(
-                Modifier.semantics(mergeDescendants = true) {},
-                horizontalArrangement = Arrangement.spacedBy(Spacing.m),
-            ) {
-                val (glyph, weight) = finding.severity.glyph()
-                Icon(glyph, contentDescription = stringResource(weight), tint = MaterialTheme.colorScheme.onSurface)
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    Text(
-                        formatted(copy.title, copy.titleArgs),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                        formatted(copy.text, copy.textArgs),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    copy.evidence?.let {
-                        Text(it, style = UrlTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
-                    }
-                }
-            }
-        }
-    }
-}
-
-private fun Severity.glyph(): Pair<ImageVector, Int> =
-    when (this) {
-        Severity.INFO -> PixelIcons.VerdictInfo to R.string.check_weight_note
-        Severity.CAUTION -> PixelIcons.VerdictCaution to R.string.check_weight_warning
-        Severity.DANGER -> PixelIcons.VerdictDanger to R.string.check_weight_danger
-    }
-
 /** The parts cleaning took out, each with Put back. The card crosses out the same parts. */
 @Composable
 internal fun Cleaned(
@@ -178,22 +135,6 @@ internal fun Cleaned(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-}
-
-/** A string resource with its arguments from a list. */
-@Suppress("SpreadOperator") // Two short strings per reason row: copying the arguments costs nothing.
-@Composable
-private fun formatted(
-    @StringRes id: Int,
-    args: List<String>,
-): String = stringResource(id, *args.toTypedArray())
-
-@Composable
-internal fun SectionTitle(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(text, style = MaterialTheme.typography.titleMedium, modifier = modifier.semantics { heading() })
 }
 
 internal val TOUCH_TARGET = 48.dp

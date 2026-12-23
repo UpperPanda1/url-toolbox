@@ -239,6 +239,8 @@ class CheckPresentationTest {
         for (link in listOf("https://bit.ly/x?a=1|2", "https://bit.ly/x?d=50%")) {
             present(link).traceHost shouldBe "bit.ly"
         }
-        present("https://l.facebook.com/l.php?u=https%3A%2F%2Fexample.org%2F&h=a|b").unwrappedFromHost shouldBe "l.facebook.com"
+
+        val wrapped = present("https://l.facebook.com/l.php?u=https%3A%2F%2Fexample.org%2F&h=a|b")
+        wrapped.unwrappedFromHost shouldBe "l.facebook.com"
     }
 }

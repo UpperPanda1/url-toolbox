@@ -405,4 +405,11 @@ class RedirectTracerTest {
         val html = "<html><script>location.href='https://b.example/'</script></html>"
         trace(start, mapOf(start to page(html))).first.stop shouldBe TraceStop.ScriptRedirect
     }
+
+    @Test
+    fun trace_scriptPagePaddedPastTheReadLimit_saysMoreMayBeHidden() {
+        val start = "https://short.example/a"
+        val html = "<script>location.href='https://b.example/'</script><!--" + "x".repeat(65_536)
+        trace(start, mapOf(start to page(html))).first.mayHideMore shouldBe true
+    }
 }

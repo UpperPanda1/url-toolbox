@@ -163,4 +163,14 @@ class TraceAssessmentTest {
         result.verdict shouldBe Verdict.LOOKS_OKAY
         result.destination shouldBe "https://www.example.com/"
     }
+
+    /** A page cut off at the read limit may still send the browser on, so it can't earn the best verdict. */
+    @Test
+    fun assess_pageNotFullyRead_isNotNoWarningsFound() {
+        val hops = listOf(Hop("https://bit.ly/abc", 301, LeftBy.REDIRECT), Hop("https://www.example.com/", 200))
+
+        TraceResult(hops, TraceStop.Destination, mayHideMore = true).assess(inspector).verdict shouldBe
+            Verdict.LOOKS_OKAY
+        TraceResult(hops, TraceStop.Destination).assess(inspector).verdict shouldBe Verdict.SAFE
+    }
 }

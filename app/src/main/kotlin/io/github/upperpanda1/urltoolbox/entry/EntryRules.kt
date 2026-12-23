@@ -28,12 +28,13 @@ sealed interface EntryRequest {
 
 object EntryRouter {
     fun route(intent: IncomingIntent): EntryRequest {
-        // Text past the engine's limit is cut: the engine reads no further.
-        val text = intent.text?.takeIf { it.isNotBlank() }?.take(MAX_INPUT_CHARS) ?: return EntryRequest.None
+        val whole = intent.text?.takeIf { it.isNotBlank() } ?: return EntryRequest.None
+        // The engine reads no further than its limit; one character more tells the screen that there was more.
+        val text = whole.take(MAX_INPUT_CHARS + 1)
         return when (intent.kind) {
             IncomingKind.SHARE, IncomingKind.CHECK_SELECTION -> EntryRequest.Check(text)
             IncomingKind.VIEW -> if (isWebLink(text)) EntryRequest.Check(text) else EntryRequest.None
-            IncomingKind.CLEAN_SELECTION -> if (intent.readOnly) EntryRequest.Check(text) else EntryRequest.Clean(text)
+            IncomingKind.CLEAN_SELECTION -> if (intent.readOnly) EntryRequest.Check(text) else EntryRequest.Clean(whole)
             IncomingKind.OTHER -> EntryRequest.None
         }
     }

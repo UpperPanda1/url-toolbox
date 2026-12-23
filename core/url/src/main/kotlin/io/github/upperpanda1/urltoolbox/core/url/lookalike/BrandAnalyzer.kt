@@ -28,7 +28,7 @@ class BrandAnalyzer(
 ) : Analyzer {
     override fun analyze(url: ParsedHttpUrl): List<Finding> {
         val registrable = url.registrableDomain ?: return emptyList()
-        if (registrable in index.officialDomains) return emptyList()
+        if (index.isOfficial(url.asciiHost, registrable)) return emptyList()
         val asciiName = registrable.substringBefore('.')
         val name = Label(toUnicodeLabel(asciiName))
         val site = Site(name, suffix = registrable.substringAfter('.', ""))
@@ -111,6 +111,7 @@ class BrandAnalyzer(
         val severity =
             when {
                 named && (!ordinary || spelledOut(entry, sub.text)) -> Severity.DANGER
+                sub.labels.any { spelledOut(entry, it.text.replace('-', '.')) } -> Severity.DANGER
                 brand.brand.length < MIN_BRAND_LENGTH -> null
                 sub.labels.any { it.whole.looksLike(entry) } -> Severity.DANGER
                 ordinary -> null

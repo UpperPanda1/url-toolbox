@@ -7,7 +7,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  * Follows the WHATWG HTML "shared declarative refresh steps" (M1b plan, fact F6). Never throws.
  */
 object RefreshParser {
-    private val metaTag = Regex("<meta\\b[^>]*>", RegexOption.IGNORE_CASE)
+    private val metaTag = Regex("<meta\\b[^<>]*+>", RegexOption.IGNORE_CASE)
 
     // A name starts only where no name letter precedes it, and its letters are taken possessively, so
     // a long name without "=" is scanned once instead of once per letter (linear, not quadratic).

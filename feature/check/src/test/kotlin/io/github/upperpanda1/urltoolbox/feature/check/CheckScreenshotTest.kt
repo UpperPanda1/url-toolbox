@@ -54,7 +54,9 @@ class CheckScreenshotTest {
             Hop("https://www.example.org/spring-recipes", 200),
         )
 
-    private fun states() =
+    private fun states() = offlineStates() + traceStates()
+
+    private fun offlineStates() =
         mapOf(
             "empty" to CheckUiState(),
             "looksOkay" to
@@ -70,6 +72,10 @@ class CheckScreenshotTest {
             "unwrapped" to CheckUiState(WRAPPED, checked(WRAPPED)),
             "danger" to CheckUiState("https://paypa1.com/signin", checked("https://paypa1.com/signin")),
             "notWeb" to CheckUiState("mailto:hello@example.com", checked("mailto:hello@example.com")),
+        )
+
+    private fun traceStates() =
+        mapOf(
             "tracing" to
                 CheckUiState(
                     shortLink,
@@ -198,5 +204,6 @@ private fun Screen(
     CheckScreen(state, onEvent = {}, onOpenSettings = {}, onOpenLink = { true })
 }
 
-private const val SEVERAL = "Your parcel: https://www.example.com/track?id=7 or https://usps.com-trackgst.top/us or http://example.org"
+private const val SEVERAL =
+    "Your parcel: https://www.example.com/track?id=7 or https://usps.com-trackgst.top/us or http://example.org"
 private const val WRAPPED = "https://l.facebook.com/l.php?u=https%3A%2F%2Fexample.org%2Frecipes%3Futm_source%3Dfb"

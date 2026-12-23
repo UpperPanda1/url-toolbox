@@ -233,4 +233,11 @@ class CheckPresentationTest {
             listOf(FindingKind.BRAND_IN_SUBDOMAIN)
         present("https://shop.com-pay.top/").reasons.map { it.finding.kind } shouldBe listOf(FindingKind.FAKE_ENDING)
     }
+
+    @Test
+    fun present_oddCharactersInTheLink_canStillBeTraced() {
+        for (link in listOf("https://bit.ly/x?a=1|2", "https://bit.ly/x?d=50%")) {
+            present(link).traceHost shouldBe "bit.ly"
+        }
+    }
 }

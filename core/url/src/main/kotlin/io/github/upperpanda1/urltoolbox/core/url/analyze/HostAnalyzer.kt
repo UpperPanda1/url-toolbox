@@ -63,7 +63,8 @@ class HostAnalyzer : Analyzer {
     /**
      * The address the name pretends to be (`usps.com` in `usps.com-track.top`), or null. The real site's own
      * name then starts with a well-known ending and a hyphen. On 2026-12-23 one in twenty links in a public phishing
-     * feed did that, and almost no honest site. Endings that are also cloud regions (`eu-west`) aren't listed.
+     * feed did that, and almost no honest site. Only endings with far more fakes than honest names in that count
+     * are listed: `co-op`, `net-…` and cloud regions such as `eu-west` are mostly real names.
      */
     private fun fakeEnding(url: ParsedHttpUrl): String? {
         val site = url.registrableDomain ?: return null
@@ -100,27 +101,7 @@ class HostAnalyzer : Analyzer {
     private companion object {
         const val PUNYCODE_PREFIX = "xn--"
         const val LAST_ASCII = 0x7F
-        val FAKED_ENDINGS =
-            setOf(
-                "com",
-                "net",
-                "org",
-                "gov",
-                "edu",
-                "info",
-                "co",
-                "au",
-                "br",
-                "ch",
-                "de",
-                "es",
-                "fr",
-                "jp",
-                "nl",
-                "pl",
-                "ru",
-                "uk",
-            )
+        val FAKED_ENDINGS = setOf("com", "org", "de", "pl", "uk")
         val ORDINARY_PREFIXES = setOf("www", "m")
         val MARKS = setOf(Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK)
 

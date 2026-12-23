@@ -9,7 +9,7 @@ object UrlExtractor {
     private const val LEADING_WRAPPERS = "(<[{\"'\uFF08\u3010\u300A\u300C\u300E\u201C\u2018" + MARKERS
 
     /** A link that starts right after one of these is a new link, not part of the one before it. */
-    private const val SEPARATORS = ",;|<>()[]{}\"'" + MARKERS
+    private const val SEPARATORS = ",;|<>()[]{}\"'"
 
     private const val TRAILING_PUNCTUATION = ".,;:!?\"'\u2019\u3002"
     private const val OTHER_SCHEME_TRAILING = ".,!?\"'" // keeps ';', which ends WIFI: payloads
@@ -42,13 +42,23 @@ object UrlExtractor {
             webStart
                 .findAll(word)
                 .map { it.range.first }
-                .filter { it > 0 && (word[it - 1] in SEPARATORS || word[it - 1] > LAST_ASCII) }
+                .filter { it > 0 && startsNewLink(word, it) }
                 .toList()
         return (listOf(0) + starts + word.length).zipWithNext { from, to ->
             // The separator that ends this piece belongs to neither link.
-            val end = if (to < word.length && word[to - 1] in SEPARATORS) to - 1 else to
+            val end = if (to < word.length && (word[to - 1] in SEPARATORS || word[to - 1] in MARKERS)) to - 1 else to
             Segment(word.substring(from, end), marked = from > 0 && word[from - 1] in MARKERS)
         }
+    }
+
+    /** Markdown's markers also occur inside links (`urldefense.com/v3/__https://…`), so only a leading one counts. */
+    private fun startsNewLink(
+        word: String,
+        index: Int,
+    ): Boolean {
+        val before = word[index - 1]
+        val leadingMarker = before in MARKERS && word.substring(0, index).all { it in MARKERS || isWrapper(it) }
+        return before in SEPARATORS || before > LAST_ASCII || leadingMarker
     }
 
     private fun candidate(segment: Segment): String? {
@@ -75,10 +85,15 @@ object UrlExtractor {
             ?.get(1)
             ?.lowercase()
 
-    /** The scheme of a link that isn't a web link: one the engine knows, or any written with `://`. */
+    /**
+     * The scheme of a link that isn't a web link: one the engine knows, or any written with `://`. In
+     * `File:https://…` it is only a word before a web link; `javascript:` and `blob:` really can hold one.
+     */
     private fun otherScheme(text: String): String? =
         scheme(text)?.takeIf {
-            it !in WEB_SCHEMES && (it in KNOWN_OTHER_SCHEMES || text.startsWith("://", startIndex = it.length))
+            val isLabel = it !in HOLDS_LINKS && webStart.matchesAt(text, it.length + 1)
+            val known = it in KNOWN_OTHER_SCHEMES || text.startsWith("://", startIndex = it.length)
+            it !in WEB_SCHEMES && known && !isLabel
         }
 
     private fun webLink(
@@ -100,4 +115,5 @@ object UrlExtractor {
     }
 
     private val WEB_SCHEMES = setOf("http", "https")
+    private val HOLDS_LINKS = setOf("javascript", "vbscript", "data", "blob", "intent")
 }

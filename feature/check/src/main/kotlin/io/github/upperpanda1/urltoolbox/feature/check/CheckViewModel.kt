@@ -92,7 +92,7 @@ class CheckViewModel
                     selected.value = 0
                     input.value = event.text
                     // Text past the engine's limit isn't checked, and saved state has little room.
-                    savedState[SAVED_INPUT] = event.text.take(MAX_INPUT_CHARS)
+                    savedState[SAVED_INPUT] = event.text.take(MAX_INPUT_CHARS + 1)
                 }
                 is CheckEvent.PutBack -> {
                     stopTrace()
@@ -126,7 +126,11 @@ class CheckViewModel
                     if (links.isEmpty()) {
                         CheckResult.NoLink
                     } else {
-                        CheckResult.Checked(links, request.selected.coerceAtMost(links.lastIndex))
+                        CheckResult.Checked(
+                            links,
+                            request.selected.coerceAtMost(links.lastIndex),
+                            partial = !UrlInspector.readsAllOf(request.text),
+                        )
                     }
                 }
             }

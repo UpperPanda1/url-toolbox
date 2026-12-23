@@ -23,10 +23,12 @@ sealed interface CheckResult {
      * The links found, checked offline, the most worrying first.
      *
      * @property selected which of [links] the screen shows.
+     * @property partial the text was too long to check whole.
      */
     data class Checked(
         val links: List<UrlInspection>,
         val selected: Int = 0,
+        val partial: Boolean = false,
     ) : CheckResult {
         val inspection: UrlInspection get() = links[selected]
     }

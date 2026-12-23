@@ -23,7 +23,6 @@
    "amazon.co.za",
    "amazon.com",
    "amazon.com.au",
-   "amazon.com.be",
    "amazon.com.br",
    "amazon.com.mx",
    "amazon.com.tr",
@@ -47,6 +46,9 @@
    "amzn.to",
    "media-amazon.com",
    "ssl-images-amazon.com"
+  ],
+  "hosts": [
+   "amazon.com.be"
   ]
  },
  {
@@ -523,8 +525,7 @@
   "brand": "steam",
   "domains": [
    "steamcommunity.com",
-   "steampowered.com",
-   "store.steampowered.com"
+   "steampowered.com"
   ],
   "word": true
  },
@@ -1283,7 +1284,9 @@
   "brand": "wechat",
   "domains": [
    "qq.com",
-   "wechat.com",
+   "wechat.com"
+  ],
+  "hosts": [
    "weixin.qq.com"
   ]
  },
@@ -1584,10 +1587,12 @@
   "brand": "sbi",
   "domains": [
    "onlinesbi.sbi",
-   "sbi.bank.in",
    "sbi.co.in"
   ],
-  "word": true
+  "word": true,
+  "hosts": [
+   "sbi.bank.in"
+  ]
  },
  {
   "brand": "dbs",

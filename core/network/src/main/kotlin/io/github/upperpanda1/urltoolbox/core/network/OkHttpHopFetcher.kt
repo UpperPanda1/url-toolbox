@@ -78,7 +78,7 @@ class OkHttpHopFetcher(
         isHtml: Boolean,
     ): Boolean =
         (head.status >= CLIENT_ERROR && head.status != TOO_MANY_REQUESTS) ||
-            (head.status in SUCCESS && isHtml && head.refresh == null)
+            (head.status in SUCCESS && isHtml && head.refresh?.let { RefreshParser.parse(it, url) } == null)
 
     private fun Response.toAnswer(html: String?): HopResponse.Answer =
         HopResponse.Answer(

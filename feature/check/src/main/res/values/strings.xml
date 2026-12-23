@@ -19,6 +19,8 @@
         <item quantity="other">%1$d links in this text</item>
     </plurals>
 
+    <string name="check_partial">This text is very long, so only its first part was checked.</string>
+
     <!-- Card messages -->
     <string name="check_hides_message">This short link hides where it goes.</string>
     <string name="check_sends_on_message">This page may send you on by itself. We can\'t see where.</string>

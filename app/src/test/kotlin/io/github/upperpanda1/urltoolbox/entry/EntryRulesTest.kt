@@ -109,6 +109,15 @@ class BrowserPickerTest {
     }
 }
 
+class LongTextTest {
+    /** Cutting the text here would cut it in the other app too, when Clean link puts it back. */
+    @Test
+    fun route_longSelectionToClean_isKeptWhole() {
+        val text = "https://a.example/?utm_source=x " + "words ".repeat(2_000)
+        EntryRouter.route(IncomingIntent(IncomingKind.CLEAN_SELECTION, text)) shouldBe EntryRequest.Clean(text)
+    }
+}
+
 class CleanSelectionTest {
     /** Each pair is a link as written in the selection and the cleaned link the engine gives for it. */
     private fun clean(

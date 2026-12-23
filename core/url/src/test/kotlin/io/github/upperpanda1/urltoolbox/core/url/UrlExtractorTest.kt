@@ -71,10 +71,20 @@ class UrlExtractorTest {
     }
 
     @Test
-    fun extract_manyUrls_capsAtTwenty() {
-        val text = (1..30).joinToString(" ") { "https://ex$it.com" }
-        UrlExtractor.extract(text) shouldHaveSize 20
+    fun extract_manyUrls_capsAtTheLimit() {
+        val text = (1..MAX_CANDIDATES + 5).joinToString(" ") { "https://ex$it.com" }
+        UrlExtractor.extract(text) shouldHaveSize MAX_CANDIDATES
     }
+
+    @Test
+    fun extract_labelThatIsAlsoASchemeName_isOnlyALabel() =
+        assertExtracts(
+            "File:https://ex.com/a.pdf" to listOf("https://ex.com/a.pdf"),
+            "Tel:https://ex.com/a" to listOf("https://ex.com/a"),
+            // These run or carry the link themselves.
+            "javascript:https://ex.com" to listOf("javascript:https://ex.com"),
+            "blob:https://ex.com/1" to listOf("blob:https://ex.com/1"),
+        )
 
     @Test
     fun extract_hugeInput_onlyLooksAtTheFirst8192Characters() {
@@ -130,6 +140,8 @@ class UrlExtractorTest {
                 listOf("https://web.archive.org/web/2020/https://ex.com/"),
             "https://ex.com/?u=https://b.com" to listOf("https://ex.com/?u=https://b.com"),
             "google.com/url?q=https://b.com" to listOf("google.com/url?q=https://b.com"),
+            "https://urldefense.com/v3/__https://b.com/a__;!!x" to
+                listOf("https://urldefense.com/v3/__https://b.com/a__;!!x"),
             "javascript:open('https://ex.com')" to listOf("javascript:open('https://ex.com')"),
         )
 

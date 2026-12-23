@@ -240,13 +240,16 @@ class HostAnalyzerTest {
                     "https://usps.com-trackgst.top/us",
                     "https://myhermes.de-juds.top/de",
                     "https://www.example.com-pay.vip/",
-                    "https://tax.gov-refund.example/",
+                    "https://royalmail.co.uk-parcel.example/",
                 ),
             negatives =
                 listOf(
                     "https://com-track.top/",
                     "https://www.net-a-porter.com/",
-                    "https://m.co-op.example/",
+                    "https://jobs.co-op.co.uk/",
+                    "https://app.net-chef.com/",
+                    "https://www.au-pair.com/",
+                    "https://etri.gov-dooray.com/",
                     "https://app.eu-west-1.example.com/",
                     "https://api.us-east.example/",
                     "https://shop.example.com/",

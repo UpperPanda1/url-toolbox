@@ -10,6 +10,7 @@ import io.github.upperpanda1.urltoolbox.feature.check.TraceRunner
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.net.Proxy
 import java.net.ProxySelector
 import java.net.URI
@@ -32,13 +33,14 @@ class OkHttpTraceRunner
 
         override fun trace(url: String): Flow<TraceEvent> = tracer.trace(url).flowOn(dispatcher)
 
-        override fun usesProxy(url: String): Boolean =
-            runCatching {
-                ProxySelector
-                    .getDefault()
-                    ?.select(
-                        URI(url),
-                    ).orEmpty()
-                    .any { it.type() != Proxy.Type.DIRECT }
-            }.getOrDefault(false)
+        override fun usesProxy(url: String): Boolean {
+            // Only the scheme and host matter to a proxy, and java.net.URI can't read every link browsers open.
+            val link = url.toHttpUrlOrNull() ?: return false
+            val site = runCatching { URI(link.scheme, link.host, "/", null) }.getOrNull() ?: return false
+            return ProxySelector
+                .getDefault()
+                ?.select(site)
+                .orEmpty()
+                .any { it.type() != Proxy.Type.DIRECT }
+        }
     }

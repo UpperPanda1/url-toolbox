@@ -48,6 +48,15 @@ class UrlInspector(
      */
     fun inspectUrl(url: String): UrlInspection = inspect(url, url, keep = emptySet()) ?: noLink(url)
 
+    companion object {
+        /** False when [input] is longer, or holds more links, than one check reads. */
+        fun readsAllOf(input: String): Boolean =
+            input.length <= MAX_INPUT_CHARS && UrlExtractor.extract(input).size < MAX_CANDIDATES
+
+        private const val MAX_EVIDENCE_CHARS = 200
+        private val DANGEROUS_SCHEMES = setOf("javascript", "vbscript", "data", "file", "intent", "content", "blob")
+    }
+
     private fun candidates(input: String): List<String> = guarded({ UrlExtractor.extract(input) }, { emptyList() })
 
     /** Null when [candidate] turns out not to be a link. */
@@ -175,11 +184,6 @@ class UrlInspector(
             findings = listOf(finding),
             verdict = if (dangerous) Verdict.DANGER else Verdict.LOOKS_OKAY,
         )
-    }
-
-    private companion object {
-        const val MAX_EVIDENCE_CHARS = 200
-        val DANGEROUS_SCHEMES = setOf("javascript", "vbscript", "data", "file", "intent", "content", "blob")
     }
 }
 

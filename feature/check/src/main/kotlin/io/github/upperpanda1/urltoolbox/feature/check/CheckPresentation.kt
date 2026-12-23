@@ -8,7 +8,7 @@ import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceAssessment
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceStop
-import java.net.URI
+import io.github.upperpanda1.urltoolbox.core.url.webHostOf
 
 /** How the screen offers to open the link (ui-build-plan.md §4.12). */
 enum class OpenAction {
@@ -121,12 +121,12 @@ fun present(
                 }.withoutRepeats()
                 .sortedByDescending { it.finding.severity },
         removed = inspection.removedParams,
-        unwrappedFromHost = inspection.unwrappedFrom?.let(::hostOf),
+        unwrappedFromHost = inspection.unwrappedFrom?.let(::webHostOf),
         // A private address is never contacted, so a trace isn't offered.
         traceHost =
             inspection.cleanedUrl
                 ?.takeIf { inspection.findings.none { it.kind == FindingKind.PRIVATE_ADDRESS } }
-                ?.let(::hostOf),
+                ?.let(::webHostOf),
         nonWeb = nonWeb,
     )
 }
@@ -183,6 +183,3 @@ private fun nonWebOf(inspection: UrlInspection): NonWeb? {
     val finding = inspection.findings.firstOrNull { it.kind == FindingKind.NON_HTTP_SCHEME } ?: return null
     return NonWeb(scheme = finding.evidence.removeSuffix(":"), dangerous = finding.severity == Severity.DANGER)
 }
-
-/** The host of an http(s) link the engine already normalised (ASCII, percent-encoded). */
-private fun hostOf(url: String): String? = runCatching { URI(url).host }.getOrNull()

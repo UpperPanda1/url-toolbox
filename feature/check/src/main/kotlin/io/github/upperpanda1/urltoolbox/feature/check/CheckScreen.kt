@@ -208,6 +208,9 @@ private fun Checked(
     onEvent: (CheckEvent) -> Unit,
     actions: LinkActions,
 ) {
+    if (result.partial) {
+        Text(stringResource(R.string.check_partial), style = MaterialTheme.typography.bodyMedium)
+    }
     if (result.links.size > 1) LinkPicker(result, onEvent)
     val view = present(result.inspection, trace)
     VerdictCard(

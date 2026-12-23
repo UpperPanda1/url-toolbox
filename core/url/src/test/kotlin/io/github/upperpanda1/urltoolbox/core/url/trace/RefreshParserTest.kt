@@ -174,4 +174,10 @@ class RefreshParserTest {
         val html = "<!--".repeat(16_000)
         measureTimeMillis { RefreshParser.findMetaRefresh(html, base) } shouldBeLessThan 1_000
     }
+
+    @Test
+    fun findMetaRefresh_thousandsOfOpenMetaTags_isFast() {
+        val html = "<meta ".repeat(10_900)
+        measureTimeMillis { RefreshParser.findMetaRefresh(html, base) } shouldBeLessThan 1_000
+    }
 }

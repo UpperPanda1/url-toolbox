@@ -297,4 +297,26 @@ class UrlInspectorTest {
         inspector.inspectOffline("https://www.google.co.ke/url?q=https://www.paypal.com/").cleanedUrl shouldBe
             "https://www.paypal.com/"
     }
+
+    @Test
+    fun inspectAll_badLinkAfterManyGoodOnes_isStillFirst() {
+        val many = (1..60).joinToString(" ") { "https://site$it.example.com/" }
+        inspector.inspectAll("$many https://paypa1.com/login").first().url shouldBe "https://paypa1.com/login"
+    }
+
+    @Test
+    fun readsAllOf_longTextOrTooManyLinks_isFalse() {
+        UrlInspector.readsAllOf("a short text https://example.com") shouldBe true
+        UrlInspector.readsAllOf("x".repeat(MAX_INPUT_CHARS + 1)) shouldBe false
+        UrlInspector.readsAllOf((0..MAX_CANDIDATES).joinToString(" ") { "https://ex$it.com" }) shouldBe false
+    }
+
+    /** `java.net.URI` gives up on these, which browsers and OkHttp open. */
+    @Test
+    fun webHostOf_charactersJavaRejects_stillHasAHost() {
+        webHostOf("https://bit.ly/x?a=1|2") shouldBe "bit.ly"
+        webHostOf("https://bit.ly/x?d=50%") shouldBe "bit.ly"
+        webHostOf("https://secure_login.example.com/{a}") shouldBe "secure_login.example.com"
+        webHostOf("mailto:a@example.com") shouldBe null
+    }
 }

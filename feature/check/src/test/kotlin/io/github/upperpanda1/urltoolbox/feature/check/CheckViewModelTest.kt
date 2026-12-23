@@ -421,4 +421,15 @@ class CheckViewModelTest {
                 cancelAndIgnoreRemainingEvents()
             }
         }
+
+    @Test
+    fun inputChanged_textTooLongToReadWhole_isMarked() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            vm.uiState.test {
+                vm.onEvent(CheckEvent.InputChanged("https://example.com/ " + "x".repeat(9_000)))
+                val result = awaitResult { it.result is CheckResult.Checked }.result as CheckResult.Checked
+                result.partial shouldBe true
+            }
+        }
 }

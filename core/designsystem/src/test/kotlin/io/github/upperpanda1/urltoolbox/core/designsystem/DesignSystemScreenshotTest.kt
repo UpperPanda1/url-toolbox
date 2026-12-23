@@ -16,10 +16,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -144,17 +146,24 @@ private fun IconRow(size: Dp) {
     }
 }
 
-/** Each button style at rest and pressed, beside Material's own button for size. */
+/** Each button style at rest and pressed, beside Material's own button for size. The ripple is off:
+ * its sparkle is random, so no two pictures would match. */
 @Composable
 private fun ButtonSheet(darkTheme: Boolean) {
     UrlToolboxTheme(darkTheme = darkTheme, dynamicColor = false) {
-        Surface {
-            Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                PixelButtonStyle.entries.forEach { style ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                        PixelButton(onClick = {}, style = style) { Text("Open") }
-                        PixelButton(onClick = {}, style = style, interactionSource = pressedSource()) { Text("Open") }
-                        Button(onClick = {}) { Text("Open") }
+        CompositionLocalProvider(LocalRippleConfiguration provides null) {
+            Surface {
+                Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    PixelButtonStyle.entries.forEach { style ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                            PixelButton(onClick = {}, style = style) { Text("Open") }
+                            PixelButton(
+                                onClick = {},
+                                style = style,
+                                interactionSource = pressedSource(),
+                            ) { Text("Open") }
+                            Button(onClick = {}) { Text("Open") }
+                        }
                     }
                 }
             }

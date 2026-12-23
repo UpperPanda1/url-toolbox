@@ -29,19 +29,19 @@ class RedirectTracer(
     fun trace(start: String): Flow<TraceEvent> =
         flow {
             val hops = mutableListOf<Hop>()
-            val stop = withTimeoutOrNull(budget) { run(start, hops) } ?: TraceStop.Failed(FailReason.TIMEOUT)
-            emit(TraceEvent.Finished(TraceResult(hops.toList(), stop)))
+            val end = withTimeoutOrNull(budget) { run(start, hops) } ?: Step.Stop(TraceStop.Failed(FailReason.TIMEOUT))
+            emit(TraceEvent.Finished(TraceResult(hops.toList(), end.stop, end.mayHideMore)))
         }
 
     private suspend fun FlowCollector<TraceEvent>.run(
         start: String,
         hops: MutableList<Hop>,
-    ): TraceStop {
-        var current = start.toHttpUrlOrNull() ?: return TraceStop.NonWebTarget(start)
+    ): Step.Stop {
+        var current = start.toHttpUrlOrNull() ?: return Step.Stop(TraceStop.NonWebTarget(start))
         val seen = mutableSetOf<String>()
         while (true) {
             val outcome = visit(current, hops, seen)
-            if (outcome is Step.Stop) return outcome.stop
+            if (outcome is Step.Stop) return outcome
             current = (outcome as Step.Next).url
         }
     }
@@ -54,6 +54,7 @@ class RedirectTracer(
 
         data class Stop(
             val stop: TraceStop,
+            val mayHideMore: Boolean = false,
         ) : Step
     }
 
@@ -132,7 +133,13 @@ class RedirectTracer(
                         ?.let { it to LeftBy.PAGE_REDIRECT }
                 else -> null
             }
-        return if (onward == null) Step.Stop(endOf(answer)) else follow(url, onward.first, onward.second)
+        return if (onward ==
+            null
+        ) {
+            Step.Stop(endOf(answer), answer.html?.let(ScriptRedirect::mayHideMore) == true)
+        } else {
+            follow(url, onward.first, onward.second)
+        }
     }
 
     /** Where a page sends the browser by itself: the `Refresh` header first, then the meta tag. */

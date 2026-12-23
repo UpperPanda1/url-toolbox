@@ -27,9 +27,6 @@ import androidx.compose.ui.unit.dp
 import io.github.upperpanda1.urltoolbox.core.designsystem.shape.SteppedCornerShape
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.pixelOutline
 
-/** How much a [PixelButton] stands out: one filled per screen at most (ui-ux.md §3.6). */
-enum class PixelButtonStyle { Filled, Tonal, Outlined }
-
 /**
  * A Material button drawn as a key of a small gadget: stepped corners and a darker lip that the face sinks onto
  * while pressed. Size, padding, role, focus and the 48 dp touch target are Material's own; the lip is part of

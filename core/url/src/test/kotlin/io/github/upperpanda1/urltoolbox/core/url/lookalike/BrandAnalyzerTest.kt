@@ -9,6 +9,7 @@ import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.shouldBe
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Test
 
 class BrandAnalyzerTest {
@@ -254,6 +255,8 @@ class BrandAnalyzerTest {
             "https://paypal-login.example.net" to Severity.CAUTION,
             "https://secure-paypal.example.net" to Severity.CAUTION,
             "https://anazon.example.net" to Severity.CAUTION,
+            "https://paypal-com.example.net" to Severity.DANGER,
+            "https://www-paypal-com.example.net" to Severity.DANGER,
         )) {
             withClue(url) {
                 val finding = only(url)
@@ -320,5 +323,26 @@ class BrandAnalyzerTest {
         )) {
             withClue(url) { findings(url).shouldBeEmpty() }
         }
+    }
+
+    /**
+     * The analyser trusts everything on an official domain, so an entry must be a domain of its own (or a
+     * shared suffix such as github.io, which is no one's domain and so is never matched). `amazon.com.be` once
+     * stood here and made all of `com.be` official.
+     */
+    @Test
+    fun bundledDomains_areNeverPartOfSomeoneElses() {
+        BrandIndex
+            .bundled()
+            .officialDomains
+            .filterNot { "https://$it/".toHttpUrl().topPrivateDomain().let { own -> own == null || own == it } }
+            .shouldBeEmpty()
+    }
+
+    @Test
+    fun officialAddressUnderASharedDomain_isTrustedAloneNotItsNeighbours() {
+        findings("https://www.amazon.com.be/").shouldBeEmpty()
+        findings("https://weixin.qq.com/r/x").shouldBeEmpty()
+        only("https://paypal.com.be/").severity shouldBe Severity.DANGER
     }
 }

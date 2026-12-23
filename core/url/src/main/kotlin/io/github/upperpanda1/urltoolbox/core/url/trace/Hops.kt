@@ -102,9 +102,15 @@ sealed interface TraceStop {
     data object ScriptRedirect : TraceStop
 }
 
+/**
+ * A finished trace.
+ *
+ * @property mayHideMore the last page was too long to read whole and may still send the browser on.
+ */
 data class TraceResult(
     val hops: List<Hop>,
     val stop: TraceStop,
+    val mayHideMore: Boolean = false,
 )
 
 /** Progress of a trace, so the screen can name the host being contacted (PR-2). */

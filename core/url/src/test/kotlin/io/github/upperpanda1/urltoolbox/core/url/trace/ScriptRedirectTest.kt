@@ -46,4 +46,29 @@ class ScriptRedirectTest {
         val html = "<script".repeat(9_000)
         measureTimeMillis { ScriptRedirect.sendsOn(html) } shouldBeLessThan 1_000
     }
+
+    @Test
+    fun sendsOn_onloadHandler_counts() =
+        assertAll(
+            true,
+            "<body onload=\"location.href='https://b.example/'\">",
+            "<img src=x onerror=\"location='//b.example'\">",
+        )
+
+    @Test
+    fun hidesTheRest_cutOffPageWithNothingToReadYet() {
+        val padding = "<!--" + "x".repeat(65_536) + "-->"
+        ScriptRedirect.mayHideMore("<script>location.href='/x'</script>$padding") shouldBe true
+        ScriptRedirect.mayHideMore(
+            "<p>" + "Words to read. ".repeat(30) + "</p><script>location.href='/x'</script>$padding",
+        ) shouldBe
+            false
+        ScriptRedirect.mayHideMore("<script>location.href='/x'</script>") shouldBe false
+    }
+
+    @Test
+    fun sendsOn_thousandsOfOpenTags_isFast() {
+        val html = "<script>location=1</script>" + "<".repeat(60_000)
+        measureTimeMillis { ScriptRedirect.sendsOn(html) } shouldBeLessThan 1_000
+    }
 }

@@ -42,12 +42,14 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.icon.PixelIcons
 import io.github.upperpanda1.urltoolbox.core.designsystem.shape.SteppedCornerShape
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlTextStyle
+import io.github.upperpanda1.urltoolbox.core.model.FindingKind
 import io.github.upperpanda1.urltoolbox.core.model.RemovedParam
 import io.github.upperpanda1.urltoolbox.core.model.Severity
 import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.ui.FoldCard
 import io.github.upperpanda1.urltoolbox.core.ui.copy
 import io.github.upperpanda1.urltoolbox.core.ui.look
+import io.github.upperpanda1.urltoolbox.core.url.webHostOf
 
 /** "3 links in this text": one row per link with its verdict's glyph, the most worrying first. */
 @Composable
@@ -90,7 +92,11 @@ internal fun LinkPicker(
 
 /** The whole host, so the reader finds it in the text, with the domain that counts in bold. */
 private fun siteName(link: UrlInspection): AnnotatedString {
-    val host = link.unicodeHost ?: return AnnotatedString(link.url.orEmpty())
+    val imitates = link.findings.any { it.kind == FindingKind.PUNYCODE_HOST && it.severity > Severity.INFO }
+    // A name that passes for a Latin one would look just like the real thing here, so it shows as written.
+    val host =
+        (if (imitates) link.cleanedUrl?.let(::webHostOf) else link.unicodeHost)
+            ?: return AnnotatedString(link.url.orEmpty())
     val labels = link.registrableDomain?.split('.')?.size ?: 0
     val domain = host.split('.').takeLast(labels).joinToString(".")
     return buildAnnotatedString {

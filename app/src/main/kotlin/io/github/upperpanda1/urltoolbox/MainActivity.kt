@@ -25,19 +25,25 @@ class MainActivity : ComponentActivity() {
     lateinit var pendingCheck: PendingCheckInput
 
     /**
-     * Counts the shared or opened links this activity routed to Check. Deliberately not saved: after a
-     * rotation the shell has already handled them, and opening the app from the launcher routes none.
+     * Counts the shared or opened links this activity routed to Check. Saved like the shell's count of the ones
+     * it has shown, so the two stay in step: a rotation shows nothing again, and the next shared link still opens.
      */
     private var checkRequests by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        checkRequests = savedInstanceState?.getInt(CHECK_REQUESTS) ?: 0
         if (savedInstanceState == null) handle(intent)
         val browser = BrowserLauncher(this)
         setContent {
             UrlToolboxTheme { UrlToolboxShell(checkRequests = checkRequests, onOpenLink = browser::open) }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(CHECK_REQUESTS, checkRequests)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -51,5 +57,9 @@ class MainActivity : ComponentActivity() {
             pendingCheck.offer(request.text)
             checkRequests++
         }
+    }
+
+    private companion object {
+        const val CHECK_REQUESTS = "checkRequests"
     }
 }

@@ -281,4 +281,13 @@ class OkHttpHopFetcherTest {
 
         (fetch(url()) as HopResponse.Answer).status shouldBe 200
     }
+
+    /** A Refresh header without a link only reloads the page, so the page itself still has to be read. */
+    @Test
+    fun fetch_refreshHeaderWithoutALink_readsThePage() {
+        server.enqueue(response(200, "Content-Type" to "text/html", "Refresh" to "300"))
+        server.enqueue(response(200, "Content-Type" to "text/html", "Refresh" to "300", body = "<p>hello</p>"))
+
+        (fetch(url()) as HopResponse.Answer).html shouldBe "<p>hello</p>"
+    }
 }

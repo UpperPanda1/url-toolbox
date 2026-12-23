@@ -309,8 +309,9 @@ Every task is done; numbers are in the CHANGELOG. Differences from the plan, and
 - **OkHttp repeats a request after "503, Retry-After: 0"** even with retries off [measured]. `sendOnce()` stops that, also for the tracer.
 - **The whole-app test runs against a made-up internet** (`MadeUpInternet`). The first version was bypassed, because Android resets the
   proxy at start-up, and tried the sandbox's real proxy, which refused it. The final one checks that it is in place before anything is sent.
-- **Fresh review:** eight findings. Seven confirmed by a failing test and fixed; one (deeply nested JSON) didn't happen, also on a small
-  stack, and its test stays. Two points the reviewer had set aside were fixed too: half a link after Android stopped the app, and a crash when
+- **Fresh review:** eight findings, all fixed. One (deeply nested JSON uses up the stack) was dismissed at first, because its test passed
+  here; it failed on a CI machine a run later. How deep the parser gets depends on what Java has compiled by then. Such answers are
+  now refused before parsing. Two points the reviewer had set aside were fixed too: half a link after Android stopped the app, and a crash when
   a setting can't be stored.
 - **Left for later:** Back goes one hand-over back, not two (Library, Check, Make, Back, Back ends on Scan). F6's plain-text answer and
   F2's public clicks are still inferences until the phone run.

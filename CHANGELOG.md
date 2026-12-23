@@ -26,8 +26,8 @@ docs (owner, 2026-12-23). [Plan and what came of it](docs/superpowers/plans/2026
    stopped the app.
 
 **How it was verified:**
-- Gate on `1be8dee` (code unchanged since): **964 Gradle tests, 0 failures** (`core/url` 287, `core/ui` 101, `core/payload` 99,
-  `feature/scanner` 70, `app` 60, `core/designsystem` 57, `core/network` 52, `feature/shortener` 50, `feature/check` 50, `core/data` 39,
+- Gate on `1be8dee`, and again for the one module changed after it (`fd40a44`): **965 Gradle tests, 0 failures** (`core/url` 287, `core/ui` 101, `core/payload` 99,
+  `feature/scanner` 70, `app` 60, `core/designsystem` 57, `core/network` 53, `feature/shortener` 50, `feature/check` 50, `core/data` 39,
   `core/database` 29, `feature/library` 27, `feature/settings` 15, `core/barcode` 12, `core/datastore` 10, `core/model` 6), 38 script tests,
   no lint issues, coverage above 90 % where required.
 - Release APK arm64 3,667,160 bytes (was 3,599,368), universal 6,496,464. `check_apk.py` OK: no new permission, no new library.
@@ -35,8 +35,9 @@ docs (owner, 2026-12-23). [Plan and what came of it](docs/superpowers/plans/2026
   then Library, delete, Undo, and the same link again without a request.
 - **Every service** with answers built from its documentation: errors, limits, login pages, other hosts, huge and broken answers, lost
   connections. No test talks to a real service.
-- **Mutation checks:** 53 deliberate breakages, all caught. Three went unnoticed at first and got better tests.
-- **Fresh read-only review:** eight findings, no serious ones; seven fixed test-first, one shown not to happen. My own re-reading found one more. An
+- **Mutation checks:** 54 deliberate breakages, all caught. Three went unnoticed at first and got better tests.
+- **Fresh read-only review:** eight findings, no serious ones, all fixed test-first. One of them I had first dismissed, and a CI run proved the reviewer right. My
+  own re-reading found one more. An
   intermittent test failure was traced to a real fault (about 1 request in 1,000 failed) and fixed.
 - **Screenshots:** 62 new, 39 re-recorded; all opened: light, dark, wallpaper colours, Android 8, double font size, small phone, tablet. The buttons
   measure 40 dp, as in the mock. Found and fixed that way: in big fonts a link's domain was broken up.

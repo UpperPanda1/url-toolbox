@@ -100,6 +100,18 @@ class UrlDisplayTest {
     }
 
     @Test
+    fun urlDisplayString_removedParts_areRangedInTheDisplayedText() {
+        val url = "https://example.com/p?utm_source=x&id=1"
+        val d = urlDisplayString(url, "example.com", removed = listOf(21..33))
+
+        d.removed.map { range -> d.text.substring(range).filter { it != zw } } shouldBe
+            listOf("?utm_source=x")
+        urlDisplayString(url, "example.com", removed = listOf(35..38)).let { all ->
+            all.text.substring(all.removed.single()) shouldBe "id=${zw}1"
+        }
+    }
+
+    @Test
     fun urlDisplayString_property_removingJoinsGivesBackTheLink() =
         runTest {
             val pieces = listOf("a", "B", "/", "?", "&", "=", "#", ".", ":", "%2F", "\u00E9", "\uD83D\uDE00", "-")

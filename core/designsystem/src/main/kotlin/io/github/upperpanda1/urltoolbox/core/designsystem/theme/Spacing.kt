@@ -4,6 +4,8 @@ import androidx.compose.ui.unit.dp
 
 /** Spacing on a 4 dp grid, the same as the pixel step (ui-build-plan.md §2.3). */
 object Spacing {
+    val none = 0.dp
+
     /** Icon to its label inside a chip. */
     val xs = 4.dp
 

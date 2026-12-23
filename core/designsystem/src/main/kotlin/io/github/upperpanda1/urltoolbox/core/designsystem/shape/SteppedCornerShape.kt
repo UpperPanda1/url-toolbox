@@ -15,7 +15,8 @@ import kotlin.math.roundToInt
 
 /**
  * The pixel signature shape: every corner cut as a staircase of [steps] steps, each [step] wide and
- * tall. Reserved for the verdict card, scan viewfinder, primary FAB and QR frame (ui-ux.md §3.3).
+ * tall. Two steps for the verdict card, scan viewfinder and QR frame; one for keys, fold cards and the tab marker
+ * (ui-ux.md §3.3, §3.6).
  * Shapes too small to hold the corners fall back to a plain rectangle.
  */
 @Immutable

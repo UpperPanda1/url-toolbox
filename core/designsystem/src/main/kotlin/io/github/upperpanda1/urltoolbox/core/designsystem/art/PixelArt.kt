@@ -9,16 +9,14 @@ import androidx.compose.ui.unit.Dp
 import io.github.upperpanda1.urltoolbox.core.designsystem.icon.pixelRuns
 import io.github.upperpanda1.urltoolbox.core.designsystem.icon.rect
 
-/** Pixel art such as Linky is drawn on a 24 × 24 grid (ui-build-plan.md §4.6). */
-internal const val ART_GRID = 24
-
 internal const val INK = 'o'
 internal const val FILL = 'f'
+internal const val DOT = 'd'
 private const val EMPTY = '.'
 
 /**
- * A two-colour picture from [rows] of `o` (ink), `f` (fill) and `.` (empty), top to bottom. Unlike a
- * pixel icon, it isn't tinted as one colour: the caller picks both colours when it draws.
+ * A picture from equally long [rows] of `o` (ink), `f` (fill), `d` (a dot that stands free of the ink) and `.`
+ * (empty), top to bottom. Unlike a pixel icon, it isn't tinted as one colour: the caller picks the colours.
  */
 @Immutable
 internal class PixelArt(
@@ -26,12 +24,9 @@ internal class PixelArt(
     val rows: List<String>,
 ) {
     init {
-        require(rows.size == ART_GRID) { "$name: needs $ART_GRID rows, has ${rows.size}" }
-        rows.forEachIndexed { index, row ->
-            require(row.length == ART_GRID) { "$name: row $index needs $ART_GRID pixels, has ${row.length}" }
-            require(row.all { it == INK || it == FILL || it == EMPTY }) {
-                "$name: row $index may only contain '$INK', '$FILL' and '$EMPTY'"
-            }
+        require(rows.isNotEmpty() && rows.all { it.length == rows[0].length }) { "$name: rows differ in length" }
+        require(rows.all { row -> row.all { it == INK || it == FILL || it == DOT || it == EMPTY } }) {
+            "$name: rows may only contain '$INK', '$FILL', '$DOT' and '$EMPTY'"
         }
         require(rows.any { INK in it }) { "$name: has no ink" }
     }
@@ -40,19 +35,22 @@ internal class PixelArt(
     fun toImageVector(
         ink: Color,
         fill: Color,
-        size: Dp,
+        dot: Color,
+        pixel: Dp,
     ): ImageVector {
+        val width = rows[0].length
         val builder =
             ImageVector.Builder(
                 name = name,
-                defaultWidth = size,
-                defaultHeight = size,
-                viewportWidth = ART_GRID.toFloat(),
-                viewportHeight = ART_GRID.toFloat(),
+                defaultWidth = pixel * width,
+                defaultHeight = pixel * rows.size,
+                viewportWidth = width.toFloat(),
+                viewportHeight = rows.size.toFloat(),
             )
-        val fillRuns = pixelRuns(rows, FILL)
-        if (fillRuns.isNotEmpty()) builder.path(fill = SolidColor(fill)) { fillRuns.forEach { rect(it) } }
-        builder.path(fill = SolidColor(ink)) { pixelRuns(rows, INK).forEach { rect(it) } }
+        for ((mark, color) in listOf(FILL to fill, INK to ink, DOT to dot)) {
+            val runs = pixelRuns(rows, mark)
+            if (runs.isNotEmpty()) builder.path(fill = SolidColor(color)) { runs.forEach { rect(it) } }
+        }
         return builder.build()
     }
 }

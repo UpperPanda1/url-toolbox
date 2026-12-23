@@ -24,6 +24,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlTextStyle
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.VerdictColors
@@ -35,6 +36,8 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.theme.verdictColors
  * box (4.76:1, and visible on every verdict fill, the danger fill included). Long links show
  * [collapsedLines] lines with "Show all"; if the domain would be cut off, the link shows in full.
  * TalkBack reads "Link to {domain}", with an action to read the whole link.
+ *
+ * @param cleaned [url] with parts taken out: those are crossed out, and TalkBack's action reads this link.
  */
 @Composable
 fun UrlText(
@@ -43,8 +46,12 @@ fun UrlText(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     collapsedLines: Int = DEFAULT_COLLAPSED_LINES,
+    cleaned: String? = null,
 ) {
-    val display = remember(url, registrableDomain) { urlDisplayString(url, registrableDomain) }
+    val display =
+        remember(url, registrableDomain, cleaned) {
+            urlDisplayString(url, registrableDomain, cleaned?.let { removedParts(url, it) }.orEmpty())
+        }
     val verdictColors = MaterialTheme.verdictColors
     val text = remember(display, verdictColors) { display.annotated(verdictColors) }
     var expanded by rememberSaveable(url) { mutableStateOf(false) }
@@ -71,7 +78,7 @@ fun UrlText(
             },
             modifier =
                 Modifier.semantics {
-                    contentDescription = if (readFull) url else shortDescription
+                    contentDescription = if (readFull) cleaned ?: url else shortDescription
                     if (readFull) liveRegion = LiveRegionMode.Polite
                     customActions =
                         listOf(
@@ -100,6 +107,10 @@ private fun UrlDisplay.annotated(colors: VerdictColors): AnnotatedString =
         .Builder(text)
         .apply {
             domain?.let { addStyle(SpanStyle(fontWeight = FontWeight.Bold), it.first, it.last + 1) }
+            removed.forEach {
+                // Full colour on purpose: dimmed as well, it would drop below 4.5:1 on the danger red.
+                addStyle(SpanStyle(textDecoration = TextDecoration.LineThrough), it.first, it.last + 1)
+            }
             hidden.forEach {
                 addStyle(
                     SpanStyle(color = colors.danger, background = colors.onVerdict),

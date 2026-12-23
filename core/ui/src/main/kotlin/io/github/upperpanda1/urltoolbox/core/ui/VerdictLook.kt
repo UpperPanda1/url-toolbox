@@ -18,7 +18,7 @@ fun Verdict.look(): VerdictLook =
     when (this) {
         Verdict.SAFE -> VerdictLook(R.string.verdict_safe, LinkyPose.Happy, VerdictTone.Safe)
         Verdict.LOOKS_OKAY -> VerdictLook(R.string.verdict_looks_okay, LinkyPose.Happy, VerdictTone.Safe)
-        Verdict.UNKNOWN -> VerdictLook(R.string.verdict_unknown, LinkyPose.Sleepy, VerdictTone.Neutral)
-        Verdict.CAUTION -> VerdictLook(R.string.verdict_caution, LinkyPose.Squint, VerdictTone.Caution)
+        Verdict.UNKNOWN -> VerdictLook(R.string.verdict_unknown, LinkyPose.Curious, VerdictTone.Neutral)
+        Verdict.CAUTION -> VerdictLook(R.string.verdict_caution, LinkyPose.Wary, VerdictTone.Caution)
         Verdict.DANGER -> VerdictLook(R.string.verdict_danger, LinkyPose.Alarmed, VerdictTone.Danger)
     }

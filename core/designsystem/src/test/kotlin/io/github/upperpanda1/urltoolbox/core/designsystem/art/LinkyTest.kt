@@ -7,7 +7,6 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.theme.BrandLightPrimar
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.BrandLightPrimaryContainer
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.contrastRatio
 import io.kotest.matchers.collections.shouldBeEmpty
-import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.doubles.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.shouldBe
 import org.junit.Test
@@ -18,7 +17,7 @@ class LinkyTest {
             val rows = Linky.art(pose).rows
             rows.indices.flatMap { r ->
                 rows[r].indices.mapNotNull { c ->
-                    if (test(rows[r][c], Linky.body[r][c], r, c)) "$pose ($r, $c)" else null
+                    if (test(rows[r][c], Linky.bodyOf(pose)[r][c], r, c)) "$pose ($r, $c)" else null
                 }
             }
         }
@@ -82,9 +81,17 @@ class LinkyTest {
     }
 
     @Test
-    fun body_chainLoopReachesTheRightEdge() {
-        Linky.body
-            .flatMapIndexed { r, row -> row.mapIndexedNotNull { c, ch -> if (ch == 'o') c else null } }
-            .shouldContain(ART_GRID - 1)
+    fun faces_fitTheirPlaceOnTheBody() {
+        // The patch lies wholly on the fill, so any mark on it is part of the face.
+        for (r in Linky.faceRows) for (c in Linky.faceCols) Linky.body[r][c] shouldBe 'f'
+    }
+
+    @Test
+    fun nextLink_isMissingOnlyWhenTheDestinationIsUnknown() {
+        LinkyPose.entries.filter { pose -> Linky.art(pose).rows.any { DOT in it } } shouldBe listOf(LinkyPose.Curious)
+        // Both ends of the chain reach the edges of the picture, except the open one.
+        Linky.body.any { it.first() == 'o' } shouldBe true
+        Linky.body.any { it.last() == 'o' } shouldBe true
+        Linky.openBody.any { it.last() != '.' } shouldBe false
     }
 }

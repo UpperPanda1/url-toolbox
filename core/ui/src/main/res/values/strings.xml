@@ -8,8 +8,11 @@
     <!-- Not "Be careful": the pixel font's B reads as an 8 (ui-ux.md §3.6). -->
     <string name="verdict_caution">Careful</string>
     <string name="verdict_danger">Danger</string>
-    <!-- Label above the final link when the checked link was unwrapped or traced. -->
-    <string name="verdict_goes_to">Goes to</string>
+    <!-- The button that folds a section, and what TalkBack says for it. -->
+    <string name="fold_show">Show</string>
+    <string name="fold_hide">Hide</string>
+    <string name="fold_show_section">Show %1$s</string>
+    <string name="fold_hide_section">Hide %1$s</string>
     <!-- TalkBack reads this instead of the whole link, so a long link isn't read character by character. -->
     <string name="url_text_link_to">Link to %1$s</string>
     <!-- TalkBack action that reads the whole link. -->

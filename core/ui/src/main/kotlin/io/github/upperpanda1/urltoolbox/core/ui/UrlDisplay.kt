@@ -10,11 +10,13 @@ import io.github.upperpanda1.urltoolbox.core.url.text.HiddenCharacters
  *   separators, and each hidden character replaced by a visible `U+XXXX` token.
  * @property domain where the registrable domain is in [text], or null when it isn't in the host.
  * @property hidden where each hidden-character token is in [text].
+ * @property removed where the parts to cross out are in [text].
  */
 data class UrlDisplay(
     val text: String,
     val domain: IntRange?,
     val hidden: List<IntRange>,
+    val removed: List<IntRange> = emptyList(),
 )
 
 private const val WORD_JOINER = '\u2060'
@@ -24,20 +26,25 @@ private const val SCHEME_SEPARATOR = "://"
 
 /**
  * Builds the [UrlDisplay] for [url]. [registrableDomain] is matched only at the end of the host, on a
- * label boundary and ignoring case, so the same name in a subdomain or the path is never bolded.
+ * label boundary and ignoring case, so the same name in a subdomain or the path is never bolded. [removed] are
+ * ranges of [url] to cross out.
  */
 fun urlDisplayString(
     url: String,
     registrableDomain: String?,
+    removed: List<IntRange> = emptyList(),
 ): UrlDisplay {
     val domainSpan = registrableDomain?.let { domainSpan(url, it) }
     val out = StringBuilder(url.length * 2)
     val hidden = mutableListOf<IntRange>()
+    // Where each character of the link ends up in the text.
+    val shownAt = IntArray(url.length + 1)
     var domainStart = -1
     var domainEnd = -1
     var i = 0
     while (i < url.length) {
         val cp = url.codePointAt(i)
+        shownAt[i] = out.length
         val next = i + Character.charCount(cp)
         val inDomain = domainSpan != null && i in domainSpan
         when {
@@ -62,7 +69,8 @@ fun urlDisplayString(
         i = next
     }
     val domain = if (domainStart >= 0) domainStart..domainEnd else null
-    return UrlDisplay(out.toString(), domain, hidden)
+    shownAt[url.length] = out.length
+    return UrlDisplay(out.toString(), domain, hidden, removed.map { shownAt[it.first] until shownAt[it.last + 1] })
 }
 
 /** Where [domain] sits in [url]'s host, as indices into [url], or null when the host doesn't end with it. */

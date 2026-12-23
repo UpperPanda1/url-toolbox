@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
@@ -46,6 +47,12 @@ class CoreUiScreenshotTest {
     @Config(qualifiers = "w800dp-h1280dp-xhdpi")
     fun verdictCards_tablet() = capture("verdictCards_tablet") { Cards(darkTheme = false) }
 
+    @Test
+    fun foldCards_light() = capture("foldCards_light") { Folds(darkTheme = false) }
+
+    @Test
+    fun foldCards_dark() = capture("foldCards_dark") { Folds(darkTheme = true) }
+
     private fun capture(
         name: String,
         options: RoborazziComposeOptions = RoborazziComposeOptions.Builder().build(),
@@ -69,18 +76,33 @@ private fun Screen(
 private fun Cards(darkTheme: Boolean) =
     Screen(darkTheme) {
         VerdictCard(
-            Verdict.SAFE,
-            "https://bit.ly/3xYz",
+            Verdict.UNKNOWN,
+            "https://bit.ly/3xYz?utm_source=newsletter",
             "bit.ly",
-            goesTo = "https://www.example.org/articles/spring-recipes",
-            goesToDomain = "example.org",
+            cleaned = "https://bit.ly/3xYz",
+            message = "This short link hides where it goes.",
         )
+        VerdictCard(Verdict.SAFE, "https://www.example.org/articles/spring-recipes", "example.org")
         VerdictCard(Verdict.LOOKS_OKAY, "https://shop.example.co.uk/deal?id=1", "example.co.uk")
         VerdictCard(
             Verdict.CAUTION,
-            "https://example.com/ab\u200Bc",
+            "https://example.com/ab\u200Bc?utm_source=x&id=7&gclid=y",
             "example.com",
+            cleaned = "https://example.com/ab\u200Bc?id=7",
             message = "We couldn't finish checking this link.",
         )
-        VerdictCard(Verdict.DANGER, "https://paypa1-login.example.net/sign\u202Ein", "example.net")
+        VerdictCard(
+            Verdict.DANGER,
+            "https://paypa1-login.example.net/sign\u202Ein?fbclid=1",
+            "example.net",
+            cleaned = "https://paypa1-login.example.net/sign\u202Ein",
+        )
+    }
+
+@Composable
+private fun Folds(darkTheme: Boolean) =
+    Screen(darkTheme) {
+        for (expanded in listOf(true, false)) {
+            FoldCard("Where it goes", expanded, onToggle = {}) { Text("Something to read in the section.") }
+        }
     }

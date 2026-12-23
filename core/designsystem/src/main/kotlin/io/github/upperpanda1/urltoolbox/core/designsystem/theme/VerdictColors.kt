@@ -50,6 +50,17 @@ val MaterialTheme.verdictColors: VerdictColors
     @ReadOnlyComposable
     get() = LocalVerdictColors.current
 
+/**
+ * The line around pixel shapes that have no strong fill of their own: outlined keys and the neutral card. In
+ * light themes it is the darker of Material's line colours, so it reads as drawn; in dark ones that would glare.
+ */
+val MaterialTheme.pixelOutline: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = if (colorScheme.surface.luminance() > HALF) colorScheme.onSurfaceVariant else colorScheme.outline
+
+private const val HALF = 0.5f
+
 /** WCAG 2.x contrast ratio between two opaque colours, from 1.0 to 21.0, in either order. */
 internal fun contrastRatio(
     a: Color,

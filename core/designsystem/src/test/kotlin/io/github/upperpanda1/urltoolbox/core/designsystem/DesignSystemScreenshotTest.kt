@@ -2,6 +2,9 @@ package io.github.upperpanda1.urltoolbox.core.designsystem
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.Interaction
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,12 +14,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.SpanStyle
@@ -30,12 +36,15 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.fontScale
 import io.github.upperpanda1.urltoolbox.core.designsystem.art.Linky
 import io.github.upperpanda1.urltoolbox.core.designsystem.art.LinkyPose
+import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
+import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButtonStyle
 import io.github.upperpanda1.urltoolbox.core.designsystem.icon.PixelIcons
 import io.github.upperpanda1.urltoolbox.core.designsystem.shape.SteppedCornerShape
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlTextStyle
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.verdictColors
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -98,6 +107,18 @@ class DesignSystemScreenshotTest {
         }
 
     @Test
+    fun pixelButtons_light() = capture("pixelButtons_light") { ButtonSheet(darkTheme = false) }
+
+    @Test
+    fun pixelButtons_dark() = capture("pixelButtons_dark") { ButtonSheet(darkTheme = true) }
+
+    @Test
+    fun pixelButtons_fontScale2() =
+        capture("pixelButtons_fontScale2", RoborazziComposeOptions.Builder().fontScale(2f).build()) {
+            ButtonSheet(darkTheme = false)
+        }
+
+    @Test
     fun linky_light() = capture("linky_light") { LinkySheet(darkTheme = false) }
 
     @Test
@@ -123,7 +144,37 @@ private fun IconRow(size: Dp) {
     }
 }
 
-/** Every pose at card size (48 dp) and empty-state size (96 dp), on the surface and on each verdict fill. */
+/** Each button style at rest and pressed, beside Material's own button for size. */
+@Composable
+private fun ButtonSheet(darkTheme: Boolean) {
+    UrlToolboxTheme(darkTheme = darkTheme, dynamicColor = false) {
+        Surface {
+            Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                PixelButtonStyle.entries.forEach { style ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        PixelButton(onClick = {}, style = style) { Text("Open") }
+                        PixelButton(onClick = {}, style = style, interactionSource = pressedSource()) { Text("Open") }
+                        Button(onClick = {}) { Text("Open") }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun pressedSource(): MutableInteractionSource = remember { PressedSource }
+
+/** An interaction source that reports one press and never a release. */
+private object PressedSource : MutableInteractionSource {
+    override val interactions = flowOf(PressInteraction.Press(Offset.Zero))
+
+    override suspend fun emit(interaction: Interaction) = Unit
+
+    override fun tryEmit(interaction: Interaction) = true
+}
+
+/** Every pose at empty-state and card size, on the surface and on each verdict fill. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LinkySheet(darkTheme: Boolean) {
@@ -134,13 +185,13 @@ private fun LinkySheet(darkTheme: Boolean) {
                     horizontalArrangement = Arrangement.spacedBy(Spacing.l),
                     verticalArrangement = Arrangement.spacedBy(Spacing.s),
                 ) {
-                    LinkyPose.entries.forEach { Linky(it, size = 96.dp) }
+                    LinkyPose.entries.forEach { Linky(it, pixel = 4.dp) }
                 }
                 val v = MaterialTheme.verdictColors
                 listOf(null, v.safe, v.caution, v.danger).forEach { fill ->
-                    Row(
+                    FlowRow(
                         Modifier
-                            .background(fill ?: Color.Transparent, SteppedCornerShape())
+                            .background(fill ?: MaterialTheme.colorScheme.surfaceContainerHigh, SteppedCornerShape())
                             .padding(Spacing.s),
                         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
                     ) {
@@ -191,7 +242,7 @@ private fun Swatches(
                 val v = MaterialTheme.verdictColors
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     Verdict("Looks okay", v.safe)
-                    Verdict("Be careful", v.caution)
+                    Verdict("Careful", v.caution)
                     Verdict("Danger", v.danger)
                 }
                 FlowRow(

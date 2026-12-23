@@ -55,6 +55,34 @@ interface LibraryItemDao {
         }
     }
 
+    /** The newest link that [provider] made for [longUrl] with an ending of its own choosing. */
+    @Query(
+        "SELECT * FROM LibraryItem WHERE kind = 'SHORT_LINK' AND provider = :provider AND longUrl = :longUrl " +
+            "AND alias IS NULL ORDER BY createdAt DESC, id DESC LIMIT 1",
+    )
+    suspend fun findShortLink(
+        provider: String,
+        longUrl: String,
+    ): LibraryItemEntity?
+
+    /**
+     * Saves a short link. A service may give out the same one again; then the item moves to the top instead of
+     * appearing twice, and what the person added to it stays.
+     */
+    @Transaction
+    suspend fun recordShortLink(link: LibraryItemEntity): LibraryItemEntity {
+        val earlier = find(link.kind, link.content) ?: return link.copy(id = insert(link))
+        return earlier
+            .copy(
+                finalUrl = link.finalUrl,
+                verdict = link.verdict,
+                provider = link.provider,
+                longUrl = link.longUrl,
+                alias = link.alias,
+                updatedAt = link.updatedAt,
+            ).also { update(it) }
+    }
+
     /** Items of every kind, the most recently scanned (or rescanned) first. */
     @Query("SELECT * FROM LibraryItem ORDER BY updatedAt DESC, id DESC LIMIT :limit")
     fun newest(limit: Int): Flow<List<LibraryItemEntity>>

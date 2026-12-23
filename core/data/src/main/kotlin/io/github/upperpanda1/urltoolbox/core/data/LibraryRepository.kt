@@ -8,6 +8,7 @@ import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.ItemSource
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
+import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -111,6 +112,8 @@ internal fun LibraryItemEntity.toSavedItem() =
         scanCount = scanCount,
         createdAt = createdAt,
         updatedAt = updatedAt,
+        service = provider?.let { name -> ShortenerId.entries.firstOrNull { it.name == name } },
+        longUrl = longUrl,
     )
 
 private inline fun <reified E : Enum<E>> enumOr(

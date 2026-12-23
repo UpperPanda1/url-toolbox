@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
+import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -44,10 +45,29 @@ class SettingsRepository(
         store.edit { it[DYNAMIC_COLOR] = on }
     }
 
+    /** The service used last, spoo.me at first (ADR-0006). A value this version doesn't know reads as spoo.me. */
+    val shortener: Flow<ShortenerId> =
+        store.data.map { prefs ->
+            ShortenerId.entries.firstOrNull { it.name == prefs[SHORTENER] } ?: ShortenerId.SPOO_ME
+        }
+
+    suspend fun setShortener(service: ShortenerId) {
+        store.edit { it[SHORTENER] = service.name }
+    }
+
+    /** True once the reader has seen the one-time note on what short links are (ui-build-plan.md §6.4). */
+    val shortenNoteSeen: Flow<Boolean> = store.data.map { it[SHORTEN_NOTE_SEEN] ?: false }
+
+    suspend fun markShortenNoteSeen() {
+        store.edit { it[SHORTEN_NOTE_SEEN] = true }
+    }
+
     private companion object {
         val TRACER_NOTE_SEEN = booleanPreferencesKey("tracer_note_seen")
         val SAVE_SCANS = booleanPreferencesKey("save_scans")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
+        val SHORTENER = stringPreferencesKey("shortener")
+        val SHORTEN_NOTE_SEEN = booleanPreferencesKey("shorten_note_seen")
         val HISTORY_RETENTION = stringPreferencesKey("history_retention")
     }
 }

@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
+import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -86,5 +87,21 @@ class SettingsRepositoryTest {
         withRepository(file) { it.dynamicColor.first() } shouldBe true
         withRepository(file) { it.setDynamicColor(false) }
         withRepository(file) { it.dynamicColor.first() } shouldBe false
+    }
+
+    @Test
+    fun shortener_isSpooMeAtFirst_andTheLastOneUsedAfterwards() {
+        val file = File(folder.root, "h.preferences_pb")
+        withRepository(file) { it.shortener.first() } shouldBe ShortenerId.SPOO_ME
+        withRepository(file) { it.setShortener(ShortenerId.V_GD) }
+        withRepository(file) { it.shortener.first() } shouldBe ShortenerId.V_GD
+    }
+
+    @Test
+    fun shortenNote_isUnseenUntilMarked() {
+        val file = File(folder.root, "i.preferences_pb")
+        withRepository(file) { it.shortenNoteSeen.first() } shouldBe false
+        withRepository(file) { it.markShortenNoteSeen() }
+        withRepository(file) { it.shortenNoteSeen.first() } shouldBe true
     }
 }

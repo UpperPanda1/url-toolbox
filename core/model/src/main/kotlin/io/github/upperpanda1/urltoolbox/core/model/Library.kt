@@ -18,6 +18,9 @@ enum class HistoryRetention(
 /**
  * An item in the library, as the result sheet and the Library tab show it. Times are epoch milliseconds;
  * [updatedAt] is when it was last scanned.
+ *
+ * @property service for a short link the person made, who made it; null when this version doesn't know the service.
+ * @property longUrl for a short link the person made, where it goes.
  */
 data class SavedItem(
     val id: Long,
@@ -31,6 +34,8 @@ data class SavedItem(
     val scanCount: Int,
     val createdAt: Long,
     val updatedAt: Long,
+    val service: ShortenerId? = null,
+    val longUrl: String? = null,
 ) {
     /** True when this text had been scanned before, for "Scanned before · 3×". */
     val scannedBefore: Boolean get() = scanCount > 1

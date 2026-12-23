@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Scan screen (ui-build-plan.md §5.3). Plain, friendly copy in sentence case. -->
+    <string name="scan_title">Scan</string>
+    <string name="scan_settings">Settings</string>
+    <!-- Over the camera -->
+    <string name="scan_hint">Point at a QR code or barcode</string>
+    <string name="scan_hint_same_code">Already scanned. Point away to scan it again.</string>
+    <!-- TalkBack only -->
+    <string name="scan_camera_view">Camera view</string>
+    <string name="scan_light">Light</string>
+    <string name="scan_on">On</string>
+    <string name="scan_off">Off</string>
+    <string name="scan_zoom">Zoom, %1$s times</string>
+    <string name="scan_picture">Scan a picture</string>
+
+    <!-- Instead of the camera -->
+    <string name="scan_ask_title">Scan codes with your camera</string>
+    <string name="scan_ask_hint">What the camera sees stays on your phone.</string>
+    <string name="scan_allow">Allow camera</string>
+    <string name="scan_off_title">The camera is off for URL Toolbox</string>
+    <string name="scan_off_hint">You can still scan a picture, or turn the camera on in Android\'s settings.</string>
+    <string name="scan_open_settings">Open settings</string>
+    <string name="scan_missing_title">This device has no camera</string>
+    <string name="scan_missing_hint">You can scan codes in pictures.</string>
+    <string name="scan_unavailable_title">The camera isn\'t available</string>
+    <string name="scan_unavailable_hint">Another app may be using it.</string>
+    <string name="scan_retry">Try again</string>
+
+    <!-- Pictures -->
+    <string name="scan_reading">Looking for codes\u2026</string>
+    <string name="scan_no_code">No code found in that picture.</string>
+    <string name="scan_picture_unreadable">That picture couldn\'t be opened.</string>
+    <plurals name="scan_codes_in_picture">
+        <item quantity="one">%1$d code in this picture</item>
+        <item quantity="other">%1$d codes in this picture</item>
+    </plurals>
+
+    <!-- The last line of a result -->
+    <string name="scan_saved">Saved to Library</string>
+    <string name="scan_scanned_before">Scanned before \u00B7 %1$d\u00D7</string>
+    <string name="scan_not_saved">Not saved</string>
+    <string name="scan_save">Save</string>
+    <string name="scan_other_codes">Other codes</string>
+</resources>

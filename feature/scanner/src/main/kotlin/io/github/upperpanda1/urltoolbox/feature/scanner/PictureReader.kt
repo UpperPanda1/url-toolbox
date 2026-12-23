@@ -52,17 +52,24 @@ class ContentPictureReader internal constructor(
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         open(picture)?.use { BitmapFactory.decodeStream(it, null, bounds) }
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-        val reductions = PIXEL_LIMITS.map { reduction(bounds.outWidth, bounds.outHeight, it) }.distinct()
-        var opened = false
-        for (reduction in reductions) {
-            val bitmap = load(picture, reduction) ?: continue
-            opened = true
-            val codes = decoder.decode(bitmap)
-            bitmap.recycle()
-            if (codes.isNotEmpty()) return codes
-        }
-        return if (opened) emptyList() else null
+        // Lazy, so the bigger size is only loaded when the smaller one held nothing.
+        val readings =
+            PIXEL_LIMITS
+                .asSequence()
+                .map { reduction(bounds.outWidth, bounds.outHeight, it) }
+                .distinct()
+                .mapNotNull { load(picture, it) }
+                .map(::codesIn)
+        var last: List<DecodedBarcode>? = null
+        return readings.onEach { last = it }.firstOrNull { it.isNotEmpty() } ?: last
     }
+
+    private fun codesIn(bitmap: Bitmap): List<DecodedBarcode> =
+        try {
+            decoder.decode(bitmap)
+        } finally {
+            bitmap.recycle()
+        }
 
     private fun load(
         picture: Uri,

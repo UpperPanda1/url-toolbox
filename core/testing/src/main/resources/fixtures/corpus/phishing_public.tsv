@@ -7,12 +7,12 @@
 # Changed 2026-12-23 (feed at phish.co.za/latest, same licence): a break-in on an honest Swedish site gave way to
 # an imitation of google.com. Its accented name was its only warning, and an accent is no evidence.
 # url	expected kinds (all must be present, comma-separated)	note
-https://usps-mvu.shop/us	TYPOSQUAT	postal-service lookalike
+https://usps-mvu.shop/us	BRAND_NAME	postal-service lookalike
 https://staencommunity.com/tradofferr/new/partner=86339551	TYPOSQUAT	Steam Community lookalike
 http://americanexpre55.com	TYPOSQUAT,PLAIN_HTTP	digits for letters
-https://trezor-eu.com	TYPOSQUAT	hardware-wallet lookalike
+https://trezor-eu.com	BRAND_NAME	hardware-wallet lookalike
 http://amazun.icu	TYPOSQUAT,PLAIN_HTTP	one letter changed
-http://account-paypal-revise.net/admin	TYPOSQUAT,PLAIN_HTTP	brand inside a hyphenated name
+http://account-paypal-revise.net/admin	BRAND_NAME,PLAIN_HTTP	brand inside a hyphenated name
 https://usps.com-trackuys.top/i	BRAND_IN_SUBDOMAIN	brand.com- prefix
 http://amazon.g48j.cn/signin	BRAND_IN_SUBDOMAIN,PLAIN_HTTP	brand as subdomain
 http://account.snapchat.com.days-sa.com	BRAND_IN_SUBDOMAIN,EXCESSIVE_SUBDOMAINS,PLAIN_HTTP	official host as a prefix
@@ -23,7 +23,10 @@ http://americanexpress.serviciotmkamericanexpress.com/es-mx/beneficios/welcome-h
 http://54.226.151.116/b.html	IP_LITERAL_HOST,PLAIN_HTTP	bare IP address
 http://221.120.219.3:8080	IP_LITERAL_HOST,NON_STANDARD_PORT,PLAIN_HTTP	IP and unusual port
 http://184.70.150.18:60001/x.php	IP_LITERAL_HOST,NON_STANDARD_PORT,PLAIN_HTTP	IP and unusual port
-http://accounts.xn--gogle-jye.cf	PUNYCODE_HOST,PLAIN_HTTP	an accented letter in google
+http://accounts.xn--gogle-jye.cf	CONFUSABLE_LOOKALIKE,PLAIN_HTTP	an accented letter in google
 http://analog-engineer-617f53da.s3.us-east-2.amazonaws.com/use/login.html	EXCESSIVE_SUBDOMAINS,PLAIN_HTTP	login page on cloud storage
 http://anazon.co.jp.check-information.rhjsumt.cn	EXCESSIVE_SUBDOMAINS,PLAIN_HTTP	long chain of labels
 http://581073-dot-n-e-w-me-ss-age-po-rt-al.wl.r.appspot.com	EXCESSIVE_SUBDOMAINS,PLAIN_HTTP	free hosting, many labels
+http://amazonsecurity001.shop	BRAND_NAME,PLAIN_HTTP	brand joined to a word and a number
+http://amazononlineaccountprotection.duckdns.org/a8b9107c4f84fe9a332d	BRAND_NAME,PLAIN_HTTP	brand and three words on a free host
+http://account.xn--amazn-mua.co.jp-nuckedlialerbial.ywsydj.cn	BRAND_IN_SUBDOMAIN,PLAIN_HTTP	accented brand in a subdomain

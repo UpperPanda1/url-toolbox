@@ -24,12 +24,12 @@ https://faceboook.com/	TYPOSQUAT	extra letter
 https://wellsfagro.com/	TYPOSQUAT	swapped letters
 https://linkedln.com/	TYPOSQUAT	l for i
 https://dropbx.com/	TYPOSQUAT	missing letter
-https://paypal-login.com/	TYPOSQUAT	hyphen word
-https://secure-netflix.net/	TYPOSQUAT	hyphen word
-https://amazon-security.info/	TYPOSQUAT	hyphen word
-https://apple-support.com/	TYPOSQUAT	word brand with login word
-https://coinbase-wallet.top/	TYPOSQUAT	hyphen word
-https://paypal.xyz/	TYPOSQUAT	brand on another domain
+https://paypal-login.com/	BRAND_NAME	hyphen word
+https://secure-netflix.net/	BRAND_NAME	hyphen word
+https://amazon-security.info/	BRAND_NAME	hyphen word
+https://apple-support.com/	BRAND_NAME	word brand with login word
+https://coinbase-wallet.top/	BRAND_NAME	hyphen word
+https://paypal.xyz/	BRAND_NAME	brand on another domain
 https://paypal.com.account-verify.xyz/	BRAND_IN_SUBDOMAIN	brand domain as subdomain
 https://netflix.billing-update.info/	BRAND_IN_SUBDOMAIN	brand as subdomain
 https://apple.com.id-verify.top/	BRAND_IN_SUBDOMAIN	word brand domain spelled out
@@ -52,7 +52,7 @@ http://10.0.0.5:8080/	PLAIN_HTTP,IP_LITERAL_HOST,PRIVATE_ADDRESS	private range w
 http://45.33.22.11/paypal/login.php	PLAIN_HTTP,IP_LITERAL_HOST	public IP with http
 http://xn--80ak6aa92e.com/	PLAIN_HTTP,PUNYCODE_HOST	http on punycode host
 http://раураl.com/	PLAIN_HTTP,CONFUSABLE_LOOKALIKE	http lookalike
-http://paypal-login.com/	PLAIN_HTTP,TYPOSQUAT	http hyphen word
+http://paypal-login.com/	PLAIN_HTTP,BRAND_NAME	http hyphen word
 javascript:alert(document.cookie)	NON_HTTP_SCHEME	script link
 data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==	NON_HTTP_SCHEME	data link
 file:///etc/passwd	NON_HTTP_SCHEME	local file link

@@ -5,6 +5,7 @@ import io.github.upperpanda1.urltoolbox.core.model.FindingKind
 import io.github.upperpanda1.urltoolbox.core.model.Severity
 import io.github.upperpanda1.urltoolbox.core.url.ParseResult
 import io.github.upperpanda1.urltoolbox.core.url.UrlParser
+import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.shouldBe
@@ -113,9 +114,9 @@ class BrandAnalyzerTest {
     }
 
     @Test
-    fun hyphenatedBrand_typosquatCaution() {
+    fun hyphenatedBrand_isTheBrandsNameElsewhere() {
         only("https://paypal-login.com").let {
-            it.kind shouldBe FindingKind.TYPOSQUAT
+            it.kind shouldBe FindingKind.BRAND_NAME
             it.severity shouldBe Severity.CAUTION
             it.relatedBrand shouldBe "paypal"
         }
@@ -123,9 +124,9 @@ class BrandAnalyzerTest {
     }
 
     @Test
-    fun sameNameOnAnotherDomain_typosquatCaution() {
+    fun sameNameOnAnotherDomain_isTheBrandsNameElsewhere() {
         only("https://paypal.xyz").let {
-            it.kind shouldBe FindingKind.TYPOSQUAT
+            it.kind shouldBe FindingKind.BRAND_NAME
             it.severity shouldBe Severity.CAUTION
         }
     }
@@ -171,11 +172,125 @@ class BrandAnalyzerTest {
     }
 
     @Test
-    fun shortBrandExcluded() {
+    fun shortBrands_onlyWithAPhishingOrDeliveryWord() {
         findings("https://hq.com").shouldBeEmpty()
-        findings("https://ups-tracking.com").shouldBeEmpty()
-        // dhl is not a word brand, so only its three-letter length keeps it out (a known gap).
-        findings("https://dhl-parcel.com").shouldBeEmpty()
+        findings("https://ups-and-downs.example").shouldBeEmpty()
+        findings("https://dhl.example.com").shouldBeEmpty()
+        only("https://dhl-parcel.com").relatedBrand shouldBe "dhl"
+        only("https://ups-tracking.com").relatedBrand shouldBe "ups"
+        only("https://dhl.com.track-id.top").kind shouldBe FindingKind.BRAND_IN_SUBDOMAIN
+    }
+
+    private fun assertBrandName(vararg urls: String) =
+        urls.forEach { url ->
+            withClue(url) {
+                val finding = only(url)
+                finding.kind shouldBe FindingKind.BRAND_NAME
+                finding.severity shouldBe Severity.CAUTION
+            }
+        }
+
+    @Test
+    fun brandJoinedToALoginWord_isTheBrandsNameElsewhere() =
+        assertBrandName(
+            "https://paypallogin.com",
+            "https://loginpaypal.com",
+            "https://amazonsupport.com",
+            "https://netflixbilling.com",
+            "https://applesupport.com",
+            "https://ebaysupport.com",
+            "https://amazonhelpdesks.com",
+            "https://amazonsecurity001.shop",
+            "https://amazononlineaccountprotection.duckdns.org",
+            "https://mypaypal.com",
+            "https://wwwpaypal.com",
+            "https://paypal123.com",
+        )
+
+    @Test
+    fun brandJoinedToAnOrdinaryWord_noFinding() {
+        for (url in listOf(
+            "https://appleinsider.com",
+            "https://9to5google.com",
+            "https://nintendolife.com",
+            "https://steamdb.info",
+            "https://amazonmusic.com",
+            "https://metalsucks.net",
+            "https://targetoptical.com",
+            "https://visaservice.example",
+            "https://supportbee.com",
+            "https://snapple.com",
+        )) {
+            withClue(url) { findings(url).shouldBeEmpty() }
+        }
+    }
+
+    @Test
+    fun lookalikeAsPartOfAName_isDanger() {
+        for (url in listOf("https://paypa1-login.com", "https://secure-g00gle.net", "https://paypall-login.com")) {
+            withClue(url) { only(url).severity shouldBe Severity.DANGER }
+        }
+    }
+
+    @Test
+    fun accentedBrand_isConfusable() {
+        for (url in listOf(
+            "https://ébay.com",
+            "https://citibànk.com",
+            "https://xn--gogle-jye.cf",
+            "https://faceßook.com",
+        )) {
+            withClue(url) { only(url).severity shouldBe Severity.DANGER }
+        }
+        only("https://ébay.com").kind shouldBe FindingKind.CONFUSABLE_LOOKALIKE
+    }
+
+    @Test
+    fun trickedBrandInSubdomain_isFound() {
+        for ((url, severity) in listOf(
+            "https://paypa1.example.net" to Severity.DANGER,
+            "https://раypal.example.net" to Severity.DANGER,
+            "https://account.xn--amazn-mua.example.net" to Severity.DANGER,
+            "https://paypal-login.example.net" to Severity.CAUTION,
+            "https://secure-paypal.example.net" to Severity.CAUTION,
+            "https://anazon.example.net" to Severity.CAUTION,
+        )) {
+            withClue(url) {
+                val finding = only(url)
+                finding.kind shouldBe FindingKind.BRAND_IN_SUBDOMAIN
+                finding.severity shouldBe severity
+            }
+        }
+    }
+
+    @Test
+    fun softwarePeopleHostThemselves_noFindingAsASubdomain() {
+        for (url in listOf(
+            "https://gitlab.gnome.org/x",
+            "https://gitlab.freedesktop.org",
+            "https://github.example.com",
+            "https://outlook.example.com/owa",
+            "https://wordpress.example.com",
+        )) {
+            withClue(url) { findings(url).shouldBeEmpty() }
+        }
+        // Its own address spelled out in front of another one is still a trick.
+        only("https://github.com.example.net").severity shouldBe Severity.DANGER
+        only("https://gitlab.xyz").kind shouldBe FindingKind.BRAND_NAME
+    }
+
+    @Test
+    fun brandsOwnCountryAndSideDomains_noFindings() {
+        for (url in listOf(
+            "https://www.google.co.ke/",
+            "https://google.com.bd",
+            "https://ebay.at",
+            "https://github.blog",
+            "https://facebook.github.io/react",
+            "https://spotify.link/abc",
+        )) {
+            withClue(url) { findings(url).shouldBeEmpty() }
+        }
     }
 
     @Test

@@ -10,12 +10,15 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  * @property word true when the brand name is an ordinary word (apple, booking, target): such brands
  *   are matched only by look-alike characters, or with a login-style word or their own domain in
  *   the link, because the plain word appears in countless honest names.
+ * @property selfHosted true for software that organisations run on their own addresses (`gitlab.gnome.org`),
+ *   so the name in front of someone else's domain is ordinary.
  */
 @Serializable
 data class Brand(
     val brand: String,
     val domains: Set<String>,
     val word: Boolean = false,
+    val selfHosted: Boolean = false,
 )
 
 /** Brands with their official registrable domains and precomputed skeletons. */

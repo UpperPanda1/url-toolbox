@@ -1,6 +1,6 @@
 # Roadmap
 
-**Date:** 2026-12-19, updated 2026-12-23 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16)
+**Date:** 2026-12-19, updated 2026-12-23 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a planned and M5a–M8 reviewed the same day ([review](reviews/2026-12-23-plan-review-m5a-m8.md))
 
 **Build order: M1c (done) → M2b (done) → M5a → M4 → M3 → M5b → M6 → M7 → M8.** The numbers are names, kept so links in older
 documents still work; they no longer give the order ([review, 2026-12-23](reviews/2026-12-23-app-and-plan-review.md) P1–P5).
@@ -22,9 +22,9 @@ changelog), and the owner's phone-test list (the development sandbox has no devi
 | M2b | Scanner screen | CameraX scanner, image import, typed result sheets, auto-clean/analyse, auto-save, plain history list with delete, first Settings screen | M1c, M2a |
 | M3 | Library | Folders, tags, labels, search, filters, export/import on the M2a schema | M2b; best after M4 and M5a |
 | M4 | QR generator | Typed forms, pixel styles, PNG/SVG export, display mode, save to library | M2a (payload builders, schema) |
-| M5a | Shortener without keys | Provider interface, spoo.me, is.gd, v.gd, keyless TinyURL, results saved | M1c, M2a (schema) |
-| M5b | Keys and SmartLnks | Encrypted keys, TinyURL and T.LY with a key, SmartLnks in-app page or hand-off | M5a |
-| M6 | Reputation & rules | VirusTotal BYOK, opt-in rule updates, optional hosts lists | M1 |
+| M5a | Shortener without keys | spoo.me, is.gd, v.gd, keyless TinyURL, custom ending, "Shorten" on every link's result, results saved | M1c, M2a (schema), M2b (Library list, sheet) |
+| M5b | Keys and SmartLnks | Services page with encrypted keys, TinyURL and T.LY with a key, own spoo.me server, expiry, password and click limit, SmartLnks in-app page or hand-off | M5a |
+| M6 | Reputation & rules | VirusTotal BYOK, opt-in rule updates, optional hosts lists | M1, M5b (the encrypted key store) |
 | M7 | Integrations | QS tiles, launcher shortcuts, "Open with" polish, multi-URL text | M1–M6 |
 | M8 | Release 1.0 | Accessibility & performance pass, localisation scaffold, reproducible build, F-Droid submission | all |
 
@@ -35,7 +35,8 @@ N1, N3): scans are saved automatically (Q8), so the database comes with the scan
 
 **MVP (v0.1, internal):** M0–M2b with M1c (scans saved, plain history list). Detailed plans:
 [M0](superpowers/plans/2026-12-19-m0-foundation.md), [M1a](superpowers/plans/2026-12-19-m1a-url-engine-core.md),
-[M1b](superpowers/plans/2026-12-20-m1b-check-screen-tracer.md); see [next-steps.md](next-steps.md).
+[M1b](superpowers/plans/2026-12-20-m1b-check-screen-tracer.md), [M2a](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md),
+[M1c](superpowers/plans/2026-12-23-m1c-trust-identity.md), [M2b](superpowers/plans/2026-12-23-m2b-scanner-screen.md); see [next-steps.md](next-steps.md).
 **Public beta (v0.5):** + M5a, M4, M3.
 **1.0 on F-Droid:** + M5b, M6–M8.
 
@@ -160,7 +161,10 @@ Built first so the scanner screen stands on reviewed, tested parts, the way M1a 
 - Folders (1 nesting level), tags, title + colour label; multi-select move/tag/delete with undo.
 - "Clear library" (the retention setting comes with M2b's Settings).
 - JSON/CSV export and import via SAF.
-- **Exit:** migration test harness in place; 1,000-item list scrolls smoothly; export→import round-trip test.
+- Tags are restored by Undo (data-model.md §5); short links and codes made here are filterable by kind.
+- **Exit:** migration test harness in place, and an update over the owner's saved scans on the phone list; a paging
+  test with 1,000 items, and smooth scrolling on the phone list (nothing here can measure it); export→import
+  round-trip test.
 
 ## M4 · QR generator
 
@@ -168,7 +172,8 @@ Built first so the scanner screen stands on reviewed, tested parts, the way M1a 
 - Styles: classic / pixel candy / rounded; colours with scannability contrast check; error-correction
   level; optional centre icon (forces level H).
 - Export PNG (share via FileProvider with explicit URI grant) and SVG; display mode; save to library.
-- "Make QR" action from scan results, check results and short links.
+- "Make QR code" on scan results, check results and short links, in the line of words under the buttons
+  ([ui-build-plan.md §6.6](design/ui-build-plan.md)). The Make tab gets its switch between the QR code and the short link (§6.8).
 - Forms build their payloads with `:core:payload` (M2a), so a code made here reads back as the same
   fields in the scanner.
 - **Exit:** every generated style decodes back to its input: on the JVM with ZXing core's reader
@@ -177,19 +182,23 @@ Built first so the scanner screen stands on reviewed, tested parts, the way M1a 
 
 ## M5a · Shortener without keys  ·  M5b · Keys and SmartLnks
 
-- `ShortenerProvider` interface with capability flags ([ADR-0006](adr/0006-shortener-provider-policy.md)).
-- **M5a:** spoo.me (no account, custom instance), is.gd, v.gd, and TinyURL's old keyless address, labelled
-  "shows a countdown page". A link that is already short is refused with an offer to trace it (is.gd's terms).
-  First use of each service names it before anything is sent.
-- **M5b:** spoo.me, TinyURL and T.LY with the person's own key.
+- **M5a** ([UI plan](design/ui-build-plan.md) §6, [mock](design/mockups/shortener.png), [plan](superpowers/plans/2026-12-23-m5a-shortener.md)): spoo.me,
+  is.gd, v.gd, and TinyURL's old keyless address, labelled "shows a countdown page"; an optional custom ending where the
+  service has one. The button always names the server; one note, once, says that short links are public and can't be
+  deleted. A link that is already short is refused with an offer to trace it (is.gd's terms).
+- **M5a, elsewhere in the app:** "Shorten" on Check and on the result sheet; a short link's own row and card in the Library; Back
+  returns to the tab a link came from; Linky on empty screens at the size of the approved mock; CI's phone builds install over each other.
+- **M5a exit:** every state on a screenshot; recorded answers, errors and limits for each service; nothing sent before a tap, proven
+  by a test of the whole app; the owner's phone list, which is also the only live test.
+- **M5b:** spoo.me, TinyURL and T.LY with the person's own key; own spoo.me server; expiry, password and click limit where a
+  service has them (moved from M5a on 2026-12-23, review R5).
 - **M5b, SmartLnks:** first a spike the owner runs on a phone: the in-app page of ADR-0006's amendment. If their
   human check runs there and the short link can be read, it ships; if not, the hand-off: copy link → open
   smartlnks.com in the chosen browser → "Paste short link" to save it (decisions log Q1, Q17).
 - TinyURL contract confirmed from its OpenAPI 2.4.2 spec (Bearer token, error codes). Live smoke tests are opt-in scripts the owner runs with tokens in environment variables; tokens never go into the repo, CI or chat.
-- Options UI only for supported features (alias, expiry, password, max clicks).
 - **M5b:** key management screen (encrypted storage, "get a key" links, terms links).
-- Client-side rate limiting; friendly 429 handling; results saved as library items.
-- **Exit:** recorded-response tests for every provider + one live smoke test each (manual, documented).
+- No client-side limiter: one request per tap. A service that says "too many requests" rests until the time it names.
+- **M5b exit:** recorded-response tests for every provider + one live smoke test each (manual, documented).
 
 ## M6 · Reputation & rules
 
@@ -204,7 +213,7 @@ Built first so the scanner screen stands on reviewed, tested parts, the way M1a 
 
 - Quick Settings tiles: *Scan*, *Clean clipboard* (foreground read via a translucent activity), started
   with AndroidX `TileServiceCompat` and a `PendingIntent` (N16; confirm the Android 14 change in the plan).
-- Launcher shortcuts: Scan, Check clipboard, New QR.
+- Launcher shortcuts: Scan, Check clipboard, New QR. "Shorten" in the text-selection menu (ui-ux.md §4).
 - "Open immediately when there are no warnings" option for the VIEW flow.
 - Optional home-screen widget (Glance) — only if size/battery budget allows.
 

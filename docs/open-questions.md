@@ -2,8 +2,8 @@
 
 All ten questions raised during research were answered by the project owner on **2026-12-19**; Q11 on 2026-12-20.
 Q12–Q14 were raised by the [plan review of 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md); Q15–Q17 by the
-[review of 2026-12-23](reviews/2026-12-23-app-and-plan-review.md). Q14, Q16 and Q17 are open, each with a
-default that work follows until the owner answers.
+[review of 2026-12-23](reviews/2026-12-23-app-and-plan-review.md); Q18 by the [plan review of M5a–M8](reviews/2026-12-23-plan-review-m5a-m8.md).
+Q14, Q16, Q17 and Q18 are open, each with a default that work follows until the owner answers.
 New questions go at the bottom with status *Open* until answered.
 
 | # | Question | Decision (2026-12-19) | Affects |
@@ -25,3 +25,4 @@ New questions go at the bottom with status *Open* until answered.
 | Q15 | The app's identity: how far should pixel art go? | **Pixel art, presented modern and minimal** (owner, 2026-12-23). From the first [mock](design/mockups/identity.png): most is fine; pixel keys yes, but at the original button size; keep the current redirect list, not large chain links; keep the Cleaned list as well as the crossed-out link; the trace key stays in "Where it goes", below Cleaned, and that section gets Show/Hide; Cleaned and Where it goes each on a faint card that grows with its content, titles bold. *Latest mock sent the same day; awaiting a last look.* | M1c, [ui-ux.md §3.6](design/ui-ux.md) |
 | Q16 | **Open.** Milestone order | **Default (recommended):** M1c, M2b scanner, M5a shortener without keys, M4 QR maker, M3 library, M5b keys and SmartLnks, M6, M7, M8. Costs: folders and tags arrive later; until then the Library tab is one list. | [next-steps](next-steps.md), [roadmap](roadmap.md) |
 | Q17 | **Open.** SmartLnks, now that scraping is allowed | **Default (recommended):** test an in-app page on your phone at the start of M5b; if their human check runs there, the short link is saved for you. Costs: their page loads Google and Facebook trackers inside the app while it is open. If you'd rather not have that, the hand-off stays. | M5b, [ADR-0006](adr/0006-shortener-provider-policy.md) |
+| Q18 | **Open.** What the first shortener (M5a) leaves for later | **Default (recommended):** M5a has four services and a custom ending. Your own spoo.me server, expiry date, password and click limit come with M5b's Services page. Cost: those four wait two milestones. Adding them now would take a second screen and a date picker for options three of the four services don't have. | M5a, M5b, [plan](superpowers/plans/2026-12-23-m5a-shortener.md) |

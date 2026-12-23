@@ -27,12 +27,14 @@ import io.github.upperpanda1.urltoolbox.core.url.webHostOf
  * Share and Open. The app knows where its own link goes, so it says so instead of "Can't tell yet", and warns when
  * the destination calls for it.
  *
- * @param destination the offline check of the link it goes to.
+ * @param longUrl where it goes, exactly as the service got it, with every part that was put back.
+ * @param destination the offline check of [longUrl].
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ShortLinkAnswer(
     shortUrl: String,
+    longUrl: String,
     destination: UrlInspection,
     actions: LinkActions,
     @StringRes heading: Int = R.string.short_link,
@@ -42,7 +44,7 @@ fun ShortLinkAnswer(
         KindLook(CodeIcons.Link, heading),
         listOf(
             PayloadRow(R.string.short_link, RowValue.Link(shortUrl, webHostOf(shortUrl))),
-            PayloadRow(R.string.short_link_goes_to, RowValue.Link(target.actionLink, target.cardDomain)),
+            PayloadRow(R.string.short_link_goes_to, RowValue.Link(longUrl, target.cardDomain)),
         ),
         Modifier.testTag("short_link_card"),
     )

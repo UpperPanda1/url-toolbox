@@ -55,7 +55,11 @@ class ShortenViewModel
         /** Kept in saved state, so a link is still there after Android stopped the app. */
         private val input =
             MutableStateFlow(
-                Input(savedState[SAVED_INPUT] ?: "", asShown = savedState[SAVED_AS_SHOWN] ?: false, keep = emptySet()),
+                Input(
+                    savedState[SAVED_INPUT] ?: "",
+                    asShown = savedState[SAVED_AS_SHOWN] ?: false,
+                    keep = savedState.get<ArrayList<String>>(SAVED_KEEP).orEmpty().toSet(),
+                ),
             )
         private val ending = savedState.getStateFlow(SAVED_ENDING, "")
         private val step = MutableStateFlow<ShortenStep>(ShortenStep.Form())
@@ -105,10 +109,12 @@ class ShortenViewModel
                 is ShortenEvent.InputChanged ->
                     if (event.text != input.value.text) start(Input(event.text, asShown = false, keep = emptySet()))
                 is ShortenEvent.PutBack -> start(input.value.copy(keep = input.value.keep + event.name))
-                is ShortenEvent.ServiceChosen -> {
-                    toForm()
-                    viewModelScope.launch { settings.setShortener(event.service) }
-                }
+                is ShortenEvent.ServiceChosen ->
+                    // Choosing the chosen one again must not stop what is being sent.
+                    if (event.service != uiState.value.service) {
+                        toForm()
+                        viewModelScope.launch { settings.setShortener(event.service) }
+                    }
                 is ShortenEvent.EndingChanged -> {
                     toForm()
                     savedState[SAVED_ENDING] = event.text.take(MAX_ENDING_CHARS)
@@ -142,8 +148,10 @@ class ShortenViewModel
         private fun start(new: Input) {
             toForm()
             input.value = new
-            savedState[SAVED_INPUT] = new.text.take(MAX_SAVED_CHARS)
+            // Never a part of a text: half a link would lead somewhere else.
+            savedState[SAVED_INPUT] = new.text.takeIf { it.length <= MAX_SAVED_CHARS }.orEmpty()
             savedState[SAVED_AS_SHOWN] = new.asShown
+            savedState[SAVED_KEEP] = ArrayList(new.keep)
         }
 
         /** Whatever was being sent or shown was for something else. */
@@ -187,7 +195,10 @@ class ShortenViewModel
             outcome: ShortenOutcome,
         ): ShortenOutcome? {
             if (outcome !is ShortenOutcome.Busy) return outcome
-            val until = clock.instant().plusSeconds(outcome.retryAfterSeconds ?: DEFAULT_REST_SECONDS)
+            val until =
+                clock.instant().plusSeconds(
+                    outcome.retryAfterSeconds?.takeIf { it > 0 } ?: DEFAULT_REST_SECONDS,
+                )
             resting.update { it + (service to until) }
             return null
         }
@@ -240,6 +251,7 @@ class ShortenViewModel
             const val MAX_SAVED_CHARS = 10_000
             const val SAVED_INPUT = "input"
             const val SAVED_AS_SHOWN = "asShown"
+            const val SAVED_KEEP = "keep"
             const val SAVED_ENDING = "ending"
         }
     }

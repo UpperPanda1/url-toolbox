@@ -109,6 +109,7 @@ class ResultScreenshotTest {
                         SheetColumn {
                             ShortLinkAnswer(
                                 "https://spoo.me/x7Kq2a",
+                                goesTo,
                                 engine.inspectUrl(goesTo),
                                 LinkActions({}, {}, {}),
                             )

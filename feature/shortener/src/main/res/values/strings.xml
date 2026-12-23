@@ -22,6 +22,8 @@
     <string name="shorten_ending">Custom ending</string>
     <string name="shorten_ending_random">Random</string>
     <string name="shorten_ending_label">Ending</string>
+    <!-- What TalkBack says for the field: "Ending, after is.gd/" -->
+    <string name="shorten_ending_spoken">Ending, after %1$s/</string>
     <!-- 5 to 30 letters, digits or _ (the second number decides the form) -->
     <plurals name="shorten_ending_rule">
         <item quantity="one">%1$d to %2$d letter, digit or _</item>

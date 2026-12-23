@@ -19,6 +19,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
@@ -95,7 +97,14 @@ internal fun EndingCard(
             value = ending,
             onValueChange = onChange,
             modifier = Modifier.fillMaxWidth().padding(end = Spacing.s).testTag("shorten_ending"),
-            label = { Text(stringResource(R.string.shorten_ending_label)) },
+            label = {
+                // The address in front isn't read with the field, and is hidden while the field is empty.
+                val spoken = stringResource(R.string.shorten_ending_spoken, service.host)
+                Text(
+                    stringResource(R.string.shorten_ending_label),
+                    Modifier.semantics { contentDescription = spoken },
+                )
+            },
             prefix = { Text("${service.host}/", style = UrlTextStyle) },
             supportingText = { Text(rule.asText()) },
             isError = ending.isNotEmpty() && !rule.accepts(ending),

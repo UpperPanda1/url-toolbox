@@ -120,18 +120,20 @@ fun CodeSheet(
 /**
  * A short link the person made, from the Library (ui-build-plan.md §6.7).
  *
- * @param destination the offline check of the link it goes to.
+ * @param longUrl where it goes.
+ * @param destination the offline check of [longUrl].
  */
 @Composable
 fun ShortLinkSheet(
     shortUrl: String,
+    longUrl: String,
     destination: UrlInspection,
     navigation: ResultNavigation,
     onDismiss: () -> Unit,
     footer: @Composable () -> Unit,
 ) = CodeSheet(onDismiss) { snackbar ->
     SheetColumn {
-        ShortLinkAnswer(shortUrl, destination, rememberLinkActions(navigation.openLink, snackbar))
+        ShortLinkAnswer(shortUrl, longUrl, destination, rememberLinkActions(navigation.openLink, snackbar))
         footer()
     }
 }

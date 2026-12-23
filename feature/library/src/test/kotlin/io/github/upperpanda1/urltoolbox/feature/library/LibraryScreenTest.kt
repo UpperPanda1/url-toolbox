@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -195,5 +196,18 @@ class LibraryScreenTest {
 
         calls shouldBe listOf("shorten https://example.org/a")
         waitGone("Looks okay")
+    }
+
+    /** With a tracking part put back on purpose, that is where the short link goes, and the sheet must say so. */
+    @Test
+    fun aShortLinkWithAPartPutBack_showsItsRealDestination() {
+        show(FakeLibrary(listOf(shortLink(longUrl = "https://example.org/a?utm_campaign=xmas", at = now))))
+        waitFor("spoo.me/x7Kq2a")
+
+        compose.onNodeWithText("spoo.me/x7Kq2a").performClick()
+
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText("utm_campaign", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 }

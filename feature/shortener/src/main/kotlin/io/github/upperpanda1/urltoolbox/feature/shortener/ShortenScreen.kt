@@ -149,6 +149,7 @@ private fun Done(
     val made = step.made
     ShortLinkAnswer(
         made.link.shortUrl,
+        made.link.longUrl,
         link.inspection,
         actions,
         heading = if (made.before) UiR.string.short_link else R.string.shorten_done,

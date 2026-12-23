@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -275,5 +276,14 @@ class ShortenScreenTest {
             service: ShortenerId,
             longUrl: String,
         ): SavedItem? = null
+    }
+
+    /** The address in front of the field isn't read with it, and is hidden while the field is empty. */
+    @Test
+    fun theEndingField_saysWhatItComesAfter() {
+        pasteLemon()
+        compose.onNodeWithContentDescription("Show Custom ending").performClick()
+
+        compose.onNodeWithTag("shorten_ending").assertContentDescriptionContains("Ending, after spoo.me/")
     }
 }

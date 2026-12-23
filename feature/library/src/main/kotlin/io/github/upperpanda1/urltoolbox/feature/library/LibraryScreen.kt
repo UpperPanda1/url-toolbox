@@ -122,9 +122,10 @@ private fun OpenedItem(
 ) {
     val close = { onEvent(LibraryEvent.SheetClosed) }
     val leaving = navigation.leavingAfter(close)
-    val destination = open.reading.inspection?.takeIf { open.item.longUrl != null && it.url != null }
-    if (destination != null) {
-        ShortLinkSheet(open.item.content, destination, leaving, close) {
+    val longUrl = open.item.longUrl
+    val destination = open.reading.inspection?.takeIf { it.url != null }
+    if (longUrl != null && destination != null) {
+        ShortLinkSheet(open.item.content, longUrl, destination, leaving, close) {
             Text(
                 stringResource(R.string.library_short_link_stays),
                 style = MaterialTheme.typography.bodyMedium,

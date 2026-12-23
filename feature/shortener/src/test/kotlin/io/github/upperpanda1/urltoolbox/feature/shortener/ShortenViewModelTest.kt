@@ -505,18 +505,7 @@ class ShortenViewModelTest {
             vm.onEvent(ShortenEvent.EndingChanged("lemon"))
             settle()
 
-            val shortener = ShortenLink({ _, _, _ -> answer }, links)
-            val again =
-                ShortenViewModel(
-                    ReadLink({ engine }, dispatcher),
-                    shortener,
-                    settings,
-                    PendingShortenInput(),
-                    clock(),
-                    savedState,
-                )
-            backgroundScope.launch { again.uiState.collect { } }
-            settle()
+            val again = restarted()
 
             again.state.ending shouldBe "lemon"
             again.state.link.shouldBeInstanceOf<LinkToShorten.Found>().run {
@@ -524,6 +513,78 @@ class ShortenViewModelTest {
                 block shouldBe null as ShortenBlock?
             }
         }
+
+    /** The link would otherwise be cleaned again, and a campaign would lose its part without anyone noticing. */
+    @Test
+    fun afterProcessDeath_aPartThatWasPutBackIsStillThere() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            type(vm, "https://shop.example.com/sale?utm_source=mail&fbclid=1")
+            vm.onEvent(ShortenEvent.PutBack("utm_source"))
+            settle()
+
+            restarted()
+                .state.link
+                .shouldBeInstanceOf<LinkToShorten.Found>()
+                .link shouldBe
+                "https://shop.example.com/sale?utm_source=mail"
+        }
+
+    /** Half a link would lead somewhere else; nothing is better. */
+    @Test
+    fun afterProcessDeath_aHugeTextIsGone_notCut() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            type(vm, "https://example.org/" + "a".repeat(20_000))
+
+            restarted().state shouldBe ShortenUiState()
+        }
+
+    /** "Try again in 0 seconds" must not look as if the tap had done nothing. */
+    @Test
+    fun busyWithNoTimeToWait_restsAMinuteToo() =
+        runTest(dispatcher) {
+            answer = ShortenOutcome.Busy(0)
+            val vm = viewModel()
+            type(vm)
+            tap(vm)
+
+            vm.state.restsUntil.shouldNotBeNull()
+        }
+
+    /** The link may already be made, and would then be neither shown nor kept. */
+    @Test
+    fun choosingTheSameServiceWhileSending_changesNothing() =
+        runTest(dispatcher) {
+            gate = CompletableDeferred()
+            val vm = viewModel()
+            type(vm)
+            tap(vm)
+
+            vm.onEvent(ShortenEvent.ServiceChosen(SPOO_ME))
+            settle()
+            vm.state.step shouldBe ShortenStep.Sending(SPOO_ME)
+
+            gate?.complete(Unit)
+            settle()
+            vm.state.step.shouldBeInstanceOf<ShortenStep.Done>()
+        }
+
+    /** The app after Android stopped it: a new ViewModel with what was saved. */
+    private fun TestScope.restarted(): ShortenViewModel {
+        val again =
+            ShortenViewModel(
+                ReadLink({ engine }, dispatcher),
+                ShortenLink({ _, _, _ -> answer }, links),
+                settings,
+                PendingShortenInput(),
+                clock(),
+                savedState,
+            )
+        backgroundScope.launch { again.uiState.collect { } }
+        settle()
+        return again
+    }
 
     private companion object {
         const val LEMON = "https://www.example.org/lemon"

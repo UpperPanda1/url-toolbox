@@ -49,7 +49,7 @@ class ShortLinkAnswerTest {
             UrlToolboxTheme(dynamicColor = false) {
                 CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
-                        ShortLinkAnswer("https://spoo.me/x7Kq2a", inspection, actions)
+                        ShortLinkAnswer("https://spoo.me/x7Kq2a", destination, inspection, actions)
                     }
                 }
             }

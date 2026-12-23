@@ -1,1 +1,56 @@
-{"providers":{}}
+{
+ "providers": {
+  "ut_safelinks": {
+   "urlPattern": "^https?://[a-z0-9-]+\\.safelinks\\.protection\\.outlook\\.com/",
+   "redirections": [
+    "[?&]url=([^&]+)"
+   ]
+  },
+  "ut_slack": {
+   "urlPattern": "^https?://slack-redir\\.net/link\\?",
+   "redirections": [
+    "[?&]url=([^&]+)"
+   ]
+  },
+  "ut_threads": {
+   "urlPattern": "^https?://l\\.threads\\.(?:net|com)/",
+   "redirections": [
+    "[?&]u=([^&]+)"
+   ]
+  },
+  "ut_soundcloud": {
+   "urlPattern": "^https?://exit\\.sc/",
+   "redirections": [
+    "[?&]url=([^&]+)"
+   ]
+  },
+  "ut_bing": {
+   "urlPattern": "^https?://www\\.bing\\.com/ck/a\\?",
+   "redirections": [
+    "[?&]u=a1(aHR0c[A-Za-z0-9_-]+)"
+   ]
+  },
+  "ut_urldefense": {
+   "urlPattern": "^https?://urldefense\\.com/v3/__",
+   "redirections": [
+    "/v3/__(https?:[^*]+?)__;"
+   ]
+  },
+  "ut_clickIds": {
+   "urlPattern": "^https?://",
+   "rules": [
+    "ttclid",
+    "[gw]braid",
+    "gad_(?:source|campaignid)",
+    "li_fat_id",
+    "_hsmi",
+    "epik",
+    "rdt_cid",
+    "sccid",
+    "igshi?d?",
+    "_kx",
+    "(?:pk|piwik|matomo)_(?:campaign|kwd|keyword|source|medium|content|cid)"
+   ]
+  }
+ }
+}

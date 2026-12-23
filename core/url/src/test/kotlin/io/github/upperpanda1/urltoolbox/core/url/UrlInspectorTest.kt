@@ -280,4 +280,21 @@ class UrlInspectorTest {
         inspector.inspectAll(url) shouldHaveSize 2
         inspector.inspectUrl("not a link").url shouldBe null
     }
+
+    /** ClearURLs' Google rule matches `google.` on any domain; the wrapper must be the real one to be believed. */
+    @Test
+    fun inspect_fakeRedirectWrapper_isJudgedItself() {
+        for (url in listOf(
+            "https://google.evil.example/url?q=https://www.paypal.com/",
+            "https://google.xyz/url?q=https://www.paypal.com/",
+        )) {
+            val result = inspector.inspectOffline(url)
+
+            result.cleanedUrl shouldBe url
+            result.unwrappedFrom shouldBe null
+            (result.verdict!! >= Verdict.CAUTION) shouldBe true
+        }
+        inspector.inspectOffline("https://www.google.co.ke/url?q=https://www.paypal.com/").cleanedUrl shouldBe
+            "https://www.paypal.com/"
+    }
 }

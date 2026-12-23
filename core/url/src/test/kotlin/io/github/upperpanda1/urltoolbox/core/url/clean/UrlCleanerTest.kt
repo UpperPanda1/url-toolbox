@@ -3,6 +3,7 @@ package io.github.upperpanda1.urltoolbox.core.url.clean
 import io.github.upperpanda1.urltoolbox.core.url.ParseResult
 import io.github.upperpanda1.urltoolbox.core.url.ParsedHttpUrl
 import io.github.upperpanda1.urltoolbox.core.url.UrlParser
+import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.longs.shouldBeLessThan
 import io.kotest.matchers.nulls.shouldBeNull
@@ -258,5 +259,45 @@ class UrlCleanerTest {
         val set = RuleSet.parse("t", """{"providers":{"p":{"urlPattern":"^https?://x\\.com","extra":1}},"v":2}""")
 
         set.providerNames() shouldBe listOf("p")
+    }
+
+    @Test
+    fun clean_wrappersClearUrlsMisses_areUnwrapped() {
+        for ((wrapped, target) in listOf(
+            "https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fexample.com%2Fa&data=05%7C01&reserved=0" to
+                "https://example.com/a",
+            "https://slack-redir.net/link?url=https%3A%2F%2Fexample.com%2Fa" to "https://example.com/a",
+            "https://l.threads.com/?u=https%3A%2F%2Fexample.com%2Fa&e=x" to "https://example.com/a",
+            "https://exit.sc/?url=https%3A%2F%2Fexample.com%2Fa" to "https://example.com/a",
+            "https://www.bing.com/ck/a?!&&p=1&u=a1aHR0cHM6Ly9leGFtcGxlLmNvbS9h&ntb=1" to "https://example.com/a",
+            "https://urldefense.com/v3/__https://example.com/a__;!!abc" to "https://example.com/a",
+            "https://www.google.com/amp/s/example.com/a" to "https://example.com/a",
+        )) {
+            withClue(wrapped) { clean(wrapped).url shouldBe target }
+        }
+    }
+
+    @Test
+    fun clean_lookalikeOfAWrapper_isNotUnwrapped() {
+        for (url in listOf(
+            "https://slack-redir.net.evil.example/link?url=https%3A%2F%2Fexample.com",
+            "https://safelinks.protection.outlook.com.evil.example/?url=https%3A%2F%2Fexample.com",
+            "https://urldefense.com/v3/__https://example.com/a*b__;!!abc",
+            "https://www.bing.com/ck/a?u=a1bm90IGEgbGluaw",
+        )) {
+            withClue(url) { clean(url).unwrappedFrom.shouldBeNull() }
+        }
+    }
+
+    @Test
+    fun clean_clickIdsClearUrlsMisses_areRemoved() {
+        val ids =
+            "ttclid gbraid wbraid gad_source gad_campaignid li_fat_id _hsmi epik rdt_cid ScCid igsh igshid _kx " +
+                "pk_campaign pk_kwd matomo_campaign"
+        val names = ids.split(' ')
+        val result = clean("https://ex.com/p?id=7&" + names.joinToString("&") { "$it=1" } + "&page=2")
+
+        result.url shouldBe "https://ex.com/p?id=7&page=2"
+        result.removed.map { it.name } shouldBe names
     }
 }

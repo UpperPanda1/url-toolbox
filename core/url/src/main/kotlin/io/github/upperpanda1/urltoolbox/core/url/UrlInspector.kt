@@ -110,7 +110,15 @@ class UrlInspector(
         original: ParsedHttpUrl,
         keep: Set<String>,
     ): UrlInspection {
-        val cleaned = cleaner.clean(original, keep)
+        val unwrapped = cleaner.clean(original, keep)
+        val cleaned =
+            if (unwrapped.unwrappedFrom == null ||
+                isGenuine(original)
+            ) {
+                unwrapped
+            } else {
+                cleaner.clean(original, keep, unwrap = false)
+            }
         val destination = (UrlParser.parse(cleaned.url) as? ParseResult.Http)?.url ?: original
         val findings =
             (analyzers.flatMap { it.analyze(destination) } + characterFindings(original, destination, cleaned))
@@ -135,6 +143,16 @@ class UrlInspector(
                 ),
         )
     }
+
+    /**
+     * Whether a redirect wrapper can be believed. The rules recognise wrappers by pattern (`google.` on any
+     * ending), so an imitation such as `google.evil.example/url?q=https://www.paypal.com` would otherwise be
+     * judged by the honest link it shows instead of by itself.
+     */
+    private fun isGenuine(wrapper: ParsedHttpUrl): Boolean =
+        analyzers.none { analyzer ->
+            analyzer.analyze(wrapper).any { it.relatedBrand != null || it.severity == Severity.DANGER }
+        }
 
     /**
      * Hidden characters only survive in the original text (the cleaned link is canonical), and an

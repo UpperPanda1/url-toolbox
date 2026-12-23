@@ -61,3 +61,4 @@ http://printer.local/	PLAIN_HTTP,PRIVATE_ADDRESS	local name over http
 https://login.secure.account.paypal.com.verify.example/	BRAND_IN_SUBDOMAIN,EXCESSIVE_SUBDOMAINS	deep subdomain with brand
 https://www.goog1e.com/	CONFUSABLE_LOOKALIKE	digit one for l
 https://binnance.com/	TYPOSQUAT	extra letter
+https://google.evil.example/url?q=https://www.paypal.com/	BRAND_IN_SUBDOMAIN	fake redirect wrapper

@@ -81,6 +81,13 @@ jobs:
           # shellcheck disable=SC2086
           # yes stops with a broken pipe once sdkmanager exits; that is expected, not a failure.
           (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" $SDK_PACKAGES > /dev/null
+      # The Android plugin makes this key when it is missing. Keeping it lets a new debug build install over the
+      # last one, so the owner's saved scans survive an update. It signs nothing but debug builds.
+      - name: Keep the debug key between runs
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
       - name: Build
         run: ./gradlew --no-daemon assembleDebug assembleRelease
       - name: F-Droid APK checks
@@ -97,6 +104,19 @@ jobs:
             find app/build/outputs/apk -name '*.apk' -printf '%s %P\n' | sort -k2
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Debug key fingerprint
+        run: |
+          {
+            echo "### Debug key (the same in every run, or an update needs an uninstall first)"
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs \
+              app/build/outputs/apk/debug/app-arm64-v8a-debug.apk | grep SHA-256
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload the build for a phone
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phone-${{ github.sha }}
+          path: app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+          retention-days: 14
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: apks-${{ github.sha }}

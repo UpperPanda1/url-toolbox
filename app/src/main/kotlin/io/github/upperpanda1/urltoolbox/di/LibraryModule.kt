@@ -10,9 +10,10 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.upperpanda1.urltoolbox.core.data.DefaultDispatcher
+import io.github.upperpanda1.urltoolbox.core.data.LibraryRepository
 import io.github.upperpanda1.urltoolbox.core.data.ProcessScannedCode
-import io.github.upperpanda1.urltoolbox.core.data.RoomScanRepository
-import io.github.upperpanda1.urltoolbox.core.data.ScanRepository
+import io.github.upperpanda1.urltoolbox.core.data.ReadCode
+import io.github.upperpanda1.urltoolbox.core.data.RoomLibraryRepository
 import io.github.upperpanda1.urltoolbox.core.database.LibraryDatabase
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
 import io.github.upperpanda1.urltoolbox.core.url.UrlInspector
@@ -46,16 +47,21 @@ object LibraryModule {
 
     @Provides
     @Singleton
-    fun scanRepository(
+    fun libraryRepository(
         database: LibraryDatabase,
         clock: Clock,
-    ): ScanRepository = RoomScanRepository(database.items(), clock)
+    ): LibraryRepository = RoomLibraryRepository(database.items(), clock)
+
+    @Provides
+    fun readCode(
+        inspector: Lazy<UrlInspector>,
+        @DefaultDispatcher dispatcher: CoroutineDispatcher,
+    ): ReadCode = ReadCode({ inspector.get() }, dispatcher)
 
     @Provides
     fun processScannedCode(
-        inspector: Lazy<UrlInspector>,
-        scans: ScanRepository,
+        read: ReadCode,
+        library: LibraryRepository,
         settings: SettingsRepository,
-        @DefaultDispatcher dispatcher: CoroutineDispatcher,
-    ): ProcessScannedCode = ProcessScannedCode({ inspector.get() }, scans, settings, dispatcher)
+    ): ProcessScannedCode = ProcessScannedCode(read, library, settings)
 }

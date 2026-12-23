@@ -8,6 +8,11 @@ import androidx.room3.Transaction
 import androidx.room3.Update
 import kotlinx.coroutines.flow.Flow
 
+/** An item the person hasn't kept: no favourite, folder, title, note, colour label or tag (data-model.md §5). */
+private const val UNKEPT =
+    "isFavorite = 0 AND folderId IS NULL AND title IS NULL AND note IS NULL AND colorLabel IS NULL " +
+        "AND id NOT IN (SELECT itemId FROM LibraryItemTag)"
+
 @Dao
 interface LibraryItemDao {
     @Insert
@@ -50,12 +55,9 @@ interface LibraryItemDao {
         }
     }
 
-    /** Most recently scanned (or rescanned) first. */
-    @Query("SELECT * FROM LibraryItem WHERE kind = :kind ORDER BY updatedAt DESC, id DESC LIMIT :limit")
-    fun newest(
-        kind: String,
-        limit: Int,
-    ): Flow<List<LibraryItemEntity>>
+    /** Items of every kind, the most recently scanned (or rescanned) first. */
+    @Query("SELECT * FROM LibraryItem ORDER BY updatedAt DESC, id DESC LIMIT :limit")
+    fun newest(limit: Int): Flow<List<LibraryItemEntity>>
 
     /** [match] is an FTS4 query; build it with [FtsQuery.of], never from raw input. */
     @Query(
@@ -72,17 +74,48 @@ interface LibraryItemDao {
      * favourite, in a folder, tagged, or given a title, note or colour label. Returns how many went.
      */
     @Query(
-        "DELETE FROM LibraryItem WHERE kind = :kind AND updatedAt < :before AND isFavorite = 0 " +
-            "AND folderId IS NULL AND title IS NULL AND note IS NULL AND colorLabel IS NULL " +
-            "AND id NOT IN (SELECT itemId FROM LibraryItemTag)",
+        "DELETE FROM LibraryItem WHERE kind = :kind AND updatedAt < :before AND $UNKEPT",
     )
     suspend fun deleteUnkept(
         kind: String,
         before: Long,
     ): Int
 
+    /** How many items of [kind] [deleteUnkept] would delete when none is too recent. */
+    @Query("SELECT COUNT(*) FROM LibraryItem WHERE kind = :kind AND $UNKEPT")
+    fun countUnkept(kind: String): Flow<Int>
+
     @Query("DELETE FROM LibraryItem WHERE id = :id")
     suspend fun delete(id: Long): Int
+
+    /** Deletes an item and returns it, so [putBack] can undo that; null when there is no such item. */
+    @Transaction
+    suspend fun take(id: Long): LibraryItemEntity? = get(id)?.also { delete(id) }
+
+    /**
+     * Undoes [take]. When the same text was scanned again in the meantime, the two become one item again: the
+     * new scan's result, everything the person had added, and both counts.
+     */
+    @Transaction
+    suspend fun putBack(item: LibraryItemEntity) {
+        val since = find(item.kind, item.content)
+        if (since == null) {
+            insert(item)
+        } else {
+            delete(since.id)
+            insert(
+                item.copy(
+                    contentType = since.contentType,
+                    format = since.format,
+                    cleanedUrl = since.cleanedUrl,
+                    verdict = since.verdict,
+                    source = since.source,
+                    scanCount = item.scanCount + since.scanCount,
+                    updatedAt = since.updatedAt,
+                ),
+            )
+        }
+    }
 
     @Query("SELECT COUNT(*) FROM LibraryItem")
     suspend fun count(): Int

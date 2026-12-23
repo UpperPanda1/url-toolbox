@@ -79,4 +79,12 @@ class SettingsRepositoryTest {
         scope.cancel()
         withRepository(file) { it.historyRetention.first() } shouldBe HistoryRetention.FOREVER
     }
+
+    @Test
+    fun dynamicColor_isOnByDefault_andCanBeTurnedOff() {
+        val file = File(folder.root, "g.preferences_pb")
+        withRepository(file) { it.dynamicColor.first() } shouldBe true
+        withRepository(file) { it.setDynamicColor(false) }
+        withRepository(file) { it.dynamicColor.first() } shouldBe false
+    }
 }

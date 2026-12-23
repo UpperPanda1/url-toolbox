@@ -1,0 +1,43 @@
+package io.github.upperpanda1.urltoolbox.core.data
+
+import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
+import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
+import io.github.upperpanda1.urltoolbox.core.payload.Payload
+import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser
+import io.github.upperpanda1.urltoolbox.core.url.UrlInspector
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
+
+/** What one code says, and the offline link check when it is or holds a link. */
+data class CodeReading(
+    val payload: Payload,
+    val inspection: UrlInspection?,
+)
+
+/**
+ * Reads a code's text: parses it and checks a link offline, never on the network and never saving anything, so
+ * opening an old scan isn't a new one. Runs on [dispatcher]. The engine is built on first use, so a Wi-Fi,
+ * contact or other typed code never loads it.
+ */
+class ReadCode(
+    private val inspector: () -> UrlInspector,
+    private val dispatcher: CoroutineDispatcher,
+) {
+    /** @param format null when the text didn't come from a code. */
+    suspend operator fun invoke(
+        text: String,
+        format: BarcodeFormat?,
+    ): CodeReading =
+        withContext(dispatcher) {
+            val payload = PayloadParser.parse(text, format ?: BarcodeFormat.QR_CODE)
+            CodeReading(payload, inspect(payload))
+        }
+
+    /** Links are checked; plain text is checked for links inside it, and the most worrying one counts. */
+    private fun inspect(payload: Payload): UrlInspection? =
+        when (payload) {
+            is Payload.Link -> inspector().inspectUrl(payload.url)
+            is Payload.Text -> inspector().inspectAll(payload.text).firstOrNull()
+            else -> null
+        }
+}

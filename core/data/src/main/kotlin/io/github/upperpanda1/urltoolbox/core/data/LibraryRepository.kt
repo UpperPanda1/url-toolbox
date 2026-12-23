@@ -7,7 +7,7 @@ import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.ItemSource
-import io.github.upperpanda1.urltoolbox.core.model.SavedScan
+import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -24,13 +24,27 @@ data class NewScan(
     val cleanedUrl: String?,
 )
 
-/** Saved scans (data-model.md §4, §5). Folders, tags and search arrive with the library screen (M3). */
-interface ScanRepository {
-    /** Saves [scan], or counts it again when the same text was scanned before. */
-    suspend fun save(scan: NewScan): SavedScan
+/** Puts a deleted item back. Holds the item, so the database's own types stay in this module. */
+fun interface UndoDelete {
+    suspend fun undo()
+}
 
-    /** Most recently scanned first, updated after every save. */
-    fun recent(limit: Int = RECENT_LIMIT): Flow<List<SavedScan>>
+/** The saved items (data-model.md §4, §5). Folders, tags and search arrive with the library screen (M3). */
+interface LibraryRepository {
+    /** Saves [scan], or counts it again when the same text was scanned before. */
+    suspend fun save(scan: NewScan): SavedItem
+
+    /** Items of every kind, the most recently scanned first, updated after every change. */
+    fun recent(limit: Int = RECENT_LIMIT): Flow<List<SavedItem>>
+
+    /** Deletes one item; null when it was already gone. */
+    suspend fun delete(id: Long): UndoDelete?
+
+    /** How many scans [clearHistory] would delete. */
+    fun historySize(): Flow<Int>
+
+    /** Deletes every scan that the person hasn't kept (data-model.md §5); returns how many went. */
+    suspend fun clearHistory(): Int
 
     /** Deletes scans older than [retention] that the person hasn't kept; returns how many went. */
     suspend fun applyRetention(retention: HistoryRetention): Int
@@ -40,11 +54,11 @@ interface ScanRepository {
     }
 }
 
-class RoomScanRepository(
+class RoomLibraryRepository(
     private val items: LibraryItemDao,
     private val clock: Clock,
-) : ScanRepository {
-    override suspend fun save(scan: NewScan): SavedScan {
+) : LibraryRepository {
+    override suspend fun save(scan: NewScan): SavedItem {
         val now = clock.millis()
         return items
             .recordScan(
@@ -59,11 +73,17 @@ class RoomScanRepository(
                     createdAt = now,
                     updatedAt = now,
                 ),
-            ).toSavedScan()
+            ).toSavedItem()
     }
 
-    override fun recent(limit: Int): Flow<List<SavedScan>> =
-        items.newest(ItemKind.SCAN.name, limit).map { rows -> rows.map { it.toSavedScan() } }
+    override fun recent(limit: Int): Flow<List<SavedItem>> =
+        items.newest(limit).map { rows -> rows.map { it.toSavedItem() } }
+
+    override suspend fun delete(id: Long): UndoDelete? = items.take(id)?.let { UndoDelete { items.putBack(it) } }
+
+    override fun historySize(): Flow<Int> = items.countUnkept(ItemKind.SCAN.name)
+
+    override suspend fun clearHistory(): Int = items.deleteUnkept(ItemKind.SCAN.name, before = Long.MAX_VALUE)
 
     override suspend fun applyRetention(retention: HistoryRetention): Int {
         val days = retention.days ?: return 0
@@ -73,9 +93,10 @@ class RoomScanRepository(
 }
 
 /** Unknown stored names (from a newer or older version) fall back instead of failing to load. */
-internal fun LibraryItemEntity.toSavedScan() =
-    SavedScan(
+internal fun LibraryItemEntity.toSavedItem() =
+    SavedItem(
         id = id,
+        kind = enumOr(kind, ItemKind.SCAN),
         content = content,
         contentType = enumOr(contentType, ContentType.TEXT),
         format = format?.let { enumOr(it, BarcodeFormat.OTHER) },

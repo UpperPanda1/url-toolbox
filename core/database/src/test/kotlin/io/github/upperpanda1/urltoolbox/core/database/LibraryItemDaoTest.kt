@@ -107,7 +107,7 @@ class LibraryItemDaoTest {
     @Test
     fun newest_emitsAfterEachWrite_mostRecentlyScannedFirst() =
         runTest {
-            items.newest("SCAN", LIMIT).test {
+            items.newest(LIMIT).test {
                 awaitItem().shouldBeEmpty()
                 items.recordScan(scan("one", at = 1))
                 awaitItem().map { it.content } shouldContainExactly listOf("one")
@@ -120,11 +120,31 @@ class LibraryItemDaoTest {
         }
 
     @Test
-    fun newest_onlyListsTheKindAskedFor_andHonoursTheLimit() =
+    fun newest_listsEveryKind_andHonoursTheLimit() =
         runTest {
-            items.insert(scan("generated", kind = "GENERATED"))
             repeat(3) { items.recordScan(scan("s$it", at = it.toLong())) }
-            items.newest("SCAN", 2).first().map { it.content } shouldContainExactly listOf("s2", "s1")
+            items.insert(scan("generated", kind = "GENERATED").copy(updatedAt = 9))
+            items.newest(2).first().map { it.content } shouldContainExactly listOf("generated", "s2")
+        }
+
+    /** The count in the "Clear history" question must be what the delete then does. */
+    @Test
+    fun countUnkept_matchesWhatDeleteUnkeptDeletes() =
+        runTest {
+            val folder = db.folders().insert(FolderEntity(name = "F", createdAt = 1))
+            val tag = db.tags().insert(TagEntity(name = "t"))
+            items.recordScan(scan("plain"))
+            items.insert(scan("made", kind = "GENERATED"))
+            items.insert(scan("favourite").copy(isFavorite = true))
+            items.insert(scan("filed").copy(folderId = folder))
+            items.insert(scan("titled").copy(title = "x"))
+            items.insert(scan("noted").copy(note = "x"))
+            items.insert(scan("coloured").copy(colorLabel = "teal"))
+            db.tags().link(LibraryItemTagEntity(items.insert(scan("tagged")), tag))
+
+            items.countUnkept("SCAN").first() shouldBe 1
+            items.deleteUnkept("SCAN", Long.MAX_VALUE) shouldBe 1
+            items.count() shouldBe 7
         }
 
     @Test
@@ -188,11 +208,11 @@ class LibraryItemDaoTest {
             items.deleteUnkept("SCAN", before = 50) shouldBe 1
 
             items
-                .newest("SCAN", LIMIT)
+                .newest(LIMIT)
                 .first()
                 .map { it.content }
                 .toSet() shouldBe
-                setOf("recent", "favourite", "foldered", "titled", "noted", "labelled", "tagged")
+                setOf("recent", "favourite", "foldered", "titled", "noted", "labelled", "tagged", "generated")
             items.count() shouldBe 8
         }
 

@@ -8,8 +8,9 @@ import io.github.upperpanda1.urltoolbox.core.database.LibraryItemEntity
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
+import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.ItemSource
-import io.github.upperpanda1.urltoolbox.core.model.SavedScan
+import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
@@ -27,7 +28,7 @@ import java.time.ZoneOffset
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [37])
-class RoomScanRepositoryTest {
+class RoomLibraryRepositoryTest {
     private val db =
         Room
             .inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), LibraryDatabase::class.java)
@@ -42,7 +43,7 @@ class RoomScanRepositoryTest {
 
             override fun instant() = now
         }
-    private val repository = RoomScanRepository(db.items(), clock)
+    private val repository = RoomLibraryRepository(db.items(), clock)
 
     @After
     fun close() = db.close()
@@ -63,8 +64,9 @@ class RoomScanRepositoryTest {
             val saved = repository.save(link("https://a.example/?utm_source=x"))
             val at = now.toEpochMilli()
             saved shouldBe
-                SavedScan(
+                SavedItem(
                     id = saved.id,
+                    kind = ItemKind.SCAN,
                     content = "https://a.example/?utm_source=x",
                     contentType = ContentType.URL,
                     format = BarcodeFormat.QR_CODE,
@@ -185,5 +187,69 @@ class RoomScanRepositoryTest {
             scan.format shouldBe BarcodeFormat.OTHER
             scan.verdict shouldBe null
             scan.source shouldBe ItemSource.MANUAL
+        }
+
+    @Test
+    fun recent_listsEveryKind() =
+        runTest {
+            val scan = repository.save(link("https://a.example"))
+            db.items().insert(
+                db.items().get(scan.id)!!.copy(id = 0, kind = "SHORT_LINK", updatedAt = scan.updatedAt + 1),
+            )
+            repository.recent().first().map { it.kind } shouldContainExactly listOf(ItemKind.SHORT_LINK, ItemKind.SCAN)
+        }
+
+    @Test
+    fun delete_thenUndo_bringsBackTheSameItem() =
+        runTest {
+            val saved = repository.save(link("https://a.example"))
+            db.items().update(db.items().get(saved.id)!!.copy(title = "Mine", isFavorite = true))
+            val before = db.items().get(saved.id)
+
+            val undo = repository.delete(saved.id)!!
+            repository.recent().first() shouldBe emptyList()
+            undo.undo()
+
+            db.items().get(saved.id) shouldBe before
+        }
+
+    @Test
+    fun undo_afterTheSameCodeWasScannedAgain_makesOneItemOfBoth() =
+        runTest {
+            val first = repository.save(link("https://a.example"))
+            db.items().update(db.items().get(first.id)!!.copy(title = "Mine", scanCount = 4))
+            val undo = repository.delete(first.id)!!
+            now = now.plusSeconds(5)
+            repository.save(link("https://a.example").copy(verdict = Verdict.CAUTION))
+
+            undo.undo()
+
+            val merged = repository.recent().first().single()
+            merged.id shouldBe first.id
+            merged.scanCount shouldBe 5
+            merged.verdict shouldBe Verdict.CAUTION
+            merged.createdAt shouldBe first.createdAt
+            merged.updatedAt shouldBe now.toEpochMilli()
+            db.items().get(first.id)!!.title shouldBe "Mine"
+        }
+
+    @Test
+    fun delete_anItemThatIsGone_hasNothingToUndo() =
+        runTest {
+            repository.delete(42) shouldBe null
+        }
+
+    @Test
+    fun clearHistory_deletesWhatWasntKept_andHistorySizeSaysHowMany() =
+        runTest {
+            repeat(3) { repository.save(link("https://$it.example")) }
+            val kept = repository.save(link("https://kept.example"))
+            db.items().update(db.items().get(kept.id)!!.copy(note = "keep"))
+
+            repository.historySize().first() shouldBe 3
+            repository.clearHistory() shouldBe 3
+
+            repository.recent().first().map { it.id } shouldBe listOf(kept.id)
+            repository.historySize().first() shouldBe 0
         }
 }

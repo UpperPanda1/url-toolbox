@@ -6,8 +6,9 @@ import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
+import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.ItemSource
-import io.github.upperpanda1.urltoolbox.core.model.SavedScan
+import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
@@ -49,12 +50,13 @@ class ProcessScannedCodeTest {
         )
     }
     private val saved = mutableListOf<NewScan>()
-    private val scans =
-        object : ScanRepository {
-            override suspend fun save(scan: NewScan): SavedScan {
+    private val library =
+        object : LibraryRepository {
+            override suspend fun save(scan: NewScan): SavedItem {
                 saved += scan
-                return SavedScan(
+                return SavedItem(
                     saved.size.toLong(),
+                    ItemKind.SCAN,
                     scan.content,
                     scan.contentType,
                     scan.format,
@@ -67,7 +69,13 @@ class ProcessScannedCodeTest {
                 )
             }
 
-            override fun recent(limit: Int): Flow<List<SavedScan>> = emptyFlow()
+            override fun recent(limit: Int): Flow<List<SavedItem>> = emptyFlow()
+
+            override suspend fun delete(id: Long): UndoDelete? = null
+
+            override fun historySize(): Flow<Int> = emptyFlow()
+
+            override suspend fun clearHistory() = 0
 
             override suspend fun applyRetention(retention: HistoryRetention) = 0
         }
@@ -76,13 +84,15 @@ class ProcessScannedCodeTest {
 
     private fun process(dispatcherScope: TestScope) =
         ProcessScannedCode(
-            inspector = {
-                enginesBuilt++
-                engine
-            },
-            scans = scans,
+            ReadCode(
+                inspector = {
+                    enginesBuilt++
+                    engine
+                },
+                dispatcher = StandardTestDispatcher(dispatcherScope.testScheduler),
+            ),
+            library = library,
             settings = settings,
-            dispatcher = StandardTestDispatcher(dispatcherScope.testScheduler),
         )
 
     @Before
@@ -95,9 +105,11 @@ class ProcessScannedCodeTest {
     fun aLink_isCheckedOfflineAndSavedWithItsVerdictAndCleanedLink() =
         runTest {
             val outcome =
-                process(this)("https://example.com/page?utm_source=qr", BarcodeFormat.QR_CODE, ItemSource.CAMERA)
-            outcome.payload shouldBe Payload.Link("https://example.com/page?utm_source=qr")
-            val inspection = outcome.inspection.shouldNotBeNull()
+                process(
+                    this,
+                )(ScannedCode("https://example.com/page?utm_source=qr", BarcodeFormat.QR_CODE, ItemSource.CAMERA))
+            outcome.reading.payload shouldBe Payload.Link("https://example.com/page?utm_source=qr")
+            val inspection = outcome.reading.inspection.shouldNotBeNull()
             inspection.cleanedUrl shouldBe "https://example.com/page"
             inspection.verdict shouldBe Verdict.LOOKS_OKAY
             saved.single() shouldBe
@@ -115,10 +127,13 @@ class ProcessScannedCodeTest {
     @Test
     fun textHoldingALink_isCheckedForThatLink() =
         runTest {
-            val outcome = process(this)("Menu: http://example.com/menu", BarcodeFormat.QR_CODE, ItemSource.IMAGE)
-            outcome.payload.shouldBeInstanceOf<Payload.Text>()
-            outcome.inspection.shouldNotBeNull().url shouldBe "http://example.com/menu"
-            saved.single().verdict shouldBe outcome.inspection?.verdict
+            val outcome =
+                process(this)(ScannedCode("Menu: http://example.com/menu", BarcodeFormat.QR_CODE, ItemSource.IMAGE))
+            outcome.reading.payload.shouldBeInstanceOf<Payload.Text>()
+            outcome.reading.inspection
+                .shouldNotBeNull()
+                .url shouldBe "http://example.com/menu"
+            saved.single().verdict shouldBe outcome.reading.inspection?.verdict
             saved.single().contentType shouldBe ContentType.TEXT
         }
 
@@ -126,15 +141,15 @@ class ProcessScannedCodeTest {
     fun textHoldingSeveralLinks_isJudgedByTheMostWorryingOne() =
         runTest {
             val text = "Official: https://www.paypal.com or https://paypa1.com"
-            process(this)(text, BarcodeFormat.QR_CODE, ItemSource.CAMERA)
+            process(this)(ScannedCode(text, BarcodeFormat.QR_CODE, ItemSource.CAMERA))
             saved.single().verdict shouldBe Verdict.DANGER
         }
 
     @Test
     fun textWithoutALink_hasNoCheck() =
         runTest {
-            val outcome = process(this)("just words", BarcodeFormat.QR_CODE, ItemSource.CAMERA)
-            outcome.inspection shouldBe null
+            val outcome = process(this)(ScannedCode("just words", BarcodeFormat.QR_CODE, ItemSource.CAMERA))
+            outcome.reading.inspection shouldBe null
             saved.single().verdict shouldBe null
             saved.single().cleanedUrl shouldBe null
         }
@@ -142,9 +157,10 @@ class ProcessScannedCodeTest {
     @Test
     fun aWifiCode_isNotChecked_andNeverLoadsTheEngine() =
         runTest {
-            val outcome = process(this)("WIFI:S:Home;T:WPA;P:secret;;", BarcodeFormat.QR_CODE, ItemSource.CAMERA)
-            outcome.payload.shouldBeInstanceOf<Payload.Wifi>()
-            outcome.inspection shouldBe null
+            val outcome =
+                process(this)(ScannedCode("WIFI:S:Home;T:WPA;P:secret;;", BarcodeFormat.QR_CODE, ItemSource.CAMERA))
+            outcome.reading.payload.shouldBeInstanceOf<Payload.Wifi>()
+            outcome.reading.inspection shouldBe null
             enginesBuilt shouldBe 0
             saved.single().contentType shouldBe ContentType.WIFI
         }
@@ -152,8 +168,8 @@ class ProcessScannedCodeTest {
     @Test
     fun aProductCode_keepsItsFormat() =
         runTest {
-            val outcome = process(this)("4006381333931", BarcodeFormat.EAN_13, ItemSource.CAMERA)
-            outcome.payload.shouldBeInstanceOf<Payload.Product>()
+            val outcome = process(this)(ScannedCode("4006381333931", BarcodeFormat.EAN_13, ItemSource.CAMERA))
+            outcome.reading.payload.shouldBeInstanceOf<Payload.Product>()
             saved.single().format shouldBe BarcodeFormat.EAN_13
             saved.single().contentType shouldBe ContentType.PRODUCT
         }
@@ -162,9 +178,23 @@ class ProcessScannedCodeTest {
     fun savingTurnedOff_stillReadsAndChecks_butSavesNothing() =
         runTest {
             settings.setSaveScans(false)
-            val outcome = process(this)("https://example.com", BarcodeFormat.QR_CODE, ItemSource.CAMERA)
-            outcome.inspection.shouldNotBeNull()
+            val outcome = process(this)(ScannedCode("https://example.com", BarcodeFormat.QR_CODE, ItemSource.CAMERA))
+            outcome.reading.inspection.shouldNotBeNull()
             outcome.saved shouldBe null
             saved.shouldBeEmpty()
+        }
+
+    @Test
+    fun saveButton_savesWhatWasRead() =
+        runTest {
+            settings.setSaveScans(false)
+            val process = process(this)
+            val code = ScannedCode("https://example.com/?utm_source=x", BarcodeFormat.QR_CODE, ItemSource.IMAGE)
+            val outcome = process(code)
+
+            process.save(code, outcome.reading).id shouldBe 1
+
+            saved.single().source shouldBe ItemSource.IMAGE
+            saved.single().cleanedUrl shouldBe "https://example.com/"
         }
 }

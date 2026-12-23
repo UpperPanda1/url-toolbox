@@ -16,11 +16,12 @@ enum class HistoryRetention(
 }
 
 /**
- * A scan in the library, as the result sheet and history show it. Times are epoch milliseconds;
+ * An item in the library, as the result sheet and the Library tab show it. Times are epoch milliseconds;
  * [updatedAt] is when it was last scanned.
  */
-data class SavedScan(
+data class SavedItem(
     val id: Long,
+    val kind: ItemKind,
     val content: String,
     val contentType: ContentType,
     val format: BarcodeFormat?,

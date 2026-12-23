@@ -23,7 +23,7 @@ class LibraryModuleTest {
         runBlocking<Unit> {
             val db = LibraryModule.database(context)
             try {
-                val scans = LibraryModule.scanRepository(db, LibraryModule.clock())
+                val scans = LibraryModule.libraryRepository(db, LibraryModule.clock())
                 scans.save(NewScan("hello", ContentType.TEXT, null, ItemSource.MANUAL, null, null))
                 scans
                     .recent()

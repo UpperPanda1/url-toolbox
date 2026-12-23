@@ -37,9 +37,17 @@ class SettingsRepository(
         store.edit { it[HISTORY_RETENTION] = retention.name }
     }
 
+    /** "Use my wallpaper's colours", on by default; it has an effect on Android 12 and later. */
+    val dynamicColor: Flow<Boolean> = store.data.map { it[DYNAMIC_COLOR] ?: true }
+
+    suspend fun setDynamicColor(on: Boolean) {
+        store.edit { it[DYNAMIC_COLOR] = on }
+    }
+
     private companion object {
         val TRACER_NOTE_SEEN = booleanPreferencesKey("tracer_note_seen")
         val SAVE_SCANS = booleanPreferencesKey("save_scans")
+        val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val HISTORY_RETENTION = stringPreferencesKey("history_retention")
     }
 }

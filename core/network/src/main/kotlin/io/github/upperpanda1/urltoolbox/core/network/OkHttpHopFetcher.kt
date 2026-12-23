@@ -4,9 +4,6 @@ import io.github.upperpanda1.urltoolbox.core.url.trace.FailReason
 import io.github.upperpanda1.urltoolbox.core.url.trace.HopFetcher
 import io.github.upperpanda1.urltoolbox.core.url.trace.HopResponse
 import io.github.upperpanda1.urltoolbox.core.url.trace.RefreshParser
-import kotlinx.coroutines.suspendCancellableCoroutine
-import okhttp3.Call
-import okhttp3.Callback
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -27,7 +24,7 @@ class OkHttpHopFetcher(
     override suspend fun fetch(url: String): HopResponse =
         try {
             val (head, isHtml) =
-                execute(
+                client.answerTo(
                     Request
                         .Builder()
                         .url(url)
@@ -39,7 +36,7 @@ class OkHttpHopFetcher(
                 }
             if (needsGet(url, head, isHtml)) {
                 val page =
-                    execute(
+                    client.answerTo(
                         Request
                             .Builder()
                             .url(url)
@@ -101,33 +98,6 @@ class OkHttpHopFetcher(
         source.request(MAX_BODY_BYTES)
         return source.buffer.readUtf8(minOf(source.buffer.size, MAX_BODY_BYTES))
     }
-
-    private suspend fun <T> execute(
-        request: Request,
-        read: (Response) -> T,
-    ): T =
-        suspendCancellableCoroutine { continuation ->
-            val call = client.newCall(request)
-            continuation.invokeOnCancellation { call.cancel() }
-            call.enqueue(
-                object : Callback {
-                    override fun onFailure(
-                        call: Call,
-                        e: IOException,
-                    ) {
-                        continuation.resumeWith(Result.failure(e))
-                    }
-
-                    override fun onResponse(
-                        call: Call,
-                        response: Response,
-                    ) {
-                        val result = runCatching { response.use(read) }
-                        continuation.resumeWith(result)
-                    }
-                },
-            )
-        }
 
     private companion object {
         const val MAX_BODY_BYTES = 65_536L

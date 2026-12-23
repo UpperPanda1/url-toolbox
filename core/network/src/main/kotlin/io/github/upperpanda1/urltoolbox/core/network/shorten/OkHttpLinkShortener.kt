@@ -55,20 +55,15 @@ class OkHttpLinkShortener(
         return when {
             said is ShortenOutcome.Made -> ownLink(said.shortUrl, service.host) ?: ShortenOutcome.ServiceDown
             said is ShortenOutcome.LinkRefused ->
-                ShortenOutcome.LinkRefused(
-                    said.message
-                        ?.trim()
-                        ?.take(
-                            MAX_MESSAGE,
-                        )?.ifEmpty {
-                            null
-                        },
-                )
+                ShortenOutcome.LinkRefused(shortened(said.message))
             said is ShortenOutcome.Busy || (said == null && response.code == TOO_MANY_REQUESTS) ->
                 ShortenOutcome.Busy(retryAfterSeconds(response.header("Retry-After"), clock.instant()))
             else -> said ?: ShortenOutcome.ServiceDown
         }
     }
+
+    /** The service's reason, cut to a length a screen can show; null when there is none. */
+    private fun shortened(message: String?): String? = message?.trim()?.take(MAX_MESSAGE)?.ifEmpty { null }
 
     private fun Response.start(): String {
         val source = body.source()

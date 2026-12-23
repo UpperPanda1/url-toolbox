@@ -38,7 +38,7 @@ object TracerHttpClient {
             .dns(GuardedDns(policy, dns))
             .followRedirects(false)
             .followSslRedirects(false)
-            .retryOnConnectionFailure(false)
+            .sendOnce()
             .cookieJar(CookieJar.NO_COOKIES)
             .cache(null)
             .connectTimeout(timeouts.connectMillis, TimeUnit.MILLISECONDS)

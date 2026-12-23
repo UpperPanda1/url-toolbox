@@ -363,7 +363,10 @@ class OkHttpLinkShortenerTest {
             shorten(SPOO_ME) shouldBe Made("https://spoo.me/mylink")
         }
 
-        List(2) { services.sent().connectionIndex }.distinct().size shouldBe 2
+        val requests = List(2) { services.sent() }
+        requests.map { it.connectionIndex }.distinct().size shouldBe 2
+        // HTTP/2 now and then failed a request while its connection was being closed (ServiceHttpClient).
+        requests.map { it.version }.distinct() shouldBe listOf("HTTP/1.1")
     }
 
     @Test
@@ -375,6 +378,33 @@ class OkHttpLinkShortenerTest {
                 services.sent()
                 job.cancel()
                 job.join()
+            }
+        }
+    }
+
+    /** OkHttp itself sends a request again after "503, try again at once", which could make two short links. */
+    @Test
+    fun shorten_askedToRetryAtOnce_stillSendsOnce() {
+        for (service in ShortenerId.entries) {
+            val before = services.server.requestCount
+            services.answer(503, "", "Retry-After" to "0")
+            services.answer(503, "", "Retry-After" to "0")
+
+            shorten(service) shouldBe ServiceDown
+
+            services.server.requestCount - before shouldBe 1
+            // Uses up the second answer.
+            shorten(service)
+        }
+    }
+
+    @Test
+    fun shorten_deeplyNestedAnswers_areNoAnswer() {
+        for (open in listOf("[", """{"a":""", """{"shorturl":[""", """[{"a":""")) {
+            val body = open.repeat(65_000 / open.length)
+            withClue(open) {
+                outcomeOf(IS_GD, 200, body) shouldBe ServiceDown
+                outcomeOf(SPOO_ME, 201, body) shouldBe ServiceDown
             }
         }
     }

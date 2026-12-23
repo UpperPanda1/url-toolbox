@@ -290,4 +290,15 @@ class OkHttpHopFetcherTest {
 
         (fetch(url()) as HopResponse.Answer).html shouldBe "<p>hello</p>"
     }
+
+    /** Every request is a visit the sender may see, so OkHttp's own second try after a 503 is off as well. */
+    @Test
+    fun fetch_askedToRetryAtOnce_isNotSentAgain() {
+        repeat(4) { server.enqueue(response(503, "Retry-After" to "0")) }
+
+        fetch(url()).shouldBeInstanceOf<HopResponse.Answer>().status shouldBe 503
+
+        // One HEAD, and the one GET that any refused HEAD gets.
+        server.requestCount shouldBe 2
+    }
 }

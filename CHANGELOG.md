@@ -3,6 +3,35 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-23 — The shortener planned (M5a), and M5a to M8 reviewed
+
+**Request:** critically analyse the roadmap and the next steps, plan step by step how to proceed, align the docs and handoff, and keep
+the look consistent: pixel art but sleek, buttons and pills not too big (owner, 2026-12-23).
+[Review](docs/reviews/2026-12-23-plan-review-m5a-m8.md) · [mock](docs/design/mockups/shortener.png) ·
+[screen plan](docs/design/ui-build-plan.md) §6 · [build plan](docs/superpowers/plans/2026-12-23-m5a-shortener.md).
+
+**What changed** (documents and a drawing only, no app code):
+1. **The order stays:** M5a is next. It is now planned to the last word and test.
+2. **M5a is smaller:** four services and a custom ending. Own spoo.me server, expiry, password and click limit move to M5b (Q18).
+3. **Found before building:** a saved short link would have shown as "spoo.me" and "Can't tell yet" in the Library; campaign links
+   would have lost their parts silently; Back from Check after the Library opens the camera. All three are in the plan.
+4. **Size check on the app's own screenshots:** every button is 40 dp and none is stretched. One thing is too big: Linky on empty
+   screens, twice the size of the approved mock. Fixed in M5a's first step.
+5. **Roadmap corrected:** M6 needs M5b's key store; M3's scrolling check goes to the phone; "Shorten" in the text menu joins M7.
+6. **Phone builds:** M5a starts by making new builds install over old ones, so saved scans survive, with a small download.
+
+**How it was verified:**
+- Gate on `b5ea57f` before any change: **836 Gradle tests, 0 failures**, 38 script tests, no lint issues, `check_apk.py` OK, APK sizes
+  identical to the entry below. CI and the emulator workflow were green on the branch.
+- spoo.me, is.gd, v.gd and TinyURL's notice read again on their own pages; nothing was sent to their create addresses.
+- The mock was opened and compared with the app's screenshots; its buttons measure 40 dp.
+- Every relative link in the documents resolves (script check).
+
+**Not verified:** nothing ran on a phone. The live services are untried. TinyURL's terms page is empty without scripts. The review has the
+same author as the plan.
+
+**What to test on your phone:** nothing new; the M2b and M1c lists below are still open.
+
 ## 2026-12-23 — M2b: the scanner, results for every kind of code, the Library list and Settings
 
 **Request:** build M2b: a step-by-step plan, critical analysis against the documentation, in-depth testing, an intuitive flow

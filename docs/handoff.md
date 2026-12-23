@@ -1,8 +1,8 @@
 # Handoff: start here
 
 **Updated:** 2026-12-23 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
-open one only when the owner asks) · **State:** M0 to M2b done; next is **M5a, the shortener
-without keys**, after the owner's first phone run (next-steps.md step 6b).
+open one only when the owner asks) · **State:** M0 to M2b done, M5a planned; next is
+**building M5a, the shortener without keys**. The owner's first phone run (next-steps.md step 6b) can happen meanwhile.
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
 is, which files to read in which order, how we research, plan, build, test and verify, and what we
@@ -20,7 +20,8 @@ GPL-3.0). Its look is pixel art, presented modern and minimal.
 Repository: github.com/UpperPanda1/url-toolbox. Work on branch
 claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
 
-1. Orient before you change anything. Read, in this order:
+1. Orient before you change anything. First `git fetch --unshallow origin` (or `git fetch origin`) and fast-forward: a
+   container can start from an old copy of the branch. Then read, in this order:
    - CLAUDE.md (my requirements, hard rules, conventions, definition of done)
    - docs/handoff.md (this handoff: reading order, workflow, lessons learned)
    - the newest entries in CHANGELOG.md (what was done, what isn't verified)
@@ -65,24 +66,20 @@ Task: <the task>
 **The next task (M5a), ready to paste as the last line:**
 
 ```text
-Task: Build M5a, the shortener without keys (docs/roadmap.md M5a).
-0. My phone notes on M1c and M2b, if any, come first: <paste them here, or "none yet">. Fix those before M5a.
-   The scanner's numbers to settle from them: reading time per frame, the 100 ms between reads, the frame's margin.
-1. Research: read each service's API page, terms and limits again (spoo.me, is.gd, v.gd, TinyURL's keyless
-   address), and compare with docs/research/02-shortener-services.md and ADR-0006. Say what changed and what a
-   service's terms forbid.
-2. Plan the UI/UX in depth first: a section in docs/design/ui-build-plan.md with the headings §5 uses. It covers the
-   Make tab (today a placeholder; the QR maker joins it in M4), choosing a service, the line that names the server
-   before anything is sent, options, the result, errors and limits, and "Shorten" on a link's result.
-   Follow the look I approved (ui-ux.md §3.6, handoff.md §9) and reuse its parts: PixelButton, FoldCard,
-   LinkAnswer, CodeRow, ResultSheet, LinkyMessage, Linky.
-3. Send me a short summary of the UI plan, with a mock, and any real choices. Carry on with your defaults unless a
-   choice changes what I'd see.
-4. Write the M5a plan in docs/superpowers/plans/ (facts table, evidence tags), then build test-first, task by task.
-   Every service behind one interface, tested with recorded answers, errors and limits; never a live call in tests.
-   Short links go into the Library, which already lists every kind of item.
-5. Finish as the definition of done says: screenshots opened and looked at, a step in AppFlowTest, mutation checks, a
-   fresh review, and a CHANGELOG entry with my phone-test list.
+Task: Build M5a, the shortener without keys. It is planned: docs/superpowers/plans/2026-12-23-m5a-shortener.md (tasks,
+facts, tests) and docs/design/ui-build-plan.md §6 (every state and word), with the mock docs/design/mockups/shortener.png.
+0. My phone notes on M1c and M2b, if any, come first: <paste them here, or "none yet">. If there are none, do Tasks 1-4
+   and ask me again before Task 6, the screen.
+   The scanner's numbers to settle from my notes: reading time per frame, the 100 ms between reads, the frame's margin.
+   My notes on the shortener mock: <paste them here, or "none">.
+1. Check the plan against the code before you start (the code wins; fix the plan), then build it task by task, test-first,
+   one commit per task, with the mutation checks each task names. The services were read on 2026-12-23: read a page
+   again only if that is more than a few weeks ago or something doesn't fit.
+2. Never a live call in tests, and never a request before the tap that names the server.
+3. Keep the look: the parts and sizes that exist (ui-build-plan.md §6.9). Compare each new screenshot with the mock and
+   measure the buttons (40 dp) and Linky (75 dp).
+4. Finish with Task 8: gate, emulator workflow, reproducible build, a fresh review, docs, and a CHANGELOG entry with the phone
+   list from the plan. The live services count as tested only after I have tried them.
 ```
 
 ## 2. The project in one page
@@ -112,12 +109,12 @@ scraping within limits (allowed since 2026-12-23, ADR-0006; T.LY stays bring-you
 | M2a Scan engine + storage | Done | `:core:payload` (read and write typed code contents), `:core:barcode` (zxing-cpp decoder), `:core:database` (Room 3 schema v1, FTS4 search), `:core:data` (scan repository, `ProcessScannedCode`), scan settings, backup rules, CI emulator workflow; built 2026-12-22 ([plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md)) |
 | M1c Trust and identity | Done | Every finding A1–A17 of the [2026-12-23 review](reviews/2026-12-23-app-and-plan-review.md) and B1–B14 of the link-logic audit fixed; every link in a text checked; tabs keep their state; pixel buttons, chain-link Linky, folding cards, reworked Check screen ([plan, As built](superpowers/plans/2026-12-23-m1c-trust-identity.md)) |
 | M2b Scanner screen | Done | `:feature:scanner` (camera, pictures, permission states), `:core:ui/result` (cards, buttons and sheet for every kind of code), `:feature:library` (list by day, delete with Undo), `:feature:settings` (scans, wallpaper colours, licences); built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m2b-scanner-screen.md)) |
-| M5a Shortener without keys | **Next** | Its section in ui-build-plan.md first, then the plan |
+| M5a Shortener without keys | **Next: build it** | [UI plan](design/ui-build-plan.md) §6 with [mock](design/mockups/shortener.png), [plan](superpowers/plans/2026-12-23-m5a-shortener.md), [review of M5a–M8](reviews/2026-12-23-plan-review-m5a-m8.md). No code yet |
 | M4, M3, M5b, M6–M8 | Planned, in this order | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
 
 **Settled by the owner:** the library never goes into Android's cloud backup (Q13), the look (Q15), the
 repository is public (Q12). **Open**, each with a default that work follows meanwhile: Q14 F-Droid APK shape, Q16
-the order, Q17 SmartLnks ([decisions log](open-questions.md)). Scans are saved automatically (Q8), which is why the
+the order, Q17 SmartLnks, Q18 what M5a leaves for later ([decisions log](open-questions.md)). Scans are saved automatically (Q8), which is why the
 database came before the scanner screen.
 
 Known gaps carried forward: brand names under four letters (dhl, ups) aren't checked; the tracer reports script
@@ -146,7 +143,7 @@ fixed, not harmonised (ui-build-plan.md §4.1).
 | Module layout, flows, DI | [architecture.md](design/architecture.md), [ADR-0008](adr/0008-modularization.md) | `settings.gradle.kts`, `build-logic/convention/` |
 | Libraries, versions, licences | [libraries.md](design/libraries.md) | `gradle/libs.versions.toml` |
 | Scanner, payloads, library, folders/tags | [ui-build-plan.md §5](design/ui-build-plan.md) (scanner, results, list, settings), [ui-ux.md](design/ui-ux.md) §5.6 (library in M3), [M2b plan, As built](superpowers/plans/2026-12-23-m2b-scanner-screen.md), [M2a plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md) (what the scanner gets, the table "What M2a hands to the M2b screens", deviations), [architecture.md](design/architecture.md) §4 (scan flow), [data-model.md](design/data-model.md), [plan review 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md) (why M2 is split), [ADR-0002](adr/0002-barcode-engine.md), [ADR-0004](adr/0004-storage-room3.md) | `core/payload/…/PayloadParser.kt` and `PayloadWriter.kt`, `core/barcode/…/BarcodeDecoder.kt`, `core/database/…/LibraryDaos.kt`, `core/data/…/ProcessScannedCode.kt`, `core/ui/…/FindingCopy.kt`, `app/…/di/LibraryModule.kt`, `app/…/navigation/NavKeys.kt` (where "Trace redirects" hands a scanned link to Check) |
-| Shorteners | [02-shortener-services.md](research/02-shortener-services.md), [ADR-0006](adr/0006-shortener-provider-policy.md) | (not built yet) |
+| Shorteners | [M5a plan](superpowers/plans/2026-12-23-m5a-shortener.md), [ui-build-plan.md §6](design/ui-build-plan.md), [02-shortener-services.md](research/02-shortener-services.md), [ADR-0006](adr/0006-shortener-provider-policy.md) | Not built yet. Patterns to follow: `core/network/…/TracerHttpClient.kt` and `OkHttpHopFetcher.kt` (client, one request), `core/data/…/ProcessScannedCode.kt` (save, and what happens when saving fails), `feature/check/…/CheckViewModel.kt` (a tap waits for the current text's check; one job at a time), `app/…/navigation/ShellNavigation.kt` |
 | VirusTotal, privacy, permissions | [03-requirements.md](research/03-requirements.md) §2–4, [ADR-0007](adr/0007-privacy-and-network-policy.md) | (not built yet) |
 | CI, release, F-Droid | [03-requirements.md §1](research/03-requirements.md), testing.md layer 7 | `.github/workflows/`, `scripts/check_apk.py`, `scripts/repro_check.sh`, `fastlane/` |
 | What other apps do | [01-competitive-analysis.md](research/01-competitive-analysis.md) | — |
@@ -363,6 +360,7 @@ find a direction before building it.
 | A long command is moved to the background | Gradle runs take 20–60 s warm; a loop of runs can pass two minutes. Wait for it before reporting |
 | No Android SDK although the session hook exists | The hook runs at session start only for a repository that is already there. If the repository was cloned during the session, run it by hand: `CLAUDE_CODE_REMOTE=true CLAUDE_PROJECT_DIR=$PWD bash .claude/hooks/session-start.sh` (about 4 minutes), then `export ANDROID_HOME=$HOME/android-sdk` |
 | `sdkmanager` prints that it is deprecated and downloads an "Android CLI" | Harmless so far: the packages still install (measured 2026-12-22). If it ever stops working, the replacement is `android sdk` in the same `cmdline-tools` folder; update the hook and CI together |
+| The docs describe an older state than the owner's message, or `git fetch` reports "forced update" | The container started from an old, shallow copy of the branch. `git fetch --unshallow origin`, check with `git merge-base --is-ancestor HEAD origin/<branch>` that it is a fast-forward, `git merge --ff-only`, and read the docs again (2026-12-23: 51 commits behind, two whole milestones) |
 | A CI run shows *cancelled* | A newer push cancelled it (`cancel-in-progress`). Push a few commits at a time and read the last run. The repository is public, so minutes are free |
 | All tests pass and the app still says the wrong thing | The tests checked the design, and the design was wrong for a real situation. Try real inputs from start to end before calling a feature done (testing.md §3, *Test the joins*) |
 | A stepped shape shows as a plain square | `SteppedCornerShape()` needs 16 dp a side; below that it falls back to a rectangle. Use `steps = 1` (8 dp) for small things |

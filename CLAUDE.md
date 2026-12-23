@@ -15,8 +15,8 @@ Current phase: **M0 to M2b built** (build, F-Droid release setup, design system,
 shell, CI; the offline link engine; the Check screen, redirect tracer and share / "Open with" /
 text-selection entry points; the scan engine and storage: native decoder, payload parsers and builders,
 library database, CI emulator job; corrected verdicts and the app's own look, M1c; the scanner, results for every kind of code, the Library list and
-Settings, M2b); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: the owner's first phone run, then
-**M5a, the shortener without keys**. The order of all milestones is in [docs/next-steps.md](docs/next-steps.md).
+Settings, M2b); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: build
+**M5a, the shortener without keys**, by its [plan](docs/superpowers/plans/2026-12-23-m5a-shortener.md); the owner's first phone run can happen meanwhile. The order of all milestones is in [docs/next-steps.md](docs/next-steps.md).
 
 ## Owner's requirements (from the original brief, 2026-12-19)
 
@@ -55,7 +55,7 @@ What this means in practice:
 | **Requirements** | Critically evaluate the owner's requirements against official docs before coding; note gaps or conflicts and settle them from the docs, asking only about real choices. |
 | **Structure** | Choose the most efficient, clean structure: rule/adapter split, small focused files, no speculative abstractions; justify notable choices in the plan's facts/decisions. |
 | **Backend code** (`:core:*` logic, parsers, engine, data, network) | Extensive tests, written first: edge cases, hostile input, property tests where useful, mutation checks; 90 % coverage gate on `:core:url`, `:core:network` and `:core:payload`; Room code is tested on Robolectric and, for the platform SQLite, on the CI emulator. |
-| **UI/UX** | In-depth, step-by-step plan for every screen *before* implementing: layout, states (empty/loading/error/success), copy, accessibility, motion, and how it applies the design language in [ui-ux.md](docs/design/ui-ux.md), written into [ui-build-plan.md](docs/design/ui-build-plan.md) (Material You + pixel accents: stepped corners, pixel icons, Pixelify Sans display, JetBrains Mono URLs, Linky). Verify with Roborazzi screenshots that are opened and checked. |
+| **UI/UX** | In-depth, step-by-step plan for every screen *before* implementing: layout, states (empty/loading/error/success), copy, accessibility, motion, and how it applies the design language in [ui-ux.md](docs/design/ui-ux.md), written into [ui-build-plan.md](docs/design/ui-build-plan.md) (Material You + pixel accents: stepped corners, pixel icons, Pixelify Sans display, JetBrains Mono URLs, Linky). **Buttons and pills not too big, and consistent with the screens that exist** (owner, 2026-12-23): 40 dp, never stretched, no new kind of control where an existing one fits (rules: ui-build-plan.md §6.6, §6.9). Verify with Roborazzi screenshots that are opened and checked. |
 | **Verification** | Verify and test after each step; finish undone work before starting new work; commit each small step. |
 
 ## Key decisions (details in docs/adr)
@@ -173,7 +173,7 @@ minutes are free.
 | [docs/roadmap.md](docs/roadmap.md) | Milestones M0–M8 with exit criteria, risks |
 | [docs/next-steps.md](docs/next-steps.md) | Critical path, immediate steps, milestone gates |
 | [docs/open-questions.md](docs/open-questions.md) | Decisions log (owner's answers, 2026-12-19) |
-| [docs/superpowers/plans/](docs/superpowers/plans/) | Task-by-task implementation plans (M0, M1a, M1b, M2a, M1c, M2b) |
+| [docs/superpowers/plans/](docs/superpowers/plans/) | Task-by-task implementation plans (M0, M1a, M1b, M2a, M1c, M2b, M5a) |
 | [docs/reviews/](docs/reviews/2026-12-19-plan-review.md) | Plan and code reviews and their fixes |
 | [docs/adr/](docs/adr/README.md) | Architecture decision records |
 

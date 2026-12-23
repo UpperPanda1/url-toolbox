@@ -1,5 +1,6 @@
 package io.github.upperpanda1.urltoolbox.entry
 
+import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.url.MAX_INPUT_CHARS
 
 /** How text reached the app (ui-build-plan.md §4.10), read from the intent by the activity. */
@@ -81,12 +82,32 @@ object BrowserPicker {
     }
 }
 
+/** A link as written in a selection, and what it becomes. */
+data class CleanedLink(
+    val written: String,
+    val cleaned: String,
+)
+
+/** The replacement for this link, or null when cleaning took nothing out, so the text stays as written. */
+fun UrlInspection.cleanedLink(): CleanedLink? {
+    val changed = removedParams.isNotEmpty() || unwrappedFrom != null
+    val written = matchedText
+    val cleaned = cleanedUrl
+    return if (changed && written != null && cleaned != null) CleanedLink(written, cleaned) else null
+}
+
 /**
- * The selection with its [link] replaced by [cleaned], for the Clean link text action; null when the
- * link isn't written that way in the selection or nothing was removed, so Check opens instead.
+ * The selection with each of [links] replaced by its cleaned form, for the Clean link text action; null
+ * when there is nothing to replace, so Check opens instead. A link written without `https://` stays so.
  */
 fun cleanSelection(
     selection: String,
-    link: String,
-    cleaned: String,
-): String? = if (cleaned != link && link in selection) selection.replaceFirst(link, cleaned) else null
+    links: List<CleanedLink>,
+): String? =
+    links
+        // Longest first, so a link that is the start of another never cuts it in two.
+        .sortedByDescending { it.written.length }
+        .fold(selection) { text, link ->
+            val hasScheme = "://" in link.written.substringBefore('?')
+            text.replace(link.written, if (hasScheme) link.cleaned else link.cleaned.removePrefix("https://"))
+        }.takeIf { it != selection }

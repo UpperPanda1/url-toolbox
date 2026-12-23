@@ -60,7 +60,7 @@ object UrlParser {
     private val wrapperPairs = listOf('<' to '>', '"' to '"', '\'' to '\'')
 
     fun parse(candidate: String): ParseResult {
-        val text = unwrap(candidate.take(MAX_INPUT_CHARS).trim())
+        val text = unwrap(candidate.take(MAX_INPUT_CHARS).trim { it <= ' ' })
         if (text.isEmpty()) return ParseResult.Invalid
         val scheme =
             schemePrefix

@@ -1,5 +1,6 @@
 package io.github.upperpanda1.urltoolbox.core.url
 
+import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
@@ -86,4 +87,83 @@ class UrlExtractorTest {
         UrlExtractor.extract("router at http://192.168.1.1/admin or http://[::1]:8080/") shouldBe
             listOf("http://192.168.1.1/admin", "http://[::1]:8080/")
     }
+
+    private fun assertExtracts(vararg cases: Pair<String, List<String>>) =
+        cases.forEach { (text, links) -> withClue(text) { UrlExtractor.extract(text) shouldBe links } }
+
+    @Test
+    fun extract_linkGluedToText_isFound() =
+        assertExtracts(
+            "Link:https://ex.com/a" to listOf("https://ex.com/a"),
+            "url=https://ex.com/a" to listOf("https://ex.com/a"),
+            "\u770B\u8FD9\u91CChttps://ex.com/a" to listOf("https://ex.com/a"),
+            "see(https://ex.com/a)" to listOf("https://ex.com/a"),
+            "Pay here\u2192https://ex.com/a" to listOf("https://ex.com/a"),
+            "view-source:https://ex.com/a" to listOf("https://ex.com/a"),
+            "\u0001https://ex.com/a" to listOf("https://ex.com/a"),
+        )
+
+    @Test
+    fun extract_markup_leavesOnlyTheLink() =
+        assertExtracts(
+            "[site](https://ex.com/a)" to listOf("https://ex.com/a"),
+            "**https://ex.com/a**" to listOf("https://ex.com/a"),
+            "`https://ex.com/a`" to listOf("https://ex.com/a"),
+            "<a href=\"https://ex.com/a\">click</a>" to listOf("https://ex.com/a"),
+            // Without an opening marker the characters belong to the link.
+            "https://ex.com/a*" to listOf("https://ex.com/a*"),
+            "https://ex.com/a_" to listOf("https://ex.com/a_"),
+        )
+
+    @Test
+    fun extract_linksWithNoSpaceBetween_areSeparate() =
+        assertExtracts(
+            "https://a.com,https://b.com" to listOf("https://a.com", "https://b.com"),
+            "https://a.com|https://b.com/x" to listOf("https://a.com", "https://b.com/x"),
+            "a.com;https://b.com" to listOf("a.com", "https://b.com"),
+        )
+
+    @Test
+    fun extract_linkInsideALink_staysWhole() =
+        assertExtracts(
+            "https://web.archive.org/web/2020/https://ex.com/" to
+                listOf("https://web.archive.org/web/2020/https://ex.com/"),
+            "https://ex.com/?u=https://b.com" to listOf("https://ex.com/?u=https://b.com"),
+            "google.com/url?q=https://b.com" to listOf("google.com/url?q=https://b.com"),
+            "javascript:open('https://ex.com')" to listOf("javascript:open('https://ex.com')"),
+        )
+
+    @Test
+    fun extract_fullWidthPunctuation_endsTheLink() =
+        assertExtracts(
+            "https://ex.com/a\uFF0C\u8C22\u8C22" to listOf("https://ex.com/a"),
+            "\u300Chttps://ex.com/a\u300D" to listOf("https://ex.com/a"),
+            "https://ex.com/a\u3002\u8C22\u8C22" to listOf("https://ex.com/a"),
+            "https://ex.com\u3002\u8C22\u8C22" to listOf("https://ex.com"),
+            "https://ex.com\u3002" to listOf("https://ex.com"),
+        )
+
+    /** Browsers read the ideographic full stop as a dot, so cutting there would show the wrong site. */
+    @Test
+    fun extract_ideographicDotInsideTheHost_isKept() =
+        assertExtracts(
+            "https://paypal.com\u3002evil.com/x" to listOf("https://paypal.com\u3002evil.com/x"),
+            "https://ex\u3002com/" to listOf("https://ex\u3002com/"),
+        )
+
+    @Test
+    fun extract_appLinks_areCandidates() =
+        assertExtracts(
+            "tg://resolve?domain=x" to listOf("tg://resolve?domain=x"),
+            "open whatsapp://send?text=hi now" to listOf("whatsapp://send?text=hi"),
+            "hello:world" to emptyList(),
+            "12:30" to emptyList(),
+        )
+
+    @Test
+    fun extract_noBreakAndIdeographicSpaces_separateLinks() =
+        assertExtracts(
+            "https://a.com\u00A0https://b.com\u3000https://c.com" to
+                listOf("https://a.com", "https://b.com", "https://c.com"),
+        )
 }

@@ -123,6 +123,14 @@ class ProcessScannedCodeTest {
         }
 
     @Test
+    fun textHoldingSeveralLinks_isJudgedByTheMostWorryingOne() =
+        runTest {
+            val text = "Official: https://www.paypal.com or https://paypa1.com"
+            process(this)(text, BarcodeFormat.QR_CODE, ItemSource.CAMERA)
+            saved.single().verdict shouldBe Verdict.DANGER
+        }
+
+    @Test
     fun textWithoutALink_hasNoCheck() =
         runTest {
             val outcome = process(this)("just words", BarcodeFormat.QR_CODE, ItemSource.CAMERA)

@@ -61,11 +61,11 @@ class ProcessScannedCode(
         return ScanOutcome(payload, inspection, saved)
     }
 
-    /** Links are checked; plain text is checked for a link inside it, as the Check screen does. */
+    /** Links are checked; plain text is checked for links inside it, and the most worrying one counts. */
     private fun inspect(payload: Payload): UrlInspection? =
         when (payload) {
-            is Payload.Link -> inspector().inspectOffline(payload.url)
-            is Payload.Text -> inspector().inspectOffline(payload.text).takeIf { it.url != null }
+            is Payload.Link -> inspector().inspectUrl(payload.url)
+            is Payload.Text -> inspector().inspectAll(payload.text).firstOrNull()
             else -> null
         }
 }

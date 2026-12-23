@@ -9,6 +9,7 @@ import io.github.upperpanda1.urltoolbox.core.url.clean.BundledRules
 import io.github.upperpanda1.urltoolbox.core.url.clean.UrlCleaner
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.longs.shouldBeLessThan
 import io.kotest.matchers.nulls.shouldBeNull
@@ -243,5 +244,40 @@ class UrlInspectorTest {
             val once = inspector.inspectOffline(url).cleanedUrl!!
             inspector.inspectOffline(once).cleanedUrl shouldBe once
         }
+    }
+
+    @Test
+    fun inspectAll_badLinkAfterAGoodOne_comesFirst() {
+        val all = inspector.inspectAll("https://www.google.com/ then https://paypa1.com/login")
+
+        all.map { it.url } shouldBe listOf("https://paypa1.com/login", "https://www.google.com/")
+        all.map { it.verdict } shouldBe listOf(Verdict.DANGER, Verdict.LOOKS_OKAY)
+    }
+
+    @Test
+    fun inspectAll_sameVerdict_writtenSchemesFirstThenTextOrder() {
+        inspector.inspectAll("ok.so https://b.example.com https://a.example.com").map { it.url } shouldBe
+            listOf("https://b.example.com/", "https://a.example.com/", "https://ok.so/")
+    }
+
+    @Test
+    fun inspectAll_repeatedAndMissingLinks() {
+        inspector.inspectAll("https://a.example.com https://a.example.com/") shouldHaveSize 1
+        inspector.inspectAll("nothing here") shouldBe emptyList()
+    }
+
+    @Test
+    fun inspectAll_matchedText_isTheLinkAsWritten() {
+        inspector.inspectAll("see https://Example.com?utm_source=x, ok").single().matchedText shouldBe
+            "https://Example.com?utm_source=x"
+    }
+
+    @Test
+    fun inspectUrl_commaAndQuotesInsideTheLink_areNotCut() {
+        val url = "https://a.example.com/x,https://paypa1.com/"
+
+        inspector.inspectUrl(url).url shouldBe url
+        inspector.inspectAll(url) shouldHaveSize 2
+        inspector.inspectUrl("not a link").url shouldBe null
     }
 }

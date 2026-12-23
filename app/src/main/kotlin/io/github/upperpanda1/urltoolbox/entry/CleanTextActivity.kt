@@ -35,10 +35,8 @@ class CleanTextActivity : ComponentActivity() {
     }
 
     private suspend fun clean(text: String) {
-        val inspection = withContext(Dispatchers.Default) { inspector.get().inspectOffline(text) }
-        val link = inspection.url
-        val cleaned = inspection.cleanedUrl
-        val replaced = if (link != null && cleaned != null) cleanSelection(text, link, cleaned) else null
+        val links = withContext(Dispatchers.Default) { inspector.get().inspectAll(text) }
+        val replaced = cleanSelection(text, links.mapNotNull { it.cleanedLink() })
         if (replaced == null) {
             openCheck(text)
             return

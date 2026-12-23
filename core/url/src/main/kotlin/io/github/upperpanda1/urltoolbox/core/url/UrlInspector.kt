@@ -11,46 +11,81 @@ import io.github.upperpanda1.urltoolbox.core.url.clean.CleanResult
 import io.github.upperpanda1.urltoolbox.core.url.clean.UrlCleaner
 
 /**
- * The offline engine: finds the first link in some text, cleans it, analyses the cleaned (and
- * unwrapped) link, and scores it. Never touches the network, and never throws: the text comes from
- * QR codes and other apps, so a failure inside a check gives a CAUTION result instead of a crash.
+ * The offline engine: finds the links in some text, cleans each, analyses the cleaned (and unwrapped)
+ * link, and scores it. Never touches the network, and never throws: the text comes from QR codes and
+ * other apps, so a failure inside a check gives a CAUTION result instead of a crash.
  */
 class UrlInspector(
     private val cleaner: UrlCleaner,
     private val analyzers: List<Analyzer>,
 ) {
     /**
-     * Inspects the first link in [input]. Parameters named in [keep] are left in (the reader's "Put back").
-     *
-     * Third-party cleaning rules run on java.util.regex, which can overflow the stack on hostile input,
-     * so StackOverflowError is caught along with any RuntimeException. The exception itself is dropped
-     * on purpose: its message can hold the link, and release builds never log links.
+     * Inspects the first link in [input]; the result has no url when there is none. Parameters named in
+     * [keep] are left in (the reader's "Put back").
      */
-    @Suppress("TooGenericExceptionCaught", "SwallowedException")
     fun inspectOffline(
         input: String,
         keep: Set<String> = emptySet(),
-    ): UrlInspection {
+    ): UrlInspection = candidates(input).firstNotNullOfOrNull { inspect(input, it, keep) } ?: noLink(input)
+
+    /**
+     * Inspects every link in [input], the most worrying first, so a bad link after a good one is never
+     * missed. Links that say `http(s)` come before bare names with the same verdict (`ok.so` may be a
+     * missing space), then the order in the text decides. Empty when there is no link.
+     */
+    fun inspectAll(
+        input: String,
+        keep: Set<String> = emptySet(),
+    ): List<UrlInspection> =
+        candidates(input)
+            .mapNotNull { inspect(input, it, keep) }
+            .distinctBy { it.url }
+            .sortedWith(compareByDescending<UrlInspection> { it.verdict }.thenBy { it.assumedScheme })
+
+    /**
+     * Inspects [url], which the caller knows to be one link (a redirect's target, a scanned link), so it is
+     * never cut at a comma or quote the way a link in a sentence is.
+     */
+    fun inspectUrl(url: String): UrlInspection = inspect(url, url, keep = emptySet()) ?: noLink(url)
+
+    private fun candidates(input: String): List<String> = guarded({ UrlExtractor.extract(input) }, { emptyList() })
+
+    /** Null when [candidate] turns out not to be a link. */
+    private fun inspect(
+        input: String,
+        candidate: String,
+        keep: Set<String>,
+    ): UrlInspection? {
         var found: ParsedHttpUrl? = null
-        return try {
-            val text = input.take(MAX_INPUT_CHARS)
-            val parsed =
-                UrlExtractor
-                    .extract(text)
-                    .asSequence()
-                    .map(UrlParser::parse)
-                    .firstOrNull { it != ParseResult.Invalid }
-            when (parsed) {
+        return guarded({
+            when (val parsed = UrlParser.parse(candidate)) {
                 is ParseResult.Http -> inspectWeb(input, parsed.url.also { found = it }, keep)
                 is ParseResult.Other -> inspectOther(input, parsed)
-                else -> UrlInspection(input, null, null, false, null, emptyList(), null, null, null, emptyList(), null)
+                ParseResult.Invalid -> null
             }
-        } catch (e: RuntimeException) {
-            incomplete(input, found)
-        } catch (e: StackOverflowError) {
-            incomplete(input, found)
-        }
+        }, { incomplete(input, found) })
     }
+
+    /**
+     * Third-party cleaning rules run on java.util.regex, which can overflow the stack on hostile input, so
+     * StackOverflowError is caught along with any RuntimeException. The exception itself is dropped on
+     * purpose: its message can hold the link, and release builds never log links.
+     */
+    @Suppress("TooGenericExceptionCaught", "SwallowedException")
+    private inline fun <T> guarded(
+        block: () -> T,
+        fallback: () -> T,
+    ): T =
+        try {
+            block()
+        } catch (e: RuntimeException) {
+            fallback()
+        } catch (e: StackOverflowError) {
+            fallback()
+        }
+
+    private fun noLink(input: String) =
+        UrlInspection(input, null, null, false, null, emptyList(), null, null, null, emptyList(), null)
 
     private fun incomplete(
         input: String,

@@ -27,7 +27,7 @@ data class TraceAssessment(
 )
 
 fun TraceResult.assess(inspector: UrlInspector): TraceAssessment {
-    val inspections = hops.map { inspector.inspectOffline(it.url) }
+    val inspections = hops.map { inspector.inspectUrl(it.url) }
     val findings =
         (inspections.flatMap { it.findings } + downgrades() + stopFindings(inspector, inspections))
             .distinct()
@@ -71,7 +71,7 @@ private fun TraceResult.stopFindings(
                 Finding(FindingKind.TOO_MANY_REDIRECTS, Severity.CAUTION, "${hops.size} steps"),
             )
         TraceStop.Loop -> listOf(Finding(FindingKind.REDIRECT_LOOP, Severity.CAUTION, host(hops.last().url)))
-        is TraceStop.NonWebTarget -> inspector.inspectOffline(end.target).findings
+        is TraceStop.NonWebTarget -> inspector.inspectUrl(end.target).findings
         is TraceStop.PrivateAddress -> {
             // A private IP literal is already flagged by the offline check; a name only the DNS revealed is not.
             val flagged = inspections.lastOrNull()?.findings?.any { it.kind == FindingKind.PRIVATE_ADDRESS } == true

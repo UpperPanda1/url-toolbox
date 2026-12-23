@@ -1,9 +1,16 @@
 package io.github.upperpanda1.urltoolbox.entry
 
+import androidx.test.core.app.ApplicationProvider
 import io.github.upperpanda1.urltoolbox.core.url.MAX_INPUT_CHARS
+import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import okhttp3.OkHttp
+import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 class EntryRouterTest {
     private fun route(
@@ -103,28 +110,73 @@ class BrowserPickerTest {
 }
 
 class CleanSelectionTest {
+    /** Each pair is a link as written in the selection and the cleaned link the engine gives for it. */
+    private fun clean(
+        selection: String,
+        vararg links: Pair<String, String>,
+    ) = cleanSelection(selection, links.map { (written, cleaned) -> CleanedLink(written, cleaned) })
+
     @Test
     fun cleanSelection_replacesTheLinkInsideTheSelection() {
-        cleanSelection(
+        clean(
             "see https://a.example/p?utm_source=x ok",
-            "https://a.example/p?utm_source=x",
-            "https://a.example/p",
-        ) shouldBe
-            "see https://a.example/p ok"
+            "https://a.example/p?utm_source=x" to "https://a.example/p",
+        ) shouldBe "see https://a.example/p ok"
     }
 
     @Test
-    fun cleanSelection_linkNotWrittenAsInTheSelection_isNull() {
-        // With an assumed scheme the engine's link isn't in the text, so nothing is replaced.
+    fun cleanSelection_linkWrittenDifferentlyFromTheEnginesForm_isReplaced() {
+        clean("https://A.example?utm_source=x", "https://A.example?utm_source=x" to "https://a.example/") shouldBe
+            "https://a.example/"
+    }
+
+    @Test
+    fun cleanSelection_linkWithoutAScheme_staysWithoutOne() {
+        clean("a.example/p?utm_source=x", "a.example/p?utm_source=x" to "https://a.example/p") shouldBe "a.example/p"
+    }
+
+    @Test
+    fun cleanSelection_severalLinks_allReplaced_longestFirst() {
+        clean(
+            "https://a.example/?gclid=1 and https://a.example/?gclid=12",
+            "https://a.example/?gclid=1" to "https://a.example/",
+            "https://a.example/?gclid=12" to "https://a.example/",
+        ) shouldBe "https://a.example/ and https://a.example/"
+    }
+
+    @Test
+    fun cleanSelection_nothingToClean_isNull() {
+        clean("https://a.example/").shouldBeNull()
+    }
+}
+
+/** The engine and the rule together, as the Clean link action runs them. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [37])
+class CleanSelectionWithEngineTest {
+    private val engine by lazy { UrlEngineFactory.create() }
+
+    @Before
+    fun setUp() = OkHttp.initialize(ApplicationProvider.getApplicationContext())
+
+    private fun clean(selection: String) =
         cleanSelection(
-            "a.example/p?utm_source=x",
-            "https://a.example/p?utm_source=x",
-            "https://a.example/p",
-        ).shouldBeNull()
+            selection,
+            engine.inspectAll(selection).mapNotNull {
+                it.cleanedLink()
+            },
+        )
+
+    @Test
+    fun cleanSelection_realLinks_areCleanedInPlace() {
+        clean("https://example.com?utm_source=a") shouldBe "https://example.com/"
+        clean("Look: https://Example.com/p?utm_source=a.") shouldBe "Look: https://example.com/p."
+        clean("example.com/p?utm_source=a") shouldBe "example.com/p"
     }
 
     @Test
-    fun cleanSelection_nothingRemoved_isNull() {
-        cleanSelection("https://a.example/", "https://a.example/", "https://a.example/").shouldBeNull()
+    fun cleanSelection_linkWithNoTrackers_isLeftAsWritten() {
+        clean("https://Example.com").shouldBeNull()
+        clean("no link").shouldBeNull()
     }
 }

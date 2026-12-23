@@ -1,8 +1,8 @@
 # Handoff: start here
 
 **Updated:** 2026-12-23 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
-open one only when the owner asks) · **State:** M0, M1a, M1b, M1c and M2a done; next is **M2b, the
-scanner screen**, after the owner's first phone run (next-steps.md step 6b).
+open one only when the owner asks) · **State:** M0 to M2b done; next is **M5a, the shortener
+without keys**, after the owner's first phone run (next-steps.md step 6b).
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
 is, which files to read in which order, how we research, plan, build, test and verify, and what we
@@ -12,7 +12,7 @@ Current numbers (tests, coverage, APK size) live only in [CHANGELOG.md](../CHANG
 ## 1. Prompt for a new session
 
 Paste this as the first message of a new session, with its last line replaced by the task. The next task,
-M2b, is written out below it, ready to paste there.
+M5a, is written out below it, ready to paste there.
 
 ```text
 You are continuing URL Toolbox, a FOSS Android app for F-Droid (Kotlin, Jetpack Compose, Material You,
@@ -62,33 +62,27 @@ claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
 Task: <the task>
 ```
 
-**The next task (M2b), ready to paste as the last line:**
+**The next task (M5a), ready to paste as the last line:**
 
 ```text
-Task: Build M2b, the scanner screen (docs/roadmap.md M2b).
-0. My phone notes on M1c, if any, come first: <paste them here, or "none yet">. Fix those before M2b.
-1. Research: CameraX (ImageAnalysis, lifecycle binding, camera-compose vs PreviewView, torch, zoom,
-   focus), the camera permission flow (denied, permanently denied, no camera), Photo Picker,
-   <uses-feature required="false">, and the intents the result sheets use (add Wi-Fi network, insert
-   contact, insert calendar event, dial, maps). Check each against my requirements in CLAUDE.md and
-   ui-ux.md §5.1-5.2; say where a requirement is unclear or costs more than it gives.
-2. Plan the UI/UX in depth before any screen code: the scanner's section in
-   docs/design/ui-build-plan.md §5, with the headings §4 uses (facts, job, layout, states, copy, design
-   language, accessibility, motion, entry points, checks). It covers:
-   - the camera screen and every permission state, and image import with several codes;
-   - a result sheet per payload type, the re-scan rule, "Scanned before · 3×";
-   - the plain history list in the Library tab, with delete and undo;
-   - the first Settings screen.
-   Follow the look I approved in M1c (ui-ux.md §3.6, handoff.md §9) and reuse its parts: PixelButton,
-   FoldCard, VerdictCard, Linky. Walk through it from opening the app to acting on a result.
-3. Send me a short summary of the UI plan, with a mock of the new screens, and any real choices. Carry
-   on with your defaults unless a choice changes what I'd see.
-4. Write the M2b plan in docs/superpowers/plans/ (facts table, evidence tags), then build test-first,
-   task by task. Carry over from M2a: call ScanRepository.applyRetention when the app opens, and move
-   @DefaultDispatcher out of :feature:check into a core module. Leave the decoder settings and the
-   150 ms decode budget for my phone.
-5. Finish as the definition of done says: screenshots of every state opened and looked at, the emulator
-   workflow green, a fresh review, and a CHANGELOG entry with my phone-test list.
+Task: Build M5a, the shortener without keys (docs/roadmap.md M5a).
+0. My phone notes on M1c and M2b, if any, come first: <paste them here, or "none yet">. Fix those before M5a.
+   The scanner's numbers to settle from them: reading time per frame, the 100 ms between reads, the frame's margin.
+1. Research: read each service's API page, terms and limits again (spoo.me, is.gd, v.gd, TinyURL's keyless
+   address), and compare with docs/research/02-shortener-services.md and ADR-0006. Say what changed and what a
+   service's terms forbid.
+2. Plan the UI/UX in depth first: a section in docs/design/ui-build-plan.md with the headings §5 uses. It covers the
+   Make tab (today a placeholder; the QR maker joins it in M4), choosing a service, the line that names the server
+   before anything is sent, options, the result, errors and limits, and "Shorten" on a link's result.
+   Follow the look I approved (ui-ux.md §3.6, handoff.md §9) and reuse its parts: PixelButton, FoldCard,
+   LinkAnswer, CodeRow, ResultSheet, LinkyMessage, Linky.
+3. Send me a short summary of the UI plan, with a mock, and any real choices. Carry on with your defaults unless a
+   choice changes what I'd see.
+4. Write the M5a plan in docs/superpowers/plans/ (facts table, evidence tags), then build test-first, task by task.
+   Every service behind one interface, tested with recorded answers, errors and limits; never a live call in tests.
+   Short links go into the Library, which already lists every kind of item.
+5. Finish as the definition of done says: screenshots opened and looked at, a step in AppFlowTest, mutation checks, a
+   fresh review, and a CHANGELOG entry with my phone-test list.
 ```
 
 ## 2. The project in one page
@@ -117,8 +111,9 @@ scraping within limits (allowed since 2026-12-23, ADR-0006; T.LY stays bring-you
 | M1b Check screen + tracer | Done | `:feature:check` (Check screen, view model, finding copy), `:core:url/trace` (tracer, refresh parser, trace verdict), `:core:network` (OkHttp fetcher, guarded DNS, proxy), `:core:ui`, `:core:datastore`; share, "Open with" and text-selection entry; browser hand-off; reviewed and fixed 2026-12-20; every plan item checked against the code 2026-12-21 ([completion check](reviews/2026-12-21-m1b-completion-check.md)) |
 | M2a Scan engine + storage | Done | `:core:payload` (read and write typed code contents), `:core:barcode` (zxing-cpp decoder), `:core:database` (Room 3 schema v1, FTS4 search), `:core:data` (scan repository, `ProcessScannedCode`), scan settings, backup rules, CI emulator workflow; built 2026-12-22 ([plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md)) |
 | M1c Trust and identity | Done | Every finding A1–A17 of the [2026-12-23 review](reviews/2026-12-23-app-and-plan-review.md) and B1–B14 of the link-logic audit fixed; every link in a text checked; tabs keep their state; pixel buttons, chain-link Linky, folding cards, reworked Check screen ([plan, As built](superpowers/plans/2026-12-23-m1c-trust-identity.md)) |
-| M2b Scanner screen | **Next** | The scanner's section in ui-build-plan.md §5 first, then the plan. Carry over: call `applyRetention` when the app opens; move `@DefaultDispatcher` to a core module; pick the decoder settings on the owner's phone |
-| M5a, M4, M3, M5b, M6–M8 | Planned, in this order | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
+| M2b Scanner screen | Done | `:feature:scanner` (camera, pictures, permission states), `:core:ui/result` (cards, buttons and sheet for every kind of code), `:feature:library` (list by day, delete with Undo), `:feature:settings` (scans, wallpaper colours, licences); built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m2b-scanner-screen.md)) |
+| M5a Shortener without keys | **Next** | Its section in ui-build-plan.md first, then the plan |
+| M4, M3, M5b, M6–M8 | Planned, in this order | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
 
 **Settled by the owner:** the library never goes into Android's cloud backup (Q13), the look (Q15), the
 repository is public (Q12). **Open**, each with a default that work follows meanwhile: Q14 F-Droid APK shape, Q16
@@ -145,12 +140,12 @@ fixed, not harmonised (ui-build-plan.md §4.1).
 
 | Working on | Read | Then the code |
 |---|---|---|
-| Any screen | [ui-ux.md](design/ui-ux.md) (design language; §3.6 is the approved look), its [mock](design/mockups/identity.png), [ui-build-plan.md](design/ui-build-plan.md) (how a screen is planned; §4, the Check screen, is the worked example, and §4.12, M1c, wins where they differ) | `core/designsystem/` (theme, `SteppedCornerShape`, `PixelButton`, `PixelIcons`, `art/Linky.kt`), `core/ui/` (`UrlText`, `VerdictCard`, `FoldCard`, `FindingCopy`), `feature/check/` (a whole screen: state, view model, presentation, Compose, screenshots), `app/…/ui/UrlToolboxShell.kt` |
+| Any screen | [ui-ux.md](design/ui-ux.md) (design language; §3.6 is the approved look), its [mock](design/mockups/identity.png), [ui-build-plan.md](design/ui-build-plan.md) (how a screen is planned; §4, the Check screen, is the worked example, and §4.12, M1c, wins where they differ) | `core/designsystem/` (theme, `SteppedCornerShape`, `PixelButton`, `PixelIcons`, `art/Linky.kt`), `core/ui/` (`UrlText`, `LinkAnswer`, `FoldCard`, `LinkyMessage`, `result/`), `feature/check/` (a whole screen: state, view model, presentation, Compose, screenshots), `app/…/ui/UrlToolboxShell.kt` |
 | Link checking, cleaning, tracer | [url-safety-engine.md](design/url-safety-engine.md), especially §3.1 and §4.1, *As built* (§4.1, M1c, wins where they differ); [03-requirements.md §6](research/03-requirements.md) | `core/url/…/UrlInspector.kt` (entry point: `inspectAll` for a text, `inspectUrl` for one known link), `clean/`, `analyze/`, `lookalike/`, `VerdictScorer.kt`, `trace/` (tracer, refresh parser, trace verdict), `net/AddressPolicy.kt`; `core/network/` (OkHttp transport) |
 | Entry points, browser hand-off | [architecture.md §4.2](design/architecture.md) | `app/…/entry/` (pure `EntryRules.kt`, `BrowserLauncher.kt`, `CleanTextActivity.kt`), `AndroidManifest.xml` |
 | Module layout, flows, DI | [architecture.md](design/architecture.md), [ADR-0008](adr/0008-modularization.md) | `settings.gradle.kts`, `build-logic/convention/` |
 | Libraries, versions, licences | [libraries.md](design/libraries.md) | `gradle/libs.versions.toml` |
-| Scanner, payloads, library, folders/tags | [roadmap.md](roadmap.md) M2b, [ui-ux.md](design/ui-ux.md) §5.1–5.2 (scan screen, result sheet) and §5.6 (library), [M2a plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md) (what the scanner gets, the table "What M2a hands to the M2b screens", deviations), [architecture.md](design/architecture.md) §4 (scan flow), [data-model.md](design/data-model.md), [plan review 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md) (why M2 is split), [ADR-0002](adr/0002-barcode-engine.md), [ADR-0004](adr/0004-storage-room3.md) | `core/payload/…/PayloadParser.kt` and `PayloadWriter.kt`, `core/barcode/…/BarcodeDecoder.kt`, `core/database/…/LibraryDaos.kt`, `core/data/…/ProcessScannedCode.kt`, `core/ui/…/FindingCopy.kt`, `app/…/di/LibraryModule.kt`, `app/…/navigation/NavKeys.kt` (where "Trace redirects" hands a scanned link to Check) |
+| Scanner, payloads, library, folders/tags | [ui-build-plan.md §5](design/ui-build-plan.md) (scanner, results, list, settings), [ui-ux.md](design/ui-ux.md) §5.6 (library in M3), [M2b plan, As built](superpowers/plans/2026-12-23-m2b-scanner-screen.md), [M2a plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md) (what the scanner gets, the table "What M2a hands to the M2b screens", deviations), [architecture.md](design/architecture.md) §4 (scan flow), [data-model.md](design/data-model.md), [plan review 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md) (why M2 is split), [ADR-0002](adr/0002-barcode-engine.md), [ADR-0004](adr/0004-storage-room3.md) | `core/payload/…/PayloadParser.kt` and `PayloadWriter.kt`, `core/barcode/…/BarcodeDecoder.kt`, `core/database/…/LibraryDaos.kt`, `core/data/…/ProcessScannedCode.kt`, `core/ui/…/FindingCopy.kt`, `app/…/di/LibraryModule.kt`, `app/…/navigation/NavKeys.kt` (where "Trace redirects" hands a scanned link to Check) |
 | Shorteners | [02-shortener-services.md](research/02-shortener-services.md), [ADR-0006](adr/0006-shortener-provider-policy.md) | (not built yet) |
 | VirusTotal, privacy, permissions | [03-requirements.md](research/03-requirements.md) §2–4, [ADR-0007](adr/0007-privacy-and-network-policy.md) | (not built yet) |
 | CI, release, F-Droid | [03-requirements.md §1](research/03-requirements.md), testing.md layer 7 | `.github/workflows/`, `scripts/check_apk.py`, `scripts/repro_check.sh`, `fastlane/` |
@@ -175,12 +170,13 @@ build-logic/convention/   Convention plugins: Android app/library, Compose, Hilt
 core/designsystem/        Theme (dynamic + generated fallback colours), type, spacing, verdict colours,
                           SteppedCornerShape, PixelButton, tab marker, pixel icons, Linky, fonts and licences
 core/ui/                  Shared Compose pieces: UrlText (domain kept on one line, hidden characters shown),
-                          VerdictCard, FoldCard, the wording of every finding
+                          VerdictCard, LinkAnswer, FoldCard, LinkyMessage, the wording of every finding
+  result/                 A card for every kind of code, what its button starts (intents), the result sheet
 core/datastore/           Settings (DataStore Preferences): tracer note, save scans, keep history
 core/payload/             Pure Kotlin: scanned text into typed payloads (Wi-Fi, contact, event…) and back
 core/barcode/             zxing-cpp decoder behind BarcodeDecoder; androidTest decodes sample pictures
 core/database/            Room 3 schema v1 (items, folders, tags, FTS4 search), DAOs, exported schemas/
-core/data/                Scan repository and ProcessScannedCode (parse, check offline, save)
+core/data/                Library repository, ReadCode (parse, check offline), ProcessScannedCode (and save)
 core/network/             OkHttp transport for the tracer: guarded DNS, proxy handling, hop fetcher
 core/model/               Pure Kotlin data: findings, verdicts, UrlInspection, barcode formats, library models
 core/url/                 Pure Kotlin link engine (entry: UrlEngineFactory.create(), then inspectAll/inspectUrl)
@@ -191,7 +187,10 @@ core/url/                 Pure Kotlin link engine (entry: UrlEngineFactory.creat
   src/main/resources/     Bundled data with SOURCE/LICENSE files: rules/, unicode/, lists/
 core/testing/             Shared fixtures: corpus/phishing_like.tsv (made up), phishing_public.tsv (20 real,
                           never opened) and benign.tsv
-feature/check/            The Check screen: UI state, view model, presentation rules, sections
+feature/check/            The Check screen: UI state, view model, sections
+feature/scanner/          The Scan tab. camera/ holds everything that knows CameraX, and the rules for what is read
+feature/library/          The Library tab: everything saved, by day
+feature/settings/         Settings and Licences
 config/detekt/            detekt rules (tuned, see §8)
 scripts/                  check_apk.py, test_summary.py, repro_check.sh, gen_tlds.py, gen_confusables.py,
                           gen_barcode_samples.py (each Python script has a test_*.py); test_backup_rules.py
@@ -204,8 +203,8 @@ docs/                     Research, design, ADRs, plans, reviews, this handoff
 ```
 
 Modules are created when a milestone first needs them ([ADR-0008](adr/0008-modularization.md)): M2a
-added `:core:payload` (pure JVM), `:core:barcode`, `:core:database` and `:core:data`; M2b adds
-`:feature:scanner` and `:feature:library` (a plain list of saved scans until M3).
+added `:core:payload` (pure JVM), `:core:barcode`, `:core:database` and `:core:data`; M2b
+added `:feature:scanner`, `:feature:library` (a plain list until M3) and `:feature:settings`.
 
 ## 5. Researching a feature in online documentation
 
@@ -232,7 +231,7 @@ method that worked for M0 and M1a:
 
 | Feature | Primary sources |
 |---|---|
-| M2b scanner screen | CameraX docs (`ImageAnalysis` with `KEEP_ONLY_LATEST`, lifecycle binding, `camera-compose` 1.7.0 vs `PreviewView`, torch, zoom, tap to focus), runtime permissions (rationale, permanently denied, opening app settings), Photo Picker, `<uses-feature>` (CAMERA implies camera features), the intents behind the sheets' buttons: `Settings.ACTION_WIFI_ADD_NETWORKS` (Android 11+), `ContactsContract.Intents.Insert`, `CalendarContract` insert, `ACTION_DIAL`, `geo:` for maps; haptics; zxing-cpp's `BarcodeReader` options (its sources jar on Maven Central) |
+| M2b (done) | Kept for reference: CameraX docs and the `camera-compose` sources jar, Requesting permissions, Photo picker, Common intents; AOSP Settings for how `ACTION_WIFI_ADD_NETWORKS` behaves |
 | M2a (done) | Kept for reference: zxing-cpp's wrapper and AAR, F-Droid's Reproducible Builds page, Android's 16 KB page-size guide, Room 3 docs and sources (`room3-runtime` sources jar on Google Maven), Auto Backup, `reactivecircus/android-emulator-runner` source |
 | M3 library | Room 3 release notes and docs (FTS4 with the platform driver), DataStore, Storage Access Framework |
 | M4 QR maker | ZXing core (`QRCodeWriter`, error-correction levels), FileProvider and URI grants |
@@ -322,8 +321,8 @@ The conventions are in CLAUDE.md; this is how they look in practice.
   that touch the scanner, model, database or build files; a commit message holding `[all images]` runs
   API 26 and the 16 KB image too. Find the run with
   `gh api "repos/UpperPanda1/url-toolbox/actions/runs?head_sha=$(git rev-parse HEAD)"`, then
-  `…/runs/<id>/jobs` and `…/jobs/<id>/logs`; the log shows `tests that ran: N` and any failure. No
-  camera feed there: CameraX binding and states can be tested, live scanning can't.
+  `…/runs/<id>/jobs` and `…/jobs/<id>/logs`; the log shows `tests that ran: N` and any failure. Its
+  made-up camera shows a pattern and no code: starting, frames and letting go are tested, live scanning isn't.
 - **Network code:** logic behind a small interface tested with a fake (`HopFetcher` in
   `RedirectTracerTest`), transport tested with MockWebServer (`OkHttpHopFetcherTest`, which maps fake
   host names to the server and also acts as a proxy in `ResolvingProxySelectorTest`); never a live
@@ -383,6 +382,11 @@ find a direction before building it.
 | Rules tuned by hand flag honest sites | Measure on real lists: popular sites for false alarms, a phishing feed for hits, old and new engine on the same links (url-safety-engine.md §7). `co-`, `net-` and `gov-` looked like scam endings and are mostly honest |
 | A commit didn't compile although "the tests ran" (M1c) | A script that filtered Gradle's output dropped the failed compile task, so three modules were never tested. Read the exit code **and** `BUILD`, and check every module you changed has fresh results |
 | A timing test (`clean_8kbQuery_finishesUnder50ms`) fails now and then | The machine is busy. Don't run the gate beside mutation checks or another build |
+| An intent does nothing on a phone although the test saw it start | Some system screens need to be started *for a result* (`ACTION_WIFI_ADD_NETWORKS` closes itself otherwise). Read the receiving app's source, not only the constant's page |
+| A swiped-away list row stays away after Undo | `rememberSwipeToDismissBoxState` is saved per list key. Use `remember { SwipeToDismissBoxState(…) }` |
+| A text handed to another screen is read differently there | Hand over how it was read, too (`ToCheck.oneLink`): the same string can be one link or a message with two |
+| The engine fails in a test of the real app: "applicationContext not initialized" | OkHttp's start-up hook doesn't run under Robolectric; call `OkHttp.initialize` first. On a phone it runs |
+| The build is killed for lack of memory | Record or verify a few modules at a time with `--max-workers=2`; the whole gate with 3 |
 | `workflow_dispatch` can't be used on this branch | GitHub runs it only for workflows on the default branch. Until the branch is merged, a pushed commit whose message holds `[all images]` runs every emulator image |
 
 detekt settings changed on purpose (`config/detekt/detekt.yml`): `MagicNumber` ignores property

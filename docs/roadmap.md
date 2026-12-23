@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-19, updated 2026-12-23 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16)
 
-**Build order: M1c (done) → M2b → M5a → M4 → M3 → M5b → M6 → M7 → M8.** The numbers are names, kept so links in older
+**Build order: M1c (done) → M2b (done) → M5a → M4 → M3 → M5b → M6 → M7 → M8.** The numbers are names, kept so links in older
 documents still work; they no longer give the order ([review, 2026-12-23](reviews/2026-12-23-app-and-plan-review.md) P1–P5).
 
 Milestones are ordered by dependency and risk, not by the numbering in the owner's brief. The URL
@@ -125,7 +125,7 @@ Built first so the scanner screen stands on reviewed, tested parts, the way M1a 
   reproducible with the native library; `check_apk.py` passes the alignment checks; fresh review fixed.
 - **Status:** built 2026-12-22 (CHANGELOG; [plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md)). Exit criteria met on the JVM, in the release build and on the API 26 and API 37.2 emulators. The 16 KB-page emulator can't run tests on GitHub's runners yet (its own graphics service crashes); the release APK's 16 KB alignment is checked statically, and a 16 KB phone is on the owner's test list.
 
-## M2b · Scanner screen
+## M2b · Scanner screen (built 2026-12-23, see the [plan's As built](superpowers/plans/2026-12-23-m2b-scanner-screen.md))
 
 - UI plan first: the scanner's section in [ui-build-plan.md](design/ui-build-plan.md) §5 (camera and
   permission states, no-camera device, result sheets per type, motion, accessibility) and the plain

@@ -1,6 +1,6 @@
 A friendly pocket toolbox for links and codes. It works offline by default and never contacts a server without you asking first.
 
-<b>Works now</b>: check a link (also shared from another app, tapped, or selected in text), clean it, and trace where it goes.
+<b>Works now</b>: scan QR codes and barcodes with the camera or from a picture, and find them again by day; check a link (also shared from another app, tapped, or selected in text), clean it, and trace where it goes.
 
 <b>The plan</b>:
 

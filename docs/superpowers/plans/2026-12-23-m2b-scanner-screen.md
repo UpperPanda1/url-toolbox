@@ -72,3 +72,30 @@ Named tests failing first, then the module's tests. Joins: a router's QR code; a
 with saving off; a picture with three codes; a scan, a look at the Library, a delete, Undo; Trace, then Back. At the end:
 testing.md §1, mutation checks on each rule, every picture opened, the emulator workflow, a fresh reviewer. On the phone: the
 CHANGELOG's list, with the reading time per frame that debug builds show on the camera.
+
+## As built (2026-12-23)
+
+All tasks are done. What came out differently on screen is in [ui-build-plan.md §5.10](../../design/ui-build-plan.md).
+
+- **Names:** `LinkAnswer` (link card and buttons), `LinkyMessage` (empty states), `CodeRow`, `ToCheck` (a text for Check).
+- **F9 was incomplete.** Android's Wi-Fi screen reads who called it and closes itself unless it was started *for a
+  result* [code: AOSP `AddAppNetworksActivity`]. Found on re-reading; without it "Connect" would have done nothing.
+- **`AppFlowTest`** runs the app as it ships. Its first run found an old crash: a check that failed before its link was
+  parsed had no link to show, and the Check screen stopped the app.
+
+**Fresh read-only review of the whole diff**, eight findings, each traced in the code before fixing, each with a test
+except 3 and 8, which need a phone:
+
+| # | Finding | Outcome |
+|---|---|---|
+| 1 | A link with another link inside, handed to Check, was split there; Trace could contact a server its button didn't name | Fixed: it is marked as one link |
+| 2 | `http://` alone gave an empty result | Fixed: text |
+| 3 | The light and zoom buttons were wrong after the app had been in the background | Fixed: set again when the camera reopens |
+| 4 | The Library's sheet was open again after Trace and Back | Fixed: closed first |
+| 5 | Handing over a text Check already held kept the link picked earlier | Fixed: a hand-over starts afresh |
+| 6 | Opening one of a picture's codes twice counted as two scans | Fixed |
+| 7 | "Add contact" dropped the fourth phone number | Fixed: goes in as an extra row |
+| 8 | "The camera is off" could stay after choosing "Ask every time" in Android's settings | Fixed: asking is offered again |
+
+Found on my own re-reading: Save stopped by closing the sheet; a failed camera not tried again on return; a big picture
+on a small phone; deleting old scans on a full phone stopping the app; hidden characters in email addresses.

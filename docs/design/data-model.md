@@ -105,7 +105,10 @@ cleaned link, verdict, source, since rules may have changed) and keep what the p
   cutoff that the person hasn't kept: kept means a favourite, in a folder, tagged, or given a title,
   note or colour label (M2a widened the plan's list with note and colour label, which are also signs
   of keeping).
-- "Clear library" with confirmation; "Clear unsaved history" deletes the scans that aren't kept, by the same rule.
+- "Clear history" (Settings, built in M2b) asks first, says how many go, and deletes the scans that aren't kept, by the
+  same rule. "Clear library" comes with M3.
+- Deleting one item offers Undo. If the same code was scanned again in between, undoing makes one item of both, with both
+  counts. Tag links are deleted with an item; M3 must restore them too when tags get a screen.
 - **Backup: the library never goes into Android's cloud backup** (owner, 2026-12-22, decisions log
   Q13; it can hold Wi-Fi passwords). Databases are in Android's Auto Backup unless excluded
   [verified: developer.android.com Auto Backup], so M2a adds `<exclude domain="database" path="." />`

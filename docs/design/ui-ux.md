@@ -132,6 +132,9 @@ launcher shortcuts (Scan, Check clipboard, New QR). All of them land on the Chec
 
 ### 5.1 Scan
 
+Built in M2b as [ui-build-plan.md §5](ui-build-plan.md) describes ([mock](mockups/scanner.png)); that section wins over
+this sketch.
+
 ```
 ┌─────────────────────────────┐
 │ URL Toolbox          ⚙      │  top bar over camera (scrim)
@@ -191,6 +194,8 @@ small badges ("No account needed", "Needs your key", "Open source") → options 
 a one-line disclosure: "Your link will be sent to is.gd."
 
 ### 5.6 Library
+
+Until M3: one list by day, with delete and Undo ([ui-build-plan.md §5.5](ui-build-plan.md)).
 
 Search field on top; filter chips (All, Scans, Made, Short links, Favourites, verdict, colour);
 folder row; item list with colour label stripe, title or content, small type icon, tag chips.

@@ -450,7 +450,7 @@ opened, plus: can't tell yet, several links, home network, script page, a blue w
 - A text over the limit says "This text is very long, so only its first part was checked."
 - Buttons that wrap at large font sizes keep 4 dp between the rows.
 
-## 5. M2b: scanner, result sheet, history, first Settings (planned 2026-12-23)
+## 5. M2b: scanner, result sheet, history, first Settings (built 2026-12-23)
 
 Look: [mock](mockups/scanner.png) ([source](mockups/scanner.html)). Rules: [ui-ux.md §3.6](ui-ux.md). Facts are in the
 [M2b plan](../superpowers/plans/2026-12-23-m2b-scanner-screen.md). Where this differs from ui-ux.md §5.1, §5.2 and §5.6,
@@ -557,6 +557,20 @@ with the camera.
 Screenshots, light and dark, of every state in 5.3 (a drawn picture stands in for the camera), every card in 5.4, the code
 list, Library full and empty, Settings, Licences; plus blue wallpaper colours, Android 8, font scale 2.0, tablet and
 landscape. Compose tests for the flow in 5.2, the permission states, delete with Undo, and each setting.
+
+### 5.10 As built, where it differs from the plan above
+
+- **Frame corners** sit just outside the frame, on the dimmed part: inside, a light tint vanished on a white wall. The
+  shade is black at 60 %, which keeps the white hint readable over one (45 % didn't).
+- **Buttons** go to the side in a window wider than tall, and wrap at large font sizes.
+- **Addresses and numbers** (phone, email, website) are set in JetBrains Mono like links, and show hidden characters as
+  `U+XXXX`, so a turned-around address can't pass for another.
+- **A code that only starts like a link** (`http://`) shows as text.
+- **"Other codes"** in the closing line goes back to a picture's list. Opening one of them twice counts once.
+- **After Connect,** "Network saved." once Android says so.
+- **Keep scans** says when older ones go: "the next time you open the app".
+- **Licences** are cards per licence, with what each covers; the texts ship with the app.
+- **Debug builds** show the reading time per frame in the camera's corner.
 
 ## 6. Later screens
 

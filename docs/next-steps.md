@@ -1,7 +1,7 @@
 # Next steps
 
-**Date:** 2026-12-19, updated 2026-12-23 · **Status:** M0, M1a, M1b, M1c and M2a done (see [CHANGELOG](../CHANGELOG.md));
-next is **M2b, the scanner screen**, after your first phone run (step 6b). A new session starts with the
+**Date:** 2026-12-19, updated 2026-12-23 · **Status:** M0 to M2b done (see [CHANGELOG](../CHANGELOG.md));
+next is your first phone run (step 6b), then **M5a, the shortener without keys**. A new session starts with the
 [handoff](handoff.md).
 
 The plan has been reviewed four times; the last one, [2026-12-23](reviews/2026-12-23-app-and-plan-review.md),
@@ -11,14 +11,13 @@ also reviewed the app itself and changed the order. This page has the order and 
 ## Critical path
 
 ```
-done ─▶ M2b scanner ─▶ M5a shortener ─▶ M4 QR maker ─▶ M3 library
-                                                          │
+done ─▶ M5a shortener ─▶ M4 QR maker ─▶ M3 library
+                                             │
   M8 release ◀─ M7 integrations ◀─ M6 VirusTotal ◀─ M5b keys, SmartLnks
 ```
 
 | Step | Why here |
 |---|---|
-| M2b | The start tab is still empty; the engine behind it is ready |
 | M5a | Shortening is the first feature in the brief, and three services need no account. Its storage exists since M2a |
 | M4 | Fills the other half of the Make tab; the payload writers exist since M2a |
 | M3 | Folders, tags and search, designed once all three kinds of item exist. Until then the Library tab is one list |
@@ -34,13 +33,13 @@ CHANGELOG.
 |---|---|---|
 | M2a | Native decoder, emulator decoding, database, backup rules | ✓ built 2026-12-22 ([plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md)); the release build stays reproducible with zxing-cpp; the CI emulator workflow decodes the sample pictures and creates the schema on the platform SQLite |
 | M1c | Reproductions, design rules | ✓ built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m1c-trust-identity.md)) |
-| M2b | Camera screen without a device | ◐ Robolectric and screenshots cover states and layout; live scanning, torch, focus and the 150 ms decode budget are on the owner's phone-test list |
+| M2b | Camera screen without a device | ✓ built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m2b-scanner-screen.md)); live scanning, light, focus and the 150 ms budget are on your phone-test list |
 | M4 | Round-trip tests | ✓ ZXing core's reader decodes on the JVM (same artifact as the encoder); zxing-cpp on the CI emulator |
 | M5a, M5b | Shortener contracts | ✓ spoo.me and is.gd re-read 2026-12-23; T.LY from its docs on 2026-12-19 (the site refused reading on 2026-12-23); ○ SmartLnks in-app page needs a phone test; TinyURL [verified] from its OpenAPI 2.4.2 spec. Live smoke tests: owner's machine, tokens in environment variables |
 | M6 | VirusTotal submit/poll endpoint details | ◐ lookup endpoint verified; read the submit and analysis pages when M6 starts |
 | M8 | Release key, F-Droid submission | ✓ repository public; ○ owner creates the release keystore and adds it as GitHub secrets; owner (or Claude, preparing the files) opens the `fdroiddata` merge request |
 
-Nothing here blocks M2b: each open choice has a default that work follows until the owner answers.
+Nothing here blocks M5a: each open choice has a default that work follows until the owner answers.
 
 ## Immediate steps
 
@@ -53,8 +52,9 @@ Nothing here blocks M2b: each open choice has a default that work follows until 
 | 5 | ✓ Review of the app and the plan ([review](reviews/2026-12-23-app-and-plan-review.md), 2026-12-23) | Claude | Docs match the new plan |
 | 6 | Answer Q16 (order) and Q17 (SmartLnks) in the [decisions log](open-questions.md). Q14 (APK shape) can wait for M8 | You | Answers in the decisions log; defaults apply meanwhile (Q15, the look, was approved 2026-12-23) |
 | 6a | ✓ M1c built 2026-12-23: verdict and link-finding fixes, tab state, the app's own look (CHANGELOG) | Claude | Done |
-| 6b | **Next, first phone run,** before M2b. In GitHub, open the newest green CI run, download `apks-…` (one zip with every APK, about 97 MB, kept 14 days; you need to be signed in) and install `debug/app-arm64-v8a-debug.apk`, or `app-universal-debug.apk` if that one is refused. The `release` files are unsigned and can't be installed. Each CI run signs debug builds with its own key [inference: no fixed debug key is configured], so uninstall the old one before installing a newer one. Then follow the M1c phone-test list in the [CHANGELOG](../CHANGELOG.md) | You | What you saw, in a message |
-| 6c | Then M2b: the scanner's section in [ui-build-plan.md](design/ui-build-plan.md) §5 (layout, states, flow, motion, accessibility), its plan, the build. Carry over from M2a: call `applyRetention` when the app opens, move `@DefaultDispatcher` to a core module, decide the decoder settings on your phone | Claude | M2b exit criteria met |
+| 6b | **Next, first phone run.** In GitHub, open the newest green CI run, download `apks-…` (one zip with every APK, about 97 MB, kept 14 days; you need to be signed in) and install `debug/app-arm64-v8a-debug.apk`, or `app-universal-debug.apk` if that one is refused. The `release` files are unsigned and can't be installed. Each CI run signs debug builds with its own key [inference: no fixed debug key is configured], so uninstall the old one before installing a newer one. Then follow the M2b and M1c phone-test lists in the [CHANGELOG](../CHANGELOG.md) | You | What you saw, in a message |
+| 6c | ✓ M2b built 2026-12-23: scanner, results for every kind of code, Library list, Settings (CHANGELOG) | Claude | Done |
+| 6d | Then M5a: its UI section in [ui-build-plan.md](design/ui-build-plan.md), its plan, the build. The decoder settings and the reading rate follow from what you see on your phone | Claude | M5a exit criteria met |
 | 7 | **Owner to decide:** check each of the about 386 "official" domains from M1a in `lists/brands.json` against the brand's own site and add a source note (the list was written from knowledge in M1a, not from a published source; a wrong entry silences a warning, a missing one causes a false one, as `telegra.ph` did). The ones added in M1c have a source (libraries.md). Wikidata's "official website" property would be a citable source, but wikidata.org is blocked from the sandbox, so a script for it would run on your machine | You, then Claude | Each domain confirmed or listed as unconfirmed |
 | 8 | **Open question for M6:** which known-bad lists the optional blocklist download offers. Check each list's terms first: OpenPhish's forbid passing its data on. The feed test (url-safety-engine.md §7) shows why this matters: most phishing on new https sites passes the offline checks | You, then Claude | Lists and their terms recorded in the M6 plan |
 | 9 | Before M5b ships: run the opt-in live smoke test for TinyURL (and T.LY if you have a token) on your machine, with the token in an environment variable | You | Script output pasted into the PR (no token in it) |

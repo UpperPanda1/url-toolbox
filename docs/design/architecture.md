@@ -63,9 +63,8 @@ Dependency rules (enforced by convention plugins and reviewed in PRs):
 - `feature:*` depend on `core:*`, never on each other. Cross-feature navigation goes through
   `NavKey`s defined in `:app` (or a tiny `:core:navigation` if needed later).
 - `core:url`, `core:payload` and `core:model` have **no Android dependency** → fast JVM tests, reusable.
-- Anything two features show the same way lives in `:core:ui`. The reason wording (`FindingCopy` and
-  its strings) moves there from `:feature:check` at the start of M2a, because the scan result sheet
-  needs it (plan review 2026-12-22 N3).
+- Anything two features show the same way lives in `:core:ui`: the link card with its buttons and reasons, and the
+  `result` package (a card for every kind of code, what its button starts, the sheet).
 - `core:network` exposes interfaces (`ShortenerProvider`, `RedirectTracer`, `VirusTotalClient`);
   OkHttp types never leak out.
 
@@ -79,7 +78,7 @@ M0 creates `build-logic`, `:app` and `:core:designsystem`; M1a adds `:core:model
 `:core:datastore` and `:feature:check`; M2a adds `:core:payload`, `:core:barcode`, `:core:database` and
 `:core:data` (the scan repository and `ProcessScannedCode`, built 2026-12-22); M2b adds `:feature:scanner` and
 `:feature:library`, which starts as the plain newest-first list of saved scans and grows into the full
-library in M3, and `:feature:settings` with its first rows (scans save themselves, so the switch must exist).
+library in M3, and `:feature:settings` with its first rows (built 2026-12-23).
 
 `:core:payload` exists because the scanner reads payloads and the QR maker (M4) writes the same ones:
 one pure module that parses and builds each type gets round-trip tests and the coverage gate, which it
@@ -93,23 +92,28 @@ as a Hilt singleton on a background dispatcher, never on the main thread at star
 ### 4.1 Scan → inspect → save
 
 ```
-CameraX ImageAnalysis (KEEP_ONLY_LATEST, ~720p, Y plane)
-   → BarcodeDecoder (zxing-cpp) on Dispatchers.Default
-   → re-scan rule: a result equal to the last one is ignored until that content has been out of view
-     for a short time (set in the M2b plan), so closing the sheet doesn't reopen it or count it again
-   → haptic + freeze frame
-   → ProcessScannedCode (built in M2a; parse and check on the default dispatcher)
-        1. :core:payload parser: URL / Wi-Fi / vCard / MeCard / geo / tel / sms / mailto / event / product / text
-        2–3. a link, or plain text holding one: UrlInspector.inspectOffline (cleaning with ClearURLs
-             rules, then the offline checks) → UrlInspection; other payloads aren't inspected
-        4. optional (setting "inspect automatically", Q9): the result sheet opens the Check screen
-           with the trace already started, so tracing still has one screen and one state machine
-        5. save a SCAN library item (raw + cleaned + verdict snapshot; duplicates bump scanCount) if
-           "save scans" is on
-   → Result sheet: verdict card, reasons (shared wording from :core:ui), actions (Open, Copy, Share,
-     Shorten, Make QR, Save to folder). "Trace redirects" opens the Check screen with the link, so
-     tracing has one screen and one state machine.
+CameraPane (in the composition only while the camera is needed)
+   → CameraX: preview and analysis, both 4:3, analysis about 1280 × 960, KEEP_ONLY_LATEST
+   → CodeAnalyzer, on the camera's own thread:
+        FrameGate   at most one frame in 100 ms is read, the others are closed at once
+        scanRegion  only what the frame on screen covers, plus 15 %
+        BarcodeDecoder (zxing-cpp)
+   → ScanViewModel.onFrame, on the main thread
+        RescanRule  the same content counts again only after 1.5 s out of view
+        tick, frame snaps shut (250 ms, none with animations off) while the code is processed
+   → ProcessScannedCode
+        ReadCode    parse (:core:payload), then check a link offline (:core:url); nothing else loads the engine
+        save        if "Save scans automatically" is on; a repeat raises scanCount; a full phone still shows the result
+   → ResultSheet (:core:ui, the same one the Library opens)
+        "Trace" and "See in Check" hand the text to Check as ToCheck; a link from a code is marked as one link, so
+        Check can't split it and contact a server the button didn't name
 ```
+
+A picture takes the same path from `ProcessScannedCode` on: `ContentPictureReader` reads a version of at most 4 megapixels,
+then one of 12.5 if that held nothing. Opening an item in the Library uses `ReadCode` alone, so it isn't a new scan.
+
+**Nothing can leave the camera on:** it has no switch. A result, another tab or Settings takes `CameraPane` out of the
+composition, which unbinds it; CameraX stops it with the activity; the screen is never kept awake.
 
 ### 4.2 Shared / intercepted link
 
@@ -177,7 +181,7 @@ finding R4: cheaper to keep reproducible from day one than to fix at release).
 |---|---|---|
 | APK (arm64 split, release) | ≤ 8 MB | R8 full mode, resource shrinking, ABI splits, no ICU4J/Guava, vector icons |
 | Cold start | < 500 ms (Pixel 6a-class) | Lazy init, no work in `Application.onCreate` beyond Hilt |
-| Scan latency | < 150 ms per analysed frame | zxing-cpp native, downscaled frame, crop to viewfinder |
+| Scan latency | < 150 ms per analysed frame | zxing-cpp native, crop to the frame on screen; debug builds show the time on the camera |
 | Idle CPU | 0 | No background services; camera off when not visible |
 
 A Baseline Profile would help start-up, but profile generation can hurt reproducible builds;

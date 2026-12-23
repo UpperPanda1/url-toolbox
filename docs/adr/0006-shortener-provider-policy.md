@@ -1,8 +1,27 @@
-# ADR-0006: Shortener provider policy — official APIs only, bring-your-own-key, spoo.me default
+# ADR-0006: Shortener provider policy — official APIs first, scraping within limits, spoo.me default
 
-**Status:** Accepted (owner, 2026-12-19)
+**Status:** Accepted (owner, 2026-12-19); amended 2026-12-23: scraping allowed
 **Date:** 2026-12-19
 **Deciders:** Project owner
+
+## Amendment, 2026-12-23: scraping allowed
+The owner lifted the ban on scraping. This replaces points 1, 4 and 5 of the Decision below.
+
+1. **Official API first.** Scraping is for a service with no API a person can use without paying.
+2. **Limits that stay** (Claude's proposal, the owner can change them): the app never gets around a human check (CAPTCHA, Cloudflare Turnstile) and never
+   poses as another program (T.LY's browser extension, for example). Both get users blocked and are what an
+   F-Droid reviewer would object to. No API key ships in the app.
+3. **TinyURL without a key** uses its old public address (`api-create.php`), labelled "shows a countdown
+   page", because TinyURL adds one to those links. It may close; TinyURL has given no date.
+4. **SmartLnks through an in-app page**, if a phone test passes: the app opens smartlnks.com, fills in the
+   link, the person presses their button and passes their check, and the app reads the short link from the
+   page. A plain request can't work: the form needs Turnstile and a CSRF token [measured 2026-12-23]. That
+   page also loads Google and Facebook trackers [measured], so it runs with its storage cleared afterwards
+   and the first-use note says so. Until the test passes, the hand-off in point 5 below stays.
+5. **T.LY stays bring-your-own-key.** Its site refused our automated reading (403, 2026-12-23) and its terms
+   forbid scrapers (read 2026-12-19).
+6. **Isolation:** a scraped route is one provider class behind the same interface, with recorded pages as
+   fixtures, and one clear error ("SmartLnks changed its page") when it stops working.
 
 ## Context
 The owner asked to integrate spoo.me, T.LY, is.gd, SmartLnks and TinyURL by analysing their sites
@@ -39,6 +58,6 @@ clients undermines it. BYOK costs the user a one-time setup only for the service
 - Revisit when SmartLnks publishes an API; consider self-hosted providers (Shlink, Kutt, YOURLS) after v1.
 
 ## Action Items
-1. [ ] Implement spoo.me + is.gd/v.gd first (M5), then TinyURL and T.LY BYOK.
+1. [ ] M5a: spoo.me, is.gd, v.gd, keyless TinyURL. M5b: TinyURL and T.LY with a key.
 2. [x] Owner decision on SmartLnks: hand-off (decisions log Q1, 2026-12-19).
-3. [ ] `HandOffProvider` type for SmartLnks in M5.
+3. [ ] M5b: SmartLnks in-app page, tested on the owner's phone first; `HandOffProvider` if it fails.

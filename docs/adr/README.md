@@ -7,7 +7,7 @@
 | [0003](0003-networking-okhttp.md) | OkHttp + kotlinx.serialization | Accepted |
 | [0004](0004-storage-room3.md) | Room 3 + DataStore | Accepted |
 | [0005](0005-dependency-injection-hilt.md) | Hilt | Accepted |
-| [0006](0006-shortener-provider-policy.md) | Shortener provider policy | Accepted |
+| [0006](0006-shortener-provider-policy.md) | Shortener provider policy (scraping allowed within limits, 2026-12-23) | Accepted, amended |
 | [0007](0007-privacy-and-network-policy.md) | Privacy and network policy | Accepted |
 | [0008](0008-modularization.md) | Moderate modularisation | Accepted |
 

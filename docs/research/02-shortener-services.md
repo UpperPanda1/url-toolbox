@@ -1,6 +1,11 @@
 # 02 · Shortener services: APIs, auth and terms
 
-**Date:** 2026-12-19 · **Status:** Research complete; TinyURL verified against its OpenAPI spec 2026-12-19; re-verify others at implementation
+**Date:** 2026-12-19, updated 2026-12-23 · **Status:** Research complete; TinyURL verified against its OpenAPI spec 2026-12-19; re-verify others at implementation
+
+> **2026-12-23: scraping is now allowed** ([ADR-0006, amendment](../adr/0006-shortener-provider-policy.md)). Pages
+> re-read that day: spoo.me, is.gd, SmartLnks and TinyURL's blog. t.ly answered 403 on every page and
+> TinyURL's terms page came back empty, so those two rest on the 2026-12-19 reading. Where a "Decision" or
+> "Plan" below says no scraping, the amendment wins.
 
 The five services requested were spoo.me, T.LY, is.gd, SmartLnks and TinyURL. For each
 we read the official API docs where they exist. Where docs were thin we cross-checked
@@ -17,11 +22,11 @@ record observed request/response shapes.
 
 | Service | Anonymous use | Official API | Auth for API | Rate limit (anonymous) | Source openness | Recommendation |
 |---|---|---|---|---|---|---|
-| **spoo.me** | ✓ | ✓ v1 REST, documented | Optional Bearer `spoo_…` key | 20/min; daily cap stated as 1,000 *and* 200 in two doc pages | AGPL-3.0, self-hostable | **Default provider.** Support custom instance URL. |
+| **spoo.me** | ✓ | ✓ v1 REST, documented | Optional Bearer `spoo_…` key | 20/min and 200/day (rate-limits page, 2026-12-23) | AGPL-3.0, self-hostable | **Default provider.** Support custom instance URL. |
 | **is.gd / v.gd** | ✓ | ✓ simple GET/POST | None | 200 creates/hour per IP, ≤5 concurrent | Proprietary | **Include.** Zero setup, very reliable. |
-| **TinyURL** | Legacy endpoint deprecated | ✓ OpenAPI 2.4.2 at api.tinyurl.com | Bearer API token (free plan; verified in spec) | not stated | Proprietary | **BYOK** (decided 2026-12-19): user pastes a free token. Do not use legacy endpoint. |
+| **TinyURL** | Legacy endpoint deprecated | ✓ OpenAPI 2.4.2 at api.tinyurl.com | Bearer API token (free plan; verified in spec) | not stated | Proprietary | **BYOK** for clean links, plus the legacy endpoint without a key, labelled as showing a countdown page (2026-12-23). |
 | **T.LY** | Only via browser-extension endpoint (unofficial) | ✓ documented | Bearer API token; no free plan listed | 1,000/min with token | Proprietary | **BYOK** (decided 2026-12-19, paid/trial token). Do not use the extension endpoint; T.LY's terms forbid unauthorised bots. |
-| **SmartLnks** | Unknown (web form) | ✗ none published | — | — | Proprietary | **Hand-off only** (decided 2026-12-19): open smartlnks.com with the link copied. |
+| **SmartLnks** | Unknown (web form) | ✗ none published | — | — | Proprietary | **In-app page** if a phone test passes (2026-12-23), else the hand-off: open smartlnks.com with the link copied. |
 
 ## spoo.me
 
@@ -66,6 +71,8 @@ record observed request/response shapes.
 - **Lookup (expand) without visiting the target:** `https://is.gd/forward.php?format=json&shorturl=…`
   (per the R `urlshorteneR` client, which links the official lookup reference). Useful for
   the inspector.
+- **Never shorten a short link:** the [terms](https://is.gd/terms.php) forbid links "to other URL shortening or
+  redirection sites" (read 2026-12-23). The app refuses known shorteners and offers to trace first.
 - **Rules:** ≤5 simultaneous connections; 200 creates/hour per IP (100 with `logstats`),
   shared hourly pool; cache results (links are permanent) and **only call on user action**.
   Fits a client app perfectly.
@@ -141,6 +148,9 @@ record observed request/response shapes.
 - [Terms](https://smartlnks.com/terms) do not address automated access or third-party clients;
   they reserve the right to restrict access. The [privacy policy](https://smartlnks.com/privacy)
   mentions third-party ad networks using cookies and web beacons.
+- **The form, measured 2026-12-23 from the page source:** one field ("Enter or paste any url"), Cloudflare
+  Turnstile, and a `csrf-token` header, so a plain HTTP request can't use it. The page also carries Google
+  Tag Manager and a Facebook pixel. Whether it works without an account isn't known.
 - Integrating would mean reverse-engineering a private endpoint behind their web form.
   That is fragile, could break their abuse controls, and an F-Droid reviewer would see it as
   depending on an undocumented proprietary service.

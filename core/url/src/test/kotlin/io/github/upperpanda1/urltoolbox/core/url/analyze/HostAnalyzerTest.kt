@@ -247,6 +247,8 @@ class HostAnalyzerTest {
                     "https://com-track.top/",
                     "https://www.net-a-porter.com/",
                     "https://jobs.co-op.co.uk/",
+                    "https://www.de-bakker.example/",
+                    "https://m.uk-shop.example/",
                     "https://app.net-chef.com/",
                     "https://www.au-pair.com/",
                     "https://etri.gov-dooray.com/",

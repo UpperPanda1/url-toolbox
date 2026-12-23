@@ -37,6 +37,9 @@ interface LibraryRepository {
     /** Items of every kind, the most recently scanned first, updated after every change. */
     fun recent(limit: Int = RECENT_LIMIT): Flow<List<SavedItem>>
 
+    /** The scan of exactly this text, if it was saved. */
+    suspend fun find(content: String): SavedItem?
+
     /** Deletes one item; null when it was already gone. */
     suspend fun delete(id: Long): UndoDelete?
 
@@ -78,6 +81,8 @@ class RoomLibraryRepository(
 
     override fun recent(limit: Int): Flow<List<SavedItem>> =
         items.newest(limit).map { rows -> rows.map { it.toSavedItem() } }
+
+    override suspend fun find(content: String): SavedItem? = items.find(ItemKind.SCAN.name, content)?.toSavedItem()
 
     override suspend fun delete(id: Long): UndoDelete? = items.take(id)?.let { UndoDelete { items.putBack(it) } }
 

@@ -234,6 +234,15 @@ class RoomLibraryRepositoryTest {
         }
 
     @Test
+    fun find_isByTheExactText() =
+        runTest {
+            val saved = repository.save(link("https://a.example/Path"))
+
+            repository.find("https://a.example/Path") shouldBe saved
+            repository.find("https://a.example/path") shouldBe null
+        }
+
+    @Test
     fun delete_anItemThatIsGone_hasNothingToUndo() =
         runTest {
             repository.delete(42) shouldBe null

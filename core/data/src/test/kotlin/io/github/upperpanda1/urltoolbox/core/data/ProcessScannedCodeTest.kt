@@ -1,5 +1,6 @@
 package io.github.upperpanda1.urltoolbox.core.data
 
+import android.database.sqlite.SQLiteFullException
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
@@ -50,9 +51,11 @@ class ProcessScannedCodeTest {
         )
     }
     private val saved = mutableListOf<NewScan>()
+    private var storageFull = false
     private val library =
         object : LibraryRepository {
             override suspend fun save(scan: NewScan): SavedItem {
+                if (storageFull) throw SQLiteFullException()
                 saved += scan
                 return SavedItem(
                     saved.size.toLong(),
@@ -70,6 +73,8 @@ class ProcessScannedCodeTest {
             }
 
             override fun recent(limit: Int): Flow<List<SavedItem>> = emptyFlow()
+
+            override suspend fun find(content: String): SavedItem? = null
 
             override suspend fun delete(id: Long): UndoDelete? = null
 
@@ -192,9 +197,18 @@ class ProcessScannedCodeTest {
             val code = ScannedCode("https://example.com/?utm_source=x", BarcodeFormat.QR_CODE, ItemSource.IMAGE)
             val outcome = process(code)
 
-            process.save(code, outcome.reading).id shouldBe 1
+            process.save(code, outcome.reading)?.id shouldBe 1
 
             saved.single().source shouldBe ItemSource.IMAGE
             saved.single().cleanedUrl shouldBe "https://example.com/"
+        }
+
+    @Test
+    fun aFullPhone_stillShowsTheResult() =
+        runTest {
+            storageFull = true
+            val outcome = process(this)(ScannedCode("hello", BarcodeFormat.QR_CODE, ItemSource.CAMERA))
+            outcome.reading.payload shouldBe Payload.Text("hello")
+            outcome.saved shouldBe null
         }
 }

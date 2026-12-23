@@ -1,0 +1,94 @@
+package io.github.upperpanda1.urltoolbox.feature.scanner
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.upperpanda1.urltoolbox.core.barcode.BarcodeDecoder
+import io.github.upperpanda1.urltoolbox.core.barcode.DecodedBarcode
+import io.github.upperpanda1.urltoolbox.core.barcode.DecoderSettings
+import io.github.upperpanda1.urltoolbox.core.barcode.ZxingCppDecoder
+import io.github.upperpanda1.urltoolbox.core.data.DefaultDispatcher
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
+import java.io.IOException
+import javax.inject.Inject
+
+/** Finds the codes in a picture the person picked. */
+fun interface PictureReader {
+    /** Null when the picture can't be opened; empty when it holds no code. */
+    suspend fun read(picture: Uri): List<DecodedBarcode>?
+}
+
+/**
+ * Reads a smaller version first, which is quick and finds nearly every code, and only looks at a bigger one when
+ * that finds none. A whole camera photo is never held in memory (03-requirements.md AN-8).
+ */
+class ContentPictureReader internal constructor(
+    private val open: (Uri) -> java.io.InputStream?,
+    private val decoder: BarcodeDecoder,
+    private val dispatcher: CoroutineDispatcher,
+) : PictureReader {
+    @Inject
+    constructor(
+        @ApplicationContext context: Context,
+        @DefaultDispatcher dispatcher: CoroutineDispatcher,
+    ) : this({ context.contentResolver.openInputStream(it) }, ZxingCppDecoder(DecoderSettings.IMAGE), dispatcher)
+
+    override suspend fun read(picture: Uri): List<DecodedBarcode>? =
+        withContext(dispatcher) {
+            try {
+                readSizes(picture)
+            } catch (_: IOException) {
+                null
+            } catch (_: SecurityException) {
+                // The permission to read it was only lent, and is gone.
+                null
+            }
+        }
+
+    private fun readSizes(picture: Uri): List<DecodedBarcode>? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        open(picture)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        val reductions = PIXEL_LIMITS.map { reduction(bounds.outWidth, bounds.outHeight, it) }.distinct()
+        var opened = false
+        for (reduction in reductions) {
+            val bitmap = load(picture, reduction) ?: continue
+            opened = true
+            val codes = decoder.decode(bitmap)
+            bitmap.recycle()
+            if (codes.isNotEmpty()) return codes
+        }
+        return if (opened) emptyList() else null
+    }
+
+    private fun load(
+        picture: Uri,
+        reduction: Int,
+    ): Bitmap? {
+        val options =
+            BitmapFactory.Options().apply {
+                inSampleSize = reduction
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            }
+        return open(picture)?.use { BitmapFactory.decodeStream(it, null, options) }
+    }
+
+    private companion object {
+        /** About 16 and 48 MB of memory. */
+        val PIXEL_LIMITS = listOf(4_000_000L, 12_500_000L)
+    }
+}
+
+/** The smallest power of two that brings a picture under [limit] pixels when both sides are divided by it. */
+internal fun reduction(
+    width: Int,
+    height: Int,
+    limit: Long,
+): Int {
+    var by = 1
+    while (width.toLong() / by * (height / by) > limit) by *= 2
+    return by
+}

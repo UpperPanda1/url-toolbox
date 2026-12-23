@@ -80,23 +80,38 @@ private fun Line(row: PayloadRow) {
         Value(row.value)
         return
     }
+    val density = LocalDensity.current
+    val style = MaterialTheme.typography.bodyMedium
+    if (row.value is RowValue.Link && density.fontScale >= BIG_FONT) {
+        // Beside its label a big link would have room for ten letters, and even its domain would be broken up.
+        Column(Modifier.semantics(mergeDescendants = true) {}) {
+            Label(label)
+            Value(row.value)
+        }
+        return
+    }
     // Grows with the reader's font size, so the names keep fitting. Measured from the text's own size, because
     // Android enlarges big sizes less than small ones.
-    val style = MaterialTheme.typography.bodyMedium
-    val labelWidth = with(LocalDensity.current) { style.fontSize.toDp() * LABEL_WIDTH_IN_LETTERS }
+    val labelWidth = with(density) { style.fontSize.toDp() * LABEL_WIDTH_IN_LETTERS }
     Row(
         Modifier.semantics(mergeDescendants = row.value !is RowValue.Secret) {},
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
-        Text(
-            stringResource(label),
-            style = style,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(labelWidth),
-        )
+        Label(label, Modifier.width(labelWidth))
         Value(row.value, Modifier.weight(1f))
     }
 }
+
+@Composable
+private fun Label(
+    @StringRes text: Int,
+    modifier: Modifier = Modifier,
+) = Text(
+    stringResource(text),
+    style = MaterialTheme.typography.bodyMedium,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    modifier = modifier,
+)
 
 @Composable
 private fun Value(
@@ -168,4 +183,5 @@ private fun Secret(
 private const val DOTS = "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"
 private const val COLLAPSED_LINES = 8
 private const val LABEL_WIDTH_IN_LETTERS = 5.7f
+private const val BIG_FONT = 1.5f
 private val OUTLINE_WIDTH = 2.dp

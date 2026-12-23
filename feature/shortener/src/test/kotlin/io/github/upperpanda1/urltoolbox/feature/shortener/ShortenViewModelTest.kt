@@ -131,7 +131,7 @@ class ShortenViewModelTest {
                 gate?.await()
                 answer
             }, links)
-        val vm = ShortenViewModel({ engine }, shortener, settings, pending, clock(), dispatcher, savedState)
+        val vm = ShortenViewModel(ReadLink({ engine }, dispatcher), shortener, settings, pending, clock(), savedState)
         backgroundScope.launch { vm.uiState.collect { } }
         settle()
         return vm
@@ -508,12 +508,11 @@ class ShortenViewModelTest {
             val shortener = ShortenLink({ _, _, _ -> answer }, links)
             val again =
                 ShortenViewModel(
-                    { engine },
+                    ReadLink({ engine }, dispatcher),
                     shortener,
                     settings,
                     PendingShortenInput(),
                     clock(),
-                    dispatcher,
                     savedState,
                 )
             backgroundScope.launch { again.uiState.collect { } }

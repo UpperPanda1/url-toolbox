@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shorten_title">Make</string>
+    <string name="shorten_field_label">Link to shorten</string>
+    <string name="shorten_field_placeholder">Paste a long link</string>
+    <string name="shorten_empty_title">Paste a long link to make it short.</string>
+    <string name="shorten_empty_hint">Nothing is sent until you tap Shorten.</string>
+    <string name="shorten_no_link">No link found in that text.</string>
+
+    <string name="shorten_already_short">This link is already short</string>
+    <string name="shorten_already_short_text">Services refuse these. Trace it to see the link behind it, then shorten that.</string>
+    <string name="shorten_home">This only works on your own network</string>
+    <string name="shorten_home_text">Nobody else could open the short link.</string>
+    <string name="shorten_not_web">Only web links can be shortened</string>
+
+    <string name="shorten_service">Service</string>
+    <string name="shorten_spoo_me">Open source. Anyone can see how often the link is opened.</string>
+    <string name="shorten_is_gd">Plain and simple. No click counts.</string>
+    <string name="shorten_v_gd">Shows where the link goes before opening it.</string>
+    <string name="shorten_tinyurl">Shows a countdown page first.</string>
+
+    <string name="shorten_ending">Custom ending</string>
+    <string name="shorten_ending_random">Random</string>
+    <string name="shorten_ending_label">Ending</string>
+    <!-- 5 to 30 letters, digits or _ (the second number decides the form) -->
+    <plurals name="shorten_ending_rule">
+        <item quantity="one">%1$d to %2$d letter, digit or _</item>
+        <item quantity="other">%1$d to %2$d letters, digits or _</item>
+    </plurals>
+    <plurals name="shorten_ending_rule_hyphen">
+        <item quantity="one">%1$d to %2$d letter, digit, - or _</item>
+        <item quantity="other">%1$d to %2$d letters, digits, - or _</item>
+    </plurals>
+
+    <!-- The button names the server that gets the link. -->
+    <string name="shorten_send">Shorten · sends to %1$s</string>
+    <string name="shorten_send_anyway">Shorten anyway · sends to %1$s</string>
+    <string name="shorten_sending">Sending to %1$s…</string>
+    <string name="shorten_cancel">Cancel</string>
+
+    <string name="shorten_too_long">This link is too long for %1$s. Pick another service.</string>
+    <string name="shorten_ending_does_not_fit">That ending doesn\'t fit %1$s. It takes %2$s.</string>
+    <string name="shorten_resting">%1$s is limiting requests. Try again at %2$s, or pick another service.</string>
+    <string name="shorten_ending_unavailable">That ending isn\'t available. Try another one.</string>
+    <string name="shorten_refused">%1$s won\'t shorten this link.</string>
+    <string name="shorten_down">%1$s isn\'t working right now. Try again later, or pick another service.</string>
+    <string name="shorten_unreachable">We couldn\'t reach %1$s. Check your connection.</string>
+    <string name="shorten_timed_out">%1$s took too long to answer. Try again.</string>
+
+    <string name="shorten_note_title">Short links are public</string>
+    <string name="shorten_note_text">URL Toolbox will send your link to %1$s, which also sees your internet address. Anyone who has the short link can open it, and you can\'t delete it later.</string>
+    <string name="shorten_note_confirm">Shorten</string>
+
+    <string name="shorten_done">Shortened</string>
+    <string name="shorten_done_public">Short links are public and can\'t be deleted later.</string>
+    <string name="shorten_done_before">You made this one before.</string>
+    <string name="shorten_saved">Saved to Library</string>
+    <string name="shorten_not_saved">Not saved</string>
+    <string name="shorten_save">Save</string>
+    <string name="shorten_another">Shorten another</string>
+</resources>

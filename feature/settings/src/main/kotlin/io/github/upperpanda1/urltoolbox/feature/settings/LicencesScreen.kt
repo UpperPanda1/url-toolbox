@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.ui.FoldCard
 import kotlinx.coroutines.Dispatchers
@@ -29,7 +30,7 @@ fun LicencesScreen(
             title = licence.title,
             expanded = expanded,
             onToggle = { expanded = !expanded },
-            summary = stringResource(licence.covers),
+            summary = AnnotatedString(stringResource(licence.covers)),
         ) { LicenceText(licence) }
     }
 }

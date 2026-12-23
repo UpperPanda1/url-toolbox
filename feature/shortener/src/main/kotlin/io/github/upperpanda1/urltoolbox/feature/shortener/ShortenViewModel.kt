@@ -3,17 +3,13 @@ package io.github.upperpanda1.urltoolbox.feature.shortener
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.Lazy
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.upperpanda1.urltoolbox.core.data.DefaultDispatcher
 import io.github.upperpanda1.urltoolbox.core.data.ShortenLink
 import io.github.upperpanda1.urltoolbox.core.data.ShortenRequest
 import io.github.upperpanda1.urltoolbox.core.data.ShortenResult
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
 import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
-import io.github.upperpanda1.urltoolbox.core.url.UrlInspector
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
@@ -32,7 +28,6 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -50,12 +45,11 @@ internal const val DEBOUNCE_MS = 150L
 class ShortenViewModel
     @Inject
     constructor(
-        private val inspector: Lazy<UrlInspector>,
+        private val readLink: ReadLink,
         private val shorten: ShortenLink,
         private val settings: SettingsRepository,
         private val pendingInput: PendingShortenInput,
         private val clock: Clock,
-        @param:DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
         private val savedState: SavedStateHandle,
     ) : ViewModel() {
         /** Kept in saved state, so a link is still there after Android stopped the app. */
@@ -78,7 +72,7 @@ class ShortenViewModel
             viewModelScope.launch {
                 input
                     .debounce { if (it.text.isBlank()) 0 else DEBOUNCE_MS }
-                    .mapLatest { it to check(it) }
+                    .mapLatest { it to readLink(it.text, it.asShown, it.keep) }
                     .collect { latest.value = it }
             }
             viewModelScope.launch {
@@ -158,20 +152,6 @@ class ShortenViewModel
             job = null
             noteFor.value = null
             step.value = ShortenStep.Form()
-        }
-
-        private suspend fun check(input: Input): LinkToShorten {
-            if (input.text.isBlank()) return LinkToShorten.Nothing
-            return withContext(defaultDispatcher) {
-                val engine = inspector.get()
-                if (input.asShown) {
-                    val found = engine.inspectUrl(input.text)
-                    val asItIs = engine.inspectUrl(input.text, keep = found.removedParams.map { it.name }.toSet())
-                    if (asItIs.url == null) LinkToShorten.NoLink else LinkToShorten.Found(asItIs)
-                } else {
-                    firstLinkIn(input.text, engine.inspectAll(input.text, input.keep))
-                }
-            }
         }
 
         /** Runs [block] unless a tap is already being dealt with, so a double tap sends once. */

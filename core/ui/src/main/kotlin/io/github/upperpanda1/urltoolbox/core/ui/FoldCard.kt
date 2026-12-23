@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import io.github.upperpanda1.urltoolbox.core.designsystem.shape.SteppedCornerShape
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
@@ -30,7 +31,7 @@ fun FoldCard(
     expanded: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
-    summary: String? = null,
+    summary: AnnotatedString? = null,
     content: @Composable () -> Unit,
 ) {
     val action = stringResource(if (expanded) R.string.fold_hide else R.string.fold_show)

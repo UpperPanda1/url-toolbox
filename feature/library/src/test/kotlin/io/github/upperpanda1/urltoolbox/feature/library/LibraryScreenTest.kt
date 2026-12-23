@@ -16,6 +16,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.upperpanda1.urltoolbox.core.data.ReadCode
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
+import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.kotest.matchers.shouldBe
@@ -209,5 +210,16 @@ class LibraryScreenTest {
         compose.waitUntil(5_000) {
             compose.onAllNodesWithText("utm_campaign", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    /** What is checked is the place the short link goes to; about the short link itself there is nothing to say. */
+    @Test
+    fun aShortLinkToAWorryingPlace_saysWhy() {
+        show(FakeLibrary(listOf(shortLink(longUrl = "https://paypa1.com/login", at = now, verdict = Verdict.DANGER))))
+        waitFor("spoo.me/x7Kq2a")
+
+        compose.onNodeWithText("spoo.me/x7Kq2a").performClick()
+
+        waitFor("Looks like paypal.com")
     }
 }

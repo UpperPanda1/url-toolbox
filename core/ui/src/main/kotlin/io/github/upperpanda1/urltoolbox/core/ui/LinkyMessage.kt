@@ -10,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import io.github.upperpanda1.urltoolbox.core.designsystem.art.Linky
 import io.github.upperpanda1.urltoolbox.core.designsystem.art.LinkyPose
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
@@ -28,7 +27,7 @@ fun LinkyMessage(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
-        Linky(LinkyPose.Sleepy, pixel = LINKY_PIXEL)
+        Linky(LinkyPose.Sleepy)
         Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         Text(
             hint,
@@ -39,5 +38,3 @@ fun LinkyMessage(
         buttons()
     }
 }
-
-private val LINKY_PIXEL = 4.dp

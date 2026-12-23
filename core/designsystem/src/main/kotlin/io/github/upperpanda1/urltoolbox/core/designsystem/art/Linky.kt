@@ -28,7 +28,7 @@ internal const val LINKY_MIN_CONTRAST = 3.0
  * from, the one on its right where it goes. Decorative, so it has no content description: the verdict word
  * next to it says the same thing.
  *
- * @param pixel the size of one of its pixels: 2 dp on a card (80 × 36 dp), 4 dp in an empty state.
+ * @param pixel the size of one of its pixels: 2 dp on a card (80 × 36 dp).
  */
 @Composable
 fun Linky(

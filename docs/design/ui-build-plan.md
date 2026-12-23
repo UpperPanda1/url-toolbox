@@ -450,9 +450,116 @@ opened, plus: can't tell yet, several links, home network, script page, a blue w
 - A text over the limit says "This text is very long, so only its first part was checked."
 - Buttons that wrap at large font sizes keep 4 dp between the rows.
 
-## 5. Later screens
+## 5. M2b: scanner, result sheet, history, first Settings (planned 2026-12-23)
 
-Planned here, using the eight headings above, before each milestone starts: Check result and verdict
-card (M1b), scanner and permission states (M2b; M2a has no screen), library (M3), QR maker (M4), shortener (M5),
+Look: [mock](mockups/scanner.png) ([source](mockups/scanner.html)). Rules: [ui-ux.md §3.6](ui-ux.md). Facts are in the
+[M2b plan](../superpowers/plans/2026-12-23-m2b-scanner-screen.md). Where this differs from ui-ux.md §5.1, §5.2 and §5.6,
+this wins.
+
+### 5.1 Job
+
+Point the phone at a code and know in one glance what it is and whether it is safe to act on; act with one tap; find
+it again later.
+
+### 5.2 The flow, step by step
+
+1. **Open the app:** Scan. First time: one sentence on why, then "Allow camera". Every other time: the camera at once.
+2. **Point.** A code inside the frame is read within a moment. The phone ticks, the frame's corners snap in, the result rises.
+3. **Read the answer:** a link gets the Check screen's card; any other code gets a card with its type and content.
+4. **Act:** the main button is always first, in the same place. Copy is always there.
+5. **Go deeper (links):** "Trace redirects · contacts bit.ly" opens Check with the trace running. "See in Check" opens it
+   without contacting anyone. Back returns to the scanner.
+6. **Close the sheet** (swipe, Back, tap outside): the camera starts again. The same code in view doesn't pop up again.
+7. **Later:** Library lists everything by day. Tap opens the same sheet. Swipe deletes, with Undo.
+
+A picture instead of the camera is one tap away in every state, so a refused or missing camera never blocks anyone.
+
+### 5.3 Scan screen
+
+The usual top bar and tabs stay solid; the camera fills the room between them. ui-ux.md §5.1 had the bar float over the
+camera: a solid one keeps the title, gear and status-bar icons readable over any picture, and matches the other tabs.
+
+| Part | Rule |
+|---|---|
+| Frame | A centred square, 65 % of the shorter side, at most 320 dp. Outside it the picture is dimmed (black 45 %). Corners: pixel brackets, 5 dp thick, in `primaryFixed`, a light tint of the user's colour that shows on any picture |
+| What is read | The frame plus a 15 % margin, not the whole picture: with several codes on a page, the one you aim at counts, and less picture means less work |
+| Hint, under the frame | "Point at a QR code or barcode"; "Already scanned. Point away to scan it again." while the last code is still in view |
+| Buttons, bottom centre | Light (only if there is a lamp; tonal while on), "Scan a picture", zoom "1×" that switches to 2× and back. Pinch zooms too, and the label follows. Tap focuses |
+| Wide or low windows | Same parts; the frame shrinks with the shorter side, the hint goes when there is no room |
+
+**States**
+
+| State | Shows |
+|---|---|
+| First time | Linky (sleepy), "Scan codes with your camera", "What the camera sees stays on your phone.", **Allow camera**, Scan a picture |
+| Refused once | Same, and Allow camera asks again |
+| Refused for good | "The camera is off for URL Toolbox", "You can still scan a picture, or turn the camera on in Android's settings.", **Scan a picture**, Open settings. The picture comes first because Android's guidance is not to push people to settings |
+| No camera | "This device has no camera", "You can scan codes in pictures.", **Scan a picture** |
+| Camera busy or failing | "The camera isn't available", "Another app may be using it.", **Try again**, Scan a picture |
+| Reading a picture | "Looking for codes…" over the screen, only if it takes longer than 300 ms |
+| No code in the picture | Snackbar: "No code found in that picture." |
+| Picture can't be opened | Snackbar: "That picture couldn't be opened." |
+
+### 5.4 Result sheet
+
+Material's bottom sheet, unchanged (ui-ux.md §3.6 keeps sheets plain). Inside, in this order: card, buttons, reasons,
+Trace, one closing line.
+
+| Kind | Card heading and rows | Buttons (first is filled) |
+|---|---|---|
+| Link | The verdict card, as in Check | Open or Open anyway, Copy, Share. Then Why, Trace, See in Check |
+| Text | "Text" and the text. A link in it: its verdict card and buttons below | Copy, Share |
+| Wi-Fi | "Wi-Fi": network, security, password hidden behind Show | Connect (Android 11+; open, WPA, WPA3) or Wi-Fi settings; Copy password |
+| Contact | "Contact": name, company, title, phone, email, website, address, note | Add contact, Copy |
+| Email | "Email": to, subject, message | Write email, Copy |
+| Phone | "Phone number" | Dial (only fills in the number), Copy |
+| Text message | "Text message": to, message | Write message, Copy |
+| Place | "Place": name, coordinates | Open in maps, Copy |
+| Event | "Event": what, starts, ends, where, notes | Add to calendar, Copy |
+| Product | "Product code": number, kind; a wrong check digit says "The last digit doesn't fit, so it may be misread." | Copy, Share |
+
+- **Closing line:** "Saved to Library" / "Scanned before · 3×" / a Save button when automatic saving is off. From the
+  Library: when it was scanned, and Delete.
+- **Several codes in a picture:** first a list, "3 codes in this picture", each with its type's icon. Only the one you
+  pick is saved.
+- **No app for a button:** snackbar inside the sheet, "No app can do that." A copied password is marked sensitive, so
+  Android doesn't show it.
+
+### 5.5 Library (until M3)
+
+One list, newest first, under day headings (Today, Yesterday, then the date). A row: the type's icon on a small stepped
+tile (a link that needs care shows its warning sign instead), the title, then "Wi-Fi · 14:05 · 3×". Never a password.
+Swipe either way deletes, with "Deleted" and Undo; TalkBack gets a Delete action on the row; the sheet has Delete too.
+Empty: Linky (sleepy), "Nothing saved yet", "Scan something and it will show up here.", **Scan a code**.
+
+### 5.6 Settings
+
+Faint cards as in Check, bold titles. **Scans:** Save scans automatically; Keep scans: forever, 90 days, 30 days;
+Clear history, which asks first and says how many go. **Look:** Use my wallpaper's colours (Android 12+ only).
+**About:** version, Licences (its own screen, the texts readable offline).
+
+### 5.7 Accessibility and motion
+
+- The hint and the result heading are live regions; every icon button has a name and state ("Light, on").
+- The frame and camera are decoration to TalkBack; "Camera view" says what it is.
+- Signature moment (ui-ux.md §3.5): corners snap 12 dp inwards, 6 sparkle frames, about 250 ms in all while the code is being
+  read; skipped when animations are off. Everything else is Material's own motion.
+- Haptic: Android's "confirm" tick, which follows the phone's own vibration setting and needs no permission.
+
+### 5.8 Battery
+
+The camera is the app's only large consumer, so: it runs only while the Scan tab is on screen with no result showing; the
+screen is never kept awake; at most 10 frames a second are read; only the frame is read, at about 1280 × 960; the lamp goes out
+with the camera.
+
+### 5.9 Checks
+
+Screenshots, light and dark, of every state in 5.3 (a drawn picture stands in for the camera), every card in 5.4, the code
+list, Library full and empty, Settings, Licences; plus blue wallpaper colours, Android 8, font scale 2.0, tablet and
+landscape. Compose tests for the flow in 5.2, the permission states, delete with Undo, and each setting.
+
+## 6. Later screens
+
+Planned here, using the headings above, before each milestone starts: library (M3), QR maker (M4), shortener (M5),
 VirusTotal and rule updates (M6), tiles and shortcuts (M7), and each settings page with the feature it
 belongs to. Each plan is reviewed against ui-ux.md before code is written.

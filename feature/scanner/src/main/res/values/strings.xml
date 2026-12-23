@@ -2,7 +2,6 @@
 <resources>
     <!-- Scan screen (ui-build-plan.md §5.3). Plain, friendly copy in sentence case. -->
     <string name="scan_title">Scan</string>
-    <string name="scan_settings">Settings</string>
     <!-- Over the camera -->
     <string name="scan_hint">Point at a QR code or barcode</string>
     <string name="scan_hint_same_code">Already scanned. Point away to scan it again.</string>

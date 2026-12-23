@@ -13,12 +13,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,23 +21,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.dp
 import io.github.upperpanda1.urltoolbox.core.designsystem.shape.SteppedCornerShape
+import io.github.upperpanda1.urltoolbox.core.designsystem.theme.ScreenSize
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlTextStyle
 import io.github.upperpanda1.urltoolbox.core.model.FindingKind
-import io.github.upperpanda1.urltoolbox.core.model.RemovedParam
 import io.github.upperpanda1.urltoolbox.core.model.Severity
 import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
-import io.github.upperpanda1.urltoolbox.core.ui.FoldCard
 import io.github.upperpanda1.urltoolbox.core.ui.SectionTitle
 import io.github.upperpanda1.urltoolbox.core.ui.look
 import io.github.upperpanda1.urltoolbox.core.url.webHostOf
@@ -68,7 +59,7 @@ internal fun LinkPicker(
                     .clip(shape)
                     .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                     .selectable(selected, role = Role.RadioButton) { onEvent(CheckEvent.LinkSelected(index)) }
-                    .heightIn(min = TOUCH_TARGET)
+                    .heightIn(min = ScreenSize.touchTarget)
                     .padding(horizontal = Spacing.m, vertical = Spacing.s),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.m),
@@ -100,41 +91,3 @@ private fun siteName(link: UrlInspection): AnnotatedString {
         withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(domain) }
     }
 }
-
-/** The parts cleaning took out, each with Put back. The card crosses out the same parts. */
-@Composable
-internal fun Cleaned(
-    removed: List<RemovedParam>,
-    onEvent: (CheckEvent) -> Unit,
-) {
-    var expanded by rememberSaveable { mutableStateOf(true) }
-    FoldCard(
-        title = pluralStringResource(R.plurals.check_cleaned, removed.size, removed.size),
-        expanded = expanded,
-        onToggle = { expanded = !expanded },
-    ) {
-        removed.forEach { param ->
-            val description = stringResource(R.string.check_put_back_description, param.name)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    if (param.value.isEmpty()) param.name else "${param.name} = ${param.value}",
-                    style = UrlTextStyle,
-                    modifier = Modifier.weight(1f),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                TextButton(
-                    onClick = { onEvent(CheckEvent.PutBack(param.name)) },
-                    modifier = Modifier.semantics { contentDescription = description },
-                ) { Text(stringResource(R.string.check_put_back)) }
-            }
-        }
-        Text(
-            stringResource(R.string.check_cleaned_footnote),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-internal val TOUCH_TARGET = 48.dp

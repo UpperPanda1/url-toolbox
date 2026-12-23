@@ -97,7 +97,7 @@ class CheckScreenTest {
     fun tearDown() = storeScope.cancel()
 
     private fun type(text: String) {
-        compose.onNodeWithTag("check_input").performTextInput(text)
+        compose.onNodeWithTag("link_input").performTextInput(text)
         compose.waitUntil(5_000) {
             compose.onAllNodesWithTag("check_card").fetchSemanticsNodes().isNotEmpty() ||
                 compose.onAllNodesWithTextCount("No link found in that text.") > 0
@@ -222,15 +222,15 @@ class CheckScreenTest {
     fun result_foldsTheFieldUntilEditIsTapped() {
         clipboard.setPrimaryClip(ClipData.newPlainText(null, "https://example.org/pasted"))
         compose.onNodeWithText("Paste").performClick()
-        compose.waitUntil(5_000) { compose.onAllNodesWithTag("check_input_folded").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("check_input").assertDoesNotExist()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("link_input_folded").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("link_input").assertDoesNotExist()
 
-        compose.onNodeWithTag("check_input_folded").performClick()
+        compose.onNodeWithTag("link_input_folded").performClick()
 
-        compose.onNodeWithTag("check_input").assertIsFocused().performTextInput("x")
+        compose.onNodeWithTag("link_input").assertIsFocused().performTextInput("x")
         compose.waitForIdle()
         // Still the field: it must not fold away under someone's fingers.
-        compose.onNodeWithTag("check_input").assertIsDisplayed()
+        compose.onNodeWithTag("link_input").assertIsDisplayed()
     }
 
     @Test

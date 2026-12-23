@@ -53,6 +53,18 @@ class CoreUiScreenshotTest {
     @Test
     fun foldCards_dark() = capture("foldCards_dark") { Folds(darkTheme = true) }
 
+    @Test
+    fun choices_light() = capture("choices_light") { Choices(darkTheme = false) }
+
+    @Test
+    fun choices_dark() = capture("choices_dark") { Choices(darkTheme = true) }
+
+    @Test
+    fun choices_fontScale2() =
+        capture("choices_fontScale2", RoborazziComposeOptions.Builder().fontScale(2f).build()) {
+            Choices(darkTheme = false)
+        }
+
     private fun capture(
         name: String,
         options: RoborazziComposeOptions = RoborazziComposeOptions.Builder().build(),
@@ -97,6 +109,16 @@ private fun Cards(darkTheme: Boolean) =
             "example.net",
             cleaned = "https://paypa1-login.example.net/sign\u202Ein",
         )
+    }
+
+@Composable
+private fun Choices(darkTheme: Boolean) =
+    Screen(darkTheme) {
+        Column {
+            RadioRow("Plain", selected = false) {}
+            RadioRow("v.gd", selected = true, hint = "Shows where the link goes before opening it.", exact = true) {}
+            RadioRow("spoo.me", selected = false, hint = "A line that is long enough to need two of them.") {}
+        }
     }
 
 @Composable

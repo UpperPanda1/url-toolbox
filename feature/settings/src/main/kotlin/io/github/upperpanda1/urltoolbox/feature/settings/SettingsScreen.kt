@@ -8,14 +8,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,12 +28,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
+import io.github.upperpanda1.urltoolbox.core.ui.RadioRow
 
 /** Settings, wired to its ViewModel. */
 @Composable
@@ -96,7 +93,10 @@ private fun Scans(
     }
     Column(Modifier.selectableGroup()) {
         HistoryRetention.entries.forEach { value ->
-            RadioRow(value.label(), selected = value == state.retention) { onEvent(SettingsEvent.Retention(value)) }
+            RadioRow(
+                stringResource(value.label()),
+                selected = value == state.retention,
+            ) { onEvent(SettingsEvent.Retention(value)) }
         }
     }
     ClearHistory(state.clearable) { onEvent(SettingsEvent.ClearHistory) }
@@ -166,26 +166,6 @@ private fun SwitchRow(
 }
 
 @Composable
-private fun RadioRow(
-    @StringRes title: Int,
-    selected: Boolean,
-    onSelect: () -> Unit,
-) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .selectable(selected, role = Role.RadioButton, onClick = onSelect)
-            .heightIn(min = TOUCH_TARGET)
-            .padding(horizontal = Spacing.m),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
-    ) {
-        RadioButton(selected, onClick = null)
-        Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
-    }
-}
-
-@Composable
 private fun TextRow(
     title: String,
     text: String,
@@ -203,5 +183,3 @@ private fun Hint(text: String) =
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 private fun Context.versionName(): String = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
-
-private val TOUCH_TARGET = 48.dp

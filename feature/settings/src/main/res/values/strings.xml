@@ -2,7 +2,6 @@
 <resources>
     <!-- Settings (ui-build-plan.md §5.6) -->
     <string name="settings_title">Settings</string>
-    <string name="settings_back">Back</string>
     <string name="settings_scans">Scans</string>
     <string name="settings_save_scans">Save scans automatically</string>
     <string name="settings_save_scans_hint">They stay on this phone and out of cloud backup.</string>

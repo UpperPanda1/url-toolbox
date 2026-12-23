@@ -9,6 +9,18 @@
     <string name="verdict_caution">Careful</string>
     <string name="verdict_danger">Danger</string>
     <!-- The button that folds a section, and what TalkBack says for it. -->
+    <string name="screen_settings">Settings</string>
+    <string name="screen_back">Back</string>
+    <string name="input_edit">Edit</string>
+    <string name="input_clear">Clear</string>
+    <string name="input_paste">Paste</string>
+    <plurals name="cleaned_title">
+        <item quantity="one">Cleaned (%1$d removed)</item>
+        <item quantity="other">Cleaned (%1$d removed)</item>
+    </plurals>
+    <string name="cleaned_put_back">Put back</string>
+    <string name="cleaned_put_back_description">Put back %1$s</string>
+    <string name="cleaned_footnote">Tracking parts are removed using ClearURLs rules.</string>
     <string name="fold_show">Show</string>
     <string name="fold_hide">Hide</string>
     <string name="fold_show_section">Show %1$s</string>

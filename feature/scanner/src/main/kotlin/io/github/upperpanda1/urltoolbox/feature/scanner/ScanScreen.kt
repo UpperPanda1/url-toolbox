@@ -7,16 +7,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -29,11 +25,11 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButtonStyle
-import io.github.upperpanda1.urltoolbox.core.designsystem.icon.PixelIcons
 import io.github.upperpanda1.urltoolbox.core.designsystem.shape.SteppedCornerShape
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.CameraColors
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.ui.LinkyMessage
+import io.github.upperpanda1.urltoolbox.core.ui.ScreenBar
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 
 /** What fills the space between the top bar and the tabs. */
@@ -60,7 +56,6 @@ class ScanActions(
  * The Scan tab (ui-build-plan.md §5.3). The camera is a slot, so everything else can be tested without one. It is only
  * in the composition while it is needed: a result on show, another tab or Settings takes it out, and it stops.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScanScreen(
     state: ScanUiState,
@@ -75,16 +70,7 @@ fun ScanScreen(
     Messages(state.message, snackbar, onEvent)
     Scaffold(
         modifier = modifier.testTag("screen_Scan"),
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.scan_title), style = MaterialTheme.typography.headlineSmall) },
-                actions = {
-                    IconButton(onClick = actions.openSettings) {
-                        Icon(PixelIcons.Settings, contentDescription = stringResource(R.string.scan_settings))
-                    }
-                },
-            )
-        },
+        topBar = { ScreenBar(stringResource(R.string.scan_title), onOpenSettings = actions.openSettings) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {

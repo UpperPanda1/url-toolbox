@@ -1,0 +1,67 @@
+package io.github.upperpanda1.urltoolbox.core.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import io.github.upperpanda1.urltoolbox.core.designsystem.icon.PixelIcons
+import io.github.upperpanda1.urltoolbox.core.designsystem.theme.ScreenSize
+import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
+
+/** A screen's title in the pixel font, with the gear on a tab and Back on a screen above one. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ScreenBar(
+    title: String,
+    onOpenSettings: (() -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
+) {
+    TopAppBar(
+        title = { Text(title, style = MaterialTheme.typography.headlineSmall) },
+        navigationIcon = {
+            onBack?.let {
+                IconButton(onClick = it) { Icon(PixelIcons.Back, stringResource(R.string.screen_back)) }
+            }
+        },
+        actions = {
+            onOpenSettings?.let {
+                IconButton(onClick = it) { Icon(PixelIcons.Settings, stringResource(R.string.screen_settings)) }
+            }
+        },
+    )
+}
+
+/** The scrolling column of a screen: centred and not too wide, with wider edges in a wide window. */
+@Composable
+fun ScreenColumn(
+    padding: PaddingValues,
+    content: @Composable () -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+        val edge = if (maxWidth >= ScreenSize.wide) Spacing.xl else Spacing.l
+        Column(
+            Modifier
+                .widthIn(max = ScreenSize.maxColumn)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = edge, vertical = Spacing.l),
+            verticalArrangement = Arrangement.spacedBy(Spacing.l),
+        ) { content() }
+    }
+}

@@ -11,13 +11,8 @@ object UrlExtractor {
     /** A link that starts right after one of these is a new link, not part of the one before it. */
     private const val SEPARATORS = ",;|<>()[]{}\"'" + MARKERS
 
-    /** Never part of a link as written: quotes, angle brackets and full-width punctuation. */
-    private const val ENDS_LINK =
-        "<>\"`\uFF0C\uFF01\uFF1F\uFF1B\uFF1A\u3001\u2026\u201C\u201D\u300A\u300B\u3010\u3011\u300C\u300D\u300E\u300F"
-    private const val IDEOGRAPHIC_FULL_STOP = '\u3002'
     private const val TRAILING_PUNCTUATION = ".,;:!?\"'\u2019\u3002"
     private const val OTHER_SCHEME_TRAILING = ".,!?\"'" // keeps ';', which ends WIFI: payloads
-    private val closingToOpening = mapOf(')' to '(', ']' to '[', '}' to '{', '>' to '<', '\uFF09' to '\uFF08')
     private const val LAST_ASCII = '\u007F'
 
     /** Candidate links in order of appearance, at most [MAX_CANDIDATES], without wrapping punctuation. */
@@ -63,7 +58,7 @@ object UrlExtractor {
         return when {
             core.isEmpty() -> null
             other != null ->
-                trimTrailing(core, OTHER_SCHEME_TRAILING).takeIf { it.length > other.length + ":".length }
+                LinkEnd.trimTrailing(core, OTHER_SCHEME_TRAILING).takeIf { it.length > other.length + ":".length }
             scheme(core) in WEB_SCHEMES -> webLink(core, marked)
             else ->
                 schemeLess(core, marked)
@@ -101,44 +96,7 @@ object UrlExtractor {
         marked: Boolean,
     ): String {
         val punctuation = if (marked) TRAILING_PUNCTUATION + MARKERS else TRAILING_PUNCTUATION
-        return trimTrailing(text.substring(0, endOfLink(text)), punctuation)
-    }
-
-    /** Where [text] stops being a link: at the first character that is never written inside one. */
-    private fun endOfLink(text: String): Int {
-        val authority = (webStart.matchAt(text, 0)?.range?.last ?: -1) + 1
-        val pathStart = text.indexOf('/', authority).let { if (it < 0) text.length else it }
-        return text.indices.firstOrNull { i ->
-            text[i] in ENDS_LINK || (text[i] == IDEOGRAPHIC_FULL_STOP && (i > pathStart || !isDot(text, i)))
-        } ?: text.length
-    }
-
-    /** Browsers read U+3002 in a host as a dot, so it only ends the link when no Latin name follows. */
-    private fun isDot(
-        text: String,
-        index: Int,
-    ): Boolean = text.getOrNull(index + 1)?.let { it <= LAST_ASCII && it.isLetterOrDigit() } == true
-
-    /** Drops trailing [punctuation] and closing brackets that have no opening partner in the link. */
-    private fun trimTrailing(
-        text: String,
-        punctuation: String,
-    ): String {
-        val surplus =
-            closingToOpening.mapValues { (close, open) ->
-                text.count { it == close } -
-                    text.count { it == open }
-            }
-        val left = surplus.toMutableMap()
-        var end = text.length
-        while (end > 0) {
-            val last = text[end - 1]
-            val unbalanced = (left[last] ?: 0) > 0
-            if (last !in punctuation && !unbalanced) break
-            if (unbalanced) left[last] = left.getValue(last) - 1
-            end--
-        }
-        return text.substring(0, end)
+        return LinkEnd.trimTrailing(text.substring(0, LinkEnd.of(text)), punctuation)
     }
 
     private val WEB_SCHEMES = setOf("http", "https")

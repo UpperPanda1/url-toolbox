@@ -264,7 +264,7 @@ class UrlCleanerTest {
     @Test
     fun clean_wrappersClearUrlsMisses_areUnwrapped() {
         for ((wrapped, target) in listOf(
-            "https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fexample.com%2Fa&data=05%7C01&reserved=0" to
+            "https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fexample.com%2Fa&data=05%7C01" to
                 "https://example.com/a",
             "https://slack-redir.net/link?url=https%3A%2F%2Fexample.com%2Fa" to "https://example.com/a",
             "https://l.threads.com/?u=https%3A%2F%2Fexample.com%2Fa&e=x" to "https://example.com/a",

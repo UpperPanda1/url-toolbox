@@ -17,7 +17,7 @@ class PunycodeTest {
     fun decode_knownLabels() {
         listOf(
             "egbpdaj6bu4bxfgehfvwxn" to
-                "\u0644\u064A\u0647\u0645\u0627\u0628\u062A\u0643\u0644\u0645\u0648\u0634\u0639\u0631\u0628\u064A\u061F",
+                "ليهمابتكلموشعربي؟",
             "ihqwcrb4cv8a8dqg056pqjye" to "\u4ED6\u4EEC\u4E3A\u4EC0\u4E48\u4E0D\u8BF4\u4E2D\u6587",
             "3B-ww4c5e180e575a65lsy2b" to "3\u5E74B\u7D44\u91D1\u516B\u5148\u751F",
             "bcher-kva" to "b\u00FCcher",

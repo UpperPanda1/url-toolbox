@@ -12,6 +12,8 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  *   the link, because the plain word appears in countless honest names.
  * @property selfHosted true for software that organisations run on their own addresses (`gitlab.gnome.org`),
  *   so the name in front of someone else's domain is ordinary.
+ * @property unlike honest words a letter or two away from the name (`cloud` and icloud, `finance` and binance),
+ *   which are never misspellings of it. Found by running the web's most visited sites through the engine.
  */
 @Serializable
 data class Brand(
@@ -19,6 +21,7 @@ data class Brand(
     val domains: Set<String>,
     val word: Boolean = false,
     val selfHosted: Boolean = false,
+    val unlike: Set<String> = emptySet(),
 )
 
 /** Brands with their official registrable domains and precomputed skeletons. */

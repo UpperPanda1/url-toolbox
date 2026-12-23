@@ -57,6 +57,14 @@ fun Finding.copy(
             brandCopy(
                 registrableDomain,
             )
+        FindingKind.FAKE_ENDING ->
+            FindingCopy(
+                R.string.finding_fake_ending_title,
+                listOf(evidence),
+                R.string.finding_fake_ending_text,
+                listOfNotNull(registrableDomain),
+                null,
+            )
         FindingKind.VERY_LONG_URL ->
             FindingCopy(
                 R.string.finding_long_title,

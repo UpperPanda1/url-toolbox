@@ -83,7 +83,7 @@ internal object PhishingWords {
             setOf("my", "www", "online", "web", "com", "official", "customer", "claim", "bonus", "gift", "airdrop")
 
     /** Whether [text] is one or more of the joined words and nothing else, plurals included. */
-    fun madeOf(text: String): Boolean {
+    private fun madeOf(text: String): Boolean {
         val reachable = BooleanArray(text.length + 1)
         reachable[0] = true
         for (end in 1..text.length) {
@@ -94,5 +94,26 @@ internal object PhishingWords {
                 }
         }
         return text.isNotEmpty() && reachable[text.length]
+    }
+
+    /** Whether [text] is the brand with only these words or digits joined on (`mypaypal`, `amazonsecurity001`). */
+    fun joinedTo(
+        brand: Brand,
+        text: String,
+    ): Boolean {
+        val name = brand.brand
+        val rest =
+            when {
+                text.startsWith(name) -> text.removePrefix(name)
+                text.endsWith(name) -> text.removeSuffix(name)
+                else -> ""
+            }
+        val words = rest.trim { it.isDigit() }
+        return when {
+            rest.isEmpty() || name.length < MIN_BRAND_LENGTH -> false
+            brand.word -> name.length > MIN_BRAND_LENGTH && words in strict
+            words.isEmpty() -> name.length >= MIN_TYPO_LENGTH
+            else -> (name.length > MIN_BRAND_LENGTH || words.length > MIN_BRAND_LENGTH) && madeOf(words)
+        }
     }
 }

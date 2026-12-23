@@ -86,6 +86,12 @@ class FindingCopyTest {
     }
 
     @Test
+    fun copy_fakeEnding_namesBothAddresses() {
+        finding(FindingKind.FAKE_ENDING, "usps.com").copy("usps.com-track.top", "com-track.top").read() shouldBe
+            ("Looks like usps.com, but isn't" to "The name goes on after that; the site is really com-track.top.")
+    }
+
+    @Test
     fun copy_userInfo_namesTheRealHost() {
         finding(FindingKind.USERINFO_DECEPTION, "paypal.com@").copy("evil.example", "example").read().second shouldBe
             "Everything before the @ is ignored; the site is really evil.example."

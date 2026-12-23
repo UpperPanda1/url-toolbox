@@ -6,7 +6,6 @@ import io.github.upperpanda1.urltoolbox.core.model.Severity
 import io.github.upperpanda1.urltoolbox.core.url.ParsedHttpUrl
 import io.github.upperpanda1.urltoolbox.core.url.analyze.Analyzer
 import io.github.upperpanda1.urltoolbox.core.url.text.toUnicodeLabel
-import java.text.Normalizer
 
 /**
  * Lookalikes of known brands (url-safety-engine.md §3), checked against the registrable domain's name
@@ -43,35 +42,6 @@ class BrandAnalyzer(
             .orEmpty()
     }
 
-    /** One label of the host as people read it, with what the checks need worked out once. */
-    private class Label(
-        val text: String,
-    ) {
-        val parts: List<Part> = text.split('-').filter { it.isNotEmpty() }.map(::Part)
-        val whole = Part(text)
-        val hasPhishingWord = parts.any { it.text in PhishingWords.hyphenated }
-    }
-
-    private class Part(
-        val text: String,
-    ) {
-        val skeleton = Confusables.skeleton(text)
-
-        /** Without accents: `ébay` reads as `ebay`. */
-        val plain: String =
-            if (text.all { it.code < FIRST_ACCENT }) {
-                text
-            } else {
-                Normalizer
-                    .normalize(
-                        text,
-                        Normalizer.Form.NFD,
-                    ).replace(accents, "")
-            }
-
-        val typoMapped = TYPO_MAP.entries.fold(text) { mapped, (from, to) -> mapped.replace(from, to) }
-    }
-
     private class Site(
         val name: Label,
         val suffix: String,
@@ -100,11 +70,11 @@ class BrandAnalyzer(
             kind: FindingKind,
             severity: Severity,
         ) = Match(rank, finding(kind, severity, label.text, entry))
-        val edits = if (brand.word) null else typoEdits(label.whole, brand.brand)
+        val edits = if (brand.word) null else label.whole.typoEdits(brand)
         val short = brand.brand.length < MIN_BRAND_LENGTH
         return when {
             short -> if (hyphenUse(label, entry)) match(RANK_NAME, FindingKind.BRAND_NAME, Severity.CAUTION) else null
-            (label.parts + label.whole).any { looksLike(it, entry) } ->
+            (label.parts + label.whole).any { it.looksLike(entry) } ->
                 match(RANK_CONFUSABLE, FindingKind.CONFUSABLE_LOOKALIKE, Severity.DANGER)
             label.text == brand.brand ->
                 if (sameNameElsewhere(
@@ -118,7 +88,7 @@ class BrandAnalyzer(
                 }
             edits != null -> match(RANK_TYPO + edits, FindingKind.TYPOSQUAT, Severity.DANGER)
             misspelledPart(label, brand) -> match(RANK_TYPO_PART, FindingKind.TYPOSQUAT, Severity.DANGER)
-            hyphenUse(label, entry) || joinedUse(label.text, brand) ->
+            hyphenUse(label, entry) || PhishingWords.joinedTo(brand, label.text) ->
                 match(RANK_NAME, FindingKind.BRAND_NAME, Severity.CAUTION)
             else -> null
         }
@@ -142,14 +112,14 @@ class BrandAnalyzer(
             when {
                 named && (!ordinary || spelledOut(entry, sub.text)) -> Severity.DANGER
                 brand.brand.length < MIN_BRAND_LENGTH -> null
-                sub.labels.any { looksLike(it.whole, entry) } -> Severity.DANGER
+                sub.labels.any { it.whole.looksLike(entry) } -> Severity.DANGER
                 ordinary -> null
                 sub.labels.any {
                     usesWithPhishingWord(
                         it,
                         brand,
                     ) ||
-                        typoEdits(it.whole, brand.brand) != null
+                        it.whole.typoEdits(brand) != null
                 } -> Severity.CAUTION
                 else -> null
             }
@@ -164,7 +134,9 @@ class BrandAnalyzer(
     private fun usesWithPhishingWord(
         label: Label,
         brand: Brand,
-    ): Boolean = (label.hasPhishingWord && label.parts.any { it.text == brand.brand }) || joinedUse(label.text, brand)
+    ): Boolean =
+        (label.hasPhishingWord && label.parts.any { it.text == brand.brand }) ||
+            PhishingWords.joinedTo(brand, label.text)
 
     /** One of the brand's own domains in front of someone else's (`apple.com.evil.top`). */
     private fun spelledOut(
@@ -175,26 +147,10 @@ class BrandAnalyzer(
             subdomain == domain || subdomain.startsWith("$domain.") || subdomain.contains(".$domain")
         }
 
-    /** Not the brand's name, but the same to the eye: look-alike letters, or accents added. */
-    private fun looksLike(
-        part: Part,
-        entry: BrandIndex.Entry,
-    ): Boolean = part.text != entry.brand.brand && (part.skeleton == entry.skeleton || part.plain == entry.brand.brand)
-
-    /** Edits between [part] and a brand name long enough for typo checks, or null when too far. */
-    private fun typoEdits(
-        part: Part,
-        name: String,
-    ): Int? {
-        if (name.length < MIN_TYPO_LENGTH || part.text == name) return null
-        val maxEdits = if (name.length <= SHORT_BRAND_LENGTH) 1 else 2
-        return damerauLevenshtein(part.typoMapped, name, maxEdits).takeIf { it <= maxEdits }
-    }
-
     private fun misspelledPart(
         label: Label,
         brand: Brand,
-    ): Boolean = !brand.word && label.hasPhishingWord && label.parts.any { typoEdits(it, brand.brand) != null }
+    ): Boolean = !brand.word && label.hasPhishingWord && label.parts.any { it.typoEdits(brand) != null }
 
     /** The brand as one hyphen-separated part; ordinary words and short names only next to a phishing word. */
     private fun hyphenUse(
@@ -204,27 +160,6 @@ class BrandAnalyzer(
         val brand = entry.brand
         if (label.parts.size < 2 || label.parts.none { it.text == brand.brand }) return false
         return (!brand.word && brand.brand.length >= MIN_BRAND_LENGTH) || label.hasPhishingWord
-    }
-
-    /** The brand with nothing but phishing words or digits joined on (`mypaypal`, `amazonsecurity001`). */
-    private fun joinedUse(
-        text: String,
-        brand: Brand,
-    ): Boolean {
-        val name = brand.brand
-        val rest =
-            when {
-                text.length == name.length || name.length < MIN_BRAND_LENGTH -> return false
-                text.startsWith(name) -> text.removePrefix(name)
-                text.endsWith(name) -> text.removeSuffix(name)
-                else -> return false
-            }
-        val words = rest.trim { it.isDigit() }
-        return when {
-            brand.word -> name.length > MIN_BRAND_LENGTH && words in PhishingWords.strict
-            words.isEmpty() -> name.length >= MIN_TYPO_LENGTH
-            else -> (name.length > MIN_BRAND_LENGTH || words.length > MIN_BRAND_LENGTH) && PhishingWords.madeOf(words)
-        }
     }
 
     private fun finding(
@@ -242,11 +177,5 @@ class BrandAnalyzer(
         const val RANK_NAME = 6 // before a misspelled part: paypal-login is paypal, not paypay
         const val RANK_TYPO_PART = 7
         const val RANK_SUBDOMAIN_PART = 8
-        const val MIN_BRAND_LENGTH = 4
-        const val MIN_TYPO_LENGTH = 6
-        const val SHORT_BRAND_LENGTH = 8
-        const val FIRST_ACCENT = 0x80
-        val accents = Regex("\\p{Mn}+")
-        val TYPO_MAP = linkedMapOf("rn" to "m", "vv" to "w", "0" to "o", "1" to "l")
     }
 }

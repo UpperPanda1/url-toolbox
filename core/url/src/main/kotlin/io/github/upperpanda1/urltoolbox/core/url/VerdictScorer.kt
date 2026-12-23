@@ -22,6 +22,7 @@ object VerdictScorer {
             FindingKind.TYPOSQUAT to Family.LOOKALIKE,
             FindingKind.BRAND_IN_SUBDOMAIN to Family.LOOKALIKE,
             FindingKind.BRAND_NAME to Family.LOOKALIKE,
+            FindingKind.FAKE_ENDING to Family.LOOKALIKE,
             FindingKind.ENCODED_HOST_OR_PATH_TRICKS to Family.ENCODING,
             FindingKind.INVISIBLE_OR_BIDI_CHARS to Family.ENCODING,
         )

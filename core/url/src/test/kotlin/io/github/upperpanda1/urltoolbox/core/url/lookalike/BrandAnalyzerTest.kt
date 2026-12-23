@@ -307,4 +307,18 @@ class BrandAnalyzerTest {
     fun bundledIndex_hasAtLeast150Brands() {
         BrandIndex.bundled().size shouldBeGreaterThanOrEqual 150
     }
+
+    @Test
+    fun honestWordsNearABrand_noFindings() {
+        for (url in listOf(
+            "https://www.mobile.de",
+            "https://cloud.example.com",
+            "https://ibas.finance.gov.bd",
+            "https://word.cloud.microsoft",
+            "https://www.lexpress.fr",
+            "https://www.telegraf.rs",
+        )) {
+            withClue(url) { findings(url).shouldBeEmpty() }
+        }
+    }
 }

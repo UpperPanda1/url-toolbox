@@ -40,6 +40,8 @@
     <string name="finding_brand_subdomain_text">The site is really %1$s.</string>
     <string name="finding_brand_name_title">Uses the name of %1$s</string>
     <string name="finding_brand_name_text">It isn\'t one of the addresses we know for %1$s.</string>
+    <string name="finding_fake_ending_title">Looks like %1$s, but isn\'t</string>
+    <string name="finding_fake_ending_text">The name goes on after that; the site is really %1$s.</string>
     <string name="finding_hidden_title">Has hidden characters</string>
     <string name="finding_hidden_text">Invisible or direction-changing characters can disguise a link.</string>
     <string name="finding_encoded_title">Uses encoding tricks</string>

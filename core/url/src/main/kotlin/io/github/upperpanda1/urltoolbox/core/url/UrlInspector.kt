@@ -84,27 +84,6 @@ class UrlInspector(
             fallback()
         }
 
-    private fun noLink(input: String) =
-        UrlInspection(input, null, null, false, null, emptyList(), null, null, null, emptyList(), null)
-
-    private fun incomplete(
-        input: String,
-        url: ParsedHttpUrl?,
-    ): UrlInspection =
-        UrlInspection(
-            input = input,
-            url = url?.toUrlString(),
-            matchedText = url?.raw,
-            assumedScheme = url?.assumedScheme ?: false,
-            cleanedUrl = null,
-            removedParams = emptyList(),
-            unwrappedFrom = null,
-            registrableDomain = url?.registrableDomain,
-            unicodeHost = url?.unicodeHost,
-            findings = listOf(Finding(FindingKind.CHECK_INCOMPLETE, Severity.CAUTION, "the check stopped early")),
-            verdict = Verdict.CAUTION,
-        )
-
     private fun inspectWeb(
         input: String,
         original: ParsedHttpUrl,
@@ -203,3 +182,24 @@ class UrlInspector(
         val DANGEROUS_SCHEMES = setOf("javascript", "vbscript", "data", "file", "intent", "content", "blob")
     }
 }
+
+private fun noLink(input: String) =
+    UrlInspection(input, null, null, false, null, emptyList(), null, null, null, emptyList(), null)
+
+private fun incomplete(
+    input: String,
+    url: ParsedHttpUrl?,
+): UrlInspection =
+    UrlInspection(
+        input = input,
+        url = url?.toUrlString(),
+        matchedText = url?.raw,
+        assumedScheme = url?.assumedScheme ?: false,
+        cleanedUrl = null,
+        removedParams = emptyList(),
+        unwrappedFrom = null,
+        registrableDomain = url?.registrableDomain,
+        unicodeHost = url?.unicodeHost,
+        findings = listOf(Finding(FindingKind.CHECK_INCOMPLETE, Severity.CAUTION, "the check stopped early")),
+        verdict = Verdict.CAUTION,
+    )

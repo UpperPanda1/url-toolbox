@@ -231,6 +231,37 @@ class HostAnalyzerTest {
         )
 
     @Test
+    fun nameThatSeemsToEndSooner_isCautionWithThePretendedAddress() {
+        analyzer.check(
+            FindingKind.FAKE_ENDING,
+            Severity.CAUTION,
+            positives =
+                listOf(
+                    "https://usps.com-trackgst.top/us",
+                    "https://myhermes.de-juds.top/de",
+                    "https://www.example.com-pay.vip/",
+                    "https://tax.gov-refund.example/",
+                ),
+            negatives =
+                listOf(
+                    "https://com-track.top/",
+                    "https://www.net-a-porter.com/",
+                    "https://m.co-op.example/",
+                    "https://app.eu-west-1.example.com/",
+                    "https://api.us-east.example/",
+                    "https://shop.example.com/",
+                    "https://net-entreprises.ameli.fr/",
+                ),
+        )
+        analyzer
+            .findingsFor("https://a.usps.com-trackgst.top/us")
+            .single {
+                it.kind == FindingKind.FAKE_ENDING
+            }.evidence shouldBe
+            "usps.com"
+    }
+
+    @Test
     fun excessiveSubdomains_isInfo() =
         analyzer.check(
             FindingKind.EXCESSIVE_SUBDOMAINS,

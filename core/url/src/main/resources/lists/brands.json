@@ -20,6 +20,7 @@
    "amazon.ca",
    "amazon.co.jp",
    "amazon.co.uk",
+   "amazon.co.za",
    "amazon.com",
    "amazon.com.au",
    "amazon.com.be",
@@ -31,9 +32,11 @@
    "amazon.eg",
    "amazon.es",
    "amazon.fr",
+   "amazon.ie",
    "amazon.in",
    "amazon.it",
    "amazon.jobs",
+   "amazon.me",
    "amazon.nl",
    "amazon.pl",
    "amazon.sa",
@@ -61,7 +64,13 @@
  {
   "brand": "icloud",
   "domains": [
-   "icloud.com"
+   "icloud.com",
+   "icloud.com.cn"
+  ],
+  "unlike": [
+   "cloud",
+   "vcloud",
+   "ecloud"
   ]
  },
  {
@@ -287,9 +296,13 @@
    "aka.ms",
    "azure.com",
    "bing.com",
+   "cloud.microsoft",
    "live.com",
+   "microsoft.ai",
    "microsoft.com",
+   "microsoft.design",
    "microsoft.github.io",
+   "microsoft.us",
    "microsoft365.com",
    "microsoftonline.com",
    "msn.com",
@@ -339,6 +352,7 @@
  {
   "brand": "linkedin",
   "domains": [
+   "linkedin.cn",
    "linkedin.com",
    "lnkd.in"
   ]
@@ -393,6 +407,9 @@
    "twimg.com",
    "twitter.com",
    "x.com"
+  ],
+  "unlike": [
+   "twister"
   ]
  },
  {
@@ -415,6 +432,10 @@
    "telegra.ph",
    "telegram.me",
    "telegram.org"
+  ],
+  "unlike": [
+   "telegraf",
+   "telegraph"
   ]
  },
  {
@@ -468,7 +489,8 @@
    "scdn.co",
    "spoti.fi",
    "spotify.com",
-   "spotify.link"
+   "spotify.link",
+   "spotify.net"
   ]
  },
  {
@@ -534,6 +556,7 @@
   "brand": "playstation",
   "domains": [
    "playstation.com",
+   "playstation.net",
    "sony.com"
   ]
  },
@@ -541,7 +564,11 @@
   "brand": "nintendo",
   "domains": [
    "nintendo.co.jp",
+   "nintendo.co.kr",
    "nintendo.com",
+   "nintendo.com.au",
+   "nintendo.com.br",
+   "nintendo.com.hk",
    "nintendo.net"
   ]
  },
@@ -556,17 +583,21 @@
   "brand": "ebay",
   "domains": [
    "ebay.at",
+   "ebay.be",
    "ebay.ca",
    "ebay.ch",
+   "ebay.co.jp",
    "ebay.co.uk",
    "ebay.com",
    "ebay.com.au",
    "ebay.com.hk",
+   "ebay.com.my",
    "ebay.com.sg",
    "ebay.de",
    "ebay.es",
    "ebay.fr",
    "ebay.ie",
+   "ebay.in",
    "ebay.it",
    "ebay.nl",
    "ebay.pl",
@@ -577,19 +608,34 @@
   "brand": "aliexpress",
   "domains": [
    "aliexpress.com",
+   "aliexpress.ru",
    "aliexpress.us"
+  ],
+  "unlike": [
+   "lexpress",
+   "express"
   ]
  },
  {
   "brand": "alibaba",
   "domains": [
+   "alibaba.co.uk",
    "alibaba.com"
   ]
  },
  {
   "brand": "walmart",
   "domains": [
-   "walmart.com"
+   "wal-mart.com",
+   "walmart.ca",
+   "walmart.co.cr",
+   "walmart.co.za",
+   "walmart.com",
+   "walmart.com.gt",
+   "walmart.com.hn",
+   "walmart.com.mx",
+   "walmart.com.ni",
+   "walmart.com.sv"
   ]
  },
  {
@@ -602,6 +648,7 @@
  {
   "brand": "bestbuy",
   "domains": [
+   "bestbuy.ca",
    "bestbuy.com"
   ]
  },
@@ -615,7 +662,8 @@
   "brand": "shopify",
   "domains": [
    "myshopify.com",
-   "shopify.com"
+   "shopify.com",
+   "shopify.io"
   ]
  },
  {
@@ -627,33 +675,107 @@
  {
   "brand": "shein",
   "domains": [
-   "shein.com"
+   "shein.co.uk",
+   "shein.com",
+   "shein.com.co",
+   "shein.com.mx",
+   "shein.com.vn",
+   "shein.se",
+   "shein.tw"
   ]
  },
  {
   "brand": "ikea",
   "domains": [
-   "ikea.com"
+   "ikea.bg",
+   "ikea.cn",
+   "ikea.co.id",
+   "ikea.co.th",
+   "ikea.com",
+   "ikea.com.cy",
+   "ikea.com.do",
+   "ikea.com.hk",
+   "ikea.com.my",
+   "ikea.com.ph",
+   "ikea.com.sg",
+   "ikea.com.tr",
+   "ikea.com.tw",
+   "ikea.es",
+   "ikea.gr",
+   "ikea.is",
+   "ikea.mx"
   ]
  },
  {
   "brand": "costco",
   "domains": [
-   "costco.com"
+   "costco.ca",
+   "costco.co.jp",
+   "costco.co.kr",
+   "costco.co.nz",
+   "costco.co.uk",
+   "costco.com",
+   "costco.com.au",
+   "costco.com.mx",
+   "costco.com.tw",
+   "costco.es",
+   "costco.fr",
+   "costco.is",
+   "costco.se"
   ]
  },
  {
   "brand": "zalando",
   "domains": [
+   "zalando.at",
+   "zalando.be",
+   "zalando.bg",
+   "zalando.ch",
+   "zalando.co.uk",
    "zalando.com",
-   "zalando.de"
+   "zalando.cz",
+   "zalando.de",
+   "zalando.dk",
+   "zalando.ee",
+   "zalando.es",
+   "zalando.fi",
+   "zalando.fr",
+   "zalando.gr",
+   "zalando.hr",
+   "zalando.hu",
+   "zalando.ie",
+   "zalando.it",
+   "zalando.lt",
+   "zalando.lu",
+   "zalando.lv",
+   "zalando.nl",
+   "zalando.no",
+   "zalando.pl",
+   "zalando.pt",
+   "zalando.ro",
+   "zalando.se",
+   "zalando.si",
+   "zalando.sk"
   ]
  },
  {
   "brand": "rakuten",
   "domains": [
+   "rakuten-bank.co.jp",
+   "rakuten-card.co.jp",
+   "rakuten-sec.co.jp",
+   "rakuten.ca",
+   "rakuten.co.id",
    "rakuten.co.jp",
-   "rakuten.com"
+   "rakuten.co.th",
+   "rakuten.co.uk",
+   "rakuten.com",
+   "rakuten.com.my",
+   "rakuten.com.sg",
+   "rakuten.com.tw",
+   "rakuten.ne.jp",
+   "rakuten.net",
+   "rakuten.tv"
   ]
  },
  {
@@ -666,20 +788,136 @@
  {
   "brand": "airbnb",
   "domains": [
+   "airbnb.ae",
+   "airbnb.at",
+   "airbnb.be",
+   "airbnb.ca",
+   "airbnb.cat",
+   "airbnb.ch",
+   "airbnb.cl",
+   "airbnb.cn",
+   "airbnb.co.cr",
+   "airbnb.co.id",
+   "airbnb.co.in",
+   "airbnb.co.kr",
+   "airbnb.co.nz",
    "airbnb.co.uk",
-   "airbnb.com"
+   "airbnb.co.ve",
+   "airbnb.co.za",
+   "airbnb.com",
+   "airbnb.com.ar",
+   "airbnb.com.au",
+   "airbnb.com.bo",
+   "airbnb.com.br",
+   "airbnb.com.co",
+   "airbnb.com.ec",
+   "airbnb.com.gt",
+   "airbnb.com.hk",
+   "airbnb.com.hn",
+   "airbnb.com.mt",
+   "airbnb.com.my",
+   "airbnb.com.pa",
+   "airbnb.com.pe",
+   "airbnb.com.py",
+   "airbnb.com.ro",
+   "airbnb.com.sg",
+   "airbnb.com.sv",
+   "airbnb.com.tr",
+   "airbnb.com.tw",
+   "airbnb.com.ua",
+   "airbnb.com.vn",
+   "airbnb.cz",
+   "airbnb.de",
+   "airbnb.dk",
+   "airbnb.es",
+   "airbnb.fi",
+   "airbnb.fr",
+   "airbnb.gr",
+   "airbnb.gy",
+   "airbnb.hu",
+   "airbnb.ie",
+   "airbnb.it",
+   "airbnb.jp",
+   "airbnb.mx",
+   "airbnb.nl",
+   "airbnb.no",
+   "airbnb.pl",
+   "airbnb.pt",
+   "airbnb.rs",
+   "airbnb.se",
+   "airbnb.si"
   ]
  },
  {
   "brand": "expedia",
   "domains": [
-   "expedia.com"
+   "expedia.at",
+   "expedia.be",
+   "expedia.ca",
+   "expedia.ch",
+   "expedia.co.in",
+   "expedia.co.jp",
+   "expedia.co.kr",
+   "expedia.co.nz",
+   "expedia.co.uk",
+   "expedia.com",
+   "expedia.com.au",
+   "expedia.com.br",
+   "expedia.com.hk",
+   "expedia.com.sg",
+   "expedia.de",
+   "expedia.es",
+   "expedia.fr",
+   "expedia.ie",
+   "expedia.it",
+   "expedia.mx",
+   "expedia.nl",
+   "expedia.no",
+   "expedia.se"
   ]
  },
  {
   "brand": "tripadvisor",
   "domains": [
-   "tripadvisor.com"
+   "tripadvisor.at",
+   "tripadvisor.be",
+   "tripadvisor.ca",
+   "tripadvisor.ch",
+   "tripadvisor.cl",
+   "tripadvisor.co",
+   "tripadvisor.co.id",
+   "tripadvisor.co.il",
+   "tripadvisor.co.kr",
+   "tripadvisor.co.nz",
+   "tripadvisor.co.uk",
+   "tripadvisor.co.za",
+   "tripadvisor.com",
+   "tripadvisor.com.ar",
+   "tripadvisor.com.au",
+   "tripadvisor.com.br",
+   "tripadvisor.com.eg",
+   "tripadvisor.com.gr",
+   "tripadvisor.com.hk",
+   "tripadvisor.com.mx",
+   "tripadvisor.com.my",
+   "tripadvisor.com.pe",
+   "tripadvisor.com.ph",
+   "tripadvisor.com.sg",
+   "tripadvisor.com.tr",
+   "tripadvisor.com.tw",
+   "tripadvisor.com.vn",
+   "tripadvisor.de",
+   "tripadvisor.dk",
+   "tripadvisor.es",
+   "tripadvisor.fr",
+   "tripadvisor.ie",
+   "tripadvisor.in",
+   "tripadvisor.it",
+   "tripadvisor.jp",
+   "tripadvisor.nl",
+   "tripadvisor.pt",
+   "tripadvisor.ru",
+   "tripadvisor.se"
   ]
  },
  {
@@ -704,8 +942,13 @@
  {
   "brand": "deliveroo",
   "domains": [
+   "deliveroo.ae",
+   "deliveroo.be",
    "deliveroo.co.uk",
-   "deliveroo.com"
+   "deliveroo.com",
+   "deliveroo.fr",
+   "deliveroo.ie",
+   "deliveroo.it"
   ]
  },
  {
@@ -734,6 +977,7 @@
   "brand": "docusign",
   "domains": [
    "docusign.com",
+   "docusign.mil",
    "docusign.net"
   ]
  },
@@ -763,6 +1007,8 @@
   "brand": "github",
   "domains": [
    "github.blog",
+   "github.careers",
+   "github.co.jp",
    "github.com",
    "github.dev",
    "github.io",
@@ -780,6 +1026,7 @@
  {
   "brand": "bitbucket",
   "domains": [
+   "bitbucket.io",
    "bitbucket.org"
   ],
   "selfHosted": true
@@ -812,6 +1059,7 @@
   "domains": [
    "yahoo.co.jp",
    "yahoo.com",
+   "yahoo.com.tw",
    "yimg.com"
   ]
  },
@@ -839,14 +1087,32 @@
  {
   "brand": "zoho",
   "domains": [
-   "zoho.com"
+   "zoho.com",
+   "zoho.com.au",
+   "zoho.eu",
+   "zoho.in",
+   "zoho.jp"
   ]
  },
  {
   "brand": "yandex",
   "domains": [
+   "yandex.az",
+   "yandex.by",
+   "yandex.cloud",
+   "yandex.co.il",
    "yandex.com",
-   "yandex.ru"
+   "yandex.com.am",
+   "yandex.com.ge",
+   "yandex.com.tr",
+   "yandex.kg",
+   "yandex.kz",
+   "yandex.md",
+   "yandex.net",
+   "yandex.ru",
+   "yandex.tj",
+   "yandex.tm",
+   "yandex.uz"
   ]
  },
  {
@@ -877,6 +1143,7 @@
   "brand": "wordpress",
   "domains": [
    "wordpress.com",
+   "wordpress.net",
    "wordpress.org",
    "wp.com"
   ],
@@ -899,14 +1166,26 @@
  {
   "brand": "mastercard",
   "domains": [
-   "mastercard.com"
+   "mastercard.com",
+   "mastercard.com.br",
+   "mastercard.no",
+   "mastercard.pl",
+   "mastercard.ua"
   ]
  },
  {
   "brand": "americanexpress",
   "domains": [
    "aexp.com",
-   "americanexpress.com"
+   "americanexpress.ca",
+   "americanexpress.co.in",
+   "americanexpress.co.jp",
+   "americanexpress.co.uk",
+   "americanexpress.com",
+   "americanexpress.com.au",
+   "americanexpress.com.mx",
+   "americanexpress.com.sa",
+   "americanexpress.lk"
   ]
  },
  {
@@ -996,7 +1275,8 @@
  {
   "brand": "alipay",
   "domains": [
-   "alipay.com"
+   "alipay.com",
+   "alipay.hk"
   ]
  },
  {
@@ -1022,6 +1302,7 @@
  {
   "brand": "paytm",
   "domains": [
+   "paytm.business",
    "paytm.com"
   ]
  },
@@ -1056,7 +1337,10 @@
   "brand": "citibank",
   "domains": [
    "citi.com",
-   "citibank.com"
+   "citibank.com",
+   "citibank.com.hk",
+   "citibank.com.sg",
+   "citibankonline.com"
   ]
  },
  {
@@ -1070,6 +1354,8 @@
  {
   "brand": "capitalone",
   "domains": [
+   "capitalone.ca",
+   "capitalone.co.uk",
    "capitalone.com"
   ]
  },
@@ -1096,8 +1382,24 @@
  {
   "brand": "hsbc",
   "domains": [
+   "hsbc.ae",
+   "hsbc.bm",
+   "hsbc.co.id",
+   "hsbc.co.in",
+   "hsbc.co.jp",
    "hsbc.co.uk",
-   "hsbc.com"
+   "hsbc.com",
+   "hsbc.com.au",
+   "hsbc.com.eg",
+   "hsbc.com.hk",
+   "hsbc.com.mt",
+   "hsbc.com.mx",
+   "hsbc.com.my",
+   "hsbc.com.ph",
+   "hsbc.com.sg",
+   "hsbc.com.tw",
+   "hsbc.com.vn",
+   "hsbc.uk"
   ]
  },
  {
@@ -1110,7 +1412,9 @@
  {
   "brand": "lloydsbank",
   "domains": [
-   "lloydsbank.com"
+   "lloydsbank.co.uk",
+   "lloydsbank.com",
+   "lloydsbank.nl"
   ]
  },
  {
@@ -1122,8 +1426,17 @@
  {
   "brand": "santander",
   "domains": [
+   "santander.be",
+   "santander.cl",
    "santander.co.uk",
-   "santander.com"
+   "santander.com",
+   "santander.com.ar",
+   "santander.com.br",
+   "santander.com.co",
+   "santander.com.mx",
+   "santander.com.pe",
+   "santander.com.uy",
+   "santander.es"
   ]
  },
  {
@@ -1154,6 +1467,7 @@
  {
   "brand": "commerzbank",
   "domains": [
+   "commerzbank.com",
    "commerzbank.de"
   ]
  },
@@ -1169,19 +1483,31 @@
  {
   "brand": "bnpparibas",
   "domains": [
-   "bnpparibas.com"
+   "bnpparibas.com",
+   "bnpparibas.de",
+   "bnpparibas.dz",
+   "bnpparibas.fr",
+   "bnpparibas.it",
+   "bnpparibas.pl"
   ]
  },
  {
   "brand": "societegenerale",
   "domains": [
-   "societegenerale.com"
+   "societegenerale.ci",
+   "societegenerale.com",
+   "societegenerale.dz",
+   "societegenerale.es",
+   "societegenerale.fr",
+   "societegenerale.it"
   ]
  },
  {
   "brand": "rabobank",
   "domains": [
    "rabobank.com",
+   "rabobank.com.au",
+   "rabobank.jobs",
    "rabobank.nl"
   ]
  },
@@ -1209,7 +1535,9 @@
  {
   "brand": "scotiabank",
   "domains": [
-   "scotiabank.com"
+   "scotiabank.cl",
+   "scotiabank.com",
+   "scotiabank.com.mx"
   ]
  },
  {
@@ -1221,7 +1549,13 @@
  {
   "brand": "westpac",
   "domains": [
-   "westpac.com.au"
+   "westpac.co.nz",
+   "westpac.com.au",
+   "westpac.com.fj",
+   "westpac.com.pg"
+  ],
+  "unlike": [
+   "pestpac"
   ]
  },
  {
@@ -1235,6 +1569,8 @@
  {
   "brand": "icicibank",
   "domains": [
+   "icicibank.ca",
+   "icicibank.co.uk",
    "icicibank.com"
   ]
  },
@@ -1248,6 +1584,7 @@
   "brand": "sbi",
   "domains": [
    "onlinesbi.sbi",
+   "sbi.bank.in",
    "sbi.co.in"
   ],
   "word": true
@@ -1272,6 +1609,9 @@
    "binance.com",
    "binance.us",
    "binance.vision"
+  ],
+  "unlike": [
+   "finance"
   ]
  },
  {
@@ -1373,7 +1713,8 @@
  {
   "brand": "usps",
   "domains": [
-   "usps.com"
+   "usps.com",
+   "usps.gov"
   ]
  },
  {
@@ -1420,7 +1761,9 @@
  {
   "brand": "postnl",
   "domains": [
-   "postnl.nl"
+   "postnl.be",
+   "postnl.nl",
+   "postnl.post"
   ]
  },
  {
@@ -1428,6 +1771,9 @@
   "domains": [
    "laposte.fr",
    "laposte.net"
+  ],
+  "unlike": [
+   "lacoste"
   ]
  },
  {
@@ -1448,7 +1794,8 @@
  {
   "brand": "hmrc",
   "domains": [
-   "gov.uk"
+   "gov.uk",
+   "hmrc.gov.uk"
   ]
  },
  {
@@ -1480,14 +1827,33 @@
  {
   "brand": "tmobile",
   "domains": [
-   "t-mobile.com"
+   "t-mobile.com",
+   "tmobile.com"
+  ],
+  "unlike": [
+   "mobile"
   ]
  },
  {
   "brand": "vodafone",
   "domains": [
+   "vodafone.al",
    "vodafone.co.uk",
-   "vodafone.com"
+   "vodafone.com",
+   "vodafone.com.eg",
+   "vodafone.com.tr",
+   "vodafone.cz",
+   "vodafone.de",
+   "vodafone.es",
+   "vodafone.gr",
+   "vodafone.ie",
+   "vodafone.it",
+   "vodafone.nl",
+   "vodafone.om",
+   "vodafone.pt",
+   "vodafone.qa",
+   "vodafone.ro",
+   "vodafone.ua"
   ]
  },
  {
@@ -1539,13 +1905,28 @@
  {
   "brand": "kaspersky",
   "domains": [
-   "kaspersky.com"
+   "kaspersky.co.in",
+   "kaspersky.co.jp",
+   "kaspersky.co.uk",
+   "kaspersky.co.za",
+   "kaspersky.com",
+   "kaspersky.com.br",
+   "kaspersky.com.tr",
+   "kaspersky.com.vn",
+   "kaspersky.de",
+   "kaspersky.es",
+   "kaspersky.fr",
+   "kaspersky.it",
+   "kaspersky.ru"
   ]
  },
  {
   "brand": "samsung",
   "domains": [
-   "samsung.com"
+   "samsung.com",
+   "samsung.com.br",
+   "samsung.de",
+   "samsung.fr"
   ]
  },
  {
@@ -1558,13 +1939,15 @@
   "brand": "xiaomi",
   "domains": [
    "mi.com",
-   "xiaomi.com"
+   "xiaomi.com",
+   "xiaomi.net"
   ]
  },
  {
   "brand": "lenovo",
   "domains": [
-   "lenovo.com"
+   "lenovo.com",
+   "lenovo.com.cn"
   ]
  },
  {
@@ -1584,6 +1967,7 @@
  {
   "brand": "nvidia",
   "domains": [
+   "nvidia.cn",
    "nvidia.com"
   ]
  },

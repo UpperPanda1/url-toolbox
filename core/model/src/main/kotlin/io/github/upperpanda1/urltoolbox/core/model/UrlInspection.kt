@@ -29,6 +29,9 @@ enum class FindingKind {
     INVISIBLE_OR_BIDI_CHARS,
     ENCODED_HOST_OR_PATH_TRICKS,
     EXCESSIVE_SUBDOMAINS,
+
+    /** The name reads as if it ended sooner than it does: `usps.com-track.top` is on `com-track.top`. */
+    FAKE_ENDING,
     VERY_LONG_URL,
     KNOWN_SHORTENER,
 

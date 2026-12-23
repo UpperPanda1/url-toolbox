@@ -22,7 +22,7 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 
 /**
  * A section on a faint card that grows with what it holds and folds to its title (ui-ux.md §3.6). The whole
- * state is the caller's, so it can be kept across a rotation.
+ * state is the caller's, so it can be kept across a rotation. A [summary] stays when the card is folded.
  */
 @Composable
 fun FoldCard(
@@ -30,6 +30,7 @@ fun FoldCard(
     expanded: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
+    summary: String? = null,
     content: @Composable () -> Unit,
 ) {
     val action = stringResource(if (expanded) R.string.fold_hide else R.string.fold_show)
@@ -52,6 +53,14 @@ fun FoldCard(
             TextButton(onClick = onToggle, modifier = Modifier.semantics { contentDescription = actionDescription }) {
                 Text(action)
             }
+        }
+        summary?.let {
+            Text(
+                it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(end = Spacing.s, bottom = Spacing.m),
+            )
         }
         if (expanded) content()
     }

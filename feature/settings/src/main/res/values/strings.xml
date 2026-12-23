@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings (ui-build-plan.md §5.6) -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_scans">Scans</string>
+    <string name="settings_save_scans">Save scans automatically</string>
+    <string name="settings_save_scans_hint">They stay on this phone and out of cloud backup.</string>
+    <string name="settings_keep">Keep scans</string>
+    <string name="settings_keep_hint">Older ones are deleted the next time you open the app.</string>
+    <string name="settings_keep_forever">Forever</string>
+    <string name="settings_keep_90">For 90 days</string>
+    <string name="settings_keep_30">For 30 days</string>
+    <string name="settings_clear">Clear history</string>
+    <string name="settings_nothing_to_clear">There are no scans to clear.</string>
+    <plurals name="settings_clear_title">
+        <item quantity="one">Delete %1$d scan?</item>
+        <item quantity="other">Delete %1$d scans?</item>
+    </plurals>
+    <string name="settings_clear_text">You can\'t undo this.</string>
+    <string name="settings_clear_confirm">Delete</string>
+    <string name="settings_clear_cancel">Cancel</string>
+    <string name="settings_look">Look</string>
+    <string name="settings_dynamic_color">Use my wallpaper\'s colours</string>
+    <string name="settings_dynamic_color_hint">When off, URL Toolbox is pink.</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_licences">Licences</string>
+    <string name="settings_licences_hint">What URL Toolbox is made of</string>
+    <!-- What each licence covers -->
+    <string name="licence_app">URL Toolbox itself, its icons and Linky</string>
+    <string name="licence_apache">AndroidX, Jetpack Compose, CameraX, Room, Kotlin, OkHttp, Hilt and zxing-cpp, which reads the codes</string>
+    <string name="licence_pixelify">The pixel font of the headings</string>
+    <string name="licence_jetbrains">The font of links and numbers</string>
+    <string name="licence_clearurls">The ClearURLs rules that clean links</string>
+    <string name="licence_unicode">Unicode\'s list of letters that look alike</string>
+    <string name="licence_suffixes">The Public Suffix List of domain endings</string>
+</resources>

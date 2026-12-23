@@ -3,6 +3,68 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-23 — M1c: right answers, and a look of the app's own
+
+**Request:** build M1c with the approved mock; analyse and plan it step by step; verify critically; check in depth that
+the link-checking logic is correct and thorough (owner, 2026-12-23).
+[Plan and what came of it](docs/superpowers/plans/2026-12-23-m1c-trust-identity.md).
+
+**What changed**
+
+*Link checking*
+1. **"Can't tell yet"** for a short link, and for a trace that ends on a page hiding what comes next. Such a trace used
+   to show the green "No warnings found".
+2. **Every link in a text is checked,** the worst first, with a list to choose from. Links glued to other text are found.
+3. **Lookalikes:** login-style words joined to a brand (`paypallogin.com`), copies in front of another site
+   (`paypal-com.evil.com`), scam endings (`usps.com-track.top`), accents, names in other alphabets.
+4. **Fewer false alarms:** `münchen.de`, Persian and Bengali links, brands' own country sites, `gitlab.gnome.org`, and
+   routers at home ("Careful", no longer "Danger").
+5. **More link wrappers and trackers removed** (Outlook, Slack, Threads, Bing, Proofpoint). A fake wrapper is judged
+   as the site it really is.
+6. **Tracing** asks again when a server refuses the first, lighter request, and notices script redirects, cookie walls
+   and pages too long to read whole. It still never runs scripts.
+
+*The app*
+
+7. **The look:** pixel buttons at Material's size, Linky as a link in a chain with five faces, a pixel marker on the
+   selected tab, one link on the card with the removed parts crossed out, and Cleaned and Where it goes on cards that fold.
+8. **Tabs keep their state;** Back after sharing a link returns to the app it came from; typed text is saved.
+9. **Clean link** (in the text-selection menu) changes only the links and leaves the text around them.
+10. The start-up window follows dark mode.
+
+**How it was verified:**
+- Gate on `0ce4782` (code unchanged since): **670 Gradle tests, 0 failures** (`core/url` 285, `core/payload` 96,
+  `feature/check` 62, `core/designsystem` 56, `app` 44, `core/ui` 40, `core/database` 28, `core/network` 24,
+  `core/data` 16, `core/barcode` 11, `core/datastore` 6, `core/model` 2), 38 script tests, no lint issues, coverage
+  above 90 % where required. Release APK arm64 2,816,497 bytes (was 2,854,009), universal 5,645,801; `check_apk.py` OK:
+  no new permission.
+- **Mutation checks:** 58 deliberate breakages of the new rules. Two went unnoticed at first and got a test. One stays:
+  a guard in the link field against the order in which Android reports focus, which the test runner can't reproduce.
+- **On real links** (old and new engine on the same lists, never opened): of 19,935 much-visited sites 22 are flagged,
+  161 before; of 3,000 active https phishing links 425, 323 before. The rules were tuned on these lists, so expect
+  somewhat less elsewhere ([details](docs/design/url-safety-engine.md#7-testing)).
+- **Fresh read-only review** of the whole diff: ten findings, all confirmed in the code and fixed, each with a test
+  except the rotation one (8 in the plan's table).
+- Screenshots: 18 new, 36 re-recorded; light, dark, blue wallpaper colours, Android 8, double font size, tablet.
+
+**Not verified:** nothing ran on a phone, so the look on a real screen, the start-up window, Back after a share, the share
+after a rotation, TalkBack and tracing against live sites are untested. About 386 brand domains from M1a are still
+unconfirmed one by one. An offline check still misses most phishing on new https sites (86 % in the list above): a green
+"Looks okay" means nothing was found, not that a link is safe.
+
+**What to test on your phone:**
+1. Open the app in dark mode: no white flash at the start.
+2. Compare the Check screen with the [mock](docs/design/mockups/identity.png): button size, Linky, the folding cards.
+3. Change your wallpaper: buttons, tab marker and Linky take its colours.
+4. Paste a short link: "Can't tell yet". Trace it: the list shows each step and where it ends.
+5. Paste a message with two or three links: a list appears; tap each.
+6. Paste `http://192.168.1.1`: "Careful", and no trace is offered.
+7. With a result on screen, go to Library and back: the result is still there. Rotate: still there.
+8. Share a link from another app, then press Back: you return to that app. Share a second one: it replaces the first.
+9. In a notes app select a sentence with a tracking link, choose Clean link: only the link changes.
+10. Tap Put back on a removed part: it is no longer crossed out, and Open uses it.
+11. With TalkBack on, listen to a reason and to a crossed-out part ("Warning: …", "removed: …").
+
 ## 2026-12-23 — Review of the app and the plan: M1c added, new order, scraping allowed
 
 **Request:** critically analyse the app (structure, correctness, UI/UX, pixel-art identity) and the plan against

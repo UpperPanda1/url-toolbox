@@ -30,7 +30,7 @@ class ServiceServer : ExternalResource() {
     /** Every name that was looked up: the hosts the app wanted to contact. */
     val contacted = CopyOnWriteArrayList<String>()
 
-    /** What a name resolves to; only [here] answers. */
+    /** What a name resolves to; [here] and [alsoHere] answer, [nowhere] doesn't. */
     var addresses = listOf(here)
 
     private val certificate =
@@ -111,7 +111,7 @@ class ServiceServer : ExternalResource() {
                 ) {
                     val wanted = endpoint as InetSocketAddress
                     check(wanted.port == HTTPS) { "Only https may be used, not port ${wanted.port}" }
-                    val port = if (wanted.address == here) server.port else CLOSED_PORT
+                    val port = if (wanted.address == nowhere) CLOSED_PORT else server.port
                     super.connect(InetSocketAddress(here, port), timeout)
                 }
             }
@@ -144,6 +144,7 @@ class ServiceServer : ExternalResource() {
     companion object {
         val NOW: Instant = Instant.parse("2026-12-23T14:00:00Z")
         val here: InetAddress = InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1))
+        val alsoHere: InetAddress = InetAddress.getByAddress(byteArrayOf(127, 0, 0, 3))
         val nowhere: InetAddress = InetAddress.getByAddress(byteArrayOf(127, 0, 0, 2))
         private const val HTTPS = 443
         private const val CLOSED_PORT = 1

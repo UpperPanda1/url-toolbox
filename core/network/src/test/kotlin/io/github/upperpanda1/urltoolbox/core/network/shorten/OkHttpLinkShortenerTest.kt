@@ -320,16 +320,14 @@ class OkHttpLinkShortenerTest {
         services.server.requestCount shouldBe 1
     }
 
+    /** With a second address to try, OkHttp would send the request again, and there might be two short links. */
     @Test
     fun shorten_connectionLost_isNotSentAgain() {
-        services.server.enqueue(
-            MockResponse.Builder().onRequestBody(SocketEffect.CloseSocket()).build(),
-        )
+        services.addresses = listOf(ServiceServer.here, ServiceServer.alsoHere)
+        services.server.enqueue(MockResponse.Builder().onResponseStart(SocketEffect.CloseSocket()).build())
         services.answer(201, SPOO_MADE)
 
         shorten(SPOO_ME) shouldBe Unreachable(timedOut = false)
-
-        services.contacted.size shouldBe 1
     }
 
     @Test
@@ -357,21 +355,15 @@ class OkHttpLinkShortenerTest {
         services.server.requestCount shouldBe 0
     }
 
-    /** The server closing an idle connection must not make the next tap fail. */
+    /** A kept connection may have died unnoticed, and the next request on it isn't repeated. */
     @Test
-    fun shorten_twiceWithAClosedConnectionBetween_bothWork() {
-        services.server.enqueue(
-            MockResponse
-                .Builder()
-                .code(201)
-                .body(SPOO_MADE)
-                .onResponseEnd(SocketEffect.ShutdownConnection)
-                .build(),
-        )
-        services.answer(201, SPOO_MADE)
+    fun shorten_twice_usesANewConnectionEachTime() {
+        repeat(2) {
+            services.answer(201, SPOO_MADE)
+            shorten(SPOO_ME) shouldBe Made("https://spoo.me/mylink")
+        }
 
-        shorten(SPOO_ME) shouldBe Made("https://spoo.me/mylink")
-        shorten(SPOO_ME) shouldBe Made("https://spoo.me/mylink")
+        List(2) { services.sent().connectionIndex }.distinct().size shouldBe 2
     }
 
     @Test

@@ -99,6 +99,8 @@ owner wants an identity of its own. [Mock](mockups/identity.png) (an HTML drawin
 | **Pixel keys** | Material's buttons with one-step corners and a 3 dp darker lip, **at Material's size**: 40 dp tall including the lip, as wide as the label, never stretched. Filled for Open, tonal for Trace and Paste, a 1 dp outline for the rest. Pressed, the face sinks onto the lip |
 | **Folding sections** | Cleaned and Where it goes each sit on a faint card, a shade darker than the screen, with a bold title. The card grows and shrinks with what's inside (owner) |
 | **Selected tab** | A one-step stepped shape instead of Material's pill |
+| **Actions on a result** | At most three keys (Open, Copy, Share). Anything more is a quiet word below them ([ui-build-plan.md §6.6](ui-build-plan.md)). No chips, no segmented controls |
+| **Linky's size** | 2 dp a pixel everywhere: 80 dp wide with its chain (empty screens draw it twice that until M5a) |
 | **Stays plain Material** | Text, lists, switches, dialogs, sheets, spacing, small text buttons. If a new element wants pixels, something else gives them up |
 
 **Verdict words** avoid letters Pixelify Sans draws badly: its "B" reads as 8 or G at every weight [measured:
@@ -187,6 +189,8 @@ optional centre icon) → Save to library / Share PNG / Export SVG / Show full s
 max brightness, keep screen on, auto-off when leaving).
 
 ### 5.5 Make → Short link
+
+Planned for M5a in [ui-build-plan.md §6](ui-build-plan.md) ([mock](mockups/shortener.png)); that section wins over this sketch.
 
 URL field (pre-filled from clipboard only after the user taps the paste chip) → provider list with
 small badges ("No account needed", "Needs your key", "Open source") → options the provider supports

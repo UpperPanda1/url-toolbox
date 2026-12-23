@@ -572,8 +572,135 @@ landscape. Compose tests for the flow in 5.2, the permission states, delete with
 - **Licences** are cards per licence, with what each covers; the texts ship with the app.
 - **Debug builds** show the reading time per frame in the camera's corner.
 
-## 6. Later screens
+## 6. M5a: shorten a link (planned 2026-12-23, not built)
 
-Planned here, using the headings above, before each milestone starts: library (M3), QR maker (M4), shortener (M5),
+Look: [mock](mockups/shortener.png) ([source](mockups/shortener.html)). Rules: [ui-ux.md §3.6](ui-ux.md). Facts and tasks:
+[M5a plan](../superpowers/plans/2026-12-23-m5a-shortener.md). Where this differs from ui-ux.md §5.5, this wins.
+
+### 6.1 Job
+
+Turn a long link into a short one with one tap, knowing who gets the link before it is sent.
+
+### 6.2 The flow, step by step
+
+1. **Get the link in:** open Make and tap Paste, or tap **Shorten** under any link's result (Check, a scan, the Library).
+   A handed-over link is used exactly as shown there, so a part that was put back stays.
+2. **See what will be sent:** the line at the top is the link the service gets. Tracking parts are already off, each with Put back,
+   because campaign links need theirs.
+3. **Choose, or don't:** the last service used is already chosen (spoo.me at first). A custom ending is optional.
+4. **Tap "Shorten · sends to spoo.me".** The first time ever, one note says what short links mean. After that it is one tap.
+5. **Take it:** the short link on a card, then Copy (filled), Share, Open. It is already in the Library.
+6. **Back** returns to where the link came from.
+
+### 6.3 Layout, top to bottom
+
+The Check screen's column: 16 dp edges (24 dp from 600 dp), 16 dp between parts, at most 640 dp wide.
+
+| Part | Rule |
+|---|---|
+| Input | Check's field and filled Paste, label "Link to shorten". With a link it folds to one line with Edit, showing the link that will be sent, not the pasted text |
+| Verdict card and Why | Only for "Careful" and "Danger". Otherwise the card would repeat the line above it |
+| Cleaned (n removed) | Check's card, moved to `:core:ui`; only when something was removed |
+| **Service** | `FoldCard`, folded at first: the name in JetBrains Mono, one line about it. Open: four radio rows as in Settings, with that line under each name |
+| **Custom ending** | `FoldCard`, folded, "Random". Open: Material's outlined field with the service's address as its prefix and the rule as its supporting text. Not shown for tinyurl.com, which documents no such option |
+| Button | One filled `PixelButton`, as wide as its words: "Shorten · sends to is.gd". For "Careful" and "Danger": outlined, "Shorten anyway · sends to is.gd" |
+
+**Nothing new in kind or size** (owner, 2026-12-23: buttons and pills not too big, consistent with what is there):
+keys 40 dp, never stretched; no chips, no segmented control, no dropdown.
+
+### 6.4 States
+
+| State | Shows |
+|---|---|
+| Empty | Linky (sleepy), "Paste a long link to make it short.", "Nothing is sent until you tap Shorten." |
+| No link in the text | "No link found in that text." |
+| Several links in the text | The first one; the line at the top shows which |
+| Ready | The parts above |
+| Already short | "This link is already short", "Services refuse these. Trace it to see the link behind it, then shorten that.", the tonal key "Trace redirects · contacts bit.ly", which opens Check already tracing |
+| Home network | "This only works on your own network", "Nobody else could open the short link." No button |
+| Not a web link | "Only web links can be shortened." No button |
+| Too long | "This link is too long for is.gd. Pick another service." Over 5,000 characters, is.gd and v.gd only |
+| First time ever | Dialog, as before the first trace: "Short links are public" / "URL Toolbox will send your link to spoo.me, which also sees your internet address. Anyone who has the short link can open it, and you can't delete it later." / Shorten, Cancel |
+| Sending | "Sending to is.gd…" and an outlined Cancel in the button's place, like a running trace |
+| Done | The card, Copy, Share, Open; "Short links are public and can't be deleted later."; "Saved to Library" and "Shorten another" |
+| Done before | The same card, heading "Short link", with "You made this one before." Nothing was sent |
+| Made but not saved (phone full) | The card with "Not saved" and Save. The link is never lost |
+
+**Problems** appear as one line with the info glyph above the button, and go when anything changes:
+
+| What | Text |
+|---|---|
+| Ending not available | "That ending isn't available. Try another one." |
+| Ending breaks the rule | In the field: "5 to 30 letters, digits or _" (spoo.me: "3 to 16 letters, digits, - or _"), as an error; the button doesn't send |
+| Service refuses the link | "is.gd won't shorten this link." and, if it says why, its words on a second line, at most 200 characters, hidden characters shown |
+| Too many requests | "is.gd is limiting requests. Try again at 14:32, or pick another service." The button is gone until then |
+| Service down or a strange answer | "is.gd isn't working right now. Try again later, or pick another service." |
+| No connection | "We couldn't reach is.gd. Check your connection." |
+| No answer in time | "is.gd took too long to answer. Try again." |
+
+### 6.5 The four services
+
+| Name | Line |
+|---|---|
+| spoo.me | "Open source. Anyone can see how often the link is opened." |
+| is.gd | "Plain and simple. No click counts." |
+| v.gd | "Shows where the link goes before opening it." |
+| tinyurl.com | "Shows a countdown page first." |
+
+### 6.6 "Shorten" on a link's result, and what comes later
+
+A quiet word (`TextButton`) under Open, Copy and Share, on Check and beside "See in Check" on the sheet. Not a fourth key: at 360 dp
+"Open anyway", Copy and Share leave no room, and a second row of keys is the bulk the owner doesn't want. It is left out where it
+can't work: short links, the home network, non-web links. After a trace it uses the destination.
+
+**The pattern for later milestones**, so results don't grow a new idea each time: M4 adds "Make QR code" to the same line of words;
+M3's folder and tags go in the sheet's closing line; M6's VirusTotal is a `FoldCard` below Where it goes, because it has a
+result of its own to show. Never more than three keys.
+
+### 6.7 Library
+
+- **Row:** the link icon, "spoo.me/x7Kq2a" in JetBrains Mono, "Short link · to example.org · 15:20". Today's row would show only
+  "spoo.me" for every one of them.
+- **Sheet:** the same card with the heading "Short link"; Copy, Share, Open; "Made Dec 23, 2026, 15:20" and Delete;
+  "Deleting it here doesn't turn the link off." Never "Can't tell yet": the app knows where its own link goes.
+- Clear history and Keep scans leave short links alone.
+
+### 6.8 Room for M4
+
+M5a puts the shortener straight into the Make tab, without a switch that has one side. In M4 the tab gets two words under the title,
+"QR code" and "Short link", the chosen one with the stepped marker the tabs have (32 dp high), the last one used first. `:app` owns
+that frame, because features can't depend on each other.
+
+### 6.9 Consistency fixes that come first
+
+Measured on the app's own screenshots, 2026-12-23 (3 px = 1 dp):
+
+| What | Measured | Verdict |
+|---|---|---|
+| Keys on Check, Scan, Library, Settings, sheet | 40 dp, lip included; none stretched | Consistent. Keep |
+| Folded input 48, open field 56, folding card's title row 48, picked link's row 48, tab marker 56 × 32 | Material's sizes | Keep |
+| **Linky on empty screens** | **151 dp wide; the approved mock has 75** | Twice too big. Draw at 2 dp a pixel, as on the verdict card |
+| Column width 640 dp written three times, touch target 48 dp twice, wide-screen edge only on Check | [code] | One set of names in `:core:designsystem`; Settings then gets the 24 dp edge on tablets, too |
+| Title bar written out in five places | [code] | One `ScreenBar` in `:core:ui`; Make would be the sixth |
+
+A two-line key can still appear when a host name is very long ("Trace redirects · contacts usps.com-trackgst.top"). It stays: cutting a
+host name short is worse in this app.
+
+### 6.10 Accessibility and motion
+
+- The result heading, "Sending to…" and problem lines are live regions. After a problem, focus stays on the button.
+- Rows are one radio group; name and line are read together. The field's prefix is part of its label ("Ending, after is.gd/").
+- The short link is read as a link with its host first (`UrlText`), and its letters can be read one by one.
+- Only Material's standard size change on the cards; instant when animations are off.
+
+### 6.11 Checks
+
+Screenshots, light and dark, of every state in 6.4, both cards open, the Library row and sheet, Check and a scan's sheet with
+"Shorten"; plus blue wallpaper colours, Android 8, font scale 2.0, tablet, and 360 dp wide. Compose tests for the flow in 6.2,
+the note shown once, a double tap sending once, Cancel, and Back to where the link came from.
+
+## 7. Later screens
+
+Planned here, using the headings above, before each milestone starts: QR maker (M4), library (M3), keys and SmartLnks (M5b),
 VirusTotal and rule updates (M6), tiles and shortcuts (M7), and each settings page with the feature it
 belongs to. Each plan is reviewed against ui-ux.md before code is written.

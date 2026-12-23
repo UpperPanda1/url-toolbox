@@ -1,5 +1,6 @@
 # On an emulator (docs/testing.md layer 3b): decodes the committed sample pictures with the real native
-# reader, and creates the library schema on the platform SQLite. Separate from ci.yml because GitHub
+# reader, creates the library schema on the platform SQLite, and runs the scanner's camera on the emulator's
+# made-up one. Separate from ci.yml because GitHub
 # filters paths per workflow, and an emulator run costs minutes on a private repo: it runs only when the
 # scanner or library code, the samples or this file change.
 name: Emulator
@@ -12,6 +13,7 @@ on:
       - "core/database/**"
       - "core/model/**"
       - "feature/scanner/**"
+      - "core/data/**"
       - "app/src/main/AndroidManifest.xml"
       - "app/build.gradle.kts"
       - "settings.gradle.kts"
@@ -115,7 +117,9 @@ jobs:
           ls -l /dev/kvm
           "$ANDROID_HOME/emulator/emulator" -accel-check || true
       - name: Build the test APK
-        run: ./gradlew --no-daemon :core:barcode:assembleDebugAndroidTest :core:database:assembleDebugAndroidTest
+        run: >
+          ./gradlew --no-daemon :core:barcode:assembleDebugAndroidTest :core:database:assembleDebugAndroidTest
+          :feature:scanner:assembleDebugAndroidTest
       - name: Decode on the emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
@@ -127,7 +131,7 @@ jobs:
           # The 16 KB Google APIs image ran out of room inside the emulator for the test APKs (2026-12-22).
           disk-size: ${{ contains(matrix.image, '16 KB') && '8G' || '' }}
           emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated -camera-front none
           disable-animations: true
           # The action runs each script line on its own. Line 1 records the page size (API 26 has no
           # getconf). Lines 2-4 wait until the package and settings services answer, and still answer a
@@ -138,18 +142,18 @@ jobs:
             adb shell 'until cmd package list packages > /dev/null 2>&1 && settings get global device_provisioned > /dev/null 2>&1; do sleep 2; done'
             sleep 60
             adb shell 'until cmd package list packages > /dev/null 2>&1 && settings get global device_provisioned > /dev/null 2>&1; do sleep 2; done'
-            ./gradlew --no-daemon :core:barcode:connectedDebugAndroidTest :core:database:connectedDebugAndroidTest
+            ./gradlew --no-daemon --continue :core:barcode:connectedDebugAndroidTest :core:database:connectedDebugAndroidTest :feature:scanner:connectedDebugAndroidTest
             adb logcat -b crash -d | tail -n 80
       - name: Check that the tests ran
         # AGP reported success when the test APKs failed to install and nothing ran (2026-12-22), so the
-        # job counts the results itself: 4 decode tests and 1 database test.
+        # job counts the results itself: 4 decode tests, 1 database test, 3 picture tests and 1 camera test.
         run: |
           python3 - <<'EOF'
           import glob, sys, xml.etree.ElementTree as ET
-          ran = sum(1 for path in glob.glob("core/*/build/outputs/androidTest-results/connected/**/*.xml", recursive=True)
+          ran = sum(1 for path in glob.glob("*/*/build/outputs/androidTest-results/connected/**/*.xml", recursive=True)
                     for _ in ET.parse(path).getroot().iter("testcase"))
           print(f"tests that ran: {ran}")
-          sys.exit(0 if ran >= 5 else 1)
+          sys.exit(0 if ran >= 9 else 1)
           EOF
       - name: Print failed tests
         if: always()
@@ -157,7 +161,7 @@ jobs:
         run: |
           python3 - <<'EOF'
           import glob, xml.etree.ElementTree as ET
-          for path in glob.glob("core/*/build/outputs/androidTest-results/connected/**/*.xml", recursive=True):
+          for path in glob.glob("*/*/build/outputs/androidTest-results/connected/**/*.xml", recursive=True):
               for case in ET.parse(path).getroot().iter("testcase"):
                   for failure in case.findall("failure"):
                       print(f"FAILED {case.get('classname')}.{case.get('name')}")
@@ -171,4 +175,5 @@ jobs:
           path: |
             core/barcode/build/reports/androidTests/
             core/database/build/reports/androidTests/
+            feature/scanner/build/reports/androidTests/
           retention-days: 7

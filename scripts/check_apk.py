@@ -28,7 +28,7 @@ import sys
 import zipfile
 
 DEPENDENCY_INFO_BLOCK_ID = 0x504B4453
-DEFAULT_ALLOWED = {"android.permission.INTERNET"}
+DEFAULT_ALLOWED = {"android.permission.INTERNET", "android.permission.CAMERA"}
 _MAGIC = b"APK Sig Block 42"
 
 

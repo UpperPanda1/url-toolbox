@@ -73,8 +73,10 @@ class CheckViewModel
                     .collect { latest.value = it }
             }
             viewModelScope.launch {
-                pendingInput.text.filterNotNull().collect { text ->
-                    if (pendingInput.take(text)) onEvent(CheckEvent.InputChanged(text))
+                pendingInput.text.filterNotNull().collect { pending ->
+                    if (!pendingInput.take(pending)) return@collect
+                    onEvent(CheckEvent.InputChanged(pending.text))
+                    if (pending.trace) onEvent(CheckEvent.TraceRequested)
                 }
             }
         }

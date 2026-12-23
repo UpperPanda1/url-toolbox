@@ -25,7 +25,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import io.github.upperpanda1.urltoolbox.R
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.kotest.matchers.shouldBe
 import org.junit.Rule
@@ -43,13 +42,16 @@ class UrlToolboxShellTest {
 
     private fun launch() = compose.setContent { Shell() }
 
-    /** The shell with a stand-in Check tab, so these tests need no Hilt. */
+    private val checked = mutableListOf<String>()
+
     @Composable
     private fun Shell(checkRequests: Int = 0) =
         UrlToolboxTheme(dynamicColor = false) {
-            UrlToolboxShell(checkRequests = checkRequests) { openSettings ->
-                PlaceholderScreen(R.string.destination_check, testTag = "screen_Check", onOpenSettings = openSettings)
-            }
+            UrlToolboxShell(
+                checkRequests = checkRequests,
+                onCheckText = { text, trace -> checked += "$text $trace" },
+                screens = standInScreens(),
+            )
         }
 
     private fun navItem(label: String) = compose.onNodeWithTag("nav_$label")
@@ -99,6 +101,48 @@ class UrlToolboxShellTest {
 
         compose.onNodeWithTag("screen_Library").assertIsDisplayed()
         compose.onNodeWithTag("screen_Settings").assertDoesNotExist()
+    }
+
+    @Test
+    fun licences_backGoesThroughSettings_evenAfterARotation() {
+        val restoration = StateRestorationTester(compose)
+        restoration.setContent { Shell() }
+        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.onNodeWithText("Licences").performClick()
+        compose.onNodeWithTag("screen_Licences").assertIsDisplayed()
+
+        restoration.emulateSavedInstanceStateRestore()
+        compose.onNodeWithTag("screen_Licences").assertIsDisplayed()
+
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithTag("screen_Settings").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithTag("screen_Scan").assertIsDisplayed()
+    }
+
+    /** Trace on a scan's result: Check shows it, and Back returns to the scanner. */
+    @Test
+    fun aResultsTrace_opensCheck_andBackReturnsToTheScanner() {
+        launch()
+
+        compose.onNodeWithText("trace this").performClick()
+        compose.onNodeWithTag("screen_Check").assertIsDisplayed()
+        navItem("Check").assertIsSelected()
+        checked shouldBe listOf("https://bit.ly/x true")
+
+        compose.waitForIdle()
+        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        compose.onNodeWithTag("screen_Scan").assertIsDisplayed()
+    }
+
+    @Test
+    fun emptyLibrary_opensTheScanner() {
+        launch()
+        navItem("Library").performClick()
+
+        compose.onNodeWithText("scan a code").performClick()
+
+        compose.onNodeWithTag("screen_Scan").assertIsDisplayed()
     }
 
     @Test
@@ -171,7 +215,7 @@ class UrlToolboxShellTest {
     @Composable
     private fun CountingShell() =
         UrlToolboxTheme(dynamicColor = false) {
-            UrlToolboxShell { _ ->
+            val counting: @Composable (ShellLinks) -> Unit = {
                 val model = viewModel { CountViewModel(createSavedStateHandle()) }
                 var saved by rememberSaveable { mutableIntStateOf(0) }
                 Button(onClick = {
@@ -179,6 +223,7 @@ class UrlToolboxShellTest {
                     model.add()
                 }) { Text("saved $saved, kept ${model.kept}, restored ${model.count}") }
             }
+            UrlToolboxShell(screens = standInScreens(check = counting))
         }
 
     @Test

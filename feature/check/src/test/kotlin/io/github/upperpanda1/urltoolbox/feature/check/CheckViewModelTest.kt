@@ -308,6 +308,29 @@ class CheckViewModelTest {
             }
         }
 
+    /** Trace in a scan's result: the reader tapped it there, next to the server's name, so it isn't asked for twice. */
+    @Test
+    fun pendingInput_withATrace_startsItOnceTheLinkIsChecked() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            settings.markTracerNoteSeen()
+            vm.uiState.test {
+                pending.offer("https://bit.ly/abc", trace = true)
+                awaitResult { it.trace is TraceState.Done }.checked().url shouldBe "https://bit.ly/abc"
+            }
+        }
+
+    @Test
+    fun pendingInput_withTheFirstTraceEver_stillShowsTheNote() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            vm.uiState.test {
+                pending.offer("https://bit.ly/abc", trace = true)
+                awaitResult { it.showTracerNote }.trace shouldBe TraceState.Idle
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
     @Test
     fun traceRequested_afterAFinishedTrace_tracesAgain() =
         runTest(dispatcher) {

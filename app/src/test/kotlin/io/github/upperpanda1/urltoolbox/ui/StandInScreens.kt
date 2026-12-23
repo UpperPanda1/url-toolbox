@@ -1,0 +1,38 @@
+package io.github.upperpanda1.urltoolbox.ui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import io.github.upperpanda1.urltoolbox.R
+
+/** Plain screens with the same test tags as the real ones, so shell tests need neither Hilt nor a camera. */
+fun standInScreens(check: @Composable (ShellLinks) -> Unit = { Plain(R.string.destination_check, "Check", it) }) =
+    ShellScreens(
+        scan = {
+            Plain(R.string.destination_scan, "Scan", it, "trace this") { it.result.check("https://bit.ly/x", true) }
+        },
+        check = check,
+        library = { Plain(R.string.destination_library, "Library", it, "scan a code", it.scan) },
+        settings = {
+            Column {
+                TextButton(onClick = it.openLicences) { Text("Licences") }
+                PlaceholderScreen(R.string.destination_settings, testTag = "screen_Settings", onBack = it.back)
+            }
+        },
+        licences = { PlaceholderScreen(R.string.destination_settings, testTag = "screen_Licences", onBack = it.back) },
+    )
+
+@Composable
+private fun Plain(
+    title: Int,
+    tag: String,
+    links: ShellLinks,
+    action: String? = null,
+    onAction: () -> Unit = {},
+) {
+    Column {
+        action?.let { TextButton(onClick = onAction) { Text(it) } }
+        PlaceholderScreen(title, testTag = "screen_$tag", onOpenSettings = links.openSettings)
+    }
+}

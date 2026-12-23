@@ -6,24 +6,33 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 
+/** @property trace the reader already tapped Trace, next to the name of the server it contacts. */
+data class PendingText(
+    val text: String,
+    val trace: Boolean = false,
+)
+
 /**
- * Text that another app shared, waiting for the Check screen. The activity offers it when an intent
- * arrives; the screen takes it once, so a rotation doesn't check it again (M1b plan, decisions).
+ * Text on its way to the Check screen: shared by another app, or handed over by a scan's result. The activity
+ * offers it; the screen takes it once, so a rotation doesn't check it again (M1b plan, decisions).
  * Scoped to the activity's retained component, so a second window (multi-window, a new task) gets its
- * own and one window's shared text never lands in another's Check screen.
+ * own and one window's text never lands in another's Check screen.
  */
 @ActivityRetainedScoped
 class PendingCheckInput
     @Inject
     constructor() {
-        private val pending = MutableStateFlow<String?>(null)
+        private val pending = MutableStateFlow<PendingText?>(null)
 
-        val text: StateFlow<String?> = pending.asStateFlow()
+        val text: StateFlow<PendingText?> = pending.asStateFlow()
 
-        fun offer(text: String) {
-            pending.value = text
+        fun offer(
+            text: String,
+            trace: Boolean = false,
+        ) {
+            pending.value = PendingText(text, trace)
         }
 
         /** Takes [text] if it is still the one waiting; false when someone else took it first. */
-        fun take(text: String): Boolean = pending.compareAndSet(text, null)
+        fun take(text: PendingText): Boolean = pending.compareAndSet(text, null)
     }

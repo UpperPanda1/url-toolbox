@@ -1,6 +1,7 @@
 package io.github.upperpanda1.urltoolbox.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.fontScale
@@ -34,7 +35,9 @@ class UrlToolboxShellScreenshotTest {
 
     @Composable
     private fun Shell(darkTheme: Boolean) {
-        UrlToolboxTheme(darkTheme = darkTheme, dynamicColor = false) { UrlToolboxShell() }
+        UrlToolboxTheme(darkTheme = darkTheme, dynamicColor = false) {
+            UrlToolboxShell(screens = remember { standInScreens() })
+        }
     }
 
     private fun capture(

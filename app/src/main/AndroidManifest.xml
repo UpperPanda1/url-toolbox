@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only network access so far. Camera arrives with the scanner (M2b). -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Asked for on the Scan tab, once the reader taps Allow camera. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- The camera permission would make all of these required, and hide the app from devices without a camera or
+         without autofocus. Codes in pictures can be scanned on any device. -->
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
 
     <!-- Package visibility (Android 11+): Open lists real browsers, and the same query shows which of
          them offer Custom Tabs, so no wider visibility is needed. -->

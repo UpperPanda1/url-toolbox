@@ -16,7 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -29,11 +29,11 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import io.github.upperpanda1.urltoolbox.R
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.pixelTabMarker
-import io.github.upperpanda1.urltoolbox.feature.check.CheckRoute
+import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.github.upperpanda1.urltoolbox.navigation.CheckKey
 import io.github.upperpanda1.urltoolbox.navigation.LibraryKey
+import io.github.upperpanda1.urltoolbox.navigation.LicencesKey
 import io.github.upperpanda1.urltoolbox.navigation.MakeKey
 import io.github.upperpanda1.urltoolbox.navigation.ScanKey
 import io.github.upperpanda1.urltoolbox.navigation.SettingsKey
@@ -47,14 +47,15 @@ import io.github.upperpanda1.urltoolbox.navigation.TopLevelDestination
  * @param checkRequests how many shared or opened links the activity routed to Check; each new one
  *   opens the Check tab once, even after a rotation.
  * @param onOpenLink opens a link in a real browser; false when there is none.
- * @param checkScreen the Check tab's content; tests pass a stand-in so they need no Hilt.
+ * @param onCheckText hands a text to the Check screen, and asks for its trace when `trace` is true.
  */
 @Composable
 fun UrlToolboxShell(
     modifier: Modifier = Modifier,
     checkRequests: Int = 0,
     onOpenLink: (String) -> Boolean = { false },
-    checkScreen: @Composable (onOpenSettings: () -> Unit) -> Unit = { CheckRoute(it, onOpenLink) },
+    onCheckText: (text: String, trace: Boolean) -> Unit = { _, _ -> },
+    screens: ShellScreens = remember { ShellScreens() },
 ) {
     var navigation by rememberSaveable(stateSaver = ShellNavigationSaver) { mutableStateOf(ShellNavigation()) }
     var handledCheckRequests by rememberSaveable { mutableIntStateOf(0) }
@@ -99,22 +100,31 @@ fun UrlToolboxShell(
             }
         },
     ) {
-        ShellNavDisplay(navigation, onNavigate = { navigation = it }, checkScreen)
+        val links =
+            ShellLinks(
+                openSettings = { navigation = navigation.openSettings() },
+                openLicences = { navigation = navigation.openLicences() },
+                back = { navigation = navigation.back() },
+                scan = { navigation = navigation.select(TopLevelDestination.SCAN) },
+                result =
+                    ResultNavigation(onOpenLink) { text, trace ->
+                        onCheckText(text, trace)
+                        navigation = navigation.select(TopLevelDestination.CHECK)
+                    },
+            )
+        ShellNavDisplay(navigation, links, screens)
     }
 }
 
 @Composable
 private fun ShellNavDisplay(
     navigation: ShellNavigation,
-    onNavigate: (ShellNavigation) -> Unit,
-    checkScreen: @Composable (onOpenSettings: () -> Unit) -> Unit,
+    links: ShellLinks,
+    screens: ShellScreens,
 ) {
-    val current by rememberUpdatedState(navigation)
-    val openSettings = { onNavigate(current.openSettings()) }
-    val goBack = { onNavigate(current.back()) }
     // Decorating every tab, not only the ones Back goes through, is what keeps a hidden tab's ViewModel and
     // saved state alive: the decorators drop them once an entry leaves the list they are given.
-    val retained = ShellNavigation.retainedKeys + listOfNotNull(SettingsKey.takeIf { navigation.settingsOpen })
+    val retained = ShellNavigation.retainedKeys + navigation.above
     val entries =
         rememberDecoratedNavEntries(
             backStack = retained,
@@ -125,21 +135,16 @@ private fun ShellNavDisplay(
                 ),
             entryProvider =
                 entryProvider {
-                    entry<ScanKey> { TopLevelPlaceholder(TopLevelDestination.SCAN, openSettings) }
-                    entry<CheckKey> { checkScreen(openSettings) }
-                    entry<MakeKey> { TopLevelPlaceholder(TopLevelDestination.MAKE, openSettings) }
-                    entry<LibraryKey> { TopLevelPlaceholder(TopLevelDestination.LIBRARY, openSettings) }
-                    entry<SettingsKey> {
-                        PlaceholderScreen(
-                            title = R.string.destination_settings,
-                            testTag = "screen_Settings",
-                            onBack = goBack,
-                        )
-                    }
+                    entry<ScanKey> { screens.scan(links) }
+                    entry<CheckKey> { screens.check(links) }
+                    entry<MakeKey> { TopLevelPlaceholder(TopLevelDestination.MAKE, links.openSettings) }
+                    entry<LibraryKey> { screens.library(links) }
+                    entry<SettingsKey> { screens.settings(links) }
+                    entry<LicencesKey> { screens.licences(links) }
                 },
         )
     val entryOf = retained.zip(entries).toMap()
-    NavDisplay(entries = navigation.backStack.map(entryOf::getValue), onBack = goBack)
+    NavDisplay(entries = navigation.backStack.map(entryOf::getValue), onBack = links.back)
 }
 
 /** Material's tab colours without its pill: [pixelTabMarker] draws the marker instead. */
@@ -150,14 +155,17 @@ private fun tabColors(): NavigationSuiteItemColors =
         navigationRailItemColors = NavigationRailItemDefaults.colors(indicatorColor = Color.Transparent),
     )
 
+/** Settings, and Licences above it: the only screens that open above a tab, always in this order. */
+private val ABOVE = listOf(SettingsKey, LicencesKey)
+
 private val ShellNavigationSaver =
     listSaver<ShellNavigation, Any>(
-        save = { listOf(it.tab.name, it.root.name, it.settingsOpen) },
+        save = { listOf(it.tab.name, it.root.name, it.above.size) },
         restore = {
             ShellNavigation(
                 TopLevelDestination.valueOf(it[0] as String),
                 TopLevelDestination.valueOf(it[1] as String),
-                it[2] as Boolean,
+                ABOVE.take(it[2] as Int),
             )
         },
     )

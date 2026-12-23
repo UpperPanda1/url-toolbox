@@ -19,3 +19,6 @@ data object LibraryKey : NavKey
 
 @Serializable
 data object SettingsKey : NavKey
+
+@Serializable
+data object LicencesKey : NavKey

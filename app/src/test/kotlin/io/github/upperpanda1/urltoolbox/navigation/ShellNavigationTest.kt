@@ -38,6 +38,16 @@ class ShellNavigationTest {
         settings.select(CHECK).backStack shouldBe listOf(ScanKey, CheckKey)
     }
 
+    @Test
+    fun openLicences_isAboveSettings_andBackGoesThroughBoth() {
+        val licences = start.select(LIBRARY).openSettings().openLicences()
+
+        licences.backStack shouldBe listOf(ScanKey, LibraryKey, SettingsKey, LicencesKey)
+        licences.back().backStack shouldBe listOf(ScanKey, LibraryKey, SettingsKey)
+        licences.back().back().backStack shouldBe listOf(ScanKey, LibraryKey)
+        licences.select(CHECK).backStack shouldBe listOf(ScanKey, CheckKey)
+    }
+
     /** A link shared from another app: Back must return to that app, not open the camera. */
     @Test
     fun openedFromOutside_isCheckAlone() {

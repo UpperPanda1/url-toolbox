@@ -245,7 +245,31 @@ object PixelIcons {
             ),
         )
 
-    /** Every icon: the navigation ones in order, then Settings, Back, Close and the verdict glyphs. */
+    /** A bin with its lid. */
+    val Delete: ImageVector =
+        pixelIcon(
+            "Delete",
+            listOf(
+                "................",
+                "......####......",
+                "......#..#......",
+                ".##############.",
+                ".##############.",
+                "................",
+                "..############..",
+                "..##..#..#..##..",
+                "..##..#..#..##..",
+                "..##..#..#..##..",
+                "..##..#..#..##..",
+                "..##..#..#..##..",
+                "..##..#..#..##..",
+                "..############..",
+                "...##########...",
+                "................",
+            ),
+        )
+
+    /** Every icon: the navigation ones in order, then Settings, Back, Close, the verdict glyphs and Delete. */
     val all: List<ImageVector> =
-        listOf(Scan, Check, Make, Library, Settings, Back, Close, VerdictInfo, VerdictCaution, VerdictDanger)
+        listOf(Scan, Check, Make, Library, Settings, Back, Close, VerdictInfo, VerdictCaution, VerdictDanger, Delete)
 }

@@ -1,0 +1,152 @@
+package io.github.upperpanda1.urltoolbox.feature.library
+
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
+import androidx.test.core.app.ApplicationProvider
+import io.github.upperpanda1.urltoolbox.core.data.ReadCode
+import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
+import io.github.upperpanda1.urltoolbox.core.model.ContentType
+import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
+import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
+import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.Dispatchers
+import okhttp3.OkHttp
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.Clock
+
+/** The screen with its real ViewModel over a library in memory, so what is tested is what a person does. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [37], qualifiers = "w411dp-h891dp")
+class LibraryScreenTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val calls = mutableListOf<String>()
+    private val now = Clock.systemUTC().instant()
+    private val wifi = item("WIFI:S:Cafe;T:WPA;P:secret-word;;", ContentType.WIFI, now).copy(scanCount = 3)
+    private val link = item("https://bit.ly/3xYz", ContentType.URL, now.minusSeconds(60), "https://bit.ly/3xYz")
+
+    @Before
+    fun setUp() = OkHttp.initialize(ApplicationProvider.getApplicationContext())
+
+    private fun show(library: FakeLibrary) {
+        val engine by lazy { UrlEngineFactory.create() }
+        val vm =
+            LibraryViewModel(library, ReadCode({ engine }, Dispatchers.Default), Clock.systemUTC(), Dispatchers.Default)
+        compose.setContent {
+            UrlToolboxTheme(dynamicColor = false) {
+                val state by vm.uiState.collectAsState()
+                LibraryScreen(
+                    state = state,
+                    onEvent = vm::onEvent,
+                    onOpenSettings = { calls += "settings" },
+                    onScan = { calls += "scan" },
+                    navigation = ResultNavigation({ true }) { text, trace -> calls += "check $text $trace" },
+                )
+            }
+        }
+    }
+
+    private fun waitFor(text: String) =
+        compose.waitUntil(5_000) {
+            runCatching { compose.onNodeWithText(text, substring = true).assertExists() }.isSuccess
+        }
+
+    private fun waitGone(text: String) =
+        compose.waitUntil(5_000) {
+            runCatching { compose.onNodeWithText(text).assertDoesNotExist() }.isSuccess
+        }
+
+    @Test
+    fun list_showsWhatWasScanned_withoutPasswords() {
+        show(FakeLibrary(listOf(wifi, link)))
+        waitFor("Cafe")
+
+        compose.onNodeWithText("bit.ly").assertIsDisplayed()
+        compose.onNodeWithText("Wi-Fi", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("3\u00D7", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("secret-word", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun swipe_deletes_andUndoBringsTheRowBackInPlace() {
+        show(FakeLibrary(listOf(wifi, link)))
+        waitFor("Cafe")
+
+        compose.onNodeWithText("Cafe").performTouchInput { swipeLeft() }
+        waitGone("Cafe")
+        compose.onNodeWithText("Deleted").assertIsDisplayed()
+
+        compose.onNodeWithText("Undo").performClick()
+        waitFor("Cafe")
+        // Back where it was and not still swiped aside.
+        compose.onNodeWithText("Cafe").assertIsDisplayed()
+        compose.onNodeWithText("Cafe").performTouchInput { swipeRight() }
+        waitGone("Cafe")
+    }
+
+    /** TalkBack can't swipe a row, so the row offers the same as an action. */
+    @Test
+    fun delete_isAlsoAnAccessibilityAction() {
+        val library = FakeLibrary(listOf(wifi))
+        show(library)
+        waitFor("Cafe")
+
+        val actions = compose.onNodeWithText("Cafe").fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        compose.runOnIdle { actions.single { it.label == "Delete" }.action() }
+
+        waitFor("Nothing saved yet")
+        library.stored.value.size shouldBe 0
+    }
+
+    @Test
+    fun tap_opensTheSameSheet_andDeleteInIt() {
+        show(FakeLibrary(listOf(wifi)))
+        waitFor("Cafe")
+
+        compose.onNodeWithText("Cafe").performClick()
+        waitFor("Copy password")
+        compose.onNodeWithText("Delete").performScrollTo().performClick()
+
+        waitFor("Nothing saved yet")
+        compose.onNodeWithText("Copy password").assertDoesNotExist()
+    }
+
+    @Test
+    fun anOldLink_canBeTraced() {
+        show(FakeLibrary(listOf(link)))
+        waitFor("bit.ly")
+
+        compose.onNodeWithText("bit.ly").performClick()
+        waitFor("Can't tell yet")
+        compose.onNodeWithText("Trace redirects \u00B7 contacts bit.ly").performScrollTo().performClick()
+
+        calls shouldBe listOf("check https://bit.ly/3xYz true")
+    }
+
+    @Test
+    fun emptyLibrary_leadsToTheScanner() {
+        show(FakeLibrary(emptyList()))
+        waitFor("Nothing saved yet")
+
+        compose.onNodeWithText("Scan a code").performClick()
+
+        calls shouldBe listOf("scan")
+    }
+}

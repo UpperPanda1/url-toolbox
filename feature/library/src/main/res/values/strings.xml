@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Library tab (ui-build-plan.md §5.5) -->
+    <string name="library_title">Library</string>
+    <string name="library_settings">Settings</string>
+    <string name="library_today">Today</string>
+    <string name="library_yesterday">Yesterday</string>
+    <string name="library_empty_title">Nothing saved yet</string>
+    <string name="library_empty_hint">Scan something and it will show up here.</string>
+    <string name="library_scan">Scan a code</string>
+    <string name="library_delete">Delete</string>
+    <string name="library_deleted">Deleted</string>
+    <string name="library_undo">Undo</string>
+    <!-- Under an opened item: "Scanned Dec 23, 2026, 14:05" -->
+    <string name="library_scanned_at">Scanned %1$s, %2$s</string>
+</resources>

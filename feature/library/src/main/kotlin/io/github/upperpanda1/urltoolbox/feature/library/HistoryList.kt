@@ -1,0 +1,141 @@
+package io.github.upperpanda1.urltoolbox.feature.library
+
+import android.text.format.DateFormat
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxDefaults
+import androidx.compose.material3.SwipeToDismissBoxState
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import io.github.upperpanda1.urltoolbox.core.designsystem.icon.PixelIcons
+import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
+import io.github.upperpanda1.urltoolbox.core.model.SavedItem
+import io.github.upperpanda1.urltoolbox.core.ui.result.CodeRow
+import io.github.upperpanda1.urltoolbox.core.ui.result.look
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Date
+
+/** The saved items under their days, each to tap or to swipe away. */
+@Composable
+internal fun Days(
+    days: List<HistoryDay>,
+    onEvent: (LibraryEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(modifier.fillMaxSize().testTag("library_list")) {
+        days.forEach { day ->
+            item(key = day.date.toString(), contentType = "day") { DayTitle(day, Modifier.animateItem()) }
+            items(day.rows, key = { it.item.id }, contentType = { "row" }) { row ->
+                HistoryItem(row, onEvent, Modifier.animateItem())
+            }
+        }
+        item(key = "end") { LaunchedEffect(days) { onEvent(LibraryEvent.MoreNeeded) } }
+    }
+}
+
+@Composable
+private fun DayTitle(
+    day: HistoryDay,
+    modifier: Modifier = Modifier,
+) {
+    val text =
+        when (day.name) {
+            DayName.Today -> stringResource(R.string.library_today)
+            DayName.Yesterday -> stringResource(R.string.library_yesterday)
+            DayName.Date -> remember(day.date) { day.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)) }
+        }
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
+        modifier =
+            modifier
+                .padding(start = Spacing.l, end = Spacing.l, top = Spacing.l, bottom = Spacing.xs)
+                .semantics { heading() },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HistoryItem(
+    row: HistoryRow,
+    onEvent: (LibraryEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val item = row.item
+    val threshold = SwipeToDismissBoxDefaults.positionalThreshold
+    // Not saveable on purpose: the list would remember "swiped away" and show an undone row as gone.
+    val swipe = remember { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, threshold) }
+    val delete = stringResource(R.string.library_delete)
+    val kind = stringResource(item.contentType.look().name)
+    SwipeToDismissBox(
+        state = swipe,
+        backgroundContent = { DeleteBehind(swipe.dismissDirection == SwipeToDismissBoxValue.StartToEnd) },
+        onDismiss = { onEvent(LibraryEvent.Delete(item.id)) },
+        modifier = modifier,
+    ) {
+        CodeRow(
+            type = item.contentType,
+            title = row.title ?: kind,
+            details = listOfNotNull(kind, timeOf(item), times(item)).joinToString(" \u00B7 "),
+            onClick = { onEvent(LibraryEvent.Open(item)) },
+            verdict = item.verdict,
+            modifier =
+                Modifier.background(MaterialTheme.colorScheme.surface).semantics {
+                    // Swiping rows is taken by TalkBack itself.
+                    customActions =
+                        listOf(
+                            CustomAccessibilityAction(delete) {
+                                onEvent(LibraryEvent.Delete(item.id))
+                                true
+                            },
+                        )
+                },
+        )
+    }
+}
+
+/** What shows behind a row while it is swiped, on the side that opens. */
+@Composable
+private fun DeleteBehind(atStart: Boolean) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(
+                MaterialTheme.colorScheme.surfaceContainerHigh,
+            ).padding(horizontal = Spacing.xl),
+        contentAlignment = if (atStart) Alignment.CenterStart else Alignment.CenterEnd,
+    ) { Icon(PixelIcons.Delete, contentDescription = null) }
+}
+
+/** In the phone's own 12 or 24 hour form. */
+@Composable
+internal fun timeOf(item: SavedItem): String {
+    val context = LocalContext.current
+    return remember(item.updatedAt) { DateFormat.getTimeFormat(context).format(Date(item.updatedAt)) }
+}
+
+internal fun times(item: SavedItem): String? = if (item.scannedBefore) "${item.scanCount}\u00D7" else null

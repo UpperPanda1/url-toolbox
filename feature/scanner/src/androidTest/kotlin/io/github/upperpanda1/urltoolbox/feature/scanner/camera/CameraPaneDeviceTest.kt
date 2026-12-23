@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.filters.SdkSuppress
 import androidx.test.rule.GrantPermissionRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -27,7 +28,11 @@ import java.util.concurrent.atomic.AtomicInteger
 /**
  * CameraX on the emulator's made-up camera, which shows a moving pattern and no code. Proves that the camera starts,
  * that frames reach the reader, and that leaving the screen lets go of it; not that a real code is read.
+ *
+ * Not on the Android 17 image: showing a window there makes the emulator's graphics end the system ("hasReadColorBufferDma",
+ * emulator 37.3.10, 2026-12-23), and the test's result is lost with it. The workflow runs Android 8 as well for this.
  */
+@SdkSuppress(maxSdkVersion = 36)
 @RunWith(AndroidJUnit4::class)
 class CameraPaneDeviceTest {
     @get:Rule

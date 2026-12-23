@@ -45,7 +45,8 @@ defaults:
 
 jobs:
   images:
-    # Which images to run: the chosen one on demand; API 37.2 on a push; all three when the pushed
+    # Which images to run: the chosen one on demand; API 37.2 and API 26 on a push (the camera test
+    # can only run on the second, see CameraPaneDeviceTest); all three when the pushed
     # commit's message says "[all images]", or the 16 KB one alone for "[16 KB image]" (before a
     # milestone ends, while workflow_dispatch can only run from the default branch). A tag works only
     # on a push that also matches the path filter above.
@@ -67,7 +68,7 @@ jobs:
           elif [[ "$MESSAGE" == *"[16 KB image]"* ]]; then
             echo 'list=["API 37.2, 16 KB pages"]' >> "$GITHUB_OUTPUT"
           else
-            echo 'list=["API 37.2"]' >> "$GITHUB_OUTPUT"
+            echo 'list=["API 37.2","API 26"]' >> "$GITHUB_OUTPUT"
           fi
 
   decode:
@@ -147,14 +148,16 @@ jobs:
             adb logcat -b crash -d | tail -n 80
       - name: Check that the tests ran
         # AGP reported success when the test APKs failed to install and nothing ran (2026-12-22), so the
-        # job counts the results itself: 4 decode tests, 1 database test, 3 picture tests and 1 camera test.
+        # job counts the results itself: 4 decode tests, 1 database test, 3 picture tests and, on API 26, 1 camera test.
+        env:
+          IMAGE: ${{ matrix.image }}
         run: |
           python3 - <<'EOF'
-          import glob, sys, xml.etree.ElementTree as ET
+          import glob, os, sys, xml.etree.ElementTree as ET
           ran = sum(1 for path in glob.glob("*/*/build/outputs/androidTest-results/connected/**/*.xml", recursive=True)
                     for _ in ET.parse(path).getroot().iter("testcase"))
           print(f"tests that ran: {ran}")
-          sys.exit(0 if ran >= 9 else 1)
+          sys.exit(0 if ran >= (9 if os.environ["IMAGE"] == "API 26" else 8) else 1)
           EOF
       - name: Print failed tests
         if: always()

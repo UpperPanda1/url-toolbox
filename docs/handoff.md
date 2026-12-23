@@ -53,7 +53,7 @@ claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
 4. Hard limits: FOSS only; no surprise network calls; never put a password, token or key anywhere; no
    AI attribution lines in commits or PRs. Scraping is allowed, but never get around a human check
    (CAPTCHA) or pose as another program (ADR-0006). There is no phone here: the sandbox has no
-   emulator, and the CI emulator has no camera feed, so never claim that camera scanning, speed,
+   emulator, and the CI emulator's camera shows only a pattern, so never claim that camera scanning, speed,
    battery or anything else on a real device was tested.
 
 5. Report to me briefly in plain words: what you did, how you checked it, what isn't verified, and
@@ -387,6 +387,10 @@ find a direction before building it.
 | A text handed to another screen is read differently there | Hand over how it was read, too (`ToCheck.oneLink`): the same string can be one link or a message with two |
 | The engine fails in a test of the real app: "applicationContext not initialized" | OkHttp's start-up hook doesn't run under Robolectric; call `OkHttp.initialize` first. On a phone it runs |
 | The build is killed for lack of memory | Record or verify a few modules at a time with `--max-workers=2`; the whole gate with 3 |
+| CameraX: "Not in application's main thread" | Binding and releasing need the main thread; `runCamera` switches to it itself. Don't rely on the caller |
+| An emulator test is refused a permission although it is granted | The module's own manifest must declare it: a library's test APK doesn't contain the app's |
+| An emulator test on API 37.2 leaves no result ("hasReadColorBufferDma") | It showed a window, which crashes that emulator. Mark it `@SdkSuppress(maxSdkVersion = 36)`; it runs on API 26 |
+| CI fails within a minute with "429 Too Many Requests" | Maven Central refused the runner. Wait a few minutes and re-run the failed jobs; nothing is wrong with the code |
 | `workflow_dispatch` can't be used on this branch | GitHub runs it only for workflows on the default branch. Until the branch is merged, a pushed commit whose message holds `[all images]` runs every emulator image |
 
 detekt settings changed on purpose (`config/detekt/detekt.yml`): `MagicNumber` ignores property

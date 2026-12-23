@@ -117,7 +117,7 @@ composition, which unbinds it; CameraX stops it with the activity; the screen is
 
 ### 4.2 Shared / intercepted link
 
-`ACTION_SEND text/plain`, `PROCESS_TEXT`, or `ACTION_VIEW http(s)` → `IntentRouter` extracts the
+`ACTION_SEND text/plain`, `PROCESS_TEXT`, or `ACTION_VIEW http(s)` → `EntryRouter` extracts the
 URL(s) → Check screen.
 
 - **Back stacks (M1c):** `ShellNavigation` (immutable: tab, root tab, settings open) decides what Back does; the shell

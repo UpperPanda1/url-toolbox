@@ -99,3 +99,11 @@ except 3 and 8, which need a phone:
 
 Found on my own re-reading: Save stopped by closing the sheet; a failed camera not tried again on return; a big picture
 on a small phone; deleting old scans on a full phone stopping the app; hidden characters in email addresses.
+
+**Found by the emulator,** the first place the real camera code ran:
+
+- CameraX refuses to be bound or released off the main thread, so `runCamera` now switches to it itself.
+- The camera permission is declared in `:feature:scanner`, the module that uses it, and merges into the app.
+- The decoder never throws any more: on the camera's thread an exception would have ended the app.
+- On the Android 17 image a test that shows a window crashes the emulator's graphics, so `CameraPaneDeviceTest` runs on
+  Android 8, and pushes that touch the scanner run both images.

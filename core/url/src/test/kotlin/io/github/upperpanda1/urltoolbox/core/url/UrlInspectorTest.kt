@@ -192,6 +192,16 @@ class UrlInspectorTest {
         result.verdict shouldBe Verdict.CAUTION
     }
 
+    /** When the suffix list can't be read, the check fails before the link is parsed; the screen still needs a link. */
+    @Test
+    fun incomplete_beforeTheLinkWasParsed_stillNamesIt() {
+        val result = incomplete("see https://ex.com/a", "https://ex.com/a", null)
+
+        result.url shouldBe "https://ex.com/a"
+        result.matchedText shouldBe "https://ex.com/a"
+        result.verdict shouldBe Verdict.CAUTION
+    }
+
     @Test
     fun inspect_hostWithThousandsOfLabels_doesNotThrowOrStall() {
         val input = "https://" + "a.".repeat(4_000) + "example.com/?utm_source=x"

@@ -72,7 +72,7 @@ class UrlInspector(
                 is ParseResult.Other -> inspectOther(input, parsed)
                 ParseResult.Invalid -> null
             }
-        }, { incomplete(input, found) })
+        }, { incomplete(input, candidate, found) })
     }
 
     /**
@@ -190,14 +190,16 @@ class UrlInspector(
 private fun noLink(input: String) =
     UrlInspection(input, null, null, false, null, emptyList(), null, null, null, emptyList(), null)
 
-private fun incomplete(
+/** Always names a link, if only as written in [candidate]: a check that failed must still show what it was about. */
+internal fun incomplete(
     input: String,
+    candidate: String,
     url: ParsedHttpUrl?,
 ): UrlInspection =
     UrlInspection(
         input = input,
-        url = url?.toUrlString(),
-        matchedText = url?.raw,
+        url = url?.toUrlString() ?: candidate,
+        matchedText = url?.raw ?: candidate,
         assumedScheme = url?.assumedScheme ?: false,
         cleanedUrl = null,
         removedParams = emptyList(),

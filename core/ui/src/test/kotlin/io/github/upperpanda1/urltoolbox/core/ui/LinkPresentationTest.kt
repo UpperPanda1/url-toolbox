@@ -1,6 +1,8 @@
 package io.github.upperpanda1.urltoolbox.core.ui
 
+import io.github.upperpanda1.urltoolbox.core.model.Finding
 import io.github.upperpanda1.urltoolbox.core.model.FindingKind
+import io.github.upperpanda1.urltoolbox.core.model.Severity
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.github.upperpanda1.urltoolbox.core.url.trace.FailReason
@@ -240,5 +242,25 @@ class LinkPresentationTest {
 
         val wrapped = present("https://l.facebook.com/l.php?u=https%3A%2F%2Fexample.org%2F&h=a|b")
         wrapped.unwrappedFromHost shouldBe "l.facebook.com"
+    }
+
+    /** The engine can fail before it has parsed the link: no host, no cleaned link, only what was written. */
+    @Test
+    fun present_checkThatFailedAtOnce_saysItIsIncomplete() {
+        val failed =
+            engine.inspectUrl("https://example.com/").copy(
+                cleanedUrl = null,
+                registrableDomain = null,
+                unicodeHost = null,
+                findings = listOf(Finding(FindingKind.CHECK_INCOMPLETE, Severity.CAUTION, "")),
+                verdict = Verdict.CAUTION,
+            )
+
+        val view = present(failed)
+
+        view.verdict shouldBe Verdict.CAUTION
+        view.context shouldBe CardContext.Incomplete
+        view.actionLink shouldBe "https://example.com/"
+        view.traceHost.shouldBeNull()
     }
 }

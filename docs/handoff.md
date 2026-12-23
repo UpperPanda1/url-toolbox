@@ -317,9 +317,9 @@ The conventions are in CLAUDE.md; this is how they look in practice.
   schema and search also run on the platform SQLite in the emulator workflow
   (`core/database/src/androidTest`). Write a migration and its test for every schema change from now on
   (data-model.md §7).
-- **Emulator workflow** (`.github/workflows/emulator.yml`): instrumented tests on API 37.2 for pushes
+- **Emulator workflow** (`.github/workflows/emulator.yml`): instrumented tests on API 37.2 and API 26 for pushes
   that touch the scanner, model, database or build files; a commit message holding `[all images]` runs
-  API 26 and the 16 KB image too. Find the run with
+  the 16 KB image too. A test that shows a window can only run on API 26: on 37.2 the emulator's graphics crash. Find the run with
   `gh api "repos/UpperPanda1/url-toolbox/actions/runs?head_sha=$(git rev-parse HEAD)"`, then
   `…/runs/<id>/jobs` and `…/jobs/<id>/logs`; the log shows `tests that ran: N` and any failure. Its
   made-up camera shows a pattern and no code: starting, frames and letting go are tested, live scanning isn't.

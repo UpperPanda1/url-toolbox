@@ -3,6 +3,64 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-23 — M2b: the scanner, results for every kind of code, the Library list and Settings
+
+**Request:** build M2b: a step-by-step plan, critical analysis against the documentation, in-depth testing, an intuitive flow
+in the pixel art and minimal look, clean code, fast and light on the battery (owner, 2026-12-23).
+[Plan and what came of it](docs/superpowers/plans/2026-12-23-m2b-scanner-screen.md) · [mock](docs/design/mockups/scanner.png).
+
+**What changed**
+
+1. **Scan** reads QR codes and barcodes with the camera: light, 1×/2× and pinch zoom, tap to focus. A code that was just
+   closed doesn't pop up again while it is still in view.
+2. **Scan a picture** works everywhere, also when the camera is refused, busy or missing. A picture with several codes
+   lets you pick.
+3. **Results for ten kinds of code:** links get the Check screen's card, buttons and reasons; Wi-Fi, contact, email, phone,
+   text message, place, event, product and text get their own card and main button. Other apps open with a filled-in form;
+   nothing is called, sent or connected by itself. Passwords are hidden until you tap Show.
+4. **Trace** on a result opens Check with the trace running; Back returns to the scanner.
+5. **Library** lists everything saved, by day. Tap to open, swipe to delete, with Undo.
+6. **Settings:** save scans automatically, how long to keep them, clear history, wallpaper colours, licences.
+7. **Battery:** the camera only runs while you look at it, at most 10 pictures a second are read, and only the part inside the
+   frame.
+8. **An old crash fixed:** a link check that failed at once stopped the app on the Check screen; now it says "Careful".
+
+**How it was verified:**
+- Gate on `f176ee9` (app code unchanged since), also green in CI: **836 Gradle tests, 0 failures** (`core/url` 286,
+  `core/payload` 99, `core/ui` 90, `feature/scanner` 70, `core/designsystem` 57, `app` 53, `feature/check` 47, `core/database` 29, `core/data` 25,
+  `core/network` 24, `feature/library` 20, `feature/settings` 15, `core/barcode` 12, `core/datastore` 7, `core/model` 2),
+  38 script tests, no lint issues, coverage above 90 % where required.
+- Release APK arm64 3,599,368 bytes (was 2,816,497: CameraX and the licence texts), universal 6,428,672. `check_apk.py` OK:
+  the only new permission is the camera.
+- **On the CI emulator** (Android 8): the camera starts, frames reach the reader, it is let go when the screen is left, and it
+  starts again; pictures are read through Android with the real reader (Android 8 and 17). The emulator's camera shows a
+  made-up pattern, so no real code was read by a camera. On the Android 17 image a test that shows a window crashes the
+  emulator itself, so the camera test doesn't run there.
+- **Mutation checks:** 57 deliberate breakages of the new rules. Two went unnoticed at first and got a test, checked again.
+- **Fresh read-only review** of the whole diff: eight findings, all fixed. My own re-reading found six more, one of them that
+  "Connect" would have done nothing on a phone.
+- Screenshots: every state, card and screen opened and looked at, in light, dark, blue wallpaper colours, Android 8, double
+  font size, landscape and tablet.
+
+**Not verified:** nothing ran on a phone. Untested there: reading real codes, speed, battery, light, focus, zoom, vibration,
+the camera picture itself, Android's permission question, the buttons that open other apps, and Undo by hand.
+
+**What to test on your phone:**
+1. First start: Scan explains itself; tap Allow camera. The camera shows, upright and not stretched.
+2. Scan a QR code, a small or dense one, one on a screen, and a barcode on a product. Is it quick? Does the phone tick?
+3. In the camera's top left corner is a number, the milliseconds per read. Tell me the usual one and the highest.
+4. Close a result with the code still in view: it stays closed. Point away and back: it opens again.
+5. Light and 2×; pinch; tap to focus. Then go to the home screen and back: light off, 1×.
+6. Look at another tab: Android's green camera dot goes out within a few seconds.
+7. A Wi-Fi code of your own: Connect asks to save the network and joins it.
+8. A contact, a place and an event: does the right app open, filled in?
+9. Scan a picture from your gallery, and one with two codes.
+10. A short link: Trace starts in Check; Back returns to the camera.
+11. Library: swipe a row away, Undo, tap a row, delete in the sheet.
+12. Settings: turn wallpaper colours off and on; turn saving off and scan: the result offers Save.
+13. Refuse the camera (Android's settings): the Scan tab still lets you scan a picture.
+14. Leave it scanning for five minutes and tell me whether the phone gets warm.
+
 ## 2026-12-23 — M1c: right answers, and a look of the app's own
 
 **Request:** build M1c with the approved mock; analyse and plan it step by step; verify critically; check in depth that

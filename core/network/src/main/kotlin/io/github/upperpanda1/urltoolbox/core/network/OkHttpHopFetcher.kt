@@ -83,8 +83,7 @@ class OkHttpHopFetcher(
             (head.status in SUCCESS && isHtml && !head.leadsOn(url))
 
     /** Whether the Refresh header names a link; without one it only reloads the page. */
-    private fun HopResponse.Answer.leadsOn(url: String): Boolean =
-        refresh?.let { RefreshParser.parse(it, url) } != null
+    private fun HopResponse.Answer.leadsOn(url: String): Boolean = refresh?.let { RefreshParser.parse(it, url) } != null
 
     private fun Response.toAnswer(html: String?): HopResponse.Answer =
         HopResponse.Answer(

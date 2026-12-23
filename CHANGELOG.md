@@ -3,6 +3,39 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-23 — Review of the app and the plan: M1c added, new order, scraping allowed
+
+**Request:** critically analyse the app (structure, correctness, UI/UX, pixel-art identity) and the plan against
+the original brief; scraping is now allowed; update docs and handoff to the better plan (owner, 2026-12-23).
+Full review: [docs/reviews/2026-12-23-app-and-plan-review.md](docs/reviews/2026-12-23-app-and-plan-review.md).
+
+**What changed** (documents only, no app code):
+1. **Eleven wrong behaviours found**, listed with the input that shows each. The worst: a trace that ends on a
+   shortener's own page shows the green "No warnings found". They are **not fixed yet**.
+2. **New next milestone, M1c, trust and identity:** those fixes, and a look of the app's own: Linky as a link in
+   a chain, traces drawn as that chain, pixel keys for what you press ([mock](docs/design/mockups/identity.png)).
+3. **New order:** M1c, M2b scanner, M5a shortener without keys, M4 QR maker, M3 library, M5b keys and SmartLnks,
+   M6, M7, M8. M2b gains delete and a first Settings screen.
+4. **Scraping allowed** (ADR-0006 amended). It changes TinyURL (usable without a key) and SmartLnks (an in-app
+   page, if a phone test passes). Kept: never get around a human check, never pose as another program.
+5. Fixed drift: the repository is public, not private (Q12 closed). Three new questions: Q15 look, Q16
+   order, Q17 SmartLnks.
+
+**How it was verified:**
+- Gate on `770ae87` before any change: **565 tests, 0 failures**, 38 script tests, no lint issues, APK sizes
+  identical to the entry below, `check_apk.py` OK.
+- A1–A9 and A11 reproduced by throwaway tests in a separate worktree, since removed; A10 and A12–A17 read in
+  the code, some also visible in the goldens.
+- Provider pages read live: spoo.me, is.gd, SmartLnks (also its page source), TinyURL's blog.
+- The mock was rendered and looked at; its text contrast was calculated.
+- Every relative link in the documents resolves (script check).
+
+**Not verified:** nothing ran on a phone. The dark start-up flash (A14) and cookie redirects (A16) are
+inferences. T.LY's pages refused reading. SmartLnks without an account, and its human check inside the app, are
+untested.
+
+**What to test on your phone:** the short list in [next-steps.md](docs/next-steps.md), step 6b, before M2b.
+
 ## 2026-12-22 — M2a: scan engine and storage
 
 **Request:** proceed with M2a planning and implementation: a step-by-step plan, research in official

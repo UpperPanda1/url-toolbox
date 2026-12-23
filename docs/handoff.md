@@ -1,8 +1,8 @@
 # Handoff: start here
 
-**Updated:** 2026-12-22 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
-open one only when the owner asks) · **State:** M0, M1a, M1b and M2a done; next is M2b, the
-scanner screen (its UI/UX section first).
+**Updated:** 2026-12-23 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
+open one only when the owner asks) · **State:** M0, M1a, M1b and M2a done; next is **M1c, trust and
+identity**, then M2b, the scanner screen.
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
 is, which files to read in which order, how we research, plan, build, test and verify, and what we
@@ -12,7 +12,7 @@ Current numbers (tests, coverage, APK size) live only in [CHANGELOG.md](../CHANG
 ## 1. Prompt for a new session
 
 Paste this as the first message of a new session. Replace the last line with the task; the next
-task, M2b, is written out below the prompt, ready to paste in its place.
+task, M1c, is written out below the prompt, ready to paste in its place, and M2b after it.
 
 ```text
 You are continuing URL Toolbox, a FOSS Android app for F-Droid (Kotlin, Jetpack Compose, Material You
@@ -32,8 +32,8 @@ claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
    your own computer, see CONTRIBUTING.md; if the repository was cloned after the session started,
    run the hook by hand, handoff.md §8). Run the gate from docs/testing.md §1 once and read the
    evidence (test counts from the XML, not the exit text). If it fails before you changed anything,
-   fix or report that first. The repository is private, so CI minutes cost money: push a few commits
-   at a time, and read CI and the emulator workflow through `gh api` (handoff.md §7).
+   fix or report that first. Push a few commits at a time (a newer push cancels the CI run before it),
+   and read CI and the emulator workflow through `gh api` (handoff.md §7).
 
 3. Work the way CLAUDE.md asks, step by step:
    - Critically evaluate the requirement against official documentation before coding
@@ -49,7 +49,8 @@ claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
      numbered list of what I should test on my phone.
    - Use skills where they help; handoff.md §7 names the ones that worked here.
 
-4. Hard limits: FOSS only; no scraped or private APIs; no surprise network calls; never put a
+4. Hard limits: FOSS only; scraping is allowed, but never get around a human check (CAPTCHA) or pose as
+   another program (ADR-0006); no surprise network calls; never put a
    password, token or key anywhere; no AI attribution lines in commits or PRs. There is no phone
    here: the sandbox has no emulator, and the CI emulator has no camera feed, so never claim that
    camera scanning, speed, battery or anything else on a real device was tested.
@@ -60,7 +61,28 @@ claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
 Task: <the task>
 ```
 
-**The next task (M2b), ready to paste as the last line:**
+**The next task (M1c), ready to paste as the last line:**
+
+```text
+Task: Build M1c, trust and identity (docs/roadmap.md M1c). Read docs/reviews/2026-12-23-app-and-plan-review.md
+first: §1 has every wrong behaviour with the exact input that shows it, §2 the look.
+1. Check the decisions log for my answers to Q15 (look), Q16 (order) and Q17 (SmartLnks); the defaults apply
+   if I haven't answered.
+2. Write the M1c plan in docs/superpowers/plans/ (facts table, evidence tags). Settle the points marked
+   "confirm" in docs/design/ui-build-plan.md §4.12.
+3. Engine, tracer and navigation first (roadmap M1c 1-4). For each of A1-A11, turn the review's input into a
+   failing test, see it fail, then fix it. Add UNKNOWN to Verdict and follow the compiler and every
+   comparison of verdicts (CheckPresentation.kt, ScanRepository.kt, SeverityTest.kt). Run the corpus after
+   A3, A7 and A8.
+4. Then the look and the Check screen (roadmap M1c 5-6): the pixel key, Linky as a chain link, the chain, the
+   neutral card, then the screen. Compare with docs/design/mockups/identity.png; the mock is a direction, the
+   rules in ui-ux.md §3.6 decide. Re-record every screenshot and open each one, also with a blue
+   wallpaper scheme in light and dark.
+5. Fresh review at the end, a CHANGELOG entry with my phone-test list, and the docs that describe today's
+   behaviour (url-safety-engine.md, ui-build-plan.md §4, architecture.md §4.2) brought up to date.
+```
+
+**After that (M2b):**
 
 ```text
 Task: Start M2b, the scanner screen (docs/roadmap.md M2b). Plan the UI/UX in depth before any screen
@@ -75,7 +97,8 @@ stepped corners, Linky, motion and copy voice) and the patterns the Check screen
    job, layout, states, copy, design language, accessibility, motion, entry points, checks): the
    camera screen and every permission state, image import with several codes, a result sheet per
    payload type, the re-scan rule, "Scanned before · 3×", and the plain history list in the Library
-   tab. Check the flow from opening the app to acting on a result, step by step.
+   tab with delete and undo, and the first Settings screen (roadmap M2b). Use M1c's parts: pixel keys, Linky,
+   the chain, the neutral card. Check the flow from opening the app to acting on a result, step by step.
 3. Send me a short summary of the UI plan and any real choices; carry on with your defaults unless a
    choice changes what I'd see.
 4. Then the M2b plan in docs/superpowers/plans/ (facts table, evidence tags) and the build, test-first,
@@ -99,8 +122,8 @@ UI names the host), Material You plus a cutesy pixel-art look that stays sleek.
 
 **Decisions already made** (don't reopen without the owner): the ADRs in [docs/adr/](adr/README.md)
 and the owner's answers in the [decisions log](open-questions.md). The big ones: Compose + Navigation 3,
-CameraX + zxing-cpp (never ML Kit), OkHttp 5 without Retrofit, Room 3, Hilt, official shortener APIs
-only (SmartLnks is a hand-off because it has no API; TinyURL and T.LY are bring-your-own-key).
+CameraX + zxing-cpp (never ML Kit), OkHttp 5 without Retrofit, Room 3, Hilt, official shortener APIs first and
+scraping within limits (allowed since 2026-12-23, ADR-0006; T.LY stays bring-your-own-key).
 
 **Where things stand** (details and numbers in CHANGELOG.md):
 
@@ -110,16 +133,20 @@ only (SmartLnks is a hand-off because it has no API; TinyURL and T.LY are bring-
 | M1a Link engine | Done | `:core:url`: link extraction, parsing, ClearURLs cleaning and unwrapping, host, character, shortener and brand-lookalike checks, verdicts; corpus and property tests; reviewed and fixed 2026-12-20 |
 | M1b Check screen + tracer | Done | `:feature:check` (Check screen, view model, finding copy), `:core:url/trace` (tracer, refresh parser, trace verdict), `:core:network` (OkHttp fetcher, guarded DNS, proxy), `:core:ui`, `:core:datastore`; share, "Open with" and text-selection entry; browser hand-off; reviewed and fixed 2026-12-20; every plan item checked against the code 2026-12-21 ([completion check](reviews/2026-12-21-m1b-completion-check.md)) |
 | M2a Scan engine + storage | Done | `:core:payload` (read and write typed code contents), `:core:barcode` (zxing-cpp decoder), `:core:database` (Room 3 schema v1, FTS4 search), `:core:data` (scan repository, `ProcessScannedCode`), scan settings, backup rules, CI emulator workflow; built 2026-12-22 ([plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md)) |
-| M2b Scanner screen | **Next** | The scanner's section in ui-build-plan.md §5 first, then the plan. Carry over: call `applyRetention` when the app opens; move `@DefaultDispatcher` to a core module; pick the decoder settings on the owner's phone |
-| M3–M8 | Planned | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
+| M1c Trust and identity | **Next** | Fixes for the wrong verdicts, missed links and lost tab state the [2026-12-23 review](reviews/2026-12-23-app-and-plan-review.md) found, and the app's own look (ui-ux.md §3.6) |
+| M2b Scanner screen | After M1c | The scanner's section in ui-build-plan.md §5 first, then the plan. Carry over: call `applyRetention` when the app opens; move `@DefaultDispatcher` to a core module; pick the decoder settings on the owner's phone |
+| M5a, M4, M3, M5b, M6–M8 | Planned, in this order | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
 
 **Why M2 is split** ([plan review, 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md)): scans are saved
 automatically (decisions log Q8), so the database comes with the scanner, not in M3; the scan sheet
 needs the Check screen's reason wording, which must move to `:core:ui` first; and the native decoder
 is the riskiest new piece, so a spike settles reproducibility and 16 KB pages before camera code.
-Owner decided 2026-12-22: the library never goes into Android's cloud backup (Q13). Two choices are
-open with defaults that work follows meanwhile: Q12 repository public, Q14 F-Droid APK shape
-([decisions log](open-questions.md)).
+Owner decided 2026-12-22: the library never goes into Android's cloud backup (Q13). The repository is
+public (Q12). Open, each with a default that work follows meanwhile: Q14 F-Droid APK shape, Q15 the look, Q16
+the order, Q17 SmartLnks ([decisions log](open-questions.md)).
+
+**Why M1c comes before the scanner:** the scanner reuses the verdict card, buttons and verdicts, and starts
+storing verdicts on the phone, so what is wrong there is cheapest to fix now.
 
 Known gaps carried forward: brand names under four letters (dhl, ups) aren't checked; punycode labels
 that fail IDNA2003's round-trip only get a punycode caution; the tracer doesn't use is.gd's
@@ -236,7 +263,7 @@ method that worked for M0 and M1a:
 | M8 F-Droid | f-droid.org docs: Inclusion Policy, Anti-Features, Submitting quick start, reproducible builds |
 
 **Sandbox limits on research** (measured): unicode.org, IANA and most shortener hosts (is.gd, t.ly,
-tinyurl.com, spoo.me), openphish.com, phish.co.za and wikidata.org are blocked from the sandbox, and
+tinyurl.com, spoo.me; WebFetch does reach is.gd, spoo.me, smartlnks.com and TinyURL's blog, 2026-12-23), openphish.com, phish.co.za and wikidata.org are blocked from the sandbox, and
 WebFetch can't read github.com's file pages (robots); GitHub raw files usually work
 (`raw.githubusercontent.com`), which is where the Unicode data, PSL and ClearURLs rules came from. For
 version checks, Google Maven (`dl.google.com/android/maven2/…/maven-metadata.xml`) and Google's Maven
@@ -332,8 +359,9 @@ The conventions are in CLAUDE.md; this is how they look in practice.
 for every rule class, `superpowers:systematic-debugging` for any failure, `superpowers:verification-before-completion`
 before claiming done, `superpowers:receiving-code-review` to check review findings before acting, the
 `feature-dev:code-reviewer` agent for the fresh review (tell it not to call the chat tools; its last
-message is its report), and the `ui-consistency` skills (`finding-patterns`, `planning`, `implementing`,
-`verifying`) when a screen is planned and built.
+message is its report), the `ui-consistency` skills (`finding-patterns`, `planning`, `implementing`, `verifying`) when a screen is
+planned and built, and `design:design-critique` with `frontend-design:frontend-design` to judge a look and
+find a direction before building it.
 
 ## 8. Lessons learned (each cost time once)
 
@@ -358,11 +386,15 @@ message is its report), and the `ui-consistency` skills (`finding-patterns`, `pl
 | A long command is moved to the background | Gradle runs take 20–60 s warm; a loop of runs can pass two minutes. Wait for it before reporting |
 | No Android SDK although the session hook exists | The hook runs at session start only for a repository that is already there. If the repository was cloned during the session, run it by hand: `CLAUDE_CODE_REMOTE=true CLAUDE_PROJECT_DIR=$PWD bash .claude/hooks/session-start.sh` (about 4 minutes), then `export ANDROID_HOME=$HOME/android-sdk` |
 | `sdkmanager` prints that it is deprecated and downloads an "Android CLI" | Harmless so far: the packages still install (measured 2026-12-22). If it ever stops working, the replacement is `android sdk` in the same `cmdline-tools` folder; update the hook and CI together |
-| CI minutes | The repository is private, so every push costs about 20 job-minutes (three jobs). Push a few commits at a time; the emulator workflow is path-filtered (testing.md layer 3b) |
+| A CI run shows *cancelled* | A newer push cancelled it (`cancel-in-progress`). Push a few commits at a time and read the last run. The repository is public, so minutes are free |
+| All tests pass and the app still says the wrong thing | The tests checked the design, and the design was wrong for a real situation. Try real inputs from start to end before calling a feature done (testing.md §3, *Test the joins*) |
+| A stepped shape shows as a plain square | `SteppedCornerShape()` needs 16 dp a side; below that it falls back to a rectangle. Use `steps = 1` (8 dp) for small things |
+| A suspected bug needs proof without touching the branch | `git worktree add --detach <scratch>/probe HEAD`, copy `local.properties`, write a test that prints, run that class, remove the worktree (2026-12-23) |
+| A web page answers 403 to a fetch (t.ly) | The site refuses automated reading. Don't retry or work around it; say it wasn't read and when it was last read |
 | A mutation check reports a mutant killed or surviving wrongly | Python reused a stale `__pycache__` (same size and same second). Delete `scripts/__pycache__` and run with `python3 -B` |
 | FTS search for a word start finds nothing | In FTS4 the star goes inside the quotes: `"gru*"` is a prefix, `"gru"*` is not. Build queries with `FtsQuery.of` (measured 2026-12-22) |
 | JUnit: "Method … should be void" on a test using `runBlocking` | The block's last expression is its value (kotest's `shouldBe` returns one); write `runBlocking<Unit> { … }` |
-| The emulator stays "device offline" and the job times out | Private-repo runners have 2 vCPUs. `ram-size: 4096M` and `emulator-boot-timeout: 900` made API 37.2 boot (2026-12-22) |
+| The emulator stays "device offline" and the job times out | The runners had 2 vCPUs while the repository was private. `ram-size: 4096M` and `emulator-boot-timeout: 900` made API 37.2 boot (2026-12-22) |
 | An emulator job shows success but its tests never ran | AGP's `connected…AndroidTest` passed when the test APKs failed to install ("Can't find service: package"). The workflow now waits for the package and settings services and counts the result files itself |
 | The 16 KB emulator job fails with "System has crashed" | Its `surfaceflinger` aborts on a graphics assertion (`adb logcat -b crash`); not the app. The job is `continue-on-error` until a newer emulator or image fixes it; retry with a commit message holding `[16 KB image]` |
 | The emulator job fails with "No space left on device" or "Not enough space to create userdata partition" | The runner's disk is nearly full. The workflow deletes unused toolchains (.NET, GHC, CodeQL, Boost) first |

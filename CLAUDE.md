@@ -14,9 +14,9 @@ Target store: **F-Droid** (so everything must be FOSS). License: **GPL-3.0** (se
 Current phase: **M0, M1a, M1b and M2a built** (build, F-Droid release setup, design system, navigation
 shell, CI; the offline link engine; the Check screen, redirect tracer and share / "Open with" /
 text-selection entry points; the scan engine and storage: native decoder, payload parsers and builders,
-library database, CI emulator job); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: M2b
-(the scanner screen, starting with its UI/UX section in [ui-build-plan.md](docs/design/ui-build-plan.md)).
-M2 was split on 2026-12-22 by the [plan review](docs/reviews/2026-12-22-plan-review-m2-m8.md). See
+library database, CI emulator job); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: **M1c,
+trust and identity** (fix what the [2026-12-23 review](docs/reviews/2026-12-23-app-and-plan-review.md) found
+and give the app its own look), then M2b, the scanner screen. The order of all milestones is in
 [docs/next-steps.md](docs/next-steps.md).
 
 ## Owner's requirements (from the original brief, 2026-12-19)
@@ -24,7 +24,8 @@ M2 was split on 2026-12-22 by the [plan review](docs/reviews/2026-12-22-plan-rev
 Setup and design:
 - **Kotlin.** Lightweight and **battery efficient**.
 - UI theme: **cutesy, pixel art, but modern and sleek**; support **Material You** accent colours.
-- UI/UX must be well thought out and bug-free.
+- UI/UX must be well thought out and bug-free, with a **unique identity** of its own (owner, 2026-12-23), not
+  stock Material with pixel touches.
 
 Features:
 1. **URL shortener** — paste a URL and shorten it with existing services: **spoo.me, T.LY, is.gd,
@@ -68,7 +69,7 @@ What this means in practice:
 | Network | OkHttp 5 + kotlinx.serialization, no Retrofit/Ktor ([ADR-0003](docs/adr/0003-networking-okhttp.md)) |
 | Storage | Room 3 on platform SQLite (FTS4), DataStore, Keystore-encrypted API keys ([ADR-0004](docs/adr/0004-storage-room3.md)) |
 | DI | Hilt with KSP ([ADR-0005](docs/adr/0005-dependency-injection-hilt.md)) |
-| Shorteners | Official APIs only, no scraping (owner, 2026-12-19); spoo.me default; is.gd/v.gd anonymous; TinyURL & T.LY bring-your-own-key; SmartLnks as a hand-off (copy link, open smartlnks.com, paste result back) ([ADR-0006](docs/adr/0006-shortener-provider-policy.md)) |
+| Shorteners | Scraping allowed where a service has no usable API (owner, 2026-12-23), within the limits below; spoo.me default; is.gd/v.gd anonymous; TinyURL without a key or with your own; T.LY bring-your-own-key; SmartLnks as a hand-off until an in-app page passes a phone test ([ADR-0006](docs/adr/0006-shortener-provider-policy.md)) |
 | Privacy | Offline by default; network only on user action or opt-in setting; no analytics/crash reporting ([ADR-0007](docs/adr/0007-privacy-and-network-policy.md)) |
 | Library items | Folder = one per item (1 nesting level), tags = many, label = custom title + colour label; scans auto-saved; redirects traced only on tap ([decisions log](docs/open-questions.md)) |
 | Modules | `:app`, `:feature:{check,scanner,library,generator,shortener,settings}`, `:core:{designsystem,ui,data,database,datastore,network,barcode,payload,url,model,testing}` ([ADR-0008](docs/adr/0008-modularization.md)); created only when a milestone needs them |
@@ -78,7 +79,9 @@ What this means in practice:
 - **FOSS only.** No Google Play Services, Firebase, ML Kit, Crashlytics, proprietary SDKs, analytics,
   ads, or downloadable Google Fonts. Every new dependency: check license (GPL-3.0-compatible), add it to
   [docs/design/libraries.md](docs/design/libraries.md), prefer Maven Central / Google Maven.
-- **No reverse-engineered, scraped or impersonated APIs** (owner confirmed 2026-12-19), no API keys shipped in the app; keyed services are BYOK.
+- **Scraping is allowed** (owner, 2026-12-23; before that it was not), official APIs first. Limits (Claude's
+  proposal, the owner can change them): never get around a human check (CAPTCHA, Turnstile), never pose as
+  another program. Unchanged: never ship an API key; keyed services are BYOK ([ADR-0006](docs/adr/0006-shortener-provider-policy.md)).
 - **No surprise network calls.** Anything that contacts a server must be user-triggered or an explicit
   opt-in, and the UI must name the host. Tracer: no cookies, no Referer, refuse private/loopback IPs.
 - **Permissions:** `INTERNET`, `CAMERA` only (as of v1 plan). Adding one needs a documented reason.
@@ -146,8 +149,8 @@ scripts/repro_check.sh                  # two clean release builds must match
 ```
 
 Instrumented tests (`connectedDebugAndroidTest`) need an emulator, which the sandbox lacks; they start
-in CI from M2a, in their own path-filtered workflow because the repository is private and CI minutes are paid
-(testing.md layer 3b).
+in CI from M2a, in their own path-filtered workflow (testing.md layer 3b). The repository is public, so CI
+minutes are free.
 
 ## Documentation map
 

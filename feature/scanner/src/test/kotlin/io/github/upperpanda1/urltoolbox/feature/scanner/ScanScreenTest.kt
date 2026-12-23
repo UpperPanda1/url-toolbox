@@ -87,6 +87,7 @@ class ScanScreenTest {
     fun withoutTheCamera_aPictureAlwaysWorks_off() {
         show(view = ScanView.Off)
 
+        compose.onNodeWithText("The camera is off for URL Toolbox").assertIsDisplayed()
         tap("Scan a picture")
         tap("Open settings")
         compose.onNodeWithText("Allow camera").assertDoesNotExist()
@@ -97,6 +98,7 @@ class ScanScreenTest {
     fun withoutTheCamera_aPictureAlwaysWorks_missing() {
         show(view = ScanView.Missing)
 
+        compose.onNodeWithText("This device has no camera").assertIsDisplayed()
         tap("Scan a picture")
         compose.onNodeWithText("Open settings").assertDoesNotExist()
         calls shouldBe listOf("picture")

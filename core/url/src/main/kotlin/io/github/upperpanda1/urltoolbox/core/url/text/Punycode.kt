@@ -15,17 +15,12 @@ internal fun toUnicodeLabel(label: String): String {
     if (!label.startsWith(PREFIX, ignoreCase = true)) return label
     val decoded = Punycode.decode(label.substring(PREFIX.length)) ?: return label
     val codePoints = decoded.codePoints().toArray()
-    val readable =
-        codePoints.any { it > Punycode.LAST_ASCII } &&
-            codePoints.none {
-                HiddenCharacters.isHidden(
-                    it,
-                ) ||
-                    Character.isISOControl(it) ||
-                    Character.isWhitespace(it)
-            }
+    val readable = codePoints.any { it > Punycode.LAST_ASCII } && codePoints.none(::isUnseen)
     return if (readable) decoded else label
 }
+
+private fun isUnseen(codePoint: Int): Boolean =
+    HiddenCharacters.isHidden(codePoint) || Character.isISOControl(codePoint) || Character.isWhitespace(codePoint)
 
 /** The decoder of RFC 3492, section 6.2, with the constants of section 5. */
 internal object Punycode {

@@ -3,6 +3,7 @@ package io.github.upperpanda1.urltoolbox.core.network
 import io.github.upperpanda1.urltoolbox.core.url.trace.FailReason
 import io.github.upperpanda1.urltoolbox.core.url.trace.HopFetcher
 import io.github.upperpanda1.urltoolbox.core.url.trace.HopResponse
+import io.github.upperpanda1.urltoolbox.core.url.trace.RefreshParser
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
 import okhttp3.Callback
@@ -36,7 +37,7 @@ class OkHttpHopFetcher(
                     it.toAnswer(html = null) to
                         it.isHtml()
                 }
-            if (needsGet(head, isHtml)) {
+            if (needsGet(url, head, isHtml)) {
                 val page =
                     execute(
                         Request
@@ -74,11 +75,16 @@ class OkHttpHopFetcher(
      * respected, not asked again.
      */
     private fun needsGet(
+        url: String,
         head: HopResponse.Answer,
         isHtml: Boolean,
     ): Boolean =
         (head.status >= CLIENT_ERROR && head.status != TOO_MANY_REQUESTS) ||
-            (head.status in SUCCESS && isHtml && head.refresh?.let { RefreshParser.parse(it, url) } == null)
+            (head.status in SUCCESS && isHtml && !head.leadsOn(url))
+
+    /** Whether the Refresh header names a link; without one it only reloads the page. */
+    private fun HopResponse.Answer.leadsOn(url: String): Boolean =
+        refresh?.let { RefreshParser.parse(it, url) } != null
 
     private fun Response.toAnswer(html: String?): HopResponse.Answer =
         HopResponse.Answer(

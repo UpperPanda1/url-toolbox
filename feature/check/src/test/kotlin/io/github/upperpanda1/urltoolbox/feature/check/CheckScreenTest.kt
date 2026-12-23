@@ -209,6 +209,15 @@ class CheckScreenTest {
         compose.onNodeWithText("Danger").assertDoesNotExist()
     }
 
+    /** In Cyrillic letters the name looks exactly like apple.com, so the list shows how it is really written. */
+    @Test
+    fun severalLinks_copiedName_isListedAsWritten() {
+        type("https://example.com/ and https://\u0430\u0440\u0440\u04CF\u0435.com/")
+
+        compose.onNodeWithText("xn--80ak6aa92e.com").assertIsDisplayed()
+        compose.onNodeWithText("\u0430\u0440\u0440\u04CF\u0435.com").assertDoesNotExist()
+    }
+
     @Test
     fun result_foldsTheFieldUntilEditIsTapped() {
         clipboard.setPrimaryClip(ClipData.newPlainText(null, "https://example.org/pasted"))

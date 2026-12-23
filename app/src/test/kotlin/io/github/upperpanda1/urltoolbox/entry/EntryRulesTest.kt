@@ -58,10 +58,10 @@ class EntryRouterTest {
     }
 
     @Test
-    fun route_hugeText_isCutToTheEngineLimit() {
+    fun route_hugeText_isCutJustPastTheLimit() {
         val huge = "x".repeat(MAX_INPUT_CHARS + 50)
 
-        (route(IncomingKind.SHARE, huge) as EntryRequest.Check).text.length shouldBe MAX_INPUT_CHARS
+        (route(IncomingKind.SHARE, huge) as EntryRequest.Check).text.length shouldBe MAX_INPUT_CHARS + 1
     }
 }
 

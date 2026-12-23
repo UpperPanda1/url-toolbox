@@ -40,6 +40,7 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.art.Linky
 import io.github.upperpanda1.urltoolbox.core.designsystem.art.LinkyPose
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButtonStyle
+import io.github.upperpanda1.urltoolbox.core.designsystem.icon.CodeIcons
 import io.github.upperpanda1.urltoolbox.core.designsystem.icon.PixelIcons
 import io.github.upperpanda1.urltoolbox.core.designsystem.shape.SteppedCornerShape
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
@@ -140,7 +141,7 @@ private fun IconRow(size: Dp) {
         horizontalArrangement = Arrangement.spacedBy(Spacing.l),
         verticalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
-        for (icon: ImageVector in PixelIcons.all) {
+        for (icon: ImageVector in PixelIcons.all + CodeIcons.all) {
             Icon(icon, contentDescription = icon.name, modifier = Modifier.size(size))
         }
     }
@@ -258,7 +259,7 @@ private fun Swatches(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.l),
                     verticalArrangement = Arrangement.spacedBy(Spacing.s),
                 ) {
-                    for (icon in PixelIcons.all) Icon(icon, contentDescription = icon.name)
+                    for (icon in PixelIcons.all + CodeIcons.all) Icon(icon, contentDescription = icon.name)
                 }
             }
         }

@@ -30,6 +30,7 @@ import io.github.upperpanda1.urltoolbox.core.ui.UrlText
 import io.github.upperpanda1.urltoolbox.core.url.trace.FailReason
 import io.github.upperpanda1.urltoolbox.core.url.trace.LeftBy
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceStop
+import io.github.upperpanda1.urltoolbox.core.ui.R as LinkR
 
 @Composable
 internal fun TraceSection(
@@ -115,7 +116,7 @@ private fun TraceButton(
     onEvent: (CheckEvent) -> Unit,
 ) {
     PixelButton(onClick = { onEvent(CheckEvent.TraceRequested) }, style = PixelButtonStyle.Tonal) {
-        Text(stringResource(R.string.check_trace, host))
+        Text(stringResource(LinkR.string.link_trace, host))
     }
 }
 

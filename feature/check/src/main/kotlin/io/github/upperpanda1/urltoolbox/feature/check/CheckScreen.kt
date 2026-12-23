@@ -44,6 +44,7 @@ import io.github.upperpanda1.urltoolbox.core.ui.Reasons
 import io.github.upperpanda1.urltoolbox.core.ui.present
 import io.github.upperpanda1.urltoolbox.core.ui.rememberLinkActions
 import kotlinx.coroutines.launch
+import io.github.upperpanda1.urltoolbox.core.ui.R as LinkR
 
 /** The Check tab, wired to its ViewModel. [onOpenLink] returns false when no browser can open it. */
 @Composable
@@ -146,7 +147,7 @@ private fun Checked(
     LinkAnswer(view, actions, Modifier.testTag("check_card"))
     Reasons(view.reasons)
     view.unwrappedFromHost?.let {
-        Text(stringResource(R.string.check_unwrapped, it), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(LinkR.string.link_unwrapped, it), style = MaterialTheme.typography.bodyMedium)
     }
     if (view.removed.isNotEmpty()) Cleaned(view.removed, onEvent)
     view.traceHost?.let { host -> TraceSection(host, trace, onEvent) }

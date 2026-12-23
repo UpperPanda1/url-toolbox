@@ -29,11 +29,9 @@
     <string name="check_put_back">Put back</string>
     <string name="check_put_back_description">Put back %1$s</string>
     <string name="check_cleaned_footnote">Tracking parts are removed using ClearURLs rules.</string>
-    <string name="check_unwrapped">Taken out of a redirect through %1$s</string>
 
     <!-- Trace section -->
     <string name="check_where">Where it goes</string>
-    <string name="check_trace">Trace redirects · contacts %1$s</string>
     <string name="check_trace_cancel">Cancel</string>
     <string name="check_contacting">Contacting %1$s…</string>
     <string name="check_via_proxy">Through your proxy: only addresses written as numbers are checked before contacting.</string>

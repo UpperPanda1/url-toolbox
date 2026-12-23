@@ -104,4 +104,23 @@ class PixelIconTest {
                 "VerdictDanger",
             )
     }
+
+    @Test
+    fun codeIcons_allBuildWithTheirNames() {
+        CodeIcons.all.map { it.name } shouldBe
+            listOf(
+                "Light",
+                "Image",
+                "Wifi",
+                "Contact",
+                "Mail",
+                "Phone",
+                "Message",
+                "Place",
+                "Event",
+                "Product",
+                "Text",
+                "Link",
+            )
+    }
 }

@@ -87,9 +87,68 @@
     <string name="link_share">Share</string>
     <string name="link_copied">Link copied</string>
     <string name="link_no_browser">No browser found. Copy the link instead?</string>
+    <string name="link_trace">Trace redirects · contacts %1$s</string>
+    <string name="link_unwrapped">Taken out of a redirect through %1$s</string>
     <!-- Its reasons. TalkBack reads the last three before a reason, where the eye sees a glyph. -->
     <string name="link_why">Why</string>
     <string name="link_weight_note">Note</string>
     <string name="link_weight_warning">Warning</string>
     <string name="link_weight_danger">Danger</string>
+
+    <!-- Kinds of code (ui-build-plan.md §5.4): a card's heading, and the second line in lists -->
+    <string name="kind_link">Link</string>
+    <string name="kind_text">Text</string>
+    <string name="kind_wifi">Wi-Fi</string>
+    <string name="kind_contact">Contact</string>
+    <string name="kind_email">Email</string>
+    <string name="kind_sms">Text message</string>
+    <string name="kind_phone">Phone number</string>
+    <string name="kind_place">Place</string>
+    <string name="kind_event">Event</string>
+    <string name="kind_product">Product code</string>
+    <!-- Names of the lines on a card -->
+    <string name="result_network">Network</string>
+    <string name="result_security">Security</string>
+    <string name="result_security_open">None, anyone can join</string>
+    <string name="result_security_wep">WEP, easy to break</string>
+    <string name="result_security_wpa">WPA</string>
+    <string name="result_security_wpa3">WPA3</string>
+    <string name="result_security_enterprise">Work or school login</string>
+    <string name="result_password">Password</string>
+    <string name="result_password_hidden">Hidden</string>
+    <string name="result_name">Name</string>
+    <string name="result_company">Company</string>
+    <string name="result_job">Job title</string>
+    <string name="result_phone">Phone</string>
+    <string name="result_email">Email</string>
+    <string name="result_website">Website</string>
+    <string name="result_address">Address</string>
+    <string name="result_note">Note</string>
+    <string name="result_to">To</string>
+    <string name="result_cc">Copy to</string>
+    <string name="result_bcc">Hidden copy to</string>
+    <string name="result_subject">Subject</string>
+    <string name="result_message">Message</string>
+    <string name="result_coordinates">Position</string>
+    <string name="result_what">What</string>
+    <string name="result_starts">Starts</string>
+    <string name="result_ends">Ends</string>
+    <string name="result_where">Where</string>
+    <string name="result_upc_a">In full</string>
+    <string name="result_bad_check_digit">The last digit doesn\'t fit, so it may be misread.</string>
+    <!-- Buttons under a card -->
+    <string name="result_connect">Connect</string>
+    <string name="result_wifi_settings">Wi-Fi settings</string>
+    <string name="result_add_contact">Add contact</string>
+    <string name="result_write_email">Write email</string>
+    <string name="result_dial">Dial</string>
+    <string name="result_write_message">Write message</string>
+    <string name="result_open_map">Open in maps</string>
+    <string name="result_add_event">Add to calendar</string>
+    <string name="result_copy_password">Copy password</string>
+    <string name="result_copy_name">Copy name</string>
+    <string name="result_no_app">No app can do that.</string>
+    <!-- Links: hand over to the Check screen -->
+    <string name="result_link_inside">Link in this text</string>
+    <string name="result_see_in_check">See in Check</string>
 </resources>

@@ -399,7 +399,7 @@ The M1c plan adds its facts table; points marked *confirm* are checked there fir
 | Part | Plan |
 |---|---|
 | `PixelKey` (filled, tonal, outlined) | Material's `Button`/`FilledTonalButton`/`OutlinedButton` with `SteppedCornerShape(steps = 1)` and a 3 dp lip drawn inside the button's own 40 dp, so size, padding, role, focus, disabled state and the 48 dp touch target come from Material. Lip: the fill darkened, or the outline colour. *Confirm:* the press ripple stays inside the stepped shape |
-| `FoldSection` | A section title with Show/Hide at its end, used by Cleaned and Where it goes. The choice is remembered while the screen is open; TalkBack hears expanded or collapsed |
+| `FoldSection` | A faint card (`surfaceContainer`, one-step corners, no outline) holding a **bold** `titleMedium` and Show/Hide at its end, used by Cleaned and Where it goes, one card each. It grows with its content and folds to the title row, with Material's standard size change, instant when animations are off (owner, 2026-12-23). The choice is remembered while the screen is open; TalkBack hears expanded or collapsed |
 | Linky | 40 × 18 grid (today 24 × 24), five faces, right link whole or dotted. `PixelArt` takes a size instead of the fixed `ART_GRID` |
 | `VerdictCard` | Neutral tone; one link; removed parts struck out in place through `UrlDisplay`, which stays the only builder of link text |
 | Selected tab | *Confirm:* whether material3 1.5's navigation items accept an indicator shape. If not, draw it in the icon slot |

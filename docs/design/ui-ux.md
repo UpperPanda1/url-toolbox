@@ -98,6 +98,7 @@ owner wants an identity of its own. [Mock](mockups/identity.png) (an HTML drawin
 | **Poses** | *Happy* (nothing found), *curious* (can't tell yet, right link dotted), *wary* (careful), *alarmed* (danger), *sleepy* (empty states). Same body, only the face and the right link change |
 | **Redirect list** | Stays as built in M1b: 12 dp squares joined by a thin line. A chain of large links was drawn and turned down as too big (owner) |
 | **Pixel keys** | Material's buttons with one-step corners and a 3 dp darker lip, **at Material's size**: 40 dp tall including the lip, as wide as the label, never stretched. Filled for Open, tonal for Trace and Paste, a 1 dp outline for the rest. Pressed, the face sinks onto the lip |
+| **Folding sections** | Cleaned and Where it goes each sit on a faint card, a shade darker than the screen, with a bold title. The card grows and shrinks with what's inside (owner) |
 | **Selected tab** | A one-step stepped shape instead of Material's pill |
 | **Stays plain Material** | Text, lists, switches, dialogs, sheets, spacing, small text buttons. If a new element wants pixels, something else gives them up |
 

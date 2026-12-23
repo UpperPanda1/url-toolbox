@@ -136,13 +136,14 @@ jobs:
           # The action runs each script line on its own. Line 1 records the page size (API 26 has no
           # getconf). Lines 2-4 wait until the package and settings services answer, and still answer a
           # minute later: on the 16 KB image the boot flag came before them, and they dropped again while
-          # the test APKs installed (2026-12-22). The last line logs any system crash.
+          # the test APKs installed (2026-12-22). A failed test run prints what the camera said. The last line logs
+          # any system crash.
           script: |
             adb shell getconf PAGE_SIZE || echo "page size: getconf not available"
             adb shell 'until cmd package list packages > /dev/null 2>&1 && settings get global device_provisioned > /dev/null 2>&1; do sleep 2; done'
             sleep 60
             adb shell 'until cmd package list packages > /dev/null 2>&1 && settings get global device_provisioned > /dev/null 2>&1; do sleep 2; done'
-            ./gradlew --no-daemon --continue :core:barcode:connectedDebugAndroidTest :core:database:connectedDebugAndroidTest :feature:scanner:connectedDebugAndroidTest
+            ./gradlew --no-daemon --continue :core:barcode:connectedDebugAndroidTest :core:database:connectedDebugAndroidTest :feature:scanner:connectedDebugAndroidTest || { adb logcat -d | grep -iE "camerax|camera2|cameraservice|cameradevice|EmulatedCamera|CameraPipe|CXCP" | tail -n 150; exit 1; }
             adb logcat -b crash -d | tail -n 80
       - name: Check that the tests ran
         # AGP reported success when the test APKs failed to install and nothing ran (2026-12-22), so the

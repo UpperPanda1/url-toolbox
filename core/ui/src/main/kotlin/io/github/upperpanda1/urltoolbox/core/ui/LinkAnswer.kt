@@ -22,12 +22,15 @@ import io.github.upperpanda1.urltoolbox.core.model.Severity
 /**
  * The answer for one link, the same wherever a link is shown (ui-build-plan.md §4.12, §5.4): the verdict card,
  * then Open, Copy and Share. The caller adds [Reasons] and what else it has, with its own spacing.
+ *
+ * @param more a [QuietAction] that belongs right under the buttons.
  */
 @Composable
 fun LinkAnswer(
     view: LinkView,
     actions: LinkActions,
     modifier: Modifier = Modifier,
+    more: @Composable () -> Unit = {},
 ) {
     VerdictCard(
         verdict = view.verdict,
@@ -38,7 +41,10 @@ fun LinkAnswer(
         word = if (view.context == CardContext.NotWeb) stringResource(R.string.link_not_web_word) else null,
         message = view.context?.let { contextText(it, view.nonWeb?.scheme.orEmpty()) },
     )
-    LinkButtons(view, actions)
+    Column {
+        LinkButtons(view, actions)
+        more()
+    }
 }
 
 @Composable

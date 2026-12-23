@@ -5,11 +5,14 @@
     <string name="library_today">Today</string>
     <string name="library_yesterday">Yesterday</string>
     <string name="library_empty_title">Nothing saved yet</string>
-    <string name="library_empty_hint">Scan something and it will show up here.</string>
+    <string name="library_empty_hint">Scan or make something and it will show up here.</string>
     <string name="library_scan">Scan a code</string>
     <string name="library_delete">Delete</string>
     <string name="library_deleted">Deleted</string>
     <string name="library_undo">Undo</string>
     <!-- Under an opened item: "Scanned Dec 23, 2026, 14:05" -->
+    <string name="library_goes_to">to %1$s</string>
+    <string name="library_made_at">Made %1$s, %2$s</string>
+    <string name="library_short_link_stays">Deleting it here doesn\'t turn the link off.</string>
     <string name="library_scanned_at">Scanned %1$s, %2$s</string>
 </resources>

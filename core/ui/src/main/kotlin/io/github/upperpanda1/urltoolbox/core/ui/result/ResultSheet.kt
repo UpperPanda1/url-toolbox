@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -23,7 +22,6 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -40,6 +38,7 @@ import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.ui.LinkActions
 import io.github.upperpanda1.urltoolbox.core.ui.LinkAnswer
+import io.github.upperpanda1.urltoolbox.core.ui.QuietAction
 import io.github.upperpanda1.urltoolbox.core.ui.R
 import io.github.upperpanda1.urltoolbox.core.ui.Reasons
 import io.github.upperpanda1.urltoolbox.core.ui.SectionTitle
@@ -52,9 +51,28 @@ import kotlinx.coroutines.launch
 class ResultNavigation(
     /** Opens a link in a real browser; false when there is none. */
     val openLink: (String) -> Boolean,
+    /** Takes a link to the Make tab, to be shortened there exactly as it is. */
+    val shorten: (String) -> Unit,
     /** Shows a text in the Check screen. */
     val check: (ToCheck) -> Unit,
-)
+) {
+    /**
+     * The same, but runs [first] before leaving for another tab: a sheet closes itself, or it would be open again on
+     * the way back.
+     */
+    fun leavingAfter(first: () -> Unit) =
+        ResultNavigation(
+            openLink,
+            shorten = {
+                first()
+                shorten(it)
+            },
+            check = {
+                first()
+                check(it)
+            },
+        )
+}
 
 /**
  * A code's result, over the scanner or the Library (ui-build-plan.md §5.4).
@@ -99,9 +117,36 @@ fun CodeSheet(
     }
 }
 
+/**
+ * A short link the person made, from the Library (ui-build-plan.md §6.7).
+ *
+ * @param destination the offline check of the link it goes to.
+ */
+@Composable
+fun ShortLinkSheet(
+    shortUrl: String,
+    destination: UrlInspection,
+    navigation: ResultNavigation,
+    onDismiss: () -> Unit,
+    footer: @Composable () -> Unit,
+) = CodeSheet(onDismiss) { snackbar ->
+    SheetColumn {
+        ShortLinkAnswer(shortUrl, destination, rememberLinkActions(navigation.openLink, snackbar))
+        footer()
+    }
+}
+
+@Composable
+internal fun SheetColumn(content: @Composable () -> Unit) =
+    Column(
+        Modifier.fillMaxWidth().padding(start = Spacing.l, end = Spacing.l, bottom = Spacing.xl),
+        verticalArrangement = Arrangement.spacedBy(Spacing.l),
+    ) { content() }
+
 internal class ResultActions(
     val link: LinkActions,
     val launch: (PayloadAction) -> Unit,
+    val shorten: (String) -> Unit,
     val check: (ToCheck) -> Unit,
 )
 
@@ -128,6 +173,7 @@ private fun rememberResultActions(
             ) -> Unit = if (action is PayloadAction.Connect) connect::launch else context::startActivity
             if (!action.launch(start)) scope.launch { snackbar.showSnackbar(noApp) }
         },
+        shorten = navigation.shorten,
         check = navigation.check,
     )
 }
@@ -139,10 +185,7 @@ internal fun ResultContent(
     actions: ResultActions,
     footer: @Composable () -> Unit,
 ) {
-    Column(
-        Modifier.fillMaxWidth().padding(start = Spacing.l, end = Spacing.l, bottom = Spacing.xl),
-        verticalArrangement = Arrangement.spacedBy(Spacing.l),
-    ) {
+    SheetColumn {
         payloadView(payload)?.let { view ->
             PayloadCard(payload.type.look(), view.rows, Modifier.testTag("result_card"), view.note)
             PayloadButtons(view, payload.mainAction(), actions)
@@ -162,6 +205,7 @@ internal fun ResultContent(
 }
 
 /** @param source the code's whole text, so that Check finds the same links in it. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LinkPart(
     inspection: UrlInspection,
@@ -180,9 +224,11 @@ private fun LinkPart(
                 Text(stringResource(R.string.link_trace, host))
             }
         }
-        // No side padding, so the words line up with the buttons above.
-        TextButton(onClick = { actions.check(source) }, contentPadding = PaddingValues(vertical = Spacing.s)) {
-            Text(stringResource(R.string.result_see_in_check))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xl)) {
+            QuietAction(stringResource(R.string.result_see_in_check)) { actions.check(source) }
+            view.shortenLink?.let { link ->
+                QuietAction(stringResource(R.string.link_shorten)) { actions.shorten(link) }
+            }
         }
     }
 }

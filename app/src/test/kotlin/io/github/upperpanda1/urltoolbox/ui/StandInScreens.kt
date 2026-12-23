@@ -10,6 +10,7 @@ import io.github.upperpanda1.urltoolbox.core.ui.ToCheck
 /** Plain screens with the same test tags as the real ones, so shell tests need neither Hilt nor a camera. */
 fun standInScreens(
     withButtons: Boolean = true,
+    library: ((ShellLinks) -> Unit)? = null,
     check: @Composable (ShellLinks) -> Unit = { Plain(R.string.destination_check, "Check", it) },
 ) = ShellScreens(
     scan = {
@@ -23,7 +24,13 @@ fun standInScreens(
         ) { it.result.check(ToCheck("https://bit.ly/x", trace = true)) }
     },
     check = check,
-    library = { Plain(R.string.destination_library, "Library", it, "scan a code".takeIf { withButtons }, it.scan) },
+    make = { Plain(R.string.destination_make, "Make", it) },
+    library = { links ->
+        val action = if (library == null) "scan a code" else "library action"
+        Plain(R.string.destination_library, "Library", links, action.takeIf { withButtons }) {
+            library?.invoke(links) ?: links.scan()
+        }
+    },
     settings = {
         Column {
             TextButton(onClick = it.openLicences) { Text("Licences") }

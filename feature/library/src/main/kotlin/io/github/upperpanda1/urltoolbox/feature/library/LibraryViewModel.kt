@@ -71,10 +71,14 @@ class LibraryViewModel
             }
         }
 
-        /** Checked again with today's rules, and not counted as a scan. */
+        /**
+         * Checked again with today's rules, and not counted as a scan. For a short link the person made, that is the
+         * link it goes to: about the short link itself there is nothing to find out.
+         */
         private fun show(item: SavedItem) {
             opening?.cancel()
-            opening = viewModelScope.launch { open.value = OpenItem(item, read(item.content, item.format)) }
+            opening =
+                viewModelScope.launch { open.value = OpenItem(item, read(item.longUrl ?: item.content, item.format)) }
         }
 
         private fun close() {

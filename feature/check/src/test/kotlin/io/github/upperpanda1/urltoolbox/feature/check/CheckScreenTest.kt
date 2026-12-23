@@ -7,6 +7,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
@@ -20,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
@@ -28,6 +31,7 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceEvent
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.floats.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -58,6 +62,7 @@ class CheckScreenTest {
     private val storeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val traced = mutableListOf<String>()
     private val opened = mutableListOf<String>()
+    private val shortened = mutableListOf<String>()
     private var browserAvailable = true
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val clipboard get() = context.getSystemService(ClipboardManager::class.java)
@@ -85,10 +90,15 @@ class CheckScreenTest {
             CheckViewModel({ engine }, tracer, settings, PendingCheckInput(), Dispatchers.Default, SavedStateHandle())
         compose.setContent {
             UrlToolboxTheme(dynamicColor = false) {
-                CheckRoute(onOpenSettings = {}, onOpenLink = {
-                    opened += it
-                    browserAvailable
-                }, viewModel = vm)
+                CheckRoute(
+                    onOpenSettings = {},
+                    onOpenLink = {
+                        opened += it
+                        browserAvailable
+                    },
+                    onShorten = { shortened += it },
+                    viewModel = vm,
+                )
             }
         }
     }
@@ -271,4 +281,37 @@ class CheckScreenTest {
             androidx.compose.ui.test
                 .hasText(text),
         ).fetchSemanticsNodes().size
+
+    @Test
+    fun shorten_handsOverTheLinkAsShown_andOnlyWhereItCanWork() {
+        type("https://shop.example.com/a?utm_source=x&id=1")
+        compose.onNodeWithText("Shorten").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Put back utm_source").performScrollTo().performClick()
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithTextCount("Put back") == 0
+        }
+        compose.onNodeWithText("Shorten").performScrollTo().performClick()
+
+        shortened shouldBe
+            listOf("https://shop.example.com/a?id=1", "https://shop.example.com/a?utm_source=x&id=1")
+    }
+
+    @Test
+    fun shorten_isNotOfferedForAShortLink() {
+        type("https://bit.ly/3xYz")
+
+        compose.onNodeWithText("Shorten").assertDoesNotExist()
+    }
+
+    /** The word belongs to the buttons above it: same left edge, and close below them, but still easy to tap. */
+    @Test
+    fun shorten_linesUpWithTheButtons() {
+        type("https://shop.example.com/a")
+
+        val open = compose.onNodeWithText("Open").getUnclippedBoundsInRoot()
+        val word = compose.onNodeWithText("Shorten", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        word.left shouldBe open.left
+        (word.top - open.bottom).value shouldBeLessThanOrEqual 20f
+        compose.onNodeWithText("Shorten").assertTouchHeightIsEqualTo(48.dp)
+    }
 }

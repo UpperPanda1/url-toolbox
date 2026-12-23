@@ -31,12 +31,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import io.github.upperpanda1.urltoolbox.core.designsystem.icon.PixelIcons
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
+import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.ui.result.CodeRow
 import io.github.upperpanda1.urltoolbox.core.ui.result.look
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Date
+import io.github.upperpanda1.urltoolbox.core.ui.R as UiR
 
 /** The saved items under their days, each to tap or to swipe away. */
 @Composable
@@ -90,7 +92,9 @@ private fun HistoryItem(
     // Not saveable on purpose: the list would remember "swiped away" and show an undone row as gone.
     val swipe = remember { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, threshold) }
     val delete = stringResource(R.string.library_delete)
-    val kind = stringResource(item.contentType.look().name)
+    val kind =
+        stringResource(if (item.kind == ItemKind.SHORT_LINK) UiR.string.short_link else item.contentType.look().name)
+    val goesTo = row.goesTo?.let { stringResource(R.string.library_goes_to, it) }
     SwipeToDismissBox(
         state = swipe,
         backgroundContent = { DeleteBehind(swipe.dismissDirection == SwipeToDismissBoxValue.StartToEnd) },
@@ -100,7 +104,7 @@ private fun HistoryItem(
         CodeRow(
             type = item.contentType,
             title = row.title ?: kind,
-            details = listOfNotNull(kind, timeOf(item), times(item)).joinToString(" \u00B7 "),
+            details = listOfNotNull(kind, goesTo, timeOf(item), times(item)).joinToString(" \u00B7 "),
             onClick = { onEvent(LibraryEvent.Open(item)) },
             verdict = item.verdict,
             modifier =
@@ -138,4 +142,11 @@ internal fun timeOf(item: SavedItem): String {
     return remember(item.updatedAt) { DateFormat.getTimeFormat(context).format(Date(item.updatedAt)) }
 }
 
-internal fun times(item: SavedItem): String? = if (item.scannedBefore) "${item.scanCount}\u00D7" else null
+internal fun times(item: SavedItem): String? =
+    if (item.kind == ItemKind.SCAN &&
+        item.scannedBefore
+    ) {
+        "${item.scanCount}\u00D7"
+    } else {
+        null
+    }

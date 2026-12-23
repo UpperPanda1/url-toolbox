@@ -41,6 +41,7 @@ class LibraryScreenshotTest {
                 now.minusSeconds(1_700),
                 "http://shop.example.com/menu",
             ).copy(scanCount = 3, verdict = Verdict.CAUTION),
+            shortLink(at = now.minusSeconds(2_400)),
             item("WIFI:S:Cafe Pixel;T:WPA;P:secret-word;;", ContentType.WIFI, now.minusSeconds(3_300)),
             item("https://example.org/a", ContentType.URL, now.minusSeconds(4_000), "https://example.org/a"),
             item("MECARD:N:Lovelace,Ada;TEL:123;;", ContentType.CONTACT, now.minusSeconds(80_000)),
@@ -58,7 +59,7 @@ class LibraryScreenshotTest {
             {},
             {},
             {},
-            ResultNavigation({ true }) {},
+            ResultNavigation({ true }, {}, {}),
         )
     }
 

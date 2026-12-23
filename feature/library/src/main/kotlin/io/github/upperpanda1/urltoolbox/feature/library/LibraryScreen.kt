@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -27,11 +28,13 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButtonStyle
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.ScreenSize
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
+import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.ui.LinkyMessage
 import io.github.upperpanda1.urltoolbox.core.ui.ScreenBar
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultFooter
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultSheet
+import io.github.upperpanda1.urltoolbox.core.ui.result.ShortLinkSheet
 import java.util.Date
 
 /** The Library tab, wired to its ViewModel. */
@@ -117,24 +120,37 @@ private fun OpenedItem(
     navigation: ResultNavigation,
     onEvent: (LibraryEvent) -> Unit,
 ) {
-    val context = LocalContext.current
-    val date = remember(open) { DateFormat.getMediumDateFormat(context).format(Date(open.item.updatedAt)) }
-    val whenScanned = stringResource(R.string.library_scanned_at, date, timeOf(open.item))
-    ResultSheet(
-        payload = open.reading.payload,
-        inspection = open.reading.inspection,
-        navigation =
-            ResultNavigation(navigation.openLink) {
-                // Closed first, or the sheet would be open again on the way back.
-                onEvent(LibraryEvent.SheetClosed)
-                navigation.check(it)
-            },
-        onDismiss = { onEvent(LibraryEvent.SheetClosed) },
-    ) {
-        ResultFooter(listOfNotNull(whenScanned, times(open.item)).joinToString(" \u00B7 ")) {
-            TextButton(onClick = { onEvent(LibraryEvent.Delete(open.item.id)) }) {
-                Text(stringResource(R.string.library_delete))
-            }
+    val close = { onEvent(LibraryEvent.SheetClosed) }
+    val leaving = navigation.leavingAfter(close)
+    val destination = open.reading.inspection?.takeIf { open.item.longUrl != null && it.url != null }
+    if (destination != null) {
+        ShortLinkSheet(open.item.content, destination, leaving, close) {
+            Text(
+                stringResource(R.string.library_short_link_stays),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Footer(open.item, stringResource(R.string.library_made_at, dateOf(open.item), timeOf(open.item)), onEvent)
+        }
+    } else {
+        ResultSheet(open.reading.payload, open.reading.inspection, leaving, close) {
+            val whenScanned = stringResource(R.string.library_scanned_at, dateOf(open.item), timeOf(open.item))
+            Footer(open.item, listOfNotNull(whenScanned, times(open.item)).joinToString(" \u00B7 "), onEvent)
         }
     }
+}
+
+@Composable
+private fun Footer(
+    item: SavedItem,
+    text: String,
+    onEvent: (LibraryEvent) -> Unit,
+) = ResultFooter(text) {
+    TextButton(onClick = { onEvent(LibraryEvent.Delete(item.id)) }) { Text(stringResource(R.string.library_delete)) }
+}
+
+@Composable
+private fun dateOf(item: SavedItem): String {
+    val context = LocalContext.current
+    return remember(item.updatedAt) { DateFormat.getMediumDateFormat(context).format(Date(item.updatedAt)) }
 }

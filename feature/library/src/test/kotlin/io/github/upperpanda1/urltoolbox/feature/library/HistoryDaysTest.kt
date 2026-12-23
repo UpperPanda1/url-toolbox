@@ -62,4 +62,23 @@ class HistoryDaysTest {
     fun title_ofAProduct_needsItsFormat() {
         title("4006381333931", ContentType.PRODUCT, format = BarcodeFormat.EAN_13) shouldBe "4006381333931"
     }
+
+    /** Every one of them is on the same few sites, so the site alone would name them all alike. */
+    @Test
+    fun title_ofAShortLink_isTheWholeShortLink_withWhereItGoes() {
+        val row = historyDays(listOf(shortLink(at = now)), now, vienna).single().rows.single()
+
+        row.title shouldBe "spoo.me/x7Kq2a"
+        row.goesTo shouldBe "www.example.org"
+    }
+
+    /** A short link that was scanned is somebody else's: nobody told us where it goes. */
+    @Test
+    fun title_ofAScannedShortLink_isItsSite() {
+        val scanned = item("https://spoo.me/x7Kq2a", ContentType.URL, now, "https://spoo.me/x7Kq2a")
+        val row = historyDays(listOf(scanned), now, vienna).single().rows.single()
+
+        row.title shouldBe "spoo.me"
+        row.goesTo shouldBe null
+    }
 }

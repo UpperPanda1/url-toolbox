@@ -66,6 +66,7 @@ dependencies {
     implementation(projects.feature.library)
     implementation(projects.feature.scanner)
     implementation(projects.feature.settings)
+    implementation(projects.feature.shortener)
     implementation(libs.androidx.browser)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
@@ -77,4 +78,6 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.okhttp)
+    testImplementation(libs.okhttp.mockwebserver3)
+    testImplementation(libs.okhttp.tls)
 }

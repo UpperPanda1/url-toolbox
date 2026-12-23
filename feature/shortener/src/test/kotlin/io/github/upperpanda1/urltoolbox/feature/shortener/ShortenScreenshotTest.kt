@@ -188,5 +188,5 @@ private fun Screen(
     darkTheme: Boolean,
     dynamicColor: Boolean,
 ) = UrlToolboxTheme(darkTheme = darkTheme, dynamicColor = dynamicColor) {
-    ShortenScreen(state, onEvent = {}, onOpenSettings = {}, ResultNavigation({ true }, {}))
+    ShortenScreen(state, onEvent = {}, onOpenSettings = {}, ResultNavigation({ true }, {}, {}))
 }

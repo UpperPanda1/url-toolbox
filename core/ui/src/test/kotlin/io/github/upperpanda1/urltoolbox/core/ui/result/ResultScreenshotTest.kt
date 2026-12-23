@@ -79,7 +79,7 @@ class ResultScreenshotTest {
         content: @Composable (footer: @Composable () -> Unit) -> Unit,
     ) = content { ResultFooter(if (payload is Payload.Link) "Scanned before \u00B7 3\u00D7" else "Saved to Library") }
 
-    private val noActions = ResultActions(LinkActions({}, {}, {}), {}, {})
+    private val noActions = ResultActions(LinkActions({}, {}, {}), {}, {}, {})
 
     private fun payload(name: String) = PayloadParser.parse(codes.getValue(name))
 
@@ -95,6 +95,29 @@ class ResultScreenshotTest {
     fun everyKind_dark() {
         codes.keys.forEach { capture("${it}_dark", payload(it), dark = true) }
         capture("product_dark", misread, dark = true)
+    }
+
+    /** A short link from the Library, as its sheet shows it, to a harmless place and to a worrying one. */
+    @Test
+    fun shortLink() {
+        for (dark in listOf(false, true)) {
+            val goesTo = if (dark) "https://paypa1.com/login" else "https://www.example.org/spring-recipes/lemon"
+            val name = "result_shortLink_${if (dark) "dark" else "light"}"
+            captureRoboImage("src/test/screenshots/$name.png") {
+                UrlToolboxTheme(darkTheme = dark, dynamicColor = false) {
+                    Surface {
+                        SheetColumn {
+                            ShortLinkAnswer(
+                                "https://spoo.me/x7Kq2a",
+                                engine.inspectUrl(goesTo),
+                                LinkActions({}, {}, {}),
+                            )
+                            ResultFooter("Made Dec 23, 2026, 3:20 PM")
+                        }
+                    }
+                }
+            }
+        }
     }
 
     @Test

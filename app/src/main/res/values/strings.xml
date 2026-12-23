@@ -11,7 +11,6 @@
     <string name="action_settings">Settings</string>
     <string name="action_back">Back</string>
 
-    <string name="placeholder_coming_soon">Coming soon</string>
 
     <!-- Text selection actions (ui-build-plan.md §4.10) -->
     <string name="process_text_check">Check link</string>

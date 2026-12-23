@@ -28,12 +28,8 @@ internal fun ScanSheets(
     onEvent: (ScanEvent) -> Unit,
 ) {
     val close = { onEvent(ScanEvent.SheetClosed) }
-    // Closed first, so that Back from Check leads to the camera and not to the same result.
-    val leaving =
-        ResultNavigation(navigation.openLink) {
-            close()
-            navigation.check(it)
-        }
+    // Closed first, so that Back leads to the camera and not to the same result.
+    val leaving = navigation.leavingAfter(close)
     when (sheet) {
         is ScanSheet.Choice ->
             CodeSheet(close) { Column(Modifier.padding(bottom = Spacing.xl)) { CodeList(sheet.codes, onEvent) } }

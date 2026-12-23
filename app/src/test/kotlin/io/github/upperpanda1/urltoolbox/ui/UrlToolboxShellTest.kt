@@ -249,6 +249,32 @@ class UrlToolboxShellTest {
 
         compose.activity.isFinishing shouldBe true
     }
+
+    /** "Shorten" on a result: the link goes to Make, and Back returns to the tab it came from, also after a restart. */
+    @Test
+    fun shorten_onAResult_opensMake_andBackReturns() {
+        val restoration = StateRestorationTester(compose)
+        val shortened = mutableListOf<String>()
+        restoration.setContent {
+            UrlToolboxTheme(dynamicColor = false) {
+                UrlToolboxShell(
+                    onShortenLink = { shortened += it },
+                    screens = standInScreens(library = { it.result.shorten("https://example.org/") }),
+                )
+            }
+        }
+        navItem("Library").performClick()
+        compose.onNodeWithText("library action").performClick()
+
+        compose.onNodeWithTag("screen_Make").assertIsDisplayed()
+        shortened shouldBe listOf("https://example.org/")
+
+        restoration.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+        compose.activity.onBackPressedDispatcher.onBackPressed()
+        compose.waitForIdle()
+        navItem("Library").assertIsSelected()
+    }
 }
 
 class CountViewModel(

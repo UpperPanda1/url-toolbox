@@ -79,7 +79,7 @@ class ScanScreenshotTest {
             state = shot.state,
             view = shot.view,
             actions = ScanActions({}, {}, {}, {}, {}),
-            navigation = ResultNavigation({ true }) {},
+            navigation = ResultNavigation({ true }, {}, {}),
             onEvent = {},
         ) {
             CameraView(controls, shot.state.sameCodeInView, { shot.snap }, {}) { _, modifier -> Poster(modifier) }

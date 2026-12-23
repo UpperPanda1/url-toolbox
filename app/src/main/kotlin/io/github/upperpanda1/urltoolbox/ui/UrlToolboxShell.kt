@@ -49,6 +49,7 @@ import io.github.upperpanda1.urltoolbox.navigation.TopLevelDestination
  *   opens the Check tab once, even after a rotation.
  * @param onOpenLink opens a link in a real browser; false when there is none.
  * @param onCheckText hands a text to the Check screen.
+ * @param onShortenLink hands a link to the Make tab.
  */
 @Composable
 fun UrlToolboxShell(
@@ -56,6 +57,7 @@ fun UrlToolboxShell(
     checkRequests: Int = 0,
     onOpenLink: (String) -> Boolean = { false },
     onCheckText: (ToCheck) -> Unit = {},
+    onShortenLink: (String) -> Unit = {},
     screens: ShellScreens = remember { ShellScreens() },
 ) {
     var navigation by rememberSaveable(stateSaver = ShellNavigationSaver) { mutableStateOf(ShellNavigation()) }
@@ -108,10 +110,17 @@ fun UrlToolboxShell(
                 back = { navigation = navigation.back() },
                 scan = { navigation = navigation.select(TopLevelDestination.SCAN) },
                 result =
-                    ResultNavigation(onOpenLink) {
-                        onCheckText(it)
-                        navigation = navigation.select(TopLevelDestination.CHECK)
-                    },
+                    ResultNavigation(
+                        onOpenLink,
+                        shorten = {
+                            onShortenLink(it)
+                            navigation = navigation.handOver(TopLevelDestination.MAKE)
+                        },
+                        check = {
+                            onCheckText(it)
+                            navigation = navigation.handOver(TopLevelDestination.CHECK)
+                        },
+                    ),
             )
         ShellNavDisplay(navigation, links, screens)
     }
@@ -138,7 +147,7 @@ private fun ShellNavDisplay(
                 entryProvider {
                     entry<ScanKey> { screens.scan(links) }
                     entry<CheckKey> { screens.check(links) }
-                    entry<MakeKey> { TopLevelPlaceholder(TopLevelDestination.MAKE, links.openSettings) }
+                    entry<MakeKey> { screens.make(links) }
                     entry<LibraryKey> { screens.library(links) }
                     entry<SettingsKey> { screens.settings(links) }
                     entry<LicencesKey> { screens.licences(links) }
@@ -159,29 +168,21 @@ private fun tabColors(): NavigationSuiteItemColors =
 /** Settings, and Licences above it: the only screens that open above a tab, always in this order. */
 private val ABOVE = listOf(SettingsKey, LicencesKey)
 
+private const val CAME_FROM = 3
+
 private val ShellNavigationSaver =
     listSaver<ShellNavigation, Any>(
-        save = { listOf(it.tab.name, it.root.name, it.above.size) },
+        save = { listOf(it.tab.name, it.root.name, it.above.size, it.cameFrom?.name.orEmpty()) },
         restore = {
             ShellNavigation(
                 TopLevelDestination.valueOf(it[0] as String),
                 TopLevelDestination.valueOf(it[1] as String),
+                // Missing in what an earlier version of the app saved.
+                TopLevelDestination.entries.firstOrNull { tab -> tab.name == it.getOrNull(CAME_FROM) },
                 ABOVE.take(it[2] as Int),
             )
         },
     )
-
-@Composable
-private fun TopLevelPlaceholder(
-    destination: TopLevelDestination,
-    onOpenSettings: () -> Unit,
-) {
-    PlaceholderScreen(
-        title = destination.label,
-        testTag = "screen_${stringResource(destination.label)}",
-        onOpenSettings = onOpenSettings,
-    )
-}
 
 private fun NavigationSuiteType.isRail() =
     this == NavigationSuiteType.NavigationRail ||

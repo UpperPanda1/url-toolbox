@@ -7,6 +7,7 @@ import io.github.upperpanda1.urltoolbox.feature.library.LibraryRoute
 import io.github.upperpanda1.urltoolbox.feature.scanner.ScanRoute
 import io.github.upperpanda1.urltoolbox.feature.settings.LicencesScreen
 import io.github.upperpanda1.urltoolbox.feature.settings.SettingsRoute
+import io.github.upperpanda1.urltoolbox.feature.shortener.ShortenRoute
 
 /** What a screen can ask the shell for. */
 class ShellLinks(
@@ -14,14 +15,17 @@ class ShellLinks(
     val openLicences: () -> Unit,
     val back: () -> Unit,
     val scan: () -> Unit,
-    /** For results: open a link in a browser, or hand a text to Check. */
+    /** For results: open a link in a browser, or hand it to Check or Make. */
     val result: ResultNavigation,
 )
 
 /** The screens the shell shows; tests put stand-ins here, so they need neither Hilt nor a camera. */
 class ShellScreens(
     val scan: @Composable (ShellLinks) -> Unit = { ScanRoute(it.openSettings, it.result) },
-    val check: @Composable (ShellLinks) -> Unit = { CheckRoute(it.openSettings, it.result.openLink) },
+    val check: @Composable (
+        ShellLinks,
+    ) -> Unit = { CheckRoute(it.openSettings, it.result.openLink, it.result.shorten) },
+    val make: @Composable (ShellLinks) -> Unit = { ShortenRoute(it.openSettings, it.result) },
     val library: @Composable (ShellLinks) -> Unit = { LibraryRoute(it.openSettings, it.scan, it.result) },
     val settings: @Composable (ShellLinks) -> Unit = { SettingsRoute(it.back, it.openLicences) },
     val licences: @Composable (ShellLinks) -> Unit = { LicencesScreen(it.back) },

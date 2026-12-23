@@ -9,6 +9,8 @@ import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.ItemSource
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
+import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
+import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -32,6 +34,20 @@ fun item(
     scanCount = 1,
     createdAt = at.toEpochMilli(),
     updatedAt = at.toEpochMilli(),
+)
+
+fun shortLink(
+    shortUrl: String = "https://spoo.me/x7Kq2a",
+    longUrl: String? = "https://www.example.org/lemon",
+    at: Instant = Instant.EPOCH,
+    verdict: Verdict = Verdict.LOOKS_OKAY,
+) = item(shortUrl, ContentType.URL, at).copy(
+    kind = ItemKind.SHORT_LINK,
+    format = null,
+    source = ItemSource.SHORTENER,
+    verdict = verdict,
+    service = ShortenerId.SPOO_ME,
+    longUrl = longUrl,
 )
 
 /** A library in memory; deleting and undoing work as in the real one. */

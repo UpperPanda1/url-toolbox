@@ -129,6 +129,81 @@ class AppFlowTest {
         compose.onNodeWithText("Looks okay").assertIsDisplayed()
     }
 
+    /**
+     * The shortener from end to end, against a made-up internet: a proxy on this machine that answers for spoo.me and
+     * notes every host the app wants to reach. Nothing is contacted before the tap on the button that names it.
+     */
+    @Test
+    fun pasteShortenKeepDeleteUndo() {
+        launch()
+        waitFor("Allow camera")
+        MadeUpInternet().use { internet ->
+            internet.answers(
+                """{"alias":"x7Kq2a","short_url":"https://spoo.me/x7Kq2a","status":"ACTIVE"}""",
+                code = 201,
+            )
+            pasteIn("Make", "https://www.example.org/lemon?utm_source=x")
+            waitFor("Shorten \u00B7 sends to spoo.me")
+            compose.onNodeWithTag("shorten_send").performScrollTo().performClick()
+            waitFor("Short links are public")
+            check(internet.contacted.isEmpty()) { "contacted ${internet.contacted} before the reader agreed" }
+            internet.checkInPlace()
+            compose.onNodeWithText("Shorten").performClick()
+
+            waitFor("Shortened")
+            check(internet.contacted == listOf("spoo.me:443")) { "contacted ${internet.contacted}" }
+            check(internet.lastBody() == """{"long_url":"https://www.example.org/lemon"}""") { internet.lastBody() }
+            waitFor("Saved to Library")
+
+            compose.onNodeWithTag("nav_Library").performClick()
+            waitFor("spoo.me/x7Kq2a")
+            compose.onNodeWithText("spoo.me/x7Kq2a").performClick()
+            waitFor("Goes to")
+            compose.onNodeWithText("Delete").performScrollTo().performClick()
+            waitFor("Nothing saved yet")
+            compose.onNodeWithText("Undo").performClick()
+            waitFor("spoo.me/x7Kq2a")
+
+            // The same link again: given back from the Library, without asking spoo.me.
+            compose.onNodeWithTag("nav_Make").performClick()
+            compose.onNodeWithText("Shorten another").performClick()
+            compose.onNodeWithText("Paste").performClick()
+            waitFor("Shorten \u00B7 sends to spoo.me")
+            compose.onNodeWithTag("shorten_send").performScrollTo().performClick()
+            waitFor("You made this one before.")
+            check(internet.contacted.size == 1) { "contacted ${internet.contacted}" }
+        }
+    }
+
+    /** From Check to Make with the link as it stands there, and Back to Check. */
+    @Test
+    fun aCheckedLink_goesToMake_andBack() {
+        launch()
+        waitFor("Allow camera")
+        MadeUpInternet().use { internet ->
+            pasteIn("Check", "https://www.example.org/lemon?utm_source=x")
+            waitFor("Looks okay")
+
+            compose.onNodeWithText("Shorten").performScrollTo().performClick()
+
+            compose.onNodeWithTag("screen_Make").assertIsDisplayed()
+            waitFor("Shorten \u00B7 sends to spoo.me")
+            compose.onNodeWithText("https://www.example.org/lemon").assertIsDisplayed()
+            scenario!!.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            waitFor("Looks okay")
+            check(internet.contacted.isEmpty()) { "contacted ${internet.contacted}" }
+        }
+    }
+
+    private fun pasteIn(
+        tab: String,
+        text: String,
+    ) {
+        app.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
+        compose.onNodeWithTag("nav_$tab").performClick()
+        compose.onNodeWithText("Paste").performClick()
+    }
+
     private companion object {
         const val CAMERA = android.Manifest.permission.CAMERA
     }

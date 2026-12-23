@@ -201,7 +201,7 @@ private fun Screen(
     darkTheme: Boolean,
     dynamicColor: Boolean,
 ) = UrlToolboxTheme(darkTheme = darkTheme, dynamicColor = dynamicColor) {
-    CheckScreen(state, onEvent = {}, onOpenSettings = {}, onOpenLink = { true })
+    CheckScreen(state, onEvent = {}, onOpenSettings = {}, onOpenLink = { true }, onShorten = {})
 }
 
 private const val SEVERAL =

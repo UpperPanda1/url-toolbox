@@ -57,7 +57,12 @@ class LibraryScreenTest {
                     onEvent = vm::onEvent,
                     onOpenSettings = { calls += "settings" },
                     onScan = { calls += "scan" },
-                    navigation = ResultNavigation({ true }) { calls += "check ${it.text} ${it.trace}" },
+                    navigation =
+                        ResultNavigation(
+                            openLink = { true },
+                            shorten = { calls += "shorten $it" },
+                            check = { calls += "check ${it.text} ${it.trace}" },
+                        ),
                 )
             }
         }
@@ -150,5 +155,45 @@ class LibraryScreenTest {
         compose.onNodeWithText("Scan a code").performClick()
 
         calls shouldBe listOf("scan")
+    }
+
+    /** The app knows where its own link goes, so it never says "Can't tell yet" about it. */
+    @Test
+    fun aShortLinkMadeHere_saysWhereItGoes() {
+        show(FakeLibrary(listOf(shortLink(at = now))))
+        waitFor("spoo.me/x7Kq2a")
+        compose.onNodeWithText("Short link \u00B7 to www.example.org", substring = true).assertIsDisplayed()
+
+        compose.onNodeWithText("spoo.me/x7Kq2a").performClick()
+        waitFor("Goes to")
+        compose.onNodeWithText("Can't tell yet").assertDoesNotExist()
+        compose.onNodeWithText("Deleting it here doesn't turn the link off.").assertExists()
+        compose.onNodeWithText("Made ", substring = true).assertExists()
+
+        compose.onNodeWithText("Delete").performScrollTo().performClick()
+        waitFor("Nothing saved yet")
+    }
+
+    @Test
+    fun aShortLinkWithoutADestination_stillOpens() {
+        show(FakeLibrary(listOf(shortLink(longUrl = null, at = now))))
+        waitFor("spoo.me/x7Kq2a")
+
+        compose.onNodeWithText("spoo.me/x7Kq2a").performClick()
+        waitFor("Can't tell yet")
+    }
+
+    @Test
+    fun aScannedLink_canBeShortened_andTheSheetCloses() {
+        val site = item("https://example.org/a?utm_source=x", ContentType.URL, now, "https://example.org/a")
+        show(FakeLibrary(listOf(site)))
+        waitFor("example.org")
+
+        compose.onNodeWithText("example.org").performClick()
+        waitFor("Looks okay")
+        compose.onNodeWithText("Shorten").performScrollTo().performClick()
+
+        calls shouldBe listOf("shorten https://example.org/a")
+        waitGone("Looks okay")
     }
 }

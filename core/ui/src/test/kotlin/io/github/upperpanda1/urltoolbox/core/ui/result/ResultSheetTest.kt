@@ -30,7 +30,7 @@ class ResultSheetTest {
     private fun show(text: String) =
         compose.setContent {
             UrlToolboxTheme(dynamicColor = false) {
-                ResultSheet(PayloadParser.parse(text), null, ResultNavigation({ true }) {}, onDismiss = {}) {}
+                ResultSheet(PayloadParser.parse(text), null, ResultNavigation({ true }, {}, {}), onDismiss = {}) {}
             }
         }
 

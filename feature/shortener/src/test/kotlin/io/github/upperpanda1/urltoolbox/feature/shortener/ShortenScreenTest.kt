@@ -104,7 +104,7 @@ class ShortenScreenTest {
             UrlToolboxTheme(dynamicColor = false) {
                 ShortenRoute(
                     onOpenSettings = {},
-                    navigation = ResultNavigation({ opened.add(it) }, { checked += it }),
+                    navigation = ResultNavigation({ opened.add(it) }, {}, { checked += it }),
                     viewModel = vm,
                 )
             }

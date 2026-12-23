@@ -97,6 +97,7 @@
     <string name="link_copy">Copy</string>
     <string name="link_copy_text">Copy as text</string>
     <string name="link_share">Share</string>
+    <string name="link_shorten">Shorten</string>
     <string name="link_copied">Link copied</string>
     <string name="link_no_browser">No browser found. Copy the link instead?</string>
     <string name="link_trace">Trace redirects · contacts %1$s</string>

@@ -7,7 +7,6 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  * Follows the WHATWG HTML "shared declarative refresh steps" (M1b plan, fact F6). Never throws.
  */
 object RefreshParser {
-    private const val MAX_HTML_CHARS = 65_536
     private val metaTag = Regex("<meta\\b[^>]*>", RegexOption.IGNORE_CASE)
 
     // A name starts only where no name letter precedes it, and its letters are taken possessively, so
@@ -25,12 +24,26 @@ object RefreshParser {
         base: String,
     ): String? = urlPart(content)?.let { resolve(it, base) }
 
-    /** The link of the first `<meta http-equiv="refresh">` in the first 64 KB of [html], or null. */
+    /**
+     * The link of the first `<meta http-equiv="refresh">` in the first 64 KB of [html], or null. One in a
+     * comment or a script isn't part of the page. One in `<noscript>` only counts when it leads to another
+     * site: that is how t.co names the target, while inside one site it means "turn on JavaScript".
+     */
     fun findMetaRefresh(
         html: String,
         base: String,
     ): String? {
-        for (tag in metaTag.findAll(html.take(MAX_HTML_CHARS))) {
+        val page = HtmlBlocks.scripts(HtmlBlocks.withoutComments(html.take(MAX_HTML_CHARS))).outside
+        val parts = HtmlBlocks.split(page, "<noscript", "</noscript>")
+        return firstRefresh(parts.outside, base)
+            ?: parts.inside.firstNotNullOfOrNull { firstRefresh(it, base) }?.takeUnless { sameSite(it, base) }
+    }
+
+    private fun firstRefresh(
+        html: String,
+        base: String,
+    ): String? {
+        for (tag in metaTag.findAll(html)) {
             val attributes =
                 attribute.findAll(tag.value).associate { match ->
                     val value = match.groupValues.drop(2).firstOrNull { it.isNotEmpty() } ?: ""

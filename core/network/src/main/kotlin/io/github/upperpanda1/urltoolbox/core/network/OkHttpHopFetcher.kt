@@ -37,16 +37,19 @@ class OkHttpHopFetcher(
                         it.isHtml()
                 }
             if (needsGet(head, isHtml)) {
-                execute(
-                    Request
-                        .Builder()
-                        .url(url)
-                        .get()
-                        .header("Range", "bytes=0-${MAX_BODY_BYTES - 1}")
-                        .build(),
-                ) {
-                    it.toAnswer(html = if (it.isHtml()) it.readHtmlStart() else null)
-                }
+                val page =
+                    execute(
+                        Request
+                            .Builder()
+                            .url(url)
+                            .get()
+                            .header("Range", "bytes=0-${MAX_BODY_BYTES - 1}")
+                            .build(),
+                    ) {
+                        it.toAnswer(html = if (it.isHtml()) it.readHtmlStart() else null)
+                    }
+                // An empty page has no first 64 KB to give; the HEAD answer stands.
+                if (page.status == RANGE_NOT_SATISFIABLE) head else page
             } else {
                 head
             }
@@ -65,11 +68,17 @@ class OkHttpHopFetcher(
             else -> HopResponse.Failed(FailReason.OTHER)
         }
 
-    /** HEAD refused, or a page whose body or Refresh header could send the browser on. */
+    /**
+     * HEAD answered with an error (servers often support only GET properly, so a browser may see something
+     * else), or a page whose body or Refresh header could send the browser on. "Too many requests" is
+     * respected, not asked again.
+     */
     private fun needsGet(
         head: HopResponse.Answer,
         isHtml: Boolean,
-    ): Boolean = head.status in HEAD_REFUSED || (head.status in SUCCESS && isHtml && head.refresh == null)
+    ): Boolean =
+        (head.status >= CLIENT_ERROR && head.status != TOO_MANY_REQUESTS) ||
+            (head.status in SUCCESS && isHtml && head.refresh == null)
 
     private fun Response.toAnswer(html: String?): HopResponse.Answer =
         HopResponse.Answer(
@@ -117,7 +126,9 @@ class OkHttpHopFetcher(
 
     private companion object {
         const val MAX_BODY_BYTES = 65_536L
-        val HEAD_REFUSED = setOf(403, 405, 501)
+        const val CLIENT_ERROR = 400
+        const val RANGE_NOT_SATISFIABLE = 416
+        const val TOO_MANY_REQUESTS = 429
         val SUCCESS = 200..299
     }
 }

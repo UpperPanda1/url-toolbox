@@ -1,5 +1,6 @@
 package io.github.upperpanda1.urltoolbox.core.url.trace
 
+import io.kotest.matchers.longs.shouldBeLessThan
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
@@ -8,6 +9,7 @@ import io.kotest.property.arbitrary.string
 import io.kotest.property.checkAll
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
+import kotlin.system.measureTimeMillis
 
 /** Cases follow the WHATWG "shared declarative refresh steps" one step at a time (M1b plan, fact F6). */
 class RefreshParserTest {
@@ -148,5 +150,28 @@ class RefreshParserTest {
                 RefreshParser.findMetaRefresh("<meta http-equiv=refresh content=\"$text\">", base)
             }
         }
+    }
+
+    @Test
+    fun findMetaRefresh_insideACommentOrScript_isIgnored() {
+        val tag = "<meta http-equiv=refresh content='0;url=https://b.example/'>"
+        for (html in listOf("<!-- $tag -->", "<!-- never closed $tag", "<SCRIPT>var s = \"$tag\"</SCRIPT>")) {
+            RefreshParser.findMetaRefresh(html, base) shouldBe null
+        }
+        RefreshParser.findMetaRefresh("<!-- old --> $tag", base) shouldBe "https://b.example/"
+    }
+
+    /** t.co names the real target in a noscript refresh; other sites use one to say "turn on JavaScript". */
+    @Test
+    fun findMetaRefresh_insideNoscript_countsOnlyWhenItLeavesTheSite() {
+        fun noscript(url: String) = "<noscript><META http-equiv=\"refresh\" content=\"0;URL=$url\"></noscript>"
+        RefreshParser.findMetaRefresh(noscript("https://b.example/"), "https://t.co/x") shouldBe "https://b.example/"
+        RefreshParser.findMetaRefresh(noscript("https://m.a.example/nojs"), "https://www.a.example/") shouldBe null
+    }
+
+    @Test
+    fun findMetaRefresh_thousandsOfOpenComments_isFast() {
+        val html = "<!--".repeat(16_000)
+        measureTimeMillis { RefreshParser.findMetaRefresh(html, base) } shouldBeLessThan 1_000
     }
 }

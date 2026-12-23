@@ -16,7 +16,8 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  *
  * @property hopInspections one offline inspection per hop, in order.
  * @property findings every hop's findings plus the tracer's, distinct, most serious first.
- * @property destination where the link goes, when the trace reached a page; null when it stopped early.
+ * @property destination where the link goes, when the trace reached a page; null when it stopped early, or on a
+ *   page that hides what comes next (a shortener's own page, a script redirect).
  */
 data class TraceAssessment(
     val result: TraceResult,
@@ -33,7 +34,19 @@ fun TraceResult.assess(inspector: UrlInspector): TraceAssessment {
             .distinct()
             .sortedByDescending { it.severity }
     val allHttps = hops.isNotEmpty() && hops.all { it.url.startsWith("https://") }
-    val reached = stop == TraceStop.Destination || stop is TraceStop.ServerAnswered
+    val reached =
+        stop == TraceStop.Destination || stop == TraceStop.NeedsCookies || stop is TraceStop.ServerAnswered
+    // A short link that answers with a page of its own (a countdown, an ad, "link not found") didn't lead on.
+    val hidden =
+        stop == TraceStop.ScriptRedirect ||
+            (
+                reached &&
+                    inspections
+                        .lastOrNull()
+                        ?.findings
+                        .orEmpty()
+                        .any { it.kind == FindingKind.KNOWN_SHORTENER }
+            )
     return TraceAssessment(
         result = this,
         hopInspections = inspections,
@@ -45,8 +58,9 @@ fun TraceResult.assess(inspector: UrlInspector): TraceAssessment {
                 isHttps = hops.lastOrNull()?.url?.startsWith("https://") ?: true,
                 // The scorer gives SAFE only when no finding is a caution or worse.
                 tracedClean = stop == TraceStop.Destination && allHttps,
+                destinationHidden = hidden,
             ),
-        destination = if (reached) hops.lastOrNull()?.url else null,
+        destination = if (reached && !hidden) hops.lastOrNull()?.url else null,
     )
 }
 
@@ -70,6 +84,8 @@ private fun TraceResult.stopFindings(
             listOf(
                 Finding(FindingKind.TOO_MANY_REDIRECTS, Severity.CAUTION, "${hops.size} steps"),
             )
+        TraceStop.ScriptRedirect ->
+            listOf(Finding(FindingKind.SCRIPT_REDIRECT, Severity.INFO, host(hops.last().url)))
         TraceStop.Loop -> listOf(Finding(FindingKind.REDIRECT_LOOP, Severity.CAUTION, host(hops.last().url)))
         is TraceStop.NonWebTarget -> inspector.inspectUrl(end.target).findings
         is TraceStop.PrivateAddress -> {

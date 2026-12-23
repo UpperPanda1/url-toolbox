@@ -1,5 +1,7 @@
 package io.github.upperpanda1.urltoolbox.core.url.trace
 
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+
 /** Fetches one hop. The OkHttp version lives in `:core:network`; tests use a fake. */
 fun interface HopFetcher {
     /** Requests [url] (http or https, no fragment) once, without following redirects. */
@@ -87,7 +89,17 @@ sealed interface TraceStop {
 
     data object TooManyRedirects : TraceStop
 
+    /** Redirects in a loop through more than one site. */
     data object Loop : TraceStop
+
+    /**
+     * A site keeps redirecting to itself. Sites that insist on a cookie do that to visitors without one, and
+     * the tracer never sends any, so this is as far as it can see; the link does lead to this site.
+     */
+    data object NeedsCookies : TraceStop
+
+    /** The last page shows nothing and sends the browser on with a script, which is never run. */
+    data object ScriptRedirect : TraceStop
 }
 
 data class TraceResult(
@@ -109,4 +121,14 @@ sealed interface TraceEvent {
     data class Finished(
         val result: TraceResult,
     ) : TraceEvent
+}
+
+/** Whether two web links belong to the same registrable domain (or the same host, when there is none). */
+internal fun sameSite(
+    a: String,
+    b: String,
+): Boolean {
+    val first = a.toHttpUrlOrNull() ?: return false
+    val second = b.toHttpUrlOrNull() ?: return false
+    return (first.topPrivateDomain() ?: first.host) == (second.topPrivateDomain() ?: second.host)
 }

@@ -71,7 +71,7 @@ class RedirectTracer(
                 .toString()
         val stop =
             when {
-                !seen.add(request) -> TraceStop.Loop
+                !seen.add(request) -> loopAt(request, hops)
                 hops.size >= maxHops -> TraceStop.TooManyRedirects
                 hostIsBlockedLiteral(url.host, policy) -> TraceStop.PrivateAddress(url.host)
                 else -> null
@@ -83,6 +83,15 @@ class RedirectTracer(
         emit(TraceEvent.HopStarted(url.toString(), url.host))
         val response = fetcher.fetch(request)
         return answer(url, response, hops)
+    }
+
+    /** Back at [request], seen before: a cookie wall when the way round never left the site, else a loop. */
+    private fun loopAt(
+        request: String,
+        hops: List<Hop>,
+    ): TraceStop {
+        val round = hops.dropWhile { it.url.substringBefore('#') != request }
+        return if (round.all { sameSite(it.url, request) }) TraceStop.NeedsCookies else TraceStop.Loop
     }
 
     private suspend fun FlowCollector<TraceEvent>.answer(
@@ -116,7 +125,11 @@ class RedirectTracer(
         val onward =
             when {
                 answer.status in REDIRECTS -> answer.location?.takeIf { it.isNotBlank() }?.let { it to LeftBy.REDIRECT }
-                answer.status in SUCCESS -> pageRefresh(url, answer)?.let { it to LeftBy.PAGE_REDIRECT }
+                answer.status in SUCCESS ->
+                    // A page that reloads itself every few minutes, as news sites do, is where the link goes.
+                    pageRefresh(url, answer)
+                        ?.takeUnless { it.substringBefore('#') == url.toString().substringBefore('#') }
+                        ?.let { it to LeftBy.PAGE_REDIRECT }
                 else -> null
             }
         return if (onward == null) Step.Stop(endOf(answer)) else follow(url, onward.first, onward.second)
@@ -136,6 +149,7 @@ class RedirectTracer(
             answer.status in REDIRECTS -> TraceStop.BrokenRedirect
             answer.challenge || answer.status == TOO_MANY_REQUESTS -> TraceStop.StoppedBySite
             answer.status >= CLIENT_ERROR -> TraceStop.ServerAnswered(answer.status)
+            answer.html?.let(ScriptRedirect::sendsOn) == true -> TraceStop.ScriptRedirect
             else -> TraceStop.Destination
         }
 

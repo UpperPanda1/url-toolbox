@@ -129,4 +129,38 @@ class TraceAssessmentTest {
         result.verdict shouldBe Verdict.LOOKS_OKAY
         result.destination shouldBe null
     }
+
+    @Test
+    fun assess_endingOnTheShortenersOwnPage_isUnknownWithNoDestination() {
+        for (stop in listOf(TraceStop.Destination, TraceStop.ServerAnswered(404))) {
+            val result = assess(stop, "https://tinyurl.com/abc")
+
+            result.verdict shouldBe Verdict.UNKNOWN
+            result.destination.shouldBeNull()
+            result.findings.map { it.kind } shouldContain FindingKind.KNOWN_SHORTENER
+        }
+    }
+
+    @Test
+    fun assess_shortenerThenItsTarget_isStillClean() {
+        assess(TraceStop.Destination, "https://t.co/a", "https://bit.ly/b", "https://www.example.com/").verdict shouldBe
+            Verdict.SAFE
+    }
+
+    @Test
+    fun assess_scriptRedirect_isUnknownAndSaysSo() {
+        val result = assess(TraceStop.ScriptRedirect, "https://bit.ly/abc", "https://www.example.com/go")
+
+        result.verdict shouldBe Verdict.UNKNOWN
+        result.destination.shouldBeNull()
+        result.findings.map { it.kind } shouldContain FindingKind.SCRIPT_REDIRECT
+    }
+
+    @Test
+    fun assess_needsCookies_reachesTheSiteWithoutAWarning() {
+        val result = assess(TraceStop.NeedsCookies, "https://bit.ly/abc", "https://www.example.com/")
+
+        result.verdict shouldBe Verdict.LOOKS_OKAY
+        result.destination shouldBe "https://www.example.com/"
+    }
 }

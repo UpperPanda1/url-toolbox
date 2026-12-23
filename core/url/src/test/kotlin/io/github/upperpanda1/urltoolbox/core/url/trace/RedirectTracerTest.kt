@@ -370,4 +370,39 @@ class RedirectTracerTest {
 
         result.stop shouldBe TraceStop.BrokenRedirect
     }
+
+    private fun page(html: String) = HopResponse.Answer(200, null, null, html)
+
+    @Test
+    fun trace_siteThatRedirectsToItself_needsCookies() {
+        val start = "https://www.a.example/"
+        trace(start, mapOf(start to redirect(start))).first.stop shouldBe TraceStop.NeedsCookies
+
+        val (result, _) =
+            trace(
+                start,
+                mapOf(
+                    start to redirect("https://login.a.example/check"),
+                    "https://login.a.example/check" to redirect(start),
+                ),
+            )
+        result.stop shouldBe TraceStop.NeedsCookies
+        result.hops.size shouldBe 2
+    }
+
+    @Test
+    fun trace_pageThatReloadsItself_isTheDestination() {
+        val start = "https://news.example/"
+        val reload = "<meta http-equiv=refresh content='300;url=https://news.example/'><p>Today</p>"
+        trace(start, mapOf(start to page(reload))).first.stop shouldBe TraceStop.Destination
+        val header = HopResponse.Answer(200, null, refresh = "60; url=/", html = null)
+        trace(start, mapOf(start to header)).first.stop shouldBe TraceStop.Destination
+    }
+
+    @Test
+    fun trace_scriptOnlyPage_isNotADestination() {
+        val start = "https://short.example/a"
+        val html = "<html><script>location.href='https://b.example/'</script></html>"
+        trace(start, mapOf(start to page(html))).first.stop shouldBe TraceStop.ScriptRedirect
+    }
 }

@@ -252,4 +252,33 @@ class OkHttpHopFetcherTest {
 
         GuardedDns(PublicAddressesOnly, public).lookup("example.com") shouldBe listOf(InetAddress.getByName("8.8.8.8"))
     }
+
+    /** Some servers only answer HEAD wrongly; the GET a browser would send decides. */
+    @Test
+    fun fetch_headAnsweredWithAnError_asksAgainWithGet() {
+        for (code in listOf(400, 403, 404, 405, 500, 501, 503)) {
+            server.enqueue(response(code))
+            server.enqueue(response(301, "Location" to "https://b.example/"))
+
+            (fetch(url()) as HopResponse.Answer).location shouldBe "https://b.example/"
+            server.takeRequest().method shouldBe "HEAD"
+            server.takeRequest().method shouldBe "GET"
+        }
+    }
+
+    @Test
+    fun fetch_rateLimited_isNotAskedAgain() {
+        server.enqueue(response(429))
+
+        (fetch(url()) as HopResponse.Answer).status shouldBe 429
+        server.requestCount shouldBe 1
+    }
+
+    @Test
+    fun fetch_rangeNotSatisfiable_keepsTheHeadAnswer() {
+        server.enqueue(response(200, "Content-Type" to "text/html"))
+        server.enqueue(response(416))
+
+        (fetch(url()) as HopResponse.Answer).status shouldBe 200
+    }
 }

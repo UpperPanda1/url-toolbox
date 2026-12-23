@@ -35,6 +35,7 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlTextStyle
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.pixelOutline
 import io.github.upperpanda1.urltoolbox.core.ui.R
+import io.github.upperpanda1.urltoolbox.core.ui.revealHidden
 
 /** The verdict card's sibling for codes that aren't links: the kind's icon and name, then what the code holds. */
 @Composable
@@ -102,7 +103,7 @@ private fun Value(
     val body = MaterialTheme.typography.bodyMedium
     when (value) {
         is RowValue.Plain -> LongText(value.text, body, modifier)
-        is RowValue.Code -> LongText(value.text, UrlTextStyle, modifier)
+        is RowValue.Code -> LongText(remember(value) { revealHidden(value.text) }, UrlTextStyle, modifier)
         is RowValue.Named -> Text(stringResource(value.text), style = body, modifier = modifier)
         is RowValue.Time -> Text(remember(value) { value.time.asText() }, style = body, modifier = modifier)
         is RowValue.Secret -> Secret(value.text, modifier)

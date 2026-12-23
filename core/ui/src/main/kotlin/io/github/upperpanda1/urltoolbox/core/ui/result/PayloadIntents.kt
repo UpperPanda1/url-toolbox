@@ -2,15 +2,18 @@ package io.github.upperpanda1.urltoolbox.core.ui.result
 
 import android.content.ActivityNotFoundException
 import android.content.ContentValues
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.net.wifi.WifiNetworkSuggestion
 import android.os.Build
 import android.provider.CalendarContract
 import android.provider.ContactsContract
+import android.provider.ContactsContract.CommonDataKinds.Email
+import android.provider.ContactsContract.CommonDataKinds.Phone
+import android.provider.ContactsContract.CommonDataKinds.Website
 import android.provider.Settings
 import androidx.annotation.RequiresApi
+import androidx.core.net.toUri
 import io.github.upperpanda1.urltoolbox.core.payload.EventTime
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.payload.WifiSecurity
@@ -21,9 +24,9 @@ import java.time.ZoneId
  * Hands this to the app that can do it. Every one of them shows a form the person confirms: nothing is called,
  * sent, saved or connected by URL Toolbox. False when no app can.
  */
-fun PayloadAction.launch(context: Context): Boolean =
+fun PayloadAction.launch(start: (Intent) -> Unit): Boolean =
     try {
-        toIntent()?.let(context::startActivity) != null
+        toIntent()?.let(start) != null
     } catch (_: ActivityNotFoundException) {
         false
     } catch (_: SecurityException) {
@@ -83,21 +86,26 @@ private fun contactIntent(contact: Payload.Contact): Intent {
     )
     put(PHONE_KEYS, contact.phones)
     put(EMAIL_KEYS, contact.emails)
-    val websites =
-        contact.urls.map { url ->
-            ContentValues().apply {
-                put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Website.CONTENT_ITEM_TYPE)
-                put(ContactsContract.CommonDataKinds.Website.URL, url)
-            }
-        }
-    if (websites.isNotEmpty()) {
-        insert.putParcelableArrayListExtra(ContactsContract.Intents.Insert.DATA, ArrayList(websites))
-    }
+    // The form has three named places for each; what doesn't fit there goes in as rows, so nothing is lost.
+    val more =
+        contact.phones.drop(PHONE_KEYS.size).map { row(Phone.CONTENT_ITEM_TYPE, Phone.NUMBER, it) } +
+            contact.emails.drop(EMAIL_KEYS.size).map { row(Email.CONTENT_ITEM_TYPE, Email.ADDRESS, it) } +
+            contact.urls.map { row(Website.CONTENT_ITEM_TYPE, Website.URL, it) }
+    if (more.isNotEmpty()) insert.putParcelableArrayListExtra(ContactsContract.Intents.Insert.DATA, ArrayList(more))
     return insert
 }
 
+private fun row(
+    type: String,
+    column: String,
+    value: String,
+) = ContentValues().apply {
+    put(ContactsContract.Data.MIMETYPE, type)
+    put(column, value)
+}
+
 private fun emailIntent(email: Payload.Email): Intent =
-    Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))
+    Intent(Intent.ACTION_SENDTO, "mailto:".toUri())
         .putExtra(Intent.EXTRA_EMAIL, email.to.toTypedArray())
         .putExtra(Intent.EXTRA_CC, email.cc.toTypedArray())
         .putExtra(Intent.EXTRA_BCC, email.bcc.toTypedArray())
@@ -108,7 +116,7 @@ private fun emailIntent(email: Payload.Email): Intent =
 private fun mapUri(place: Payload.Geo): Uri {
     val at = place.coordinates.replace(" ", "")
     val pin = if (place.label == null) at else "$at(${place.label})"
-    return Uri.parse("geo:$at?q=${Uri.encode(pin)}")
+    return "geo:$at?q=${Uri.encode(pin)}".toUri()
 }
 
 private fun eventIntent(

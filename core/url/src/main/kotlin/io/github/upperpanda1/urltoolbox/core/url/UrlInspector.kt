@@ -44,9 +44,12 @@ class UrlInspector(
 
     /**
      * Inspects [url], which the caller knows to be one link (a redirect's target, a scanned link), so it is
-     * never cut at a comma or quote the way a link in a sentence is.
+     * never cut at a comma or quote the way a link in a sentence is. Parameters named in [keep] are left in.
      */
-    fun inspectUrl(url: String): UrlInspection = inspect(url, url, keep = emptySet()) ?: noLink(url)
+    fun inspectUrl(
+        url: String,
+        keep: Set<String> = emptySet(),
+    ): UrlInspection = inspect(url, url, keep) ?: noLink(url)
 
     companion object {
         /** False when [input] is longer, or holds more links, than one check reads. */

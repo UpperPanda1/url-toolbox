@@ -17,7 +17,7 @@ sealed interface RowValue {
         val text: String,
     ) : RowValue
 
-    /** Characters that must be read exactly: numbers and codes. */
+    /** What must be read exactly: numbers, addresses and codes. */
     data class Code(
         val text: String,
     ) : RowValue
@@ -78,10 +78,11 @@ internal fun plain(
     text: String,
 ) = PayloadRow(label, RowValue.Plain(text))
 
-internal fun lines(
+/** Addresses and numbers, one to a line. */
+internal fun exact(
     @StringRes label: Int,
     values: List<String>,
-): PayloadRow? = values.takeIf { it.isNotEmpty() }?.let { plain(label, it.joinToString("\n")) }
+): PayloadRow? = values.takeIf { it.isNotEmpty() }?.let { PayloadRow(label, RowValue.Code(it.joinToString("\n"))) }
 
 internal fun List<PayloadRow>.text(): String =
     joinToString("\n") { row ->

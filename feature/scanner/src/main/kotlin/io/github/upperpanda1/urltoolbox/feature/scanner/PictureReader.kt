@@ -80,7 +80,12 @@ class ContentPictureReader internal constructor(
                 inSampleSize = reduction
                 inPreferredConfig = Bitmap.Config.ARGB_8888
             }
-        return open(picture)?.use { BitmapFactory.decodeStream(it, null, options) }
+        return try {
+            open(picture)?.use { BitmapFactory.decodeStream(it, null, options) }
+        } catch (_: OutOfMemoryError) {
+            // A small phone with a big picture: the smaller version has been read already.
+            null
+        }
     }
 
     private companion object {

@@ -147,6 +147,7 @@
     <string name="result_add_event">Add to calendar</string>
     <string name="result_copy_password">Copy password</string>
     <string name="result_copy_name">Copy name</string>
+    <string name="result_network_saved">Network saved.</string>
     <string name="result_no_app">No app can do that.</string>
     <!-- Links: hand over to the Check screen -->
     <string name="result_link_inside">Link in this text</string>

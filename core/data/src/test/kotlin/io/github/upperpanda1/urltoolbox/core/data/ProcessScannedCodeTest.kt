@@ -211,4 +211,15 @@ class ProcessScannedCodeTest {
             outcome.reading.payload shouldBe Payload.Text("hello")
             outcome.saved shouldBe null
         }
+
+    @Test
+    fun whatOnlyStartsLikeALink_isText() =
+        runTest {
+            for (text in listOf("http://", "https://[bad", "URLTO:hello world")) {
+                val outcome = process(this)(ScannedCode(text, BarcodeFormat.QR_CODE, ItemSource.CAMERA))
+
+                outcome.reading shouldBe CodeReading(Payload.Text(text), null)
+            }
+            saved.map { it.contentType }.distinct() shouldBe listOf(ContentType.TEXT)
+        }
 }

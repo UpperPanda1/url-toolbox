@@ -30,6 +30,7 @@ import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.pixelTabMarker
+import io.github.upperpanda1.urltoolbox.core.ui.ToCheck
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.github.upperpanda1.urltoolbox.navigation.CheckKey
 import io.github.upperpanda1.urltoolbox.navigation.LibraryKey
@@ -47,14 +48,14 @@ import io.github.upperpanda1.urltoolbox.navigation.TopLevelDestination
  * @param checkRequests how many shared or opened links the activity routed to Check; each new one
  *   opens the Check tab once, even after a rotation.
  * @param onOpenLink opens a link in a real browser; false when there is none.
- * @param onCheckText hands a text to the Check screen, and asks for its trace when `trace` is true.
+ * @param onCheckText hands a text to the Check screen.
  */
 @Composable
 fun UrlToolboxShell(
     modifier: Modifier = Modifier,
     checkRequests: Int = 0,
     onOpenLink: (String) -> Boolean = { false },
-    onCheckText: (text: String, trace: Boolean) -> Unit = { _, _ -> },
+    onCheckText: (ToCheck) -> Unit = {},
     screens: ShellScreens = remember { ShellScreens() },
 ) {
     var navigation by rememberSaveable(stateSaver = ShellNavigationSaver) { mutableStateOf(ShellNavigation()) }
@@ -107,8 +108,8 @@ fun UrlToolboxShell(
                 back = { navigation = navigation.back() },
                 scan = { navigation = navigation.select(TopLevelDestination.SCAN) },
                 result =
-                    ResultNavigation(onOpenLink) { text, trace ->
-                        onCheckText(text, trace)
+                    ResultNavigation(onOpenLink) {
+                        onCheckText(it)
                         navigation = navigation.select(TopLevelDestination.CHECK)
                     },
             )

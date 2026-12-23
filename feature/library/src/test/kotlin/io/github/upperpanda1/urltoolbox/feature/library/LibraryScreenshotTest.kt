@@ -58,7 +58,7 @@ class LibraryScreenshotTest {
             {},
             {},
             {},
-            ResultNavigation({ true }) { _, _ -> },
+            ResultNavigation({ true }) {},
         )
     }
 

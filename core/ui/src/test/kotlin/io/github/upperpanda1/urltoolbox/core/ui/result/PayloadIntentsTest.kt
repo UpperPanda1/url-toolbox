@@ -6,7 +6,9 @@ import android.content.Intent
 import android.net.Uri
 import android.net.wifi.WifiNetworkSuggestion
 import android.provider.CalendarContract
+import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.provider.ContactsContract.CommonDataKinds.Website
+import android.provider.ContactsContract.Data
 import android.provider.ContactsContract.Intents.Insert
 import android.provider.Settings
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
@@ -80,7 +82,7 @@ class PayloadIntentsTest {
     }
 
     @Test
-    fun contact_fillsInThreePhonesAndTheWebsite() {
+    fun contact_losesNothing_evenWhatTheFormHasNoPlaceFor() {
         val contact =
             Payload.Contact(
                 name = "Ada Lovelace",
@@ -94,8 +96,10 @@ class PayloadIntentsTest {
         intent.getStringExtra(Insert.NAME) shouldBe "Ada Lovelace"
         intent.getStringExtra(Insert.TERTIARY_PHONE) shouldBe "3"
         intent.hasExtra(Insert.COMPANY) shouldBe false
-        val site = intent.getParcelableArrayListExtra(Insert.DATA, ContentValues::class.java)!!.single()
-        site.getAsString(Website.URL) shouldBe "https://example.com"
+        val rows = intent.getParcelableArrayListExtra(Insert.DATA, ContentValues::class.java)!!
+        rows.map { it.getAsString(Data.MIMETYPE) } shouldBe listOf(Phone.CONTENT_ITEM_TYPE, Website.CONTENT_ITEM_TYPE)
+        rows.first().getAsString(Phone.NUMBER) shouldBe "4"
+        rows.last().getAsString(Website.URL) shouldBe "https://example.com"
     }
 
     @Test
@@ -122,10 +126,10 @@ class PayloadIntentsTest {
     @Test
     fun launch_withNoAppForIt_saysSoInsteadOfCrashing() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
-        PayloadAction.Dial("1").launch(activity) shouldBe true
+        PayloadAction.Dial("1").launch(activity::startActivity) shouldBe true
 
         shadowOf(activity.application).checkActivities(true)
-        PayloadAction.Dial("1").launch(activity) shouldBe false
+        PayloadAction.Dial("1").launch(activity::startActivity) shouldBe false
     }
 
     @Test

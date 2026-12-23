@@ -49,7 +49,7 @@ class UrlToolboxShellTest {
         UrlToolboxTheme(dynamicColor = false) {
             UrlToolboxShell(
                 checkRequests = checkRequests,
-                onCheckText = { text, trace -> checked += "$text $trace" },
+                onCheckText = { checked += "${it.text} ${it.trace}" },
                 screens = standInScreens(),
             )
         }

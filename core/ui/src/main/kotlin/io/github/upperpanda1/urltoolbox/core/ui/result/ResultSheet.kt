@@ -1,5 +1,9 @@
 package io.github.upperpanda1.urltoolbox.core.ui.result
 
+import android.app.Activity
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,6 +43,7 @@ import io.github.upperpanda1.urltoolbox.core.ui.LinkAnswer
 import io.github.upperpanda1.urltoolbox.core.ui.R
 import io.github.upperpanda1.urltoolbox.core.ui.Reasons
 import io.github.upperpanda1.urltoolbox.core.ui.SectionTitle
+import io.github.upperpanda1.urltoolbox.core.ui.ToCheck
 import io.github.upperpanda1.urltoolbox.core.ui.present
 import io.github.upperpanda1.urltoolbox.core.ui.rememberLinkActions
 import kotlinx.coroutines.launch
@@ -47,8 +52,8 @@ import kotlinx.coroutines.launch
 class ResultNavigation(
     /** Opens a link in a real browser; false when there is none. */
     val openLink: (String) -> Boolean,
-    /** Shows a text in the Check screen, and starts its trace when `trace` is true. */
-    val check: (text: String, trace: Boolean) -> Unit,
+    /** Shows a text in the Check screen. */
+    val check: (ToCheck) -> Unit,
 )
 
 /**
@@ -97,7 +102,7 @@ fun CodeSheet(
 internal class ResultActions(
     val link: LinkActions,
     val launch: (PayloadAction) -> Unit,
-    val check: (text: String, trace: Boolean) -> Unit,
+    val check: (ToCheck) -> Unit,
 )
 
 @Composable
@@ -108,10 +113,21 @@ private fun rememberResultActions(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val noApp = stringResource(R.string.result_no_app)
+    val networkSaved = stringResource(R.string.result_network_saved)
+    // Android's Wi-Fi screen closes at once unless it was started for a result (M2b plan, F9).
+    val connect =
+        rememberLauncherForActivityResult(StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) scope.launch { snackbar.showSnackbar(networkSaved) }
+        }
     val link = rememberLinkActions(navigation.openLink, snackbar)
     return ResultActions(
         link = link,
-        launch = { if (!it.launch(context)) scope.launch { snackbar.showSnackbar(noApp) } },
+        launch = { action ->
+            val start: (
+                Intent,
+            ) -> Unit = if (action is PayloadAction.Connect) connect::launch else context::startActivity
+            if (!action.launch(start)) scope.launch { snackbar.showSnackbar(noApp) }
+        },
         check = navigation.check,
     )
 }
@@ -131,20 +147,25 @@ internal fun ResultContent(
             PayloadCard(payload.type.look(), view, Modifier.testTag("result_card"))
             PayloadButtons(view, payload.mainAction(), actions)
         }
-        val source = (payload as? Payload.Link)?.url ?: (payload as? Payload.Text)?.text
+        val source =
+            when (payload) {
+                is Payload.Link -> ToCheck(payload.url, oneLink = true)
+                is Payload.Text -> ToCheck(payload.text)
+                else -> null
+            }
         if (inspection?.url != null && source != null) {
-            if (payload is Payload.Text) SectionTitle(stringResource(R.string.result_link_inside))
+            if (!source.oneLink) SectionTitle(stringResource(R.string.result_link_inside))
             LinkPart(inspection, source, actions)
         }
         footer()
     }
 }
 
-/** @param source the code's whole text, so that Check finds every link in it. */
+/** @param source the code's whole text, so that Check finds the same links in it. */
 @Composable
 private fun LinkPart(
     inspection: UrlInspection,
-    source: String,
+    source: ToCheck,
     actions: ResultActions,
 ) {
     val view = present(inspection)
@@ -155,12 +176,12 @@ private fun LinkPart(
     }
     Column {
         view.traceHost?.let { host ->
-            PixelButton(onClick = { actions.check(source, true) }, style = PixelButtonStyle.Tonal) {
+            PixelButton(onClick = { actions.check(source.copy(trace = true)) }, style = PixelButtonStyle.Tonal) {
                 Text(stringResource(R.string.link_trace, host))
             }
         }
         // No side padding, so the words line up with the buttons above.
-        TextButton(onClick = { actions.check(source, false) }, contentPadding = PaddingValues(vertical = Spacing.s)) {
+        TextButton(onClick = { actions.check(source) }, contentPadding = PaddingValues(vertical = Spacing.s)) {
             Text(stringResource(R.string.result_see_in_check))
         }
     }

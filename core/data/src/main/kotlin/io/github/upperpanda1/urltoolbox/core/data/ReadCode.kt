@@ -30,7 +30,13 @@ class ReadCode(
     ): CodeReading =
         withContext(dispatcher) {
             val payload = PayloadParser.parse(text, format ?: BarcodeFormat.QR_CODE)
-            CodeReading(payload, inspect(payload))
+            val inspection = inspect(payload)
+            // `http://` alone starts like a link and isn't one: shown as the text it is, never as an empty result.
+            if (payload is Payload.Link && inspection?.url == null) {
+                CodeReading(Payload.Text(text), null)
+            } else {
+                CodeReading(payload, inspection)
+            }
         }
 
     /** Links are checked; plain text is checked for links inside it, and the most worrying one counts. */

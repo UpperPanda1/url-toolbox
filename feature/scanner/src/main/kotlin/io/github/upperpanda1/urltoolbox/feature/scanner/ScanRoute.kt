@@ -44,20 +44,18 @@ fun ScanRoute(
     viewModel: ScanViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     val permission = rememberCameraPermission()
     var failed by remember { mutableStateOf(false) }
     val picker =
         rememberLauncherForActivityResult(PickVisualMedia()) { picture ->
             if (picture != null) viewModel.onEvent(ScanEvent.PicturePicked(picture))
         }
+    // The other app that had the camera may be done with it.
+    LifecycleResumeEffect(Unit) {
+        failed = false
+        onPauseOrDispose {}
+    }
     val pickPicture = { picker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
-    val leaving =
-        ResultNavigation(navigation.openLink) { text, trace ->
-            // Closed first, so that Back from Check leads to the camera and not to the same result.
-            viewModel.onEvent(ScanEvent.SheetClosed)
-            navigation.check(text, trace)
-        }
     ScanScreen(
         state = state,
         view = scanView(permission.access, failed),
@@ -67,9 +65,9 @@ fun ScanRoute(
                 openSettings = onOpenSettings,
                 retryCamera = { failed = false },
                 pickPicture = pickPicture,
-                openAppSettings = { context.openAppSettings() },
+                openAppSettings = permission.openSettings,
             ),
-        navigation = leaving,
+        navigation = navigation,
         onEvent = viewModel::onEvent,
         modifier = modifier,
     ) {
@@ -145,6 +143,7 @@ internal fun rememberSnap(
 private class CameraPermission(
     val access: CameraAccess,
     val ask: () -> Unit,
+    val openSettings: () -> Unit,
 )
 
 @Composable
@@ -168,6 +167,11 @@ private fun rememberCameraPermission(): CameraPermission {
     return CameraPermission(
         access = cameraAccess(hasCamera, granted, refused, canExplain),
         ask = { request.launch(Manifest.permission.CAMERA) },
+        openSettings = {
+            // "Ask every time" may be chosen there, so afterwards asking is worth another try.
+            refused = false
+            context.openAppSettings()
+        },
     )
 }
 

@@ -10,7 +10,8 @@ complexity:
     # Composables take many optional parameters by design (modifier, colors, callbacks).
     ignoreAnnotated: ['Composable']
   TooManyFunctions:
-    ignoreAnnotatedFunctions: ['Preview']
+    # A Room DAO is a list of queries, one line of SQL each, and its table decides how many.
+    ignoreAnnotatedFunctions: ['Preview', 'Query']
   CyclomaticComplexMethod:
     # An exhaustive `when` with one line per enum entry (finding -> copy, stop -> message) is the
     # clearest mapping; only branches with real logic should count.

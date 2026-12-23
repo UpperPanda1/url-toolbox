@@ -41,9 +41,9 @@ internal fun contact(contact: Payload.Contact): PayloadView {
             contact.name?.let { plain(R.string.result_name, it) },
             contact.organization?.let { plain(R.string.result_company, it) },
             contact.title?.let { plain(R.string.result_job, it) },
-            lines(R.string.result_phone, contact.phones),
-            lines(R.string.result_email, contact.emails),
-            lines(R.string.result_website, contact.urls),
+            exact(R.string.result_phone, contact.phones),
+            exact(R.string.result_email, contact.emails),
+            exact(R.string.result_website, contact.urls),
             contact.address?.let { plain(R.string.result_address, it) },
             contact.note?.let { plain(R.string.result_note, it) },
         )
@@ -54,10 +54,10 @@ internal fun email(email: Payload.Email) =
     PayloadView(
         rows =
             listOfNotNull(
-                lines(R.string.result_to, email.to),
+                exact(R.string.result_to, email.to),
                 // Shown so that nobody writes to an address they didn't see.
-                lines(R.string.result_cc, email.cc),
-                lines(R.string.result_bcc, email.bcc),
+                exact(R.string.result_cc, email.cc),
+                exact(R.string.result_bcc, email.bcc),
                 email.subject?.let { plain(R.string.result_subject, it) },
                 email.body?.let { plain(R.string.result_message, it) },
             ),
@@ -71,7 +71,7 @@ internal fun sms(sms: Payload.Sms) =
     PayloadView(
         rows =
             listOfNotNull(
-                lines(R.string.result_to, sms.numbers),
+                exact(R.string.result_to, sms.numbers),
                 sms.body?.let { plain(R.string.result_message, it) },
             ),
         copy = CopyText(sms.body ?: sms.numbers.joinToString()),

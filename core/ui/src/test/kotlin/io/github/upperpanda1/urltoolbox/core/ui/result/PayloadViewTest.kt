@@ -49,7 +49,7 @@ class PayloadViewTest {
         val view = view("MECARD:N:Lovelace,Ada;TEL:123;TEL:456;EMAIL:ada@example.com;;")
 
         view.rows.map { it.label } shouldBe listOf(R.string.result_name, R.string.result_phone, R.string.result_email)
-        view.value(R.string.result_phone) shouldBe RowValue.Plain("123\n456")
+        view.value(R.string.result_phone) shouldBe RowValue.Code("123\n456")
         view.copy.text shouldBe "Ada Lovelace\n123\n456\nada@example.com"
     }
 
@@ -58,9 +58,9 @@ class PayloadViewTest {
     fun email_showsEveryRecipient() {
         val view = view("mailto:a@example.com?cc=b@example.com&bcc=c@example.com&subject=Hi&body=There")
 
-        view.value(R.string.result_to) shouldBe RowValue.Plain("a@example.com")
-        view.value(R.string.result_cc) shouldBe RowValue.Plain("b@example.com")
-        view.value(R.string.result_bcc) shouldBe RowValue.Plain("c@example.com")
+        view.value(R.string.result_to) shouldBe RowValue.Code("a@example.com")
+        view.value(R.string.result_cc) shouldBe RowValue.Code("b@example.com")
+        view.value(R.string.result_bcc) shouldBe RowValue.Code("c@example.com")
         view.copy.text shouldBe "a@example.com"
         view("mailto:?subject=Hi&body=There").copy.text shouldBe "Hi\nThere"
     }

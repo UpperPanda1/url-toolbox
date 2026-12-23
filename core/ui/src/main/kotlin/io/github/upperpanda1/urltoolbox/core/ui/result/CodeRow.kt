@@ -28,6 +28,7 @@ import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.payload.headline
 import io.github.upperpanda1.urltoolbox.core.ui.look
+import io.github.upperpanda1.urltoolbox.core.ui.revealHidden
 import io.github.upperpanda1.urltoolbox.core.url.webHostOf
 
 /**
@@ -80,10 +81,14 @@ fun CodeRow(
     }
 }
 
-/** A row's title: the site for a link, as written, so a copied name doesn't pass for the real one. Null: use its kind. */
-fun Payload.rowTitle(): String? = if (this is Payload.Link) webHostOf(url) ?: url else headline()
+/**
+ * A row's title: the site for a link, as written, so a copied name doesn't pass for the real one. Null when nothing
+ * names the code; its kind then stands in.
+ */
+fun Payload.rowTitle(): String? = (if (this is Payload.Link) webHostOf(url) ?: url else headline())?.let(::revealHidden)
 
 /** Kinds whose title is read letter by letter. */
-private val EXACT_KINDS = setOf(ContentType.URL, ContentType.PHONE, ContentType.PRODUCT, ContentType.GEO)
+private val EXACT_KINDS =
+    setOf(ContentType.URL, ContentType.PHONE, ContentType.PRODUCT, ContentType.GEO, ContentType.EMAIL)
 private val TILE = 40.dp
 private val ROW_HEIGHT = 56.dp

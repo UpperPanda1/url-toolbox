@@ -12,6 +12,8 @@ dependencies {
     api(projects.core.model)
     api(projects.core.payload)
     api(projects.core.url)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.core.ktx)
 
     testImplementation(libs.kotest.property)
     testImplementation(libs.okhttp)

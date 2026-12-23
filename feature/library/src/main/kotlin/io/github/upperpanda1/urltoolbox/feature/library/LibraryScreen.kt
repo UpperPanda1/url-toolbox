@@ -143,7 +143,12 @@ private fun OpenedItem(
     ResultSheet(
         payload = open.reading.payload,
         inspection = open.reading.inspection,
-        navigation = navigation,
+        navigation =
+            ResultNavigation(navigation.openLink) {
+                // Closed first, or the sheet would be open again on the way back.
+                onEvent(LibraryEvent.SheetClosed)
+                navigation.check(it)
+            },
         onDismiss = { onEvent(LibraryEvent.SheetClosed) },
     ) {
         ResultFooter(listOfNotNull(whenScanned, times(open.item)).joinToString(" \u00B7 ")) {

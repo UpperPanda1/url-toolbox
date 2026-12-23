@@ -57,7 +57,7 @@ class ScanScreenTest {
                         pickPicture = { calls += "picture" },
                         openAppSettings = { calls += "android settings" },
                     ),
-                navigation = ResultNavigation({ true }) { text, trace -> calls += "check $text $trace" },
+                navigation = ResultNavigation({ true }) { calls += "check ${it.text} ${it.trace} ${it.oneLink}" },
                 onEvent = { events += it },
             ) { Text("the camera runs") }
         }
@@ -133,7 +133,8 @@ class ScanScreenTest {
         compose.onNodeWithText("Can't tell yet").assertIsDisplayed()
         tap("Trace redirects \u00B7 contacts bit.ly")
         tap("See in Check")
-        calls shouldBe listOf("check https://bit.ly/3xYz true", "check https://bit.ly/3xYz false")
+        calls shouldBe listOf("check https://bit.ly/3xYz true true", "check https://bit.ly/3xYz false true")
+        events shouldBe listOf(ScanEvent.SheetClosed, ScanEvent.SheetClosed)
     }
 
     @Test

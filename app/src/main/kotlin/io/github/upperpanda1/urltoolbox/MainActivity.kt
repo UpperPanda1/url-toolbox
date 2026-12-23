@@ -1,6 +1,7 @@
 package io.github.upperpanda1.urltoolbox
 
 import android.content.Intent
+import android.database.SQLException
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,6 +15,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.github.upperpanda1.urltoolbox.core.data.LibraryRepository
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
+import io.github.upperpanda1.urltoolbox.core.ui.ToCheck
 import io.github.upperpanda1.urltoolbox.entry.BrowserLauncher
 import io.github.upperpanda1.urltoolbox.entry.EntryRequest
 import io.github.upperpanda1.urltoolbox.entry.EntryRouter
@@ -79,14 +81,20 @@ class MainActivity : ComponentActivity() {
     private fun handle(intent: Intent) {
         val request = EntryRouter.route(intent.toIncoming())
         if (request is EntryRequest.Check) {
-            pendingCheck.offer(request.text)
+            pendingCheck.offer(ToCheck(request.text))
             checkRequests++
         }
     }
 
     /** "Keep scans for 30 days" is applied when the app opens, so nothing has to run in the background. */
     private fun forgetOldScans() {
-        lifecycleScope.launch { library.applyRetention(settings.historyRetention.first()) }
+        lifecycleScope.launch {
+            try {
+                library.applyRetention(settings.historyRetention.first())
+            } catch (_: SQLException) {
+                // A full phone, say. It is tried again the next time; the app must open all the same.
+            }
+        }
     }
 
     private companion object {

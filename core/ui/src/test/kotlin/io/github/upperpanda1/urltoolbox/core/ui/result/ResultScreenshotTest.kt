@@ -79,7 +79,7 @@ class ResultScreenshotTest {
         content: @Composable (footer: @Composable () -> Unit) -> Unit,
     ) = content { ResultFooter(if (payload is Payload.Link) "Scanned before \u00B7 3\u00D7" else "Saved to Library") }
 
-    private val noActions = ResultActions(LinkActions({}, {}, {}), {}, { _, _ -> })
+    private val noActions = ResultActions(LinkActions({}, {}, {}), {}, {})
 
     private fun payload(name: String) = PayloadParser.parse(codes.getValue(name))
 

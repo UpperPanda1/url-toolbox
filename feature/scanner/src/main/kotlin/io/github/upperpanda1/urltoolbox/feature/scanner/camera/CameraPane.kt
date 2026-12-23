@@ -123,8 +123,13 @@ private suspend fun runCamera(
         val decoder = ZxingCppDecoder(DecoderSettings.CAMERA)
         analysis.setAnalyzer(reading, CodeAnalyzer(decoder, screen.viewfinder, SystemClock::elapsedRealtime, report))
         val camera = provider.bindToLifecycle(owner, selector, preview, analysis)
-        controls.started(camera.asHardware())
-        camera.cameraInfo.cameraState.observe(owner) { state -> if (state.isLost()) screen.onFailure() }
+        val hardware = camera.asHardware()
+        controls.started(hardware)
+        camera.cameraInfo.cameraState.observe(owner) { state ->
+            if (state.isLost()) screen.onFailure()
+            // Also after the app was in the background, where the camera forgot its light and zoom (M2b plan, F4).
+            if (state.type == CameraState.Type.OPEN) controls.started(hardware)
+        }
         try {
             awaitCancellation()
         } finally {

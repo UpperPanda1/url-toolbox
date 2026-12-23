@@ -238,6 +238,30 @@ class ScanViewModelTest {
 
             vm.onEvent(ScanEvent.ShowOthers)
             vm.sheet shouldBe choice
+
+            // Looking at the same one again is not another scan.
+            vm.onEvent(ScanEvent.CodePicked(choice.codes[1]))
+            runCurrent()
+            vm.result.outcome.saved
+                .shouldNotBeNull()
+                .scanCount shouldBe 1
+            library.items.single().scanCount shouldBe 1
+        }
+
+    /** Tap Save and swipe the sheet away in one movement. */
+    @Test
+    fun save_isNotStoppedByClosingTheSheet() =
+        runTest(main) {
+            settings.setSaveScans(false)
+            val vm = viewModel()
+            vm.scan("hello", now = 0)
+
+            vm.onEvent(ScanEvent.Save)
+            vm.onEvent(ScanEvent.SheetClosed)
+            runCurrent()
+
+            library.items.single().content shouldBe "hello"
+            vm.sheet.shouldBeNull()
         }
 
     @Test

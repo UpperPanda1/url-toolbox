@@ -54,6 +54,11 @@ class ScanViewModel
         /** Reading a code or a picture; while it runs, frames are ignored. */
         private var work: Job? = null
 
+        /** What the codes of the current picture turned out to be, so looking twice isn't scanning twice. */
+        private val opened = mutableMapOf<ScannedCode, ScanOutcome>()
+
+        private var saving: Job? = null
+
         init {
             restore()
         }
@@ -107,7 +112,8 @@ class ScanViewModel
             if (work?.isActive == true) return
             work =
                 viewModelScope.launch {
-                    val outcome = process(code)
+                    val outcome = opened[code] ?: process(code)
+                    if (others != null) opened[code] = outcome
                     if (state.value.found) snapped.first { it }
                     showSheet(ScanSheet.Result(code, outcome, others))
                 }
@@ -115,6 +121,8 @@ class ScanViewModel
 
         private fun readPicture(picture: Uri) {
             work?.cancel()
+            opened.clear()
+            state.update { it.copy(found = false) }
             work =
                 viewModelScope.launch {
                     val patience =
@@ -141,11 +149,13 @@ class ScanViewModel
 
         private fun save() {
             val result = state.value.sheet as? ScanSheet.Result ?: return
-            if (result.outcome.saved != null || work?.isActive == true) return
-            work =
+            if (result.outcome.saved != null || saving?.isActive == true) return
+            // Not `work`: closing the sheet right after the tap must not stop the saving.
+            saving =
                 viewModelScope.launch {
-                    val saved = process.save(result.code, result.outcome.reading)
-                    showSheet(result.copy(outcome = result.outcome.copy(saved = saved)))
+                    val outcome = result.outcome.copy(saved = process.save(result.code, result.outcome.reading))
+                    if (result.others != null) opened[result.code] = outcome
+                    if (state.value.sheet == result) showSheet(result.copy(outcome = outcome))
                 }
         }
 

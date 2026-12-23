@@ -57,7 +57,7 @@ class LibraryScreenTest {
                     onEvent = vm::onEvent,
                     onOpenSettings = { calls += "settings" },
                     onScan = { calls += "scan" },
-                    navigation = ResultNavigation({ true }) { text, trace -> calls += "check $text $trace" },
+                    navigation = ResultNavigation({ true }) { calls += "check ${it.text} ${it.trace}" },
                 )
             }
         }
@@ -138,6 +138,8 @@ class LibraryScreenTest {
         compose.onNodeWithText("Trace redirects \u00B7 contacts bit.ly").performScrollTo().performClick()
 
         calls shouldBe listOf("check https://bit.ly/3xYz true")
+        // Back in the Library, the list shows and not the sheet again.
+        waitGone("Can't tell yet")
     }
 
     @Test

@@ -36,7 +36,7 @@ class UrlToolboxShellScreenshotTest {
     @Composable
     private fun Shell(darkTheme: Boolean) {
         UrlToolboxTheme(darkTheme = darkTheme, dynamicColor = false) {
-            UrlToolboxShell(screens = remember { standInScreens() })
+            UrlToolboxShell(screens = remember { standInScreens(withButtons = false) })
         }
     }
 

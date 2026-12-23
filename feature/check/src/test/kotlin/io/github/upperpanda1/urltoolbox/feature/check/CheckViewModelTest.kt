@@ -6,6 +6,7 @@ import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
+import io.github.upperpanda1.urltoolbox.core.ui.ToCheck
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.github.upperpanda1.urltoolbox.core.url.trace.Hop
 import io.github.upperpanda1.urltoolbox.core.url.trace.LeftBy
@@ -300,7 +301,7 @@ class CheckViewModelTest {
     @Test
     fun pendingInput_isTakenOnce() =
         runTest(dispatcher) {
-            pending.offer("https://example.com/shared")
+            pending.offer(ToCheck("https://example.com/shared"))
             val vm = viewModel()
             vm.uiState.test {
                 awaitResult { it.result is CheckResult.Checked }.input shouldBe "https://example.com/shared"
@@ -315,17 +316,61 @@ class CheckViewModelTest {
             val vm = viewModel()
             settings.markTracerNoteSeen()
             vm.uiState.test {
-                pending.offer("https://bit.ly/abc", trace = true)
+                pending.offer(ToCheck("https://bit.ly/abc", trace = true))
                 awaitResult { it.trace is TraceState.Done }.checked().url shouldBe "https://bit.ly/abc"
             }
         }
+
+    /** A code can hold a link with another one inside. The button named the first; nothing else may be contacted. */
+    @Test
+    fun pendingInput_oneLinkWithAnotherInside_isNeverSplit() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            settings.markTracerNoteSeen()
+            val code = "https://good.example/a,http://other.example/"
+            vm.uiState.test {
+                pending.offer(ToCheck(code, trace = true, oneLink = true))
+                val done = awaitResult { it.trace is TraceState.Done }
+                (done.result as CheckResult.Checked).links.size shouldBe 1
+                done.checked().registrableDomain shouldBe "good.example"
+                tracer.traced.single().substringBefore(',') shouldBe "https://good.example/a"
+
+                // Once the reader edits it, it is a text like any other.
+                vm.onEvent(CheckEvent.InputChanged("$code "))
+                (awaitResult { it.result is CheckResult.Checked && it.input.endsWith(" ") && it.linkCount == 2 })
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    /** The same text again, after the reader had picked its second link: the hand-over starts from the first. */
+    @Test
+    fun pendingInput_theSameTextAgain_forgetsWhatWasPicked() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            settings.markTracerNoteSeen()
+            val text = "http://first.example/ https://second.example/"
+            vm.uiState.test {
+                pending.offer(ToCheck(text))
+                awaitResult { it.linkCount == 2 }
+                vm.onEvent(CheckEvent.LinkSelected(1))
+                awaitResult { (it.result as? CheckResult.Checked)?.selected == 1 }
+
+                pending.offer(ToCheck(text, trace = true))
+                awaitResult { it.trace is TraceState.Done }
+
+                tracer.traced shouldBe listOf("http://first.example/")
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    private val CheckUiState.linkCount get() = (result as? CheckResult.Checked)?.links?.size
 
     @Test
     fun pendingInput_withTheFirstTraceEver_stillShowsTheNote() =
         runTest(dispatcher) {
             val vm = viewModel()
             vm.uiState.test {
-                pending.offer("https://bit.ly/abc", trace = true)
+                pending.offer(ToCheck("https://bit.ly/abc", trace = true))
                 awaitResult { it.showTracerNote }.trace shouldBe TraceState.Idle
                 cancelAndIgnoreRemainingEvents()
             }

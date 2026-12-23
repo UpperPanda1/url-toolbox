@@ -7,6 +7,7 @@ import dagger.Lazy
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.upperpanda1.urltoolbox.core.data.DefaultDispatcher
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
+import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.url.MAX_INPUT_CHARS
 import io.github.upperpanda1.urltoolbox.core.url.UrlInspector
 import io.github.upperpanda1.urltoolbox.core.url.trace.Hop
@@ -53,7 +54,8 @@ class CheckViewModel
         private val savedState: SavedStateHandle,
     ) : ViewModel() {
         /** Kept in saved state, so a link typed before Android stopped the app is still there afterwards. */
-        private val input = MutableStateFlow(savedState[SAVED_INPUT] ?: "")
+        private val input =
+            MutableStateFlow(Input(savedState[SAVED_INPUT] ?: "", savedState[SAVED_ONE_LINK] ?: false))
         private val keep = MutableStateFlow(emptySet<String>())
         private val selected = MutableStateFlow(0)
         private val trace = MutableStateFlow<TraceState>(TraceState.Idle)
@@ -64,18 +66,19 @@ class CheckViewModel
         private var requestJob: Job? = null
 
         /** The latest check and the text it was for, so a trace never uses a check of older text. */
-        private val latest = MutableStateFlow(Latest(Request("", emptySet(), 0), CheckResult.Empty))
+        private val latest = MutableStateFlow(Latest(Request(Input("", false), emptySet(), 0), CheckResult.Empty))
 
         init {
             viewModelScope.launch {
-                combine(input.debounce { if (it.isBlank()) 0 else DEBOUNCE_MS }, keep, selected, ::Request)
+                combine(input.debounce { if (it.text.isBlank()) 0 else DEBOUNCE_MS }, keep, selected, ::Request)
                     .mapLatest { Latest(it, check(it)) }
                     .collect { latest.value = it }
             }
             viewModelScope.launch {
                 pendingInput.text.filterNotNull().collect { pending ->
                     if (!pendingInput.take(pending)) return@collect
-                    onEvent(CheckEvent.InputChanged(pending.text))
+                    // Also when it is the text already here: what was picked or put back before doesn't count.
+                    start(pending.text, pending.oneLink)
                     if (pending.trace) onEvent(CheckEvent.TraceRequested)
                 }
             }
@@ -83,19 +86,19 @@ class CheckViewModel
 
         val uiState: StateFlow<CheckUiState> =
             combine(input, latest, trace, showNote) { input, latest, trace, showNote ->
-                CheckUiState(input, if (input.isBlank()) CheckResult.Empty else latest.result, trace, showNote)
+                CheckUiState(
+                    input.text,
+                    if (input.text.isBlank()) CheckResult.Empty else latest.result,
+                    trace,
+                    showNote,
+                )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CheckUiState())
 
         fun onEvent(event: CheckEvent) {
             when (event) {
                 is CheckEvent.InputChanged -> {
-                    if (event.text == input.value) return
-                    stopTrace()
-                    keep.value = emptySet()
-                    selected.value = 0
-                    input.value = event.text
-                    // Text past the engine's limit isn't checked, and saved state has little room.
-                    savedState[SAVED_INPUT] = event.text.take(MAX_INPUT_CHARS + 1)
+                    if (event.text == input.value.text) return
+                    start(event.text, oneLink = false)
                 }
                 is CheckEvent.PutBack -> {
                     stopTrace()
@@ -120,23 +123,46 @@ class CheckViewModel
             }
         }
 
+        /** @param oneLink the text is one link, not a message that may hold several ([ToCheck.oneLink]). */
+        private fun start(
+            text: String,
+            oneLink: Boolean,
+        ) {
+            stopTrace()
+            keep.value = emptySet()
+            selected.value = 0
+            input.value = Input(text, oneLink)
+            // Text past the engine's limit isn't checked, and saved state has little room.
+            savedState[SAVED_INPUT] = text.take(MAX_INPUT_CHARS + 1)
+            savedState[SAVED_ONE_LINK] = oneLink
+        }
+
         private suspend fun check(request: Request): CheckResult =
-            if (request.text.isBlank()) {
+            if (request.input.text.isBlank()) {
                 CheckResult.Empty
             } else {
                 withContext(defaultDispatcher) {
-                    val links = inspector.get().inspectAll(request.text, request.keep)
+                    val links = links(request)
                     if (links.isEmpty()) {
                         CheckResult.NoLink
                     } else {
                         CheckResult.Checked(
                             links,
                             request.selected.coerceAtMost(links.lastIndex),
-                            partial = !UrlInspector.readsAllOf(request.text),
+                            partial = !UrlInspector.readsAllOf(request.input.text),
                         )
                     }
                 }
             }
+
+        private fun links(request: Request): List<UrlInspection> {
+            val text = request.input.text
+            return if (request.input.oneLink) {
+                listOf(inspector.get().inspectUrl(text, request.keep)).filter { it.url != null }
+            } else {
+                inspector.get().inspectAll(text, request.keep)
+            }
+        }
 
         /**
          * The link a trace would contact, from the check of the text as it is now: a tap during the
@@ -194,9 +220,14 @@ class CheckViewModel
             trace.value = TraceState.Idle
         }
 
+        private data class Input(
+            val text: String,
+            val oneLink: Boolean,
+        )
+
         /** Everything a check depends on. */
         private data class Request(
-            val text: String,
+            val input: Input,
             val keep: Set<String>,
             val selected: Int,
         )
@@ -209,5 +240,6 @@ class CheckViewModel
         private companion object {
             const val STOP_TIMEOUT_MS = 5_000L
             const val SAVED_INPUT = "input"
+            const val SAVED_ONE_LINK = "oneLink"
         }
     }

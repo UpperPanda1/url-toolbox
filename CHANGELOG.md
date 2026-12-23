@@ -35,7 +35,7 @@ docs (owner, 2026-12-23). [Plan and what came of it](docs/superpowers/plans/2026
   then Library, delete, Undo, and the same link again without a request.
 - **Every service** with answers built from its documentation: errors, limits, login pages, other hosts, huge and broken answers, lost
   connections. No test talks to a real service.
-- **Mutation checks:** 54 deliberate breakages, all caught. Three went unnoticed at first and got better tests.
+- **Mutation checks:** 54 deliberate breakages, all caught. Four went unnoticed at first and got better tests.
 - **Fresh read-only review:** eight findings, no serious ones, all fixed test-first. One of them I had first dismissed, and a CI run proved the reviewer right. My
   own re-reading found one more. An
   intermittent test failure was traced to a real fault (about 1 request in 1,000 failed) and fixed.

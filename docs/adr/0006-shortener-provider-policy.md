@@ -23,6 +23,14 @@ The owner lifted the ban on scraping. This replaces points 1, 4 and 5 of the Dec
 6. **Isolation:** a scraped route is one provider class behind the same interface, with recorded pages as
    fixtures, and one clear error ("SmartLnks changed its page") when it stops working.
 
+### Notes from planning M5a, 2026-12-23
+- **Own spoo.me server** (Decision, point 2) comes with M5b's Services page, not M5a (decisions log Q18).
+- **Disclosure:** the button names the server on every use, and one note, once, says what short links mean. This replaces a
+  first-use note for each service; SmartLnks' in-app page keeps its own, because it loads trackers.
+- **TinyURL's old address** documents no custom ending, so none is offered, and says it may block proxies and VPNs.
+- **An answer counts only if it is a link on the service's own host,** and no redirect is followed, so nobody but the named server
+  gets the link.
+
 ## Context
 The owner asked to integrate spoo.me, T.LY, is.gd, SmartLnks and TinyURL by analysing their sites
 and APIs. Research ([02-shortener-services.md](../research/02-shortener-services.md)) found: spoo.me

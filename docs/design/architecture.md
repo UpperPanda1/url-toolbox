@@ -65,8 +65,8 @@ Dependency rules (enforced by convention plugins and reviewed in PRs):
 - `core:url`, `core:payload` and `core:model` have **no Android dependency** → fast JVM tests, reusable.
 - Anything two features show the same way lives in `:core:ui`: the link card with its buttons and reasons, and the
   `result` package (a card for every kind of code, what its button starts, the sheet).
-- `core:network` exposes interfaces (`ShortenerProvider`, `RedirectTracer`, `VirusTotalClient`);
-  OkHttp types never leak out.
+- `core:network` implements interfaces that live in the pure modules (`HopFetcher` in `core:url`, `LinkShortener` in
+  `core:model` from M5a); features never see an OkHttp type, and `:app` joins the two.
 
 Why this granularity: features are independent enough to build and test in isolation; the
 pure-Kotlin URL core is the riskiest logic and deserves its own test-first module. We avoid
@@ -135,8 +135,17 @@ URL(s) → Check screen.
 
 ### 4.3 Shorten
 
-Shortener screen → `ShortenUseCase(provider, url, options)` → optional pre-clean →
-`ShortenerProvider.shorten()` → save `ShortLink` → result with Copy / Share / QR.
+Planned for M5a ([plan](../superpowers/plans/2026-12-23-m5a-shortener.md)):
+
+```
+Make tab, or "Shorten" on a link's result (used exactly as shown there)
+   → offline check: cleaned with Put back; short, home-network and non-web links stop here
+   → tap "Shorten · sends to is.gd" (the only place a request starts)
+   → ShortenLink (:core:data): the same link made before with this service is reused, nothing is sent
+   → LinkShortener (:core:model) → OkHttpLinkShortener (:core:network): one HTTPS request, no redirects, no retry;
+        an answer counts only if it is a link on the service's own host
+   → saved as a SHORT_LINK item, also when the person has left; shown even if saving fails
+```
 
 ## 5. Concurrency and lifecycle
 

@@ -6,6 +6,9 @@
 > re-read that day: spoo.me, is.gd, SmartLnks and TinyURL's blog. t.ly answered 403 on every page and
 > TinyURL's terms page came back empty, so those two rest on the 2026-12-19 reading. Where a "Decision" or
 > "Plan" below says no scraping, the amendment wins.
+>
+> **Read again later that day for M5a:** spoo.me's create, rate-limit, terms and privacy pages, nine is.gd and v.gd pages, and TinyURL's
+> notice. What was new is marked *(M5a)* below; the facts table is in the [M5a plan](../superpowers/plans/2026-12-23-m5a-shortener.md).
 
 The five services requested were spoo.me, T.LY, is.gd, SmartLnks and TinyURL. For each
 we read the official API docs where they exist. Where docs were thin we cross-checked
@@ -55,6 +58,9 @@ record observed request/response shapes.
   1,000/day on the create page. Design for the lower number.
 - **Extras:** emoji aliases (`alias_type: "emoji"`), public stats endpoint
   `GET /api/v1/public/stats/{alias}`, a QR API (we generate QR locally instead).
+- *(M5a)* 429 answers carry `Retry-After` (format not stated) and `X-RateLimit-*`. Links made without an account can't be managed or
+  deleted later and can't have private statistics; per-link statistics have a public endpoint, so anyone can probably see the clicks
+  [inference]. The terms don't forbid other apps using the API; they forbid reselling it.
 - **F-Droid angle:** open source and self-hostable, so letting the user set a custom
   instance URL keeps spoo.me from being a *tethered* proprietary dependency.
 
@@ -68,6 +74,9 @@ record observed request/response shapes.
 - **Response (json):** success `{ "shorturl": "https://is.gd/abc" }`; error
   `{ "errorcode": 1..4, "errormessage": "…" }` — 1 bad long URL, 2 bad alias, 3 rate limited
   (wait ~1 min), 4 other/maintenance. With `format=simple`, errors use HTTP 400/406/502/503.
+  *(M5a)* The status of a JSON error isn't documented, so read the body first.
+- *(M5a)* Links: at most 5,000 characters, permanent, can't be edited or deleted; statistics only with `logstats=1`, then public.
+  is.gd and v.gd are "two separate URL shorteners" with the same API.
 - **Lookup (expand) without visiting the target:** `https://is.gd/forward.php?format=json&shorturl=…`
   (per the R `urlshorteneR` client, which links the official lookup reference). Useful for
   the inspector.
@@ -82,7 +91,8 @@ record observed request/response shapes.
 - TinyURL published [Retiring our old API endpoint](https://tinyurl.com/blog/retiring-our-old-api-endpoint/)
   (Sep 11, 2025): the unauthenticated `https://tinyurl.com/api-create.php?url=…` is deprecated,
   no end date yet, and **links created through it now show an interstitial preview with a
-  countdown**. That makes it a poor experience; OneURL has already disabled it.
+  countdown**. That makes it a poor experience; OneURL has already disabled it. *(M5a)* The notice mentions no
+  custom ending for the old address, and says TinyURL may block "known proxies or VPNs" and some free web hosts.
 - **Replacement:** authenticated API at `https://api.tinyurl.com`, documented as **TinyURL OpenAPI
   2.4.2 (OAS 3.0)** at [tinyurl.com/app/dev](https://tinyurl.com/app/dev) with the machine-readable spec at
   [tinyurl.com/openapi/v2.json](https://tinyurl.com/openapi/v2.json). Both read in full on 2026-12-19
@@ -168,6 +178,9 @@ their own server: **Shlink**, **Kutt**, **YOURLS**, **liteshort**, **Polr**, and
 itself. A generic "self-hosted" provider type can come after v1.
 
 ## Implications for the design
+
+*Settled for M5a in the [M5a plan](../superpowers/plans/2026-12-23-m5a-shortener.md); where it differs, the plan wins: one note instead of one per service, no client-side
+limiter.*
 
 1. A `ShortenerProvider` interface with capability flags: `requiresKey`, `supportsAlias`,
    `aliasRule`, `supportsExpiry`, `supportsPassword`, `selfHostable`, `termsUrl`, `privacyUrl`.

@@ -26,7 +26,7 @@ LibraryItem
   contentType      TEXT     -- URL | TEXT | WIFI | CONTACT | EMAIL | SMS | PHONE | GEO | EVENT | PRODUCT | OTHER
   format           TEXT?    -- QR_CODE | EAN_13 | CODE_128 | … (barcode symbology)
   cleanedUrl       TEXT?    -- for URLs: after cleaning
-  finalUrl         TEXT?    -- for URLs: after tracing (if traced)
+  finalUrl         TEXT?    -- for URLs: after tracing (if traced); for short links also the destination, so search finds it (M5a)
   verdict          TEXT?    -- SAFE | LOOKS_OKAY | UNKNOWN | CAUTION | DANGER (snapshot at save time)
   folderId         INTEGER? FK → Folder(id) ON DELETE SET NULL
   colorLabel       TEXT?    -- one of 8 palette tokens (see ui-ux.md), null = none

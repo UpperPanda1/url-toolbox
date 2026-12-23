@@ -66,6 +66,39 @@ class ShellNavigationTest {
         library.back().backStack shouldBe listOf(CheckKey)
     }
 
+    /** "See in Check" from the Library: Back returns to the Library, not to the camera. */
+    @Test
+    fun handOver_backReturnsToTheTabItCameFrom() {
+        val check = start.select(LIBRARY).handOver(CHECK)
+
+        check.tab shouldBe CHECK
+        check.backStack shouldBe listOf(ScanKey, LibraryKey, CheckKey)
+        check.back() shouldBe start.select(LIBRARY)
+        check.openSettings().back() shouldBe check
+    }
+
+    @Test
+    fun handOver_twice_goesBackOneTabThenToTheStart() {
+        val make = start.select(LIBRARY).handOver(CHECK).handOver(MAKE)
+
+        make.backStack shouldBe listOf(ScanKey, CheckKey, MakeKey)
+        make.back().back() shouldBe start
+    }
+
+    @Test
+    fun handOver_fromTheStartOrToIt_isAPlainTabChange() {
+        start.handOver(CHECK) shouldBe start.select(CHECK)
+        val shared = start.openedFromOutside()
+        shared.handOver(MAKE).backStack shouldBe listOf(CheckKey, MakeKey)
+        shared.select(LIBRARY).handOver(CHECK) shouldBe shared
+    }
+
+    @Test
+    fun select_afterAHandOver_forgetsWhereItCameFrom() {
+        start.select(LIBRARY).handOver(CHECK).select(MAKE) shouldBe start.select(MAKE)
+        start.select(LIBRARY).handOver(CHECK).openedFromOutside() shouldBe start.openedFromOutside()
+    }
+
     @Test
     fun back_onTheStart_staysThere() {
         start.back() shouldBe start

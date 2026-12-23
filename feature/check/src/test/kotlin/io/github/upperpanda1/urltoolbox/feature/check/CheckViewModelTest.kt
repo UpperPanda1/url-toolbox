@@ -236,6 +236,7 @@ class CheckViewModelTest {
                     }.trace as TraceState.Running
                 running.contacting shouldBe "bit.ly"
                 running.viaProxy shouldBe true
+                running.hops.single().registrableDomain shouldBe "bit.ly"
                 tracer.release.complete(Unit)
                 awaitResult {
                     it.trace is TraceState.Done
@@ -385,6 +386,39 @@ class CheckViewModelTest {
             CheckViewModel({ engine }, tracer, settings, pending, dispatcher, savedState).uiState.test {
                 val state = awaitResult { it.result is CheckResult.Checked }
                 state.input shouldBe "https://example.com/kept"
+            }
+        }
+
+    @Test
+    fun severalLinks_theWorstShowsFirst_andAnotherCanBeChosen() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            settings.markTracerNoteSeen()
+            vm.uiState.test {
+                vm.onEvent(
+                    CheckEvent.InputChanged("https://example.com/?utm_source=a and https://paypa1.com/?utm_source=b"),
+                )
+                val first = awaitResult { it.result is CheckResult.Checked }.result as CheckResult.Checked
+                first.links.size shouldBe 2
+                first.inspection.url shouldBe "https://paypa1.com/?utm_source=b"
+
+                vm.onEvent(CheckEvent.PutBack("utm_source"))
+                vm.onEvent(CheckEvent.LinkSelected(1))
+                val second = awaitResult { (it.result as? CheckResult.Checked)?.selected == 1 }
+                // A part put back into one link isn't put back into the next.
+                second.checked().cleanedUrl shouldBe "https://example.com/"
+
+                vm.onEvent(CheckEvent.TraceRequested)
+                awaitResult { it.trace is TraceState.Done }
+                tracer.traced shouldBe listOf("https://example.com/")
+                vm.onEvent(CheckEvent.LinkSelected(0))
+                awaitResult { it.trace == TraceState.Idle && (it.result as CheckResult.Checked).selected == 0 }
+
+                // A new text starts again at its own worst link.
+                vm.onEvent(CheckEvent.LinkSelected(1))
+                vm.onEvent(CheckEvent.InputChanged("https://example.net/"))
+                awaitResult { (it.result as? CheckResult.Checked)?.inspection?.url == "https://example.net/" }
+                cancelAndIgnoreRemainingEvents()
             }
         }
 }

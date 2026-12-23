@@ -1,8 +1,13 @@
 package io.github.upperpanda1.urltoolbox.ui
 
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItemColors
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
@@ -16,6 +21,7 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -24,6 +30,7 @@ import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.upperpanda1.urltoolbox.R
+import io.github.upperpanda1.urltoolbox.core.designsystem.component.pixelTabMarker
 import io.github.upperpanda1.urltoolbox.feature.check.CheckRoute
 import io.github.upperpanda1.urltoolbox.navigation.CheckKey
 import io.github.upperpanda1.urltoolbox.navigation.LibraryKey
@@ -58,6 +65,8 @@ fun UrlToolboxShell(
         }
     }
     val layoutType = NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfo())
+    val itemColors = tabColors()
+    val markerColor = MaterialTheme.colorScheme.secondaryContainer
     val labels = TopLevelDestination.entries.associateWith { stringResource(it.label) }
 
     NavigationSuiteScaffold(
@@ -69,7 +78,21 @@ fun UrlToolboxShell(
                 item(
                     selected = destination == navigation.tab,
                     onClick = { navigation = navigation.select(destination) },
-                    icon = { Icon(destination.icon, contentDescription = null) },
+                    icon = {
+                        Icon(
+                            destination.icon,
+                            contentDescription = null,
+                            modifier =
+                                if (destination ==
+                                    navigation.tab
+                                ) {
+                                    Modifier.pixelTabMarker(markerColor)
+                                } else {
+                                    Modifier
+                                },
+                        )
+                    },
+                    colors = itemColors,
                     label = { Text(label) },
                     modifier = Modifier.testTag("nav_$label"),
                 )
@@ -118,6 +141,14 @@ private fun ShellNavDisplay(
     val entryOf = retained.zip(entries).toMap()
     NavDisplay(entries = navigation.backStack.map(entryOf::getValue), onBack = goBack)
 }
+
+/** Material's tab colours without its pill: [pixelTabMarker] draws the marker instead. */
+@Composable
+private fun tabColors(): NavigationSuiteItemColors =
+    NavigationSuiteDefaults.itemColors(
+        navigationBarItemColors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent),
+        navigationRailItemColors = NavigationRailItemDefaults.colors(indicatorColor = Color.Transparent),
+    )
 
 private val ShellNavigationSaver =
     listSaver<ShellNavigation, Any>(

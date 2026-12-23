@@ -4,7 +4,14 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -92,7 +99,7 @@ class CheckScreenTest {
     private fun type(text: String) {
         compose.onNodeWithTag("check_input").performTextInput(text)
         compose.waitUntil(5_000) {
-            compose.onAllNodesWithTextCount("Why") > 0 ||
+            compose.onAllNodesWithTag("check_card").fetchSemanticsNodes().isNotEmpty() ||
                 compose.onAllNodesWithTextCount("No link found in that text.") > 0
         }
     }
@@ -165,7 +172,6 @@ class CheckScreenTest {
         type("https://example.com/?utm_source=a&utm_medium=b")
 
         compose.onNodeWithText("Cleaned (2 removed)").performScrollTo()
-        compose.onNodeWithText("Show").performClick()
         compose.onNodeWithContentDescription("Put back utm_source").performScrollTo().performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithTextCount("Cleaned (1 removed)") > 0 }
         compose.onNodeWithText("Copy").performClick()
@@ -175,6 +181,56 @@ class CheckScreenTest {
             .getItemAt(0)
             .text
             .toString() shouldBe "https://example.com/?utm_source=a"
+    }
+
+    @Test
+    fun section_canBeFoldedAndOpened() {
+        type("https://example.com/?utm_source=a")
+
+        compose.onNodeWithContentDescription("Hide Cleaned (1 removed)").performScrollTo().performClick()
+        compose.onNodeWithText("utm_source = a").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Show Cleaned (1 removed)").performClick()
+        compose.onNodeWithText("utm_source = a").assertExists()
+
+        compose.onNodeWithContentDescription("Hide Where it goes").performScrollTo().performClick()
+        compose.onNodeWithText("Trace redirects · contacts example.com").assertDoesNotExist()
+    }
+
+    @Test
+    fun severalLinks_theWorstIsShown_andAnotherCanBeChosen() {
+        type("https://example.com/ and https://paypa1.com/")
+
+        compose.onNodeWithText("2 links in this text").assertIsDisplayed()
+        compose.onNodeWithText("Danger").assertIsDisplayed()
+        compose.onNode(hasText("example.com") and isSelectable()).assertIsNotSelected().performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTextCount("Looks okay") > 0 }
+
+        compose.onNode(hasText("example.com") and isSelectable()).assertIsSelected()
+        compose.onNodeWithText("Danger").assertDoesNotExist()
+    }
+
+    @Test
+    fun result_foldsTheFieldUntilEditIsTapped() {
+        clipboard.setPrimaryClip(ClipData.newPlainText(null, "https://example.org/pasted"))
+        compose.onNodeWithText("Paste").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("check_input_folded").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("check_input").assertDoesNotExist()
+
+        compose.onNodeWithTag("check_input_folded").performClick()
+
+        compose.onNodeWithTag("check_input").assertIsFocused().performTextInput("x")
+        compose.waitForIdle()
+        // Still the field: it must not fold away under someone's fingers.
+        compose.onNodeWithTag("check_input").assertIsDisplayed()
+    }
+
+    @Test
+    fun reason_isReadWithItsWeight() {
+        type("http://example.com/")
+
+        compose
+            .onNode(hasText("Uses plain HTTP") and hasContentDescription("Warning"))
+            .assertExists()
     }
 
     @Test

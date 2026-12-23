@@ -11,19 +11,21 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import io.github.upperpanda1.urltoolbox.core.designsystem.shape.SteppedCornerShape
+import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
+import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButtonStyle
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
+import io.github.upperpanda1.urltoolbox.core.ui.FoldCard
 import io.github.upperpanda1.urltoolbox.core.ui.UrlText
 import io.github.upperpanda1.urltoolbox.core.url.trace.FailReason
 import io.github.upperpanda1.urltoolbox.core.url.trace.LeftBy
@@ -35,53 +37,73 @@ internal fun TraceSection(
     trace: TraceState,
     onEvent: (CheckEvent) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        SectionTitle(stringResource(R.string.check_where))
-        when (trace) {
-            TraceState.Idle -> TraceButton(host, onEvent)
-            is TraceState.Running -> {
-                Text(
-                    stringResource(R.string.check_contacting, trace.contacting),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                OutlinedButton(onClick = { onEvent(CheckEvent.TraceCancelled) }) {
-                    Text(stringResource(R.string.check_trace_cancel))
-                }
-                Hops(trace.hops.map { HopRow(it.url, null, hopLabel(it.status, it.leftBy)) })
-                if (trace.viaProxy) ProxyNote()
+    var expanded by rememberSaveable { mutableStateOf(true) }
+    FoldCard(stringResource(R.string.check_where), expanded, onToggle = { expanded = !expanded }) {
+        Column(
+            Modifier.padding(end = Spacing.s),
+            verticalArrangement = Arrangement.spacedBy(Spacing.s),
+        ) { Trace(host, trace, onEvent) }
+    }
+}
+
+@Composable
+private fun Trace(
+    host: String,
+    trace: TraceState,
+    onEvent: (CheckEvent) -> Unit,
+) {
+    when (trace) {
+        TraceState.Idle -> TraceButton(host, onEvent)
+        is TraceState.Running -> {
+            Text(
+                stringResource(R.string.check_contacting, trace.contacting),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            PixelButton(onClick = { onEvent(CheckEvent.TraceCancelled) }) {
+                Text(stringResource(R.string.check_trace_cancel))
             }
-            is TraceState.Done -> {
-                val result = trace.assessment.result
-                val rows =
-                    result.hops.mapIndexed { index, hop ->
-                        val last = index == result.hops.lastIndex
-                        val label =
-                            when {
-                                last && result.stop == TraceStop.Destination ->
-                                    stringResource(
-                                        R.string.check_hop_destination,
-                                    )
-                                else ->
-                                    hopLabel(
-                                        hop.status,
-                                        hop.leftBy,
-                                        notContacted =
-                                            last && result.stop is TraceStop.PrivateAddress,
-                                    )
-                            }
-                        HopRow(
-                            hop.url,
-                            trace.assessment.hopInspections
-                                .getOrNull(index)
-                                ?.registrableDomain,
-                            label,
-                        )
-                    }
-                Hops(rows)
-                stopMessage(result.stop)?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                if (trace.viaProxy) ProxyNote()
-                // A trace that stopped early (offline, a slow site) can be tried again.
-                if (result.stop != TraceStop.Destination) TraceButton(host, onEvent)
+            Hops(
+                trace.hops.map { (hop, domain) -> HopRow(hop.url, domain, hopLabel(hop.status, hop.leftBy)) },
+            )
+            if (trace.viaProxy) ProxyNote()
+        }
+        is TraceState.Done -> {
+            val result = trace.assessment.result
+            val rows =
+                result.hops.mapIndexed { index, hop ->
+                    val last = index == result.hops.lastIndex
+                    val label =
+                        when {
+                            last && result.stop == TraceStop.Destination && trace.assessment.destination != null ->
+                                stringResource(
+                                    R.string.check_hop_destination,
+                                )
+                            else ->
+                                hopLabel(
+                                    hop.status,
+                                    hop.leftBy,
+                                    notContacted =
+                                        last && result.stop is TraceStop.PrivateAddress,
+                                )
+                        }
+                    HopRow(
+                        hop.url,
+                        trace.assessment.hopInspections
+                            .getOrNull(index)
+                            ?.registrableDomain,
+                        label,
+                    )
+                }
+            Hops(rows)
+            stopMessage(result.stop, reached = trace.assessment.destination != null)?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium)
+            }
+            if (trace.viaProxy) ProxyNote()
+            // A trace that stopped early (offline, a slow site) can be tried again.
+            if (result.stop != TraceStop.Destination ||
+                trace.assessment.destination == null
+            ) {
+                TraceButton(host, onEvent)
             }
         }
     }
@@ -92,7 +114,7 @@ private fun TraceButton(
     host: String,
     onEvent: (CheckEvent) -> Unit,
 ) {
-    FilledTonalButton(onClick = { onEvent(CheckEvent.TraceRequested) }) {
+    PixelButton(onClick = { onEvent(CheckEvent.TraceRequested) }, style = PixelButtonStyle.Tonal) {
         Text(stringResource(R.string.check_trace, host))
     }
 }
@@ -113,26 +135,30 @@ private fun hopLabel(
         // A hop with no status was either refused by us (a private address) or never answered.
         notContacted -> stringResource(R.string.check_hop_blocked)
         status == null -> stringResource(R.string.check_hop_no_answer)
+        leftBy == null -> stringResource(R.string.check_hop_answered, status)
         leftBy == LeftBy.PAGE_REDIRECT -> stringResource(R.string.check_hop_page_redirect, status)
         else -> stringResource(R.string.check_hop_redirect, status)
     }
 
-/** Stepping stones (ui-build-plan.md §4.6): a small stepped square per hop, joined by a 2 dp line. */
+/** The way the link takes: a small square per hop, joined by a 2 dp line. */
 @Composable
 private fun Hops(rows: List<HopRow>) {
     Column {
         rows.forEachIndexed { index, row ->
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                Column(Modifier.width(STONE_SIZE).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    Modifier.width(SQUARE_SIZE).fillMaxHeight(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
                     Box(
                         Modifier
                             .padding(
                                 top = Spacing.xs,
-                            ).size(STONE_SIZE)
-                            .background(MaterialTheme.colorScheme.primary, SteppedCornerShape()),
+                            ).size(SQUARE_SIZE)
+                            .background(MaterialTheme.colorScheme.primary),
                     )
                     if (index < rows.lastIndex) {
-                        Box(Modifier.width(STONE_LINE).weight(1f).background(MaterialTheme.colorScheme.outlineVariant))
+                        Box(Modifier.width(SQUARE_LINE).weight(1f).background(MaterialTheme.colorScheme.outlineVariant))
                     }
                 }
                 Column(Modifier.padding(bottom = Spacing.m)) {
@@ -145,9 +171,13 @@ private fun Hops(rows: List<HopRow>) {
 }
 
 @Composable
-private fun stopMessage(stop: TraceStop): String? =
+private fun stopMessage(
+    stop: TraceStop,
+    reached: Boolean,
+): String? =
     when (stop) {
-        TraceStop.Destination -> null
+        // A shortener's own page: the trace got an answer, but not a destination.
+        TraceStop.Destination -> if (reached) null else stringResource(R.string.check_stop_own_page)
         is TraceStop.ServerAnswered -> stringResource(R.string.check_stop_server_answered, stop.status)
         TraceStop.StoppedBySite -> stringResource(R.string.check_stop_stopped_by_site)
         TraceStop.BrokenRedirect -> stringResource(R.string.check_stop_broken)
@@ -178,6 +208,6 @@ private fun ProxyNote() {
     )
 }
 
-private val STONE_SIZE = 12.dp
-private val STONE_LINE = 2.dp
+private val SQUARE_SIZE = 12.dp
+private val SQUARE_LINE = 2.dp
 private const val HOP_LINES = 2

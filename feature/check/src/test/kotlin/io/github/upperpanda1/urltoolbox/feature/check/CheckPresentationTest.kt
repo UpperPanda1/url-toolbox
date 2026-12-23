@@ -9,6 +9,7 @@ import io.github.upperpanda1.urltoolbox.core.url.trace.LeftBy
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceResult
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceStop
 import io.github.upperpanda1.urltoolbox.core.url.trace.assess
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.nulls.shouldBeNull
@@ -49,7 +50,7 @@ class CheckPresentationTest {
         view.cardUrl shouldBe "https://shop.example.co.uk/deal?id=1&utm_source=mail"
         view.cardDomain shouldBe "example.co.uk"
         view.actionLink shouldBe "https://shop.example.co.uk/deal?id=1"
-        view.goesTo.shouldBeNull()
+        view.context.shouldBeNull()
         view.open shouldBe OpenAction.Open
         view.traceHost shouldBe "shop.example.co.uk"
         view.removed.map { it.name } shouldBe listOf("utm_source")
@@ -66,8 +67,8 @@ class CheckPresentationTest {
     fun present_unwrappedRedirect_showsWhereItGoes() {
         val view = present("https://www.google.com/url?q=https://example.org/p&sa=D")
 
-        view.goesTo shouldBe "https://example.org/p"
-        view.goesToDomain shouldBe "example.org"
+        view.cardUrl shouldBe "https://example.org/p"
+        view.cardDomain shouldBe "example.org"
         view.unwrappedFromHost shouldBe "www.google.com"
         view.actionLink shouldBe "https://example.org/p"
     }
@@ -77,6 +78,8 @@ class CheckPresentationTest {
         val view = present("mailto:someone@example.com")
 
         view.nonWeb shouldBe NonWeb(scheme = "mailto", dangerous = false)
+        // Nothing was checked, so neither the green card nor a warning.
+        view.verdict shouldBe Verdict.UNKNOWN
         view.open shouldBe OpenAction.None
         view.traceHost.shouldBeNull()
         view.actionLink shouldBe "mailto:someone@example.com"
@@ -98,8 +101,8 @@ class CheckPresentationTest {
         val view = present("https://bit.ly/abc", trace)
 
         view.verdict shouldBe Verdict.SAFE
-        view.goesTo shouldBe "https://www.example.org/p?utm_source=x"
-        view.goesToDomain shouldBe "example.org"
+        view.cardUrl shouldBe "https://www.example.org/p?utm_source=x"
+        view.cardDomain shouldBe "example.org"
         // Open goes straight to the cleaned destination, skipping the short link's own redirect.
         view.actionLink shouldBe "https://www.example.org/p"
         view.reasons.map { it.finding.kind } shouldNotContain FindingKind.KNOWN_SHORTENER
@@ -112,10 +115,9 @@ class CheckPresentationTest {
         val view = present("https://bit.ly/abc", trace)
 
         view.verdict shouldBe Verdict.UNKNOWN
-        view.goesTo.shouldBeNull()
+        view.cardUrl shouldBe "https://bit.ly/abc"
         view.actionLink shouldBe "https://bit.ly/abc"
-        // Not traced to a page, so tracing is still the advice.
-        view.reasons.map { it.finding.kind } shouldContain FindingKind.KNOWN_SHORTENER
+        view.context shouldBe CardContext.HidesDestination
     }
 
     @Test
@@ -168,5 +170,67 @@ class CheckPresentationTest {
         val view = present("https://paypa1.com/login", done("https://example.org/" to 200))
 
         view.verdict shouldBe Verdict.DANGER
+    }
+
+    @Test
+    fun present_shortLink_saysItHidesWhereItGoes() {
+        val view = present("https://bit.ly/abc?utm_source=x")
+
+        view.verdict shouldBe Verdict.UNKNOWN
+        view.context shouldBe CardContext.HidesDestination
+        view.open shouldBe OpenAction.OpenAnyway
+        // The card says it already.
+        view.reasons.shouldBeEmpty()
+        view.traceHost shouldBe "bit.ly"
+    }
+
+    @Test
+    fun present_shortLinkWithAWarning_keepsTheShortLinkReason() {
+        val view = present("http://bit.ly/abc")
+
+        view.verdict shouldBe Verdict.CAUTION
+        view.reasons.map { it.finding.kind } shouldContain FindingKind.KNOWN_SHORTENER
+    }
+
+    @Test
+    fun present_traceEndsOnAPageThatHidesTheRest_saysSo() {
+        for (trace in listOf(
+            done("https://bit.ly/abc" to 200),
+            done("https://bit.ly/abc" to 301, "https://www.example.org/go" to 200, stop = TraceStop.ScriptRedirect),
+        )) {
+            val view = present("https://bit.ly/abc", trace)
+
+            view.verdict shouldBe Verdict.UNKNOWN
+            view.context shouldBe CardContext.MaySendOn
+            view.cardUrl shouldBe "https://bit.ly/abc"
+            view.reasons.shouldBeEmpty()
+        }
+    }
+
+    @Test
+    fun present_deadShortLink_isNotADestination() {
+        val view =
+            present("https://bit.ly/gone", done("https://bit.ly/gone" to 404, stop = TraceStop.ServerAnswered(404)))
+
+        view.verdict shouldBe Verdict.UNKNOWN
+        view.context shouldBe CardContext.HidesDestination
+    }
+
+    @Test
+    fun present_homeNetwork_leadsWithThatAndOffersNoTrace() {
+        val view = present("http://192.168.1.1/")
+
+        view.verdict shouldBe Verdict.CAUTION
+        // A number is how routers are reached, so it isn't held against them.
+        view.reasons.map { it.finding.kind } shouldBe listOf(FindingKind.PRIVATE_ADDRESS, FindingKind.PLAIN_HTTP)
+        // The tracer never contacts private addresses.
+        view.traceHost.shouldBeNull()
+    }
+
+    @Test
+    fun present_brandWithAFakeEnding_givesOneReason() {
+        present("https://usps.com-trackgst.top/us").reasons.map { it.finding.kind } shouldBe
+            listOf(FindingKind.BRAND_IN_SUBDOMAIN)
+        present("https://shop.com-pay.top/").reasons.map { it.finding.kind } shouldBe listOf(FindingKind.FAKE_ENDING)
     }
 }

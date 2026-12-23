@@ -1,7 +1,9 @@
 package io.github.upperpanda1.urltoolbox.core.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.ui.graphics.vector.ImageVector
 import io.github.upperpanda1.urltoolbox.core.designsystem.art.LinkyPose
+import io.github.upperpanda1.urltoolbox.core.designsystem.icon.PixelIcons
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 
 /** Which fill a verdict card uses; the colours themselves come from the theme's verdict colours. */
@@ -12,7 +14,16 @@ data class VerdictLook(
     @param:StringRes val word: Int,
     val pose: LinkyPose,
     val tone: VerdictTone,
-)
+) {
+    /** The mark for lists, where the whole card has no room. */
+    val glyph: ImageVector
+        get() =
+            when (tone) {
+                VerdictTone.Safe, VerdictTone.Neutral -> PixelIcons.VerdictInfo
+                VerdictTone.Caution -> PixelIcons.VerdictCaution
+                VerdictTone.Danger -> PixelIcons.VerdictDanger
+            }
+}
 
 fun Verdict.look(): VerdictLook =
     when (this) {

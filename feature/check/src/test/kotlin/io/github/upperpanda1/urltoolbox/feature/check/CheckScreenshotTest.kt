@@ -3,7 +3,7 @@ package io.github.upperpanda1.urltoolbox.feature.check
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
@@ -42,7 +42,10 @@ class CheckScreenshotTest {
     @Before
     fun setUp() = initOkHttpForTests()
 
-    private fun checked(text: String) = CheckResult.Checked(engine.inspectOffline(text))
+    private fun checked(
+        text: String,
+        selected: Int = 0,
+    ) = CheckResult.Checked(engine.inspectAll(text), selected)
 
     private val shortLink = "https://bit.ly/3xYz?utm_source=newsletter"
     private val tracedHops =
@@ -61,19 +64,39 @@ class CheckScreenshotTest {
                     "http://shop.example.com:8080/cart?utm_source=mail&utm_campaign=sale&fbclid=abc",
                     checked("http://shop.example.com:8080/cart?utm_source=mail&utm_campaign=sale&fbclid=abc"),
                 ),
+            "cantTell" to CheckUiState(shortLink, checked(shortLink)),
+            "severalLinks" to CheckUiState(SEVERAL, checked(SEVERAL)),
+            "homeNetwork" to CheckUiState("http://192.168.1.1/", checked("http://192.168.1.1/")),
+            "unwrapped" to CheckUiState(WRAPPED, checked(WRAPPED)),
             "danger" to CheckUiState("https://paypa1.com/signin", checked("https://paypa1.com/signin")),
             "notWeb" to CheckUiState("mailto:hello@example.com", checked("mailto:hello@example.com")),
             "tracing" to
                 CheckUiState(
                     shortLink,
                     checked(shortLink),
-                    TraceState.Running(tracedHops.take(1), contacting = "www.example.org", viaProxy = false),
+                    TraceState.Running(
+                        listOf(HopOnTheWay(tracedHops.first(), "bit.ly")),
+                        contacting = "www.example.org",
+                        viaProxy = false,
+                    ),
                 ),
             "traced" to
                 CheckUiState(
                     shortLink,
                     checked(shortLink),
                     TraceState.Done(TraceResult(tracedHops, TraceStop.Destination).assess(engine), viaProxy = false),
+                ),
+            "traceHidden" to
+                CheckUiState(
+                    shortLink,
+                    checked(shortLink),
+                    TraceState.Done(
+                        TraceResult(
+                            listOf(tracedHops.first(), Hop("https://www.example.org/go", 200)),
+                            TraceStop.ScriptRedirect,
+                        ).assess(engine),
+                        viaProxy = false,
+                    ),
                 ),
             "traceStopped" to
                 CheckUiState(
@@ -132,14 +155,29 @@ class CheckScreenshotTest {
     @Config(qualifiers = "w840dp-h1100dp-xhdpi")
     fun traced_tablet() = capture("traced_tablet", states().getValue("traced"), darkTheme = false)
 
-    /** The cleaned rows, open, with their Put back buttons. */
+    /** Android's own default colours, which are blue: keys, Linky and cards must follow them. */
     @Test
-    fun careful_cleanedOpen_light() {
+    fun wallpaperColours_light() =
+        capture("wallpaper_light", states().getValue("cantTell"), darkTheme = false, dynamicColor = true)
+
+    @Test
+    fun wallpaperColours_dark() =
+        capture("wallpaper_dark", states().getValue("cantTell"), darkTheme = true, dynamicColor = true)
+
+    /** Both sections folded to their titles. */
+    @Test
+    fun careful_folded_light() {
         compose.setContent { Screen(states().getValue("careful"), darkTheme = false, dynamicColor = false) }
         // A semantics click, not a touch: no ripple or pressed state, so the image never depends on timing.
-        compose.onNodeWithText("Show").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
-        compose.waitForIdle()
-        compose.onRoot().captureRoboImage("src/test/screenshots/check_careful_cleanedOpen_light.png")
+        for (section in listOf("Cleaned (3 removed)", "Where it goes")) {
+            compose
+                .onNodeWithContentDescription(
+                    "Hide $section",
+                ).performScrollTo()
+                .performSemanticsAction(SemanticsActions.OnClick)
+            compose.waitForIdle()
+        }
+        compose.onRoot().captureRoboImage("src/test/screenshots/check_careful_folded_light.png")
     }
 
     @Test
@@ -159,3 +197,6 @@ private fun Screen(
 ) = UrlToolboxTheme(darkTheme = darkTheme, dynamicColor = dynamicColor) {
     CheckScreen(state, onEvent = {}, onOpenSettings = {}, onOpenLink = { true })
 }
+
+private const val SEVERAL = "Your parcel: https://www.example.com/track?id=7 or https://usps.com-trackgst.top/us or http://example.org"
+private const val WRAPPED = "https://l.facebook.com/l.php?u=https%3A%2F%2Fexample.org%2Frecipes%3Futm_source%3Dfb"

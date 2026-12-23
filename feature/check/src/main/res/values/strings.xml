@@ -5,13 +5,23 @@
     <string name="check_settings">Settings</string>
     <string name="check_field_label">Link or text</string>
     <string name="check_field_placeholder">Paste a link or some text</string>
+    <!-- On the folded link line: opens the field again. -->
+    <string name="check_edit">Edit</string>
     <string name="check_clear">Clear</string>
     <string name="check_paste">Paste</string>
     <string name="check_empty_title">Paste a link to see where it really goes.</string>
     <string name="check_empty_hint">You can also share a link to URL Toolbox from any app, or select text and choose Check link.</string>
     <string name="check_no_link">No link found in that text.</string>
 
+    <!-- Shown when the text holds more than one link. -->
+    <plurals name="check_links">
+        <item quantity="one">%1$d link in this text</item>
+        <item quantity="other">%1$d links in this text</item>
+    </plurals>
+
     <!-- Card messages -->
+    <string name="check_hides_message">This short link hides where it goes.</string>
+    <string name="check_sends_on_message">This page may send you on by itself. We can\'t see where.</string>
     <string name="check_not_web_word">Not a web link</string>
     <string name="check_not_web_message">This is a %1$s: link, not a website.</string>
     <string name="check_dangerous_message">Links like this can run code or open files. URL Toolbox won\'t open it.</string>
@@ -28,19 +38,20 @@
 
     <!-- Reasons -->
     <string name="check_why">Why</string>
-    <string name="check_no_reasons">Nothing in the link itself looks wrong.</string>
+    <!-- TalkBack reads these before a reason, where the eye sees a glyph. -->
+    <string name="check_weight_note">Note</string>
+    <string name="check_weight_warning">Warning</string>
+    <string name="check_weight_danger">Danger</string>
 
     <!-- Cleaned section -->
     <plurals name="check_cleaned">
         <item quantity="one">Cleaned (%1$d removed)</item>
         <item quantity="other">Cleaned (%1$d removed)</item>
     </plurals>
-    <string name="check_cleaned_show">Show</string>
-    <string name="check_cleaned_hide">Hide</string>
     <string name="check_put_back">Put back</string>
     <string name="check_put_back_description">Put back %1$s</string>
     <string name="check_cleaned_footnote">Tracking parts are removed using ClearURLs rules.</string>
-    <string name="check_unwrapped">Taken out of a %1$s redirect</string>
+    <string name="check_unwrapped">Taken out of a redirect through %1$s</string>
 
     <!-- Trace section -->
     <string name="check_where">Where it goes</string>
@@ -50,6 +61,7 @@
     <string name="check_via_proxy">Through your proxy: only addresses written as numbers are checked before contacting.</string>
     <string name="check_hop_redirect">%1$d · redirect</string>
     <string name="check_hop_page_redirect">%1$d · page redirect</string>
+    <string name="check_hop_answered">Answered %1$d</string>
     <string name="check_hop_destination">Destination</string>
     <string name="check_hop_blocked">Not contacted</string>
     <string name="check_hop_no_answer">No answer</string>
@@ -68,7 +80,8 @@
     <string name="check_stop_too_many">We stopped after 10 steps.</string>
     <string name="check_stop_loop">It redirects in a loop.</string>
     <string name="check_stop_cookies">This site needs cookies to continue, so we stopped here.</string>
-    <string name="check_stop_script">This page may send you on by itself. We can\'t see where.</string>
+    <string name="check_stop_script">The page redirects with a script, and we don\'t run scripts.</string>
+    <string name="check_stop_own_page">The short link answered with a page of its own instead of sending us on.</string>
 
     <!-- First trace note -->
     <string name="check_note_title">Tracing visits the link</string>

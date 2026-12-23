@@ -32,7 +32,7 @@ import javax.inject.Inject
 internal const val DEBOUNCE_MS = 150L
 
 /**
- * The Check screen's state (ui-build-plan.md §4). Checking runs offline as the text changes; tracing
+ * The Check screen's state (ui-build-plan.md §4.12). Checking runs offline as the text changes; tracing
  * contacts servers only after the reader taps Trace and, the first time, confirms the note (PR-2,
  * PR-3). The trace runs in [viewModelScope], so leaving the screen cancels it.
  *
@@ -54,6 +54,7 @@ class CheckViewModel
         /** Kept in saved state, so a link typed before Android stopped the app is still there afterwards. */
         private val input = MutableStateFlow(savedState[SAVED_INPUT] ?: "")
         private val keep = MutableStateFlow(emptySet<String>())
+        private val selected = MutableStateFlow(0)
         private val trace = MutableStateFlow<TraceState>(TraceState.Idle)
         private val showNote = MutableStateFlow(false)
         private var traceJob: Job? = null
@@ -62,12 +63,12 @@ class CheckViewModel
         private var requestJob: Job? = null
 
         /** The latest check and the text it was for, so a trace never uses a check of older text. */
-        private val latest = MutableStateFlow(Latest("", emptySet(), CheckResult.Empty))
+        private val latest = MutableStateFlow(Latest(Request("", emptySet(), 0), CheckResult.Empty))
 
         init {
             viewModelScope.launch {
-                combine(input.debounce { if (it.isBlank()) 0 else DEBOUNCE_MS }, keep, ::Pair)
-                    .mapLatest { (text, keep) -> Latest(text, keep, check(text, keep)) }
+                combine(input.debounce { if (it.isBlank()) 0 else DEBOUNCE_MS }, keep, selected, ::Request)
+                    .mapLatest { Latest(it, check(it)) }
                     .collect { latest.value = it }
             }
             viewModelScope.launch {
@@ -88,6 +89,7 @@ class CheckViewModel
                     if (event.text == input.value) return
                     stopTrace()
                     keep.value = emptySet()
+                    selected.value = 0
                     input.value = event.text
                     // Text past the engine's limit isn't checked, and saved state has little room.
                     savedState[SAVED_INPUT] = event.text.take(MAX_INPUT_CHARS)
@@ -95,6 +97,12 @@ class CheckViewModel
                 is CheckEvent.PutBack -> {
                     stopTrace()
                     keep.update { it + event.name }
+                }
+                is CheckEvent.LinkSelected -> {
+                    if (event.index == selected.value) return
+                    stopTrace()
+                    keep.value = emptySet()
+                    selected.value = event.index
                 }
                 CheckEvent.TraceRequested -> requestTrace()
                 CheckEvent.TracerNoteConfirmed -> {
@@ -109,16 +117,17 @@ class CheckViewModel
             }
         }
 
-        private suspend fun check(
-            text: String,
-            keep: Set<String>,
-        ): CheckResult =
-            if (text.isBlank()) {
+        private suspend fun check(request: Request): CheckResult =
+            if (request.text.isBlank()) {
                 CheckResult.Empty
             } else {
                 withContext(defaultDispatcher) {
-                    val inspection = inspector.get().inspectOffline(text, keep)
-                    if (inspection.url == null) CheckResult.NoLink else CheckResult.Checked(inspection)
+                    val links = inspector.get().inspectAll(request.text, request.keep)
+                    if (links.isEmpty()) {
+                        CheckResult.NoLink
+                    } else {
+                        CheckResult.Checked(links, request.selected.coerceAtMost(links.lastIndex))
+                    }
                 }
             }
 
@@ -127,7 +136,7 @@ class CheckViewModel
          * debounce waits for that check instead of tracing the link the card still shows.
          */
         private suspend fun currentTarget(): String? {
-            val fresh = latest.first { it.text == input.value && it.keep == keep.value }
+            val fresh = latest.first { it.request == Request(input.value, keep.value, selected.value) }
             return (fresh.result as? CheckResult.Checked)?.inspection?.cleanedUrl
         }
 
@@ -147,13 +156,13 @@ class CheckViewModel
             traceJob =
                 viewModelScope.launch {
                     val viaProxy = tracer.usesProxy(url)
-                    val hops = mutableListOf<Hop>()
+                    val hops = mutableListOf<HopOnTheWay>()
                     tracer.trace(url).collect { event ->
                         trace.value =
                             when (event) {
                                 is TraceEvent.HopStarted -> TraceState.Running(hops.toList(), event.host, viaProxy)
                                 is TraceEvent.HopDone -> {
-                                    hops += event.hop
+                                    hops += onTheWay(event.hop)
                                     (trace.value as? TraceState.Running)?.copy(hops = hops.toList())
                                         ?: TraceState.Running(hops.toList(), "", viaProxy)
                                 }
@@ -167,6 +176,9 @@ class CheckViewModel
                 }
         }
 
+        private suspend fun onTheWay(hop: Hop): HopOnTheWay =
+            withContext(defaultDispatcher) { HopOnTheWay(hop, inspector.get().inspectUrl(hop.url).registrableDomain) }
+
         private fun stopTrace() {
             requestJob?.cancel()
             requestJob = null
@@ -175,9 +187,15 @@ class CheckViewModel
             trace.value = TraceState.Idle
         }
 
-        private data class Latest(
+        /** Everything a check depends on. */
+        private data class Request(
             val text: String,
             val keep: Set<String>,
+            val selected: Int,
+        )
+
+        private data class Latest(
+            val request: Request,
             val result: CheckResult,
         )
 

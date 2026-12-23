@@ -7,14 +7,15 @@ import io.github.upperpanda1.urltoolbox.core.model.Severity
 import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceAssessment
+import io.github.upperpanda1.urltoolbox.core.url.trace.TraceStop
 import java.net.URI
 
-/** How the screen offers to open the link (ui-build-plan.md §4.5). */
+/** How the screen offers to open the link (ui-build-plan.md §4.12). */
 enum class OpenAction {
     /** A filled Open button: the verdict is okay or better. */
     Open,
 
-    /** An outlined Open anyway button: the verdict is caution or danger. */
+    /** An outlined Open anyway button: the destination is unknown, or the verdict is caution or danger. */
     OpenAnyway,
 
     /** No open at all: not a web link (SE-1). */
@@ -39,11 +40,29 @@ data class Reason(
     val registrableDomain: String?,
 )
 
+/** The one line under the link on the card, when the verdict's word needs one. */
+enum class CardContext {
+    /** A short link that hasn't been traced to a page. */
+    HidesDestination,
+
+    /** The trace ended on a page that may send the browser on by itself. */
+    MaySendOn,
+
+    /** `mailto:` and the like. */
+    NotWeb,
+
+    /** `javascript:` and the like. */
+    Dangerous,
+
+    /** The engine's safety net stopped the check. */
+    Incomplete,
+}
+
 /**
- * What one checked link shows (ui-build-plan.md §4.3–4.5).
+ * What one checked link shows (ui-build-plan.md §4.12).
  *
- * @property cardUrl the link as found, shown on the card.
- * @property goesTo the link it really leads to, when it was unwrapped or traced to a page.
+ * @property cardUrl the link on the card: the destination when it was unwrapped or traced to a page, else the
+ *   link as found. What it has beyond [actionLink] is crossed out.
  * @property actionLink what Open, Copy and Share use: the cleaned destination when traced, else the
  *   cleaned link; for a non-web link, the link as written (copied as text only).
  * @property traceHost the host a trace would contact first, or null when the link can't be traced.
@@ -52,8 +71,7 @@ data class CheckView(
     val verdict: Verdict,
     val cardUrl: String,
     val cardDomain: String?,
-    val goesTo: String?,
-    val goesToDomain: String?,
+    val context: CardContext?,
     val actionLink: String,
     val open: OpenAction,
     val reasons: List<Reason>,
@@ -81,13 +99,13 @@ fun present(
             // Stopped early: a trace can add a warning but never improve the offline answer.
             else -> maxOf(offlineVerdict, assessment.verdict, compareBy { it.ordinal })
         }
-    val unwrapped = inspection.unwrappedFrom != null
+    // Nothing about a mailto: link was checked, so it gets neither the green card nor a warning.
+    val shown = if (nonWeb != null && !nonWeb.dangerous) Verdict.UNKNOWN else verdict
     return CheckView(
-        verdict = verdict,
-        cardUrl = url,
-        cardDomain = if (unwrapped) null else inspection.registrableDomain,
-        goesTo = destination ?: inspection.cleanedUrl.takeIf { unwrapped },
-        goesToDomain = destinationInspection?.registrableDomain ?: inspection.registrableDomain.takeIf { unwrapped },
+        verdict = shown,
+        cardUrl = destination ?: inspection.cleanedUrl.takeIf { inspection.unwrappedFrom != null } ?: url,
+        cardDomain = destinationInspection?.registrableDomain ?: inspection.registrableDomain,
+        context = contextOf(shown, inspection, nonWeb, assessment),
         actionLink = destinationInspection?.cleanedUrl ?: inspection.cleanedUrl ?: url,
         open =
             when {
@@ -97,15 +115,53 @@ fun present(
             },
         reasons =
             reasonsOf(inspection, assessment)
-                // "This is a short link: trace it" has done its job once the trace reached a page.
-                .filterNot { destination != null && it.finding.kind == FindingKind.KNOWN_SHORTENER }
+                // The card itself says that the destination is hidden, or shows it once the trace found it.
+                .filterNot {
+                    (destination != null || shown == Verdict.UNKNOWN) && it.finding.kind in HIDDEN_DESTINATION
+                }.withoutRepeats()
                 .sortedByDescending { it.finding.severity },
         removed = inspection.removedParams,
         unwrappedFromHost = inspection.unwrappedFrom?.let(::hostOf),
-        traceHost = inspection.cleanedUrl?.let(::hostOf),
+        // A private address is never contacted, so a trace isn't offered.
+        traceHost =
+            inspection.cleanedUrl
+                ?.takeIf { inspection.findings.none { it.kind == FindingKind.PRIVATE_ADDRESS } }
+                ?.let(::hostOf),
         nonWeb = nonWeb,
     )
 }
+
+/** Two findings that would tell the reader the same thing become the clearer one; the home network comes first. */
+private fun List<Reason>.withoutRepeats(): List<Reason> {
+    fun has(kind: FindingKind) = any { it.finding.kind == kind }
+    val covered =
+        setOfNotNull(
+            FindingKind.IP_LITERAL_HOST.takeIf { has(FindingKind.PRIVATE_ADDRESS) },
+            FindingKind.FAKE_ENDING.takeIf { has(FindingKind.BRAND_IN_SUBDOMAIN) },
+        )
+    return filterNot {
+        it.finding.kind in covered
+    }.sortedByDescending { it.finding.kind == FindingKind.PRIVATE_ADDRESS }
+}
+
+private val HIDDEN_DESTINATION =
+    setOf(FindingKind.KNOWN_SHORTENER, FindingKind.SCRIPT_REDIRECT, FindingKind.NON_HTTP_SCHEME)
+
+private fun contextOf(
+    verdict: Verdict,
+    inspection: UrlInspection,
+    nonWeb: NonWeb?,
+    assessment: TraceAssessment?,
+): CardContext? =
+    when {
+        nonWeb != null -> if (nonWeb.dangerous) CardContext.Dangerous else CardContext.NotWeb
+        inspection.findings.any { it.kind == FindingKind.CHECK_INCOMPLETE } -> CardContext.Incomplete
+        verdict != Verdict.UNKNOWN -> null
+        assessment?.result?.stop in ENDS_ON_A_PAGE -> CardContext.MaySendOn
+        else -> CardContext.HidesDestination
+    }
+
+private val ENDS_ON_A_PAGE = setOf(TraceStop.Destination, TraceStop.NeedsCookies, TraceStop.ScriptRedirect)
 
 /** Each finding once, with the first link it was seen on: the link as found, then each hop in order. */
 private fun reasonsOf(

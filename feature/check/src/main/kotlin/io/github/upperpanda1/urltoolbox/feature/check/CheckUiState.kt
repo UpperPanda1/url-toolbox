@@ -19,11 +19,24 @@ sealed interface CheckResult {
     /** The text holds no link. */
     data object NoLink : CheckResult
 
-    /** A link was found and checked offline. */
+    /**
+     * The links found, checked offline, the most worrying first.
+     *
+     * @property selected which of [links] the screen shows.
+     */
     data class Checked(
-        val inspection: UrlInspection,
-    ) : CheckResult
+        val links: List<UrlInspection>,
+        val selected: Int = 0,
+    ) : CheckResult {
+        val inspection: UrlInspection get() = links[selected]
+    }
 }
+
+/** A finished hop of a running trace, with the domain to set in bold. */
+data class HopOnTheWay(
+    val hop: Hop,
+    val registrableDomain: String?,
+)
 
 sealed interface TraceState {
     data object Idle : TraceState
@@ -34,7 +47,7 @@ sealed interface TraceState {
      *   checked against the private-address guard (url-safety-engine.md §4).
      */
     data class Running(
-        val hops: List<Hop>,
+        val hops: List<HopOnTheWay>,
         val contacting: String,
         val viaProxy: Boolean,
     ) : TraceState
@@ -54,6 +67,11 @@ sealed interface CheckEvent {
     /** Restore one removed tracking part (ui-build-plan.md §4.5). */
     data class PutBack(
         val name: String,
+    ) : CheckEvent
+
+    /** Show another of the links in the text. */
+    data class LinkSelected(
+        val index: Int,
     ) : CheckEvent
 
     data object TraceRequested : CheckEvent

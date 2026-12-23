@@ -22,6 +22,12 @@ sealed interface RowValue {
         val text: String,
     ) : RowValue
 
+    /** A link, its domain in bold as everywhere. */
+    data class Link(
+        val url: String,
+        val registrableDomain: String?,
+    ) : RowValue
+
     /** Hidden until the reader asks for it. */
     data class Secret(
         val text: String,
@@ -89,6 +95,7 @@ internal fun List<PayloadRow>.text(): String =
         when (val value = row.value) {
             is RowValue.Plain -> value.text
             is RowValue.Code -> value.text
+            is RowValue.Link -> value.url
             is RowValue.Time -> value.time.asText()
             // Passwords have their own button, and names of settings aren't what someone wants to paste.
             is RowValue.Secret, is RowValue.Named -> ""

@@ -263,4 +263,38 @@ class LinkPresentationTest {
         view.actionLink shouldBe "https://example.com/"
         view.traceHost.shouldBeNull()
     }
+
+    /** Never offered where it can't work: a short link, the home network, something that isn't a web link. */
+    @Test
+    fun shortenBlock_whatNoServiceCanShorten() {
+        fun block(link: String) = engine.inspectUrl(link).shortenBlock()
+
+        block("https://bit.ly/3xYz") shouldBe ShortenBlock.AlreadyShort
+        block("https://is.gd/abcde") shouldBe ShortenBlock.AlreadyShort
+        block("http://192.168.1.1/") shouldBe ShortenBlock.HomeNetwork
+        block("http://printer.local/status") shouldBe ShortenBlock.HomeNetwork
+        block("mailto:ada@example.com") shouldBe ShortenBlock.NotWeb
+        block("javascript:alert(1)") shouldBe ShortenBlock.NotWeb
+        block("https://bit.ly/").shouldBeNull()
+        block("https://www.example.org/lemon").shouldBeNull()
+        block("https://paypa1.com/login").shouldBeNull()
+    }
+
+    @Test
+    fun present_shortenLink_isTheLinkTheCardOpens() {
+        present("https://example.org/a?utm_source=x").shortenLink shouldBe "https://example.org/a"
+        present("https://bit.ly/3xYz").shortenLink.shouldBeNull()
+        present("http://192.168.1.1/").shortenLink.shouldBeNull()
+        present("mailto:ada@example.com").shortenLink.shouldBeNull()
+    }
+
+    @Test
+    fun present_shortenLinkAfterATrace_isTheDestination() {
+        val short = "https://bit.ly/3xYz"
+
+        present(short, done(short to 301, "https://example.org/p?utm_source=x" to 200)).shortenLink shouldBe
+            "https://example.org/p"
+        present(short, done(short to 301, stop = TraceStop.ScriptRedirect)).shortenLink.shouldBeNull()
+        present(short, done(short to 301, "https://t.co/abc" to 200)).shortenLink.shouldBeNull()
+    }
 }

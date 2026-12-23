@@ -1,5 +1,6 @@
 package io.github.upperpanda1.urltoolbox.core.ui.result
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -35,14 +36,16 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlTextStyle
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.pixelOutline
 import io.github.upperpanda1.urltoolbox.core.ui.R
+import io.github.upperpanda1.urltoolbox.core.ui.UrlText
 import io.github.upperpanda1.urltoolbox.core.ui.revealHidden
 
 /** The verdict card's sibling for codes that aren't links: the kind's icon and name, then what the code holds. */
 @Composable
 internal fun PayloadCard(
     look: KindLook,
-    view: PayloadView,
+    rows: List<PayloadRow>,
     modifier: Modifier = Modifier,
+    @StringRes note: Int? = null,
 ) {
     val shape = SteppedCornerShape()
     Column(
@@ -65,8 +68,8 @@ internal fun PayloadCard(
                     },
             )
         }
-        view.rows.forEach { Line(it) }
-        view.note?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
+        rows.forEach { Line(it) }
+        note?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
     }
 }
 
@@ -104,6 +107,8 @@ private fun Value(
     when (value) {
         is RowValue.Plain -> LongText(value.text, body, modifier)
         is RowValue.Code -> LongText(remember(value) { revealHidden(value.text) }, UrlTextStyle, modifier)
+        is RowValue.Link ->
+            UrlText(value.url, value.registrableDomain, modifier, color = MaterialTheme.colorScheme.onSurface)
         is RowValue.Named -> Text(stringResource(value.text), style = body, modifier = modifier)
         is RowValue.Time -> Text(remember(value) { value.time.asText() }, style = body, modifier = modifier)
         is RowValue.Secret -> Secret(value.text, modifier)

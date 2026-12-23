@@ -144,7 +144,7 @@ internal fun ResultContent(
         verticalArrangement = Arrangement.spacedBy(Spacing.l),
     ) {
         payloadView(payload)?.let { view ->
-            PayloadCard(payload.type.look(), view, Modifier.testTag("result_card"))
+            PayloadCard(payload.type.look(), view.rows, Modifier.testTag("result_card"), view.note)
             PayloadButtons(view, payload.mainAction(), actions)
         }
         val source =

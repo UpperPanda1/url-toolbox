@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,7 +17,6 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButtonStyle
 import io.github.upperpanda1.urltoolbox.core.designsystem.icon.PixelIcons
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
-import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlTextStyle
 import io.github.upperpanda1.urltoolbox.core.model.Severity
 
 /**
@@ -94,28 +91,14 @@ fun Reasons(reasons: List<Reason>) {
         SectionTitle(stringResource(R.string.link_why))
         reasons.forEach { (finding, host, registrableDomain) ->
             val copy = finding.copy(host, registrableDomain)
-            // Read as one: "Warning. Uses plain HTTP. Anyone on the same network…"
-            Row(
-                Modifier.semantics(mergeDescendants = true) {},
-                horizontalArrangement = Arrangement.spacedBy(Spacing.m),
-            ) {
-                val (glyph, weight) = finding.severity.glyph()
-                Icon(glyph, contentDescription = stringResource(weight), tint = MaterialTheme.colorScheme.onSurface)
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    Text(
-                        formatted(copy.title, copy.titleArgs),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                        formatted(copy.text, copy.textArgs),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    copy.evidence?.let {
-                        Text(it, style = UrlTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
-                    }
-                }
-            }
+            val (glyph, weight) = finding.severity.glyph()
+            NoteRow(
+                formatted(copy.title, copy.titleArgs),
+                formatted(copy.text, copy.textArgs),
+                glyph = glyph,
+                weight = stringResource(weight),
+                evidence = copy.evidence,
+            )
         }
     }
 }

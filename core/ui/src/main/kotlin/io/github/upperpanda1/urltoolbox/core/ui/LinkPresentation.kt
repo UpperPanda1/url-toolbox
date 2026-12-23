@@ -66,6 +66,7 @@ enum class CardContext {
  * @property actionLink what Open, Copy and Share use: the cleaned destination when traced, else the
  *   cleaned link; for a non-web link, the link as written (copied as text only).
  * @property traceHost the host a trace would contact first, or null when the link can't be traced.
+ * @property shortenLink what "Shorten" hands over, [actionLink], or null when no service could shorten it.
  */
 data class LinkView(
     val verdict: Verdict,
@@ -78,6 +79,7 @@ data class LinkView(
     val removed: List<RemovedParam>,
     val unwrappedFromHost: String?,
     val traceHost: String?,
+    val shortenLink: String?,
     val nonWeb: NonWeb?,
 )
 
@@ -101,12 +103,13 @@ fun present(
         }
     // Nothing about a mailto: link was checked, so it gets neither the green card nor a warning.
     val shown = if (nonWeb != null && !nonWeb.dangerous) Verdict.UNKNOWN else verdict
+    val actionLink = destinationInspection?.cleanedUrl ?: inspection.cleanedUrl ?: url
     return LinkView(
         verdict = shown,
         cardUrl = destination ?: inspection.cleanedUrl.takeIf { inspection.unwrappedFrom != null } ?: url,
         cardDomain = destinationInspection?.registrableDomain ?: inspection.registrableDomain,
         context = contextOf(shown, inspection, nonWeb, assessment),
-        actionLink = destinationInspection?.cleanedUrl ?: inspection.cleanedUrl ?: url,
+        actionLink = actionLink,
         open =
             when {
                 nonWeb != null -> OpenAction.None
@@ -127,6 +130,7 @@ fun present(
             inspection.cleanedUrl
                 ?.takeIf { inspection.findings.none { it.kind == FindingKind.PRIVATE_ADDRESS } }
                 ?.let(::webHostOf),
+        shortenLink = actionLink.takeIf { (destinationInspection ?: inspection).shortenBlock() == null },
         nonWeb = nonWeb,
     )
 }

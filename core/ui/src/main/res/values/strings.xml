@@ -108,6 +108,8 @@
     <string name="link_weight_danger">Danger</string>
 
     <!-- Kinds of code (ui-build-plan.md §5.4): a card's heading, and the second line in lists -->
+    <string name="short_link">Short link</string>
+    <string name="short_link_goes_to">Goes to</string>
     <string name="kind_link">Link</string>
     <string name="kind_text">Text</string>
     <string name="kind_wifi">Wi-Fi</string>

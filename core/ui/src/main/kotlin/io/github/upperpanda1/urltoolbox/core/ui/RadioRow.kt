@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.ScreenSize
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlTextStyle
@@ -22,6 +23,7 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlTextStyle
  * One of several choices, to put in a `selectableGroup`. The whole row is the button.
  *
  * @param hint a line under the name.
+ * @param edge the space at both ends, inside what reacts to a tap.
  * @param exact the name is an address, set in the font of links.
  */
 @Composable
@@ -30,6 +32,7 @@ fun RadioRow(
     selected: Boolean,
     hint: String? = null,
     exact: Boolean = false,
+    edge: Dp = Spacing.m,
     onSelect: () -> Unit,
 ) {
     Row(
@@ -37,7 +40,7 @@ fun RadioRow(
             .fillMaxWidth()
             .selectable(selected, role = Role.RadioButton, onClick = onSelect)
             .heightIn(min = ScreenSize.touchTarget)
-            .padding(horizontal = Spacing.m, vertical = if (hint == null) Spacing.none else Spacing.s),
+            .padding(horizontal = edge, vertical = if (hint == null) Spacing.none else Spacing.s),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {

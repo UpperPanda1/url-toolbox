@@ -1,8 +1,8 @@
 package io.github.upperpanda1.urltoolbox.core.url
 
+import io.github.upperpanda1.urltoolbox.core.url.text.toUnicodeHost
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import java.net.IDN
 
 /** What a candidate link turned out to be. */
 sealed interface ParseResult {
@@ -107,7 +107,7 @@ object UrlParser {
             scheme = url.scheme,
             userInfo = userInfo,
             asciiHost = url.host,
-            unicodeHost = if (isIpLiteral(url.host)) url.host else IDN.toUnicode(url.host, IDN.ALLOW_UNASSIGNED),
+            unicodeHost = if (isIpLiteral(url.host)) url.host else toUnicodeHost(url.host),
             port = url.port,
             isDefaultPort = url.port == HttpUrl.defaultPort(url.scheme),
             path = url.encodedPath,

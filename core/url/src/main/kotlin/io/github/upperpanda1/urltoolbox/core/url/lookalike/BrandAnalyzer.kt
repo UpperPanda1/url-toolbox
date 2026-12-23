@@ -5,7 +5,7 @@ import io.github.upperpanda1.urltoolbox.core.model.FindingKind
 import io.github.upperpanda1.urltoolbox.core.model.Severity
 import io.github.upperpanda1.urltoolbox.core.url.ParsedHttpUrl
 import io.github.upperpanda1.urltoolbox.core.url.analyze.Analyzer
-import java.net.IDN
+import io.github.upperpanda1.urltoolbox.core.url.text.toUnicodeLabel
 
 /**
  * Lookalikes of known brands (url-safety-engine.md §3), checked against the registrable domain's
@@ -29,7 +29,7 @@ class BrandAnalyzer(
         val registrable = url.registrableDomain ?: return emptyList()
         if (registrable in index.officialDomains) return emptyList()
         val asciiLabel = registrable.substringBefore('.')
-        val label = IDN.toUnicode(asciiLabel, IDN.ALLOW_UNASSIGNED)
+        val label = toUnicodeLabel(asciiLabel)
         val labelSkeleton = Confusables.skeleton(label)
         val subdomain =
             url.asciiHost

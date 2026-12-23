@@ -23,6 +23,10 @@ class CharacterAnalyzerTest {
                     "https://ex.com/\u202A",
                     "https://ex.com/\u00ADa",
                     "https://ex.com/\u2060",
+                    "https://ex.com/\u3164",
+                    "https://ex.com/\u061C",
+                    "https://ex.com/a\u200Db",
+                    "https://\u09B0\u200D\u09CD\u09AF.com/",
                 ),
             negatives =
                 listOf(
@@ -30,6 +34,10 @@ class CharacterAnalyzerTest {
                     "https://пример.рф/",
                     "https://ex.com/a%E2%80%8B",
                     "https://ex.com/ü",
+                    // Bengali and Persian spelling needs joiners; emoji links have selectors and joiners.
+                    "https://bn.wikipedia.org/wiki/\u09B0\u200D\u09CD\u09AF",
+                    "https://fa.wikipedia.org/wiki/\u0645\u06CC\u200C\u062E",
+                    "https://ex.com/\u2764\uFE0F",
                 ),
         )
 

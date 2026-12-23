@@ -4,6 +4,7 @@ import io.github.upperpanda1.urltoolbox.core.model.Finding
 import io.github.upperpanda1.urltoolbox.core.model.FindingKind
 import io.github.upperpanda1.urltoolbox.core.model.Severity
 import io.github.upperpanda1.urltoolbox.core.url.ParsedHttpUrl
+import io.github.upperpanda1.urltoolbox.core.url.lookalike.Confusables
 import java.lang.Character.UnicodeScript
 
 /** Checks on the authority: user info, IP hosts, private addresses, ports, punycode, scripts, depth. */
@@ -13,7 +14,7 @@ class HostAnalyzer : Analyzer {
             url.userInfo?.let { add(Finding(FindingKind.USERINFO_DECEPTION, Severity.DANGER, "$it@")) }
             val ip = parseHostIp(url.asciiHost)
             if (ip != null) add(Finding(FindingKind.IP_LITERAL_HOST, Severity.CAUTION, ip.toString()))
-            if (ip?.isPrivate() == true || isLocalName(url.asciiHost)) {
+            if (ip?.isPrivate() == true || (ip == null && isLocalName(url.asciiHost))) {
                 add(Finding(FindingKind.PRIVATE_ADDRESS, Severity.CAUTION, ip?.toString() ?: url.asciiHost))
             }
             if (!url.isDefaultPort) add(Finding(FindingKind.NON_STANDARD_PORT, Severity.INFO, ":${url.port}"))
@@ -23,17 +24,19 @@ class HostAnalyzer : Analyzer {
     private fun nameFindings(url: ParsedHttpUrl): List<Finding> =
         buildList {
             val asciiLabels = url.asciiHost.split('.')
+            val unicodeLabels = url.unicodeHost.split('.')
             if (asciiLabels.any { it.startsWith(PUNYCODE_PREFIX) }) {
-                add(Finding(FindingKind.PUNYCODE_HOST, Severity.CAUTION, "${url.unicodeHost} (${url.asciiHost})"))
+                val severity = if (unicodeLabels.all(::looksLikeItself)) Severity.INFO else Severity.CAUTION
+                add(Finding(FindingKind.PUNYCODE_HOST, severity, "${url.unicodeHost} (${url.asciiHost})"))
             }
-            url.unicodeHost.split('.').forEach { label ->
+            unicodeLabels.forEach { label ->
                 val scripts = scriptsOf(label)
                 if (scripts.size > 1 && ALLOWED_SCRIPT_MIXES.none { it.containsAll(scripts) }) {
                     add(
                         Finding(
                             FindingKind.MIXED_SCRIPT_LABEL,
                             Severity.DANGER,
-                            "$label: ${scripts.joinToString(" + ") { it.name.lowercase() }}",
+                            label,
                         ),
                     )
                 }
@@ -43,7 +46,24 @@ class HostAnalyzer : Analyzer {
             }
         }
 
-    private fun isLocalName(host: String): Boolean = host == "localhost" || LOCAL_SUFFIXES.any { host.endsWith(it) }
+    /**
+     * Whether an international label can be taken as read: it decoded, holds only letters, digits and
+     * hyphens, and isn't made entirely of letters that pass for Latin ones (Cyrillic `\u0455\u0441\u043E\u0440\u0435`). An
+     * honest name in another language is nothing to warn about.
+     */
+    private fun looksLikeItself(label: String): Boolean {
+        if (label.startsWith(PUNYCODE_PREFIX)) return false
+        val codePoints = label.codePoints().toArray()
+        val ascii = codePoints.all { it <= LAST_ASCII }
+        return ascii ||
+            (codePoints.all(::isNameCharacter) && Confusables.skeleton(label).any { it.code > LAST_ASCII })
+    }
+
+    private fun isNameCharacter(cp: Int): Boolean =
+        cp == '-'.code || Character.isLetterOrDigit(cp) || Character.getType(cp).toByte() in MARKS
+
+    /** A name without a dot (`https://intranet/`) only resolves on the network it's used in. */
+    private fun isLocalName(host: String): Boolean = '.' !in host || LOCAL_SUFFIXES.any { host.endsWith(it) }
 
     private fun scriptsOf(label: String): Set<UnicodeScript> =
         label
@@ -55,6 +75,8 @@ class HostAnalyzer : Analyzer {
 
     private companion object {
         const val PUNYCODE_PREFIX = "xn--"
+        const val LAST_ASCII = 0x7F
+        val MARKS = setOf(Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK)
 
         /** Names that only resolve on a local network (RFC 6761, RFC 6762, RFC 8375) or by common home use. */
         val LOCAL_SUFFIXES = listOf(".localhost", ".local", ".lan", ".home.arpa", ".internal")

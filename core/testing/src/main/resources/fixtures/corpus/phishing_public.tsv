@@ -4,6 +4,8 @@
 # string or an email address were skipped, so no victim's data is stored.
 # Phishing.Database: MIT License, Copyright (c) 2018-2025 Mitchell Krog, Nissar Chababy and
 # Phishing.Database Contributors (github.com/Phishing-Database/Phishing.Database).
+# Changed 2026-12-23 (feed at phish.co.za/latest, same licence): a break-in on an honest Swedish site gave way to
+# an imitation of google.com. Its accented name was its only warning, and an accent is no evidence.
 # url	expected kinds (all must be present, comma-separated)	note
 https://usps-mvu.shop/us	TYPOSQUAT	postal-service lookalike
 https://staencommunity.com/tradofferr/new/partner=86339551	TYPOSQUAT	Steam Community lookalike
@@ -21,7 +23,7 @@ http://americanexpress.serviciotmkamericanexpress.com/es-mx/beneficios/welcome-h
 http://54.226.151.116/b.html	IP_LITERAL_HOST,PLAIN_HTTP	bare IP address
 http://221.120.219.3:8080	IP_LITERAL_HOST,NON_STANDARD_PORT,PLAIN_HTTP	IP and unusual port
 http://184.70.150.18:60001/x.php	IP_LITERAL_HOST,NON_STANDARD_PORT,PLAIN_HTTP	IP and unusual port
-https://xn--vigrdemokrati-kmb.se/M3c4aTlFOFUxZDZlMGk=	PUNYCODE_HOST	punycode host
+http://accounts.xn--gogle-jye.cf	PUNYCODE_HOST,PLAIN_HTTP	an accented letter in google
 http://analog-engineer-617f53da.s3.us-east-2.amazonaws.com/use/login.html	EXCESSIVE_SUBDOMAINS,PLAIN_HTTP	login page on cloud storage
 http://anazon.co.jp.check-information.rhjsumt.cn	EXCESSIVE_SUBDOMAINS,PLAIN_HTTP	long chain of labels
 http://581073-dot-n-e-w-me-ss-age-po-rt-al.wl.r.appspot.com	EXCESSIVE_SUBDOMAINS,PLAIN_HTTP	free hosting, many labels

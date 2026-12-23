@@ -142,7 +142,7 @@ class HostAnalyzerTest {
         )
 
     @Test
-    fun punycode_isCautionWithBothForms() {
+    fun internationalNameThatImitatesLatin_isCautionWithBothForms() {
         analyzer.check(
             FindingKind.PUNYCODE_HOST,
             Severity.CAUTION,
@@ -150,12 +150,11 @@ class HostAnalyzerTest {
                 listOf(
                     "https://раураl.com",
                     "https://xn--l-7sba6dbr.com",
-                    "https://пример.рф",
-                    "https://bücher.de",
-                    "https://日本語.jp",
                     "https://shop.xn--80ak6aa92e.com",
-                    "https://例え.テスト",
-                    "https://straße.de",
+                    // "scope" in Cyrillic letters, no brand involved.
+                    "https://\u0455\u0441\u043E\u0440\u0435.com",
+                    // A slash that isn't one.
+                    "https://ex.com\u2215login.example.net",
                 ),
             negatives =
                 listOf(
@@ -174,6 +173,33 @@ class HostAnalyzerTest {
         evidence shouldContain "раураl.com"
         evidence shouldContain "xn--l-7sba6dbr.com"
     }
+
+    @Test
+    fun internationalNameThatLooksLikeItself_isOnlyInfo() =
+        analyzer.check(
+            FindingKind.PUNYCODE_HOST,
+            Severity.INFO,
+            positives =
+                listOf(
+                    "https://пример.рф",
+                    "https://bücher.de",
+                    "https://日本語.jp",
+                    "https://例え.テスト",
+                    "https://straße.de",
+                    "https://\u0995\u09BE\u0997\u099C.com",
+                    "https://한국.kr",
+                ),
+            negatives = listOf("https://ex.com"),
+        )
+
+    @Test
+    fun nameWithoutADot_isOnTheLocalNetwork() =
+        analyzer.check(
+            FindingKind.PRIVATE_ADDRESS,
+            Severity.CAUTION,
+            positives = listOf("https://intranet/", "http://router:8080/", "https://wiki./"),
+            negatives = listOf("https://ex.com/", "https://8.8.8.8/", "https://[2606:4700::1111]/"),
+        )
 
     @Test
     fun mixedScriptLabel_isDanger() =

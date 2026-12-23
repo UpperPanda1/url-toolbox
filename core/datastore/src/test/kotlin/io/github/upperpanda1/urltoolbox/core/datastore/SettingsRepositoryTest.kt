@@ -104,4 +104,18 @@ class SettingsRepositoryTest {
         withRepository(file) { it.markShortenNoteSeen() }
         withRepository(file) { it.shortenNoteSeen.first() } shouldBe true
     }
+
+    /** A full phone, say: the setting isn't kept, and the app goes on. */
+    @Test
+    fun aSettingThatCannotBeStored_isNoReasonToStop() {
+        val notAFolder = folder.newFile("plain")
+        val file = File(notAFolder, "j.preferences_pb")
+
+        withRepository(file) {
+            it.markShortenNoteSeen()
+            it.setShortener(ShortenerId.IS_GD)
+            it.setSaveScans(false)
+            it.shortener.first()
+        } shouldBe ShortenerId.SPOO_ME
+    }
 }

@@ -1,6 +1,7 @@
 package io.github.upperpanda1.urltoolbox.core.datastore
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -9,6 +10,7 @@ import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.io.IOException
 
 /** The app's settings. Holds no secrets: API keys get their own encrypted store in M5. */
 class SettingsRepository(
@@ -18,14 +20,14 @@ class SettingsRepository(
     val tracerNoteSeen: Flow<Boolean> = store.data.map { it[TRACER_NOTE_SEEN] ?: false }
 
     suspend fun markTracerNoteSeen() {
-        store.edit { it[TRACER_NOTE_SEEN] = true }
+        keep { it[TRACER_NOTE_SEEN] = true }
     }
 
     /** "Save scans automatically", on by default (Q8). */
     val saveScans: Flow<Boolean> = store.data.map { it[SAVE_SCANS] ?: true }
 
     suspend fun setSaveScans(save: Boolean) {
-        store.edit { it[SAVE_SCANS] = save }
+        keep { it[SAVE_SCANS] = save }
     }
 
     /** "Keep history for", forever by default (Q8). A value this version doesn't know reads as forever. */
@@ -35,14 +37,14 @@ class SettingsRepository(
         }
 
     suspend fun setHistoryRetention(retention: HistoryRetention) {
-        store.edit { it[HISTORY_RETENTION] = retention.name }
+        keep { it[HISTORY_RETENTION] = retention.name }
     }
 
     /** "Use my wallpaper's colours", on by default; it has an effect on Android 12 and later. */
     val dynamicColor: Flow<Boolean> = store.data.map { it[DYNAMIC_COLOR] ?: true }
 
     suspend fun setDynamicColor(on: Boolean) {
-        store.edit { it[DYNAMIC_COLOR] = on }
+        keep { it[DYNAMIC_COLOR] = on }
     }
 
     /** The service used last, spoo.me at first (ADR-0006). A value this version doesn't know reads as spoo.me. */
@@ -52,14 +54,23 @@ class SettingsRepository(
         }
 
     suspend fun setShortener(service: ShortenerId) {
-        store.edit { it[SHORTENER] = service.name }
+        keep { it[SHORTENER] = service.name }
     }
 
     /** True once the reader has seen the one-time note on what short links are (ui-build-plan.md §6.4). */
     val shortenNoteSeen: Flow<Boolean> = store.data.map { it[SHORTEN_NOTE_SEEN] ?: false }
 
     suspend fun markShortenNoteSeen() {
-        store.edit { it[SHORTEN_NOTE_SEEN] = true }
+        keep { it[SHORTEN_NOTE_SEEN] = true }
+    }
+
+    /** A setting that can't be stored, on a full phone say, is not kept; that is no reason for the app to stop. */
+    private suspend fun keep(change: (MutablePreferences) -> Unit) {
+        try {
+            store.edit(change)
+        } catch (_: IOException) {
+            // The screens show what is stored, so the reader sees that it didn't change.
+        }
     }
 
     private companion object {

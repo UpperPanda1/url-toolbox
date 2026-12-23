@@ -1,6 +1,7 @@
 package io.github.upperpanda1.urltoolbox.feature.check
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
@@ -73,6 +74,7 @@ class CheckViewModelTest {
 
     private val tracer = FakeTracer()
     private val pending = PendingCheckInput()
+    private val savedState = SavedStateHandle()
     private lateinit var settings: SettingsRepository
 
     @Before
@@ -90,7 +92,7 @@ class CheckViewModelTest {
                 folder.newFile("s.preferences_pb").also { it.delete() }
             })
         settings = SettingsRepository(store)
-        return CheckViewModel({ engine }, tracer, settings, pending, dispatcher)
+        return CheckViewModel({ engine }, tracer, settings, pending, dispatcher, savedState)
     }
 
     private suspend fun ReceiveTurbine<CheckUiState>.awaitResult(test: (CheckUiState) -> Boolean): CheckUiState {
@@ -371,6 +373,18 @@ class CheckViewModelTest {
                 tracer.traced.shouldBeEmpty()
                 vm.uiState.value.trace shouldBe TraceState.Idle
                 cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun input_survivesTheAppBeingStopped() =
+        runTest(dispatcher) {
+            viewModel().onEvent(CheckEvent.InputChanged("https://example.com/kept"))
+
+            // A new ViewModel with the state Android kept, as after process death.
+            CheckViewModel({ engine }, tracer, settings, pending, dispatcher, savedState).uiState.test {
+                val state = awaitResult { it.result is CheckResult.Checked }
+                state.input shouldBe "https://example.com/kept"
             }
         }
 }

@@ -67,6 +67,8 @@
     <string name="check_stop_other">We couldn\'t reach the site.</string>
     <string name="check_stop_too_many">We stopped after 10 steps.</string>
     <string name="check_stop_loop">It redirects in a loop.</string>
+    <string name="check_stop_cookies">This site needs cookies to continue, so we stopped here.</string>
+    <string name="check_stop_script">This page may send you on by itself. We can\'t see where.</string>
 
     <!-- First trace note -->
     <string name="check_note_title">Tracing visits the link</string>

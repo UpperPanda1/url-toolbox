@@ -1,10 +1,12 @@
 package io.github.upperpanda1.urltoolbox.feature.check
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.Lazy
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
+import io.github.upperpanda1.urltoolbox.core.url.MAX_INPUT_CHARS
 import io.github.upperpanda1.urltoolbox.core.url.UrlInspector
 import io.github.upperpanda1.urltoolbox.core.url.trace.Hop
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceEvent
@@ -47,8 +49,10 @@ class CheckViewModel
         private val settings: SettingsRepository,
         private val pendingInput: PendingCheckInput,
         @param:DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
+        private val savedState: SavedStateHandle,
     ) : ViewModel() {
-        private val input = MutableStateFlow("")
+        /** Kept in saved state, so a link typed before Android stopped the app is still there afterwards. */
+        private val input = MutableStateFlow(savedState[SAVED_INPUT] ?: "")
         private val keep = MutableStateFlow(emptySet<String>())
         private val trace = MutableStateFlow<TraceState>(TraceState.Idle)
         private val showNote = MutableStateFlow(false)
@@ -85,6 +89,8 @@ class CheckViewModel
                     stopTrace()
                     keep.value = emptySet()
                     input.value = event.text
+                    // Text past the engine's limit isn't checked, and saved state has little room.
+                    savedState[SAVED_INPUT] = event.text.take(MAX_INPUT_CHARS)
                 }
                 is CheckEvent.PutBack -> {
                     stopTrace()
@@ -177,5 +183,6 @@ class CheckViewModel
 
         private companion object {
             const val STOP_TIMEOUT_MS = 5_000L
+            const val SAVED_INPUT = "input"
         }
     }

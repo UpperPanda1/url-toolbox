@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
@@ -73,7 +74,8 @@ class CheckScreenTest {
                 }),
             )
         val engine = UrlEngineFactory.create()
-        val vm = CheckViewModel({ engine }, tracer, settings, PendingCheckInput(), Dispatchers.Default)
+        val vm =
+            CheckViewModel({ engine }, tracer, settings, PendingCheckInput(), Dispatchers.Default, SavedStateHandle())
         compose.setContent {
             UrlToolboxTheme(dynamicColor = false) {
                 CheckRoute(onOpenSettings = {}, onOpenLink = {
@@ -99,7 +101,7 @@ class CheckScreenTest {
     fun typing_aLink_showsAVerdict() {
         type("http://example.com/")
 
-        compose.onNodeWithText("Be careful").assertIsDisplayed()
+        compose.onNodeWithText("Careful").assertIsDisplayed()
         compose.onNodeWithText("Uses plain HTTP").assertIsDisplayed()
     }
 

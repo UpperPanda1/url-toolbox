@@ -1,53 +1,64 @@
 package io.github.upperpanda1.urltoolbox.navigation
 
-import androidx.navigation3.runtime.NavKey
+import io.github.upperpanda1.urltoolbox.navigation.TopLevelDestination.CHECK
+import io.github.upperpanda1.urltoolbox.navigation.TopLevelDestination.LIBRARY
+import io.github.upperpanda1.urltoolbox.navigation.TopLevelDestination.MAKE
+import io.github.upperpanda1.urltoolbox.navigation.TopLevelDestination.SCAN
 import io.kotest.matchers.shouldBe
 import org.junit.Test
 
 class ShellNavigationTest {
+    private val start = ShellNavigation()
+
     @Test
-    fun selectTopLevel_scan_leavesOnlyStartDestination() {
-        val stack = mutableListOf<NavKey>(ScanKey, LibraryKey, SettingsKey)
-
-        stack.selectTopLevel(TopLevelDestination.SCAN)
-
-        stack shouldBe listOf(ScanKey)
+    fun start_isScanAlone() {
+        start.backStack shouldBe listOf(ScanKey)
+        start.canGoBack shouldBe false
     }
 
     @Test
-    fun selectTopLevel_otherTab_sitsAboveStartSoBackReturnsToScan() {
-        val stack = mutableListOf<NavKey>(ScanKey)
+    fun select_otherTab_sitsAboveScanSoBackReturnsThere() {
+        val check = start.select(CHECK)
 
-        stack.selectTopLevel(TopLevelDestination.CHECK)
-
-        stack shouldBe listOf(ScanKey, CheckKey)
+        check.backStack shouldBe listOf(ScanKey, CheckKey)
+        check.back().backStack shouldBe listOf(ScanKey)
+        check.select(MAKE).backStack shouldBe listOf(ScanKey, MakeKey)
+        check.select(SCAN).backStack shouldBe listOf(ScanKey)
     }
 
     @Test
-    fun selectTopLevel_switchingTabs_replacesPreviousTab() {
-        val stack = mutableListOf<NavKey>(ScanKey, CheckKey, SettingsKey)
+    fun openSettings_isAboveTheTabAndClosesOnBackOrTabChange() {
+        val settings = start.select(LIBRARY).openSettings()
 
-        stack.selectTopLevel(TopLevelDestination.MAKE)
+        settings.backStack shouldBe listOf(ScanKey, LibraryKey, SettingsKey)
+        settings.tab shouldBe LIBRARY
+        settings.openSettings() shouldBe settings
+        settings.back().backStack shouldBe listOf(ScanKey, LibraryKey)
+        settings.select(LIBRARY).backStack shouldBe listOf(ScanKey, LibraryKey)
+        settings.select(CHECK).backStack shouldBe listOf(ScanKey, CheckKey)
+    }
 
-        stack shouldBe listOf(ScanKey, MakeKey)
+    /** A link shared from another app: Back must return to that app, not open the camera. */
+    @Test
+    fun openedFromOutside_isCheckAlone() {
+        val shared = start.openedFromOutside()
+
+        shared.backStack shouldBe listOf(CheckKey)
+        shared.canGoBack shouldBe false
+        shared.openSettings().back() shouldBe shared
     }
 
     @Test
-    fun openSettings_pushesOnceAboveCurrentTab() {
-        val stack = mutableListOf<NavKey>(ScanKey, LibraryKey)
+    fun openedFromOutside_thenAnotherTab_backGoesToCheckFirst() {
+        val library = start.openedFromOutside().select(LIBRARY)
 
-        stack.openSettings()
-        stack.openSettings()
-
-        stack shouldBe listOf(ScanKey, LibraryKey, SettingsKey)
+        library.backStack shouldBe listOf(CheckKey, LibraryKey)
+        library.back().backStack shouldBe listOf(CheckKey)
     }
 
     @Test
-    fun currentTopLevel_followsTopmostTabEvenUnderSettings() {
-        currentTopLevel(listOf(ScanKey)) shouldBe TopLevelDestination.SCAN
-        currentTopLevel(listOf(ScanKey, MakeKey)) shouldBe TopLevelDestination.MAKE
-        currentTopLevel(listOf(ScanKey, LibraryKey, SettingsKey)) shouldBe TopLevelDestination.LIBRARY
-        currentTopLevel(emptyList()) shouldBe TopLevelDestination.SCAN
+    fun back_onTheStart_staysThere() {
+        start.back() shouldBe start
     }
 
     @Test

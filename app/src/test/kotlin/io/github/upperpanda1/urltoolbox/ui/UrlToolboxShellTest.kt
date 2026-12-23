@@ -1,9 +1,12 @@
 package io.github.upperpanda1.urltoolbox.ui
 
 import androidx.activity.ComponentActivity
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -15,10 +18,16 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.upperpanda1.urltoolbox.R
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
+import io.kotest.matchers.shouldBe
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -156,5 +165,56 @@ class UrlToolboxShellTest {
         restoration.emulateSavedInstanceStateRestore()
 
         compose.onNodeWithTag("screen_Make").assertIsDisplayed()
+    }
+
+    /** A Check tab that keeps one number in saved state and one in a ViewModel, like the real screen. */
+    @Composable
+    private fun CountingShell() =
+        UrlToolboxTheme(dynamicColor = false) {
+            UrlToolboxShell { _ ->
+                val model = viewModel { CountViewModel(createSavedStateHandle()) }
+                var saved by rememberSaveable { mutableIntStateOf(0) }
+                Button(onClick = {
+                    saved++
+                    model.add()
+                }) { Text("saved $saved, kept ${model.kept}, restored ${model.count}") }
+            }
+        }
+
+    @Test
+    fun anotherTabAndBack_keepsTheCheckTabAsItWas() {
+        compose.setContent { CountingShell() }
+        navItem("Check").performClick()
+        compose.onNodeWithText("saved 0, kept 0, restored 0").performClick()
+
+        navItem("Library").performClick()
+        compose.waitForIdle()
+        navItem("Check").performClick()
+
+        compose.onNodeWithText("saved 1, kept 1, restored 1").assertIsDisplayed()
+    }
+
+    @Test
+    fun checkRequest_backLeavesTheAppInsteadOfOpeningScan() {
+        compose.setContent { Shell(checkRequests = 1) }
+        compose.onNodeWithTag("screen_Check").assertIsDisplayed()
+        compose.waitForIdle()
+
+        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+
+        compose.activity.isFinishing shouldBe true
+    }
+}
+
+class CountViewModel(
+    private val state: SavedStateHandle,
+) : ViewModel() {
+    var kept by mutableIntStateOf(0)
+        private set
+    val count: Int get() = state["count"] ?: 0
+
+    fun add() {
+        state["count"] = count + 1
+        kept++
     }
 }

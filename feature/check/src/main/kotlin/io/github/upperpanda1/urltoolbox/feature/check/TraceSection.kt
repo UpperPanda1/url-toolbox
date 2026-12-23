@@ -165,6 +165,8 @@ private fun stopMessage(stop: TraceStop): String? =
             )
         TraceStop.TooManyRedirects -> stringResource(R.string.check_stop_too_many)
         TraceStop.Loop -> stringResource(R.string.check_stop_loop)
+        TraceStop.NeedsCookies -> stringResource(R.string.check_stop_cookies)
+        TraceStop.ScriptRedirect -> stringResource(R.string.check_stop_script)
     }
 
 @Composable

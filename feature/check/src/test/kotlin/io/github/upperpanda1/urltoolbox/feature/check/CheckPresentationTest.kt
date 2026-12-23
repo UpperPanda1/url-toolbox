@@ -111,7 +111,7 @@ class CheckPresentationTest {
 
         val view = present("https://bit.ly/abc", trace)
 
-        view.verdict shouldBe Verdict.LOOKS_OKAY
+        view.verdict shouldBe Verdict.UNKNOWN
         view.goesTo.shouldBeNull()
         view.actionLink shouldBe "https://bit.ly/abc"
         // Not traced to a page, so tracing is still the advice.

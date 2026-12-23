@@ -66,6 +66,7 @@ clients undermines it. BYOK costs the user a one-time setup only for the service
 - Revisit when SmartLnks publishes an API; consider self-hosted providers (Shlink, Kutt, YOURLS) after v1.
 
 ## Action Items
-1. [ ] M5a: spoo.me, is.gd, v.gd, keyless TinyURL. M5b: TinyURL and T.LY with a key.
+1. [x] M5a: spoo.me, is.gd, v.gd, keyless TinyURL (built 2026-12-23; the live services are the owner's phone test).
+   [ ] M5b: TinyURL and T.LY with a key.
 2. [x] Owner decision on SmartLnks: hand-off (decisions log Q1, 2026-12-19).
 3. [ ] M5b: SmartLnks in-app page, tested on the owner's phone first; `HandOffProvider` if it fails.

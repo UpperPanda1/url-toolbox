@@ -572,7 +572,7 @@ landscape. Compose tests for the flow in 5.2, the permission states, delete with
 - **Licences** are cards per licence, with what each covers; the texts ship with the app.
 - **Debug builds** show the reading time per frame in the camera's corner.
 
-## 6. M5a: shorten a link (planned 2026-12-23, not built)
+## 6. M5a: shorten a link (built 2026-12-23)
 
 Look: [mock](mockups/shortener.png) ([source](mockups/shortener.html)). Rules: [ui-ux.md §3.6](ui-ux.md). Facts and tasks:
 [M5a plan](../superpowers/plans/2026-12-23-m5a-shortener.md). Where this differs from ui-ux.md §5.5, this wins.
@@ -698,6 +698,20 @@ host name short is worse in this app.
 Screenshots, light and dark, of every state in 6.4, both cards open, the Library row and sheet, Check and a scan's sheet with
 "Shorten"; plus blue wallpaper colours, Android 8, font scale 2.0, tablet, and 360 dp wide. Compose tests for the flow in 6.2,
 the note shown once, a double tap sending once, Cancel, and Back to where the link came from.
+
+### 6.12 As built, where it differs from the plan above
+
+- **Nothing to press while it can't work:** a wrong ending, a link that is too long and a resting service all put a sentence in the button's
+  place: "That ending doesn't fit is.gd. It takes 5 to 30 letters, digits or _."
+- **Warnings stay with the link:** a careful or dangerous destination has "Open anyway" and its reasons on the result and in the
+  Library, too.
+- **In big fonts** (1.5 and up) a link on the card stands below its label. Beside it there was room for ten letters, and even the domain was
+  broken up.
+- **"Shorten" on Check** is right under the buttons and lines up with them; Material would have centred it in 58 dp.
+- **Service rows** keep the whole service line; the folded card shows the same line.
+- **The Library row** shows the whole site ("to www.example.org"), as the other rows do. Its empty text now says "Scan or make something".
+- **Hand-overs replace** a link or result that was in the Make tab. After Android stopped the app, the link, its put-back parts and
+  the ending are still there; a text over 10,000 characters isn't, because half a link would lead elsewhere.
 
 ## 7. Later screens
 

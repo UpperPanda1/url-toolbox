@@ -43,7 +43,7 @@ Gradle multi-module with convention plugins in `build-logic/` (pattern from
  ├─ :feature:scanner         ← CameraX preview + analysis, image import, result sheet
  ├─ :feature:library         ← Saved items: folders, tags, labels, search, export/import
  ├─ :feature:generator       ← QR forms, styling, export, display mode
- ├─ :feature:shortener       ← Provider picker, alias/options, history
+ ├─ :feature:shortener       ← The Make tab's short links (M5a); the QR maker joins the tab in M4
  ├─ :feature:settings        ← Privacy centre, providers & keys, rules, appearance, licenses
  │
  ├─ :core:designsystem       ← Theme (Material You + pixel accents), components, icons, fonts
@@ -66,7 +66,7 @@ Dependency rules (enforced by convention plugins and reviewed in PRs):
 - Anything two features show the same way lives in `:core:ui`: the link card with its buttons and reasons, and the
   `result` package (a card for every kind of code, what its button starts, the sheet).
 - `core:network` implements interfaces that live in the pure modules (`HopFetcher` in `core:url`, `LinkShortener` in
-  `core:model` from M5a); features never see an OkHttp type, and `:app` joins the two.
+  `core:model`); features never see an OkHttp type, and `:app` joins the two.
 
 Why this granularity: features are independent enough to build and test in isolation; the
 pure-Kotlin URL core is the riskiest logic and deserves its own test-first module. We avoid
@@ -78,7 +78,8 @@ M0 creates `build-logic`, `:app` and `:core:designsystem`; M1a adds `:core:model
 `:core:datastore` and `:feature:check`; M2a adds `:core:payload`, `:core:barcode`, `:core:database` and
 `:core:data` (the scan repository and `ProcessScannedCode`, built 2026-12-22); M2b adds `:feature:scanner` and
 `:feature:library`, which starts as the plain newest-first list of saved scans and grows into the full
-library in M3, and `:feature:settings` with its first rows (built 2026-12-23).
+library in M3, and `:feature:settings` with its first rows (built 2026-12-23); M5a adds `:feature:shortener`
+(built 2026-12-23).
 
 `:core:payload` exists because the scanner reads payloads and the QR maker (M4) writes the same ones:
 one pure module that parses and builds each type gets round-trip tests and the coverage gate, which it
@@ -120,6 +121,8 @@ composition, which unbinds it; CameraX stops it with the activity; the screen is
 `ACTION_SEND text/plain`, `PROCESS_TEXT`, or `ACTION_VIEW http(s)` → `EntryRouter` extracts the
 URL(s) → Check screen.
 
+- **Handing over (M5a):** "See in Check", Trace and "Shorten" lead to another tab. `ShellNavigation.cameFrom` remembers the
+  one they came from, so Back returns there; choosing a tab forgets it. `ResultNavigation.leavingAfter` closes a sheet first.
 - **Back stacks (M1c):** `ShellNavigation` (immutable: tab, root tab, settings open) decides what Back does; the shell
   keeps the decorated entries of every tab (`rememberDecoratedNavEntries`) and shows the current ones, so a result
   in Check, with its ViewModel, is still there after a look at the Library. An outside link makes Check the root, so
@@ -135,7 +138,7 @@ URL(s) → Check screen.
 
 ### 4.3 Shorten
 
-Planned for M5a ([plan](../superpowers/plans/2026-12-23-m5a-shortener.md)):
+Built in M5a ([plan](../superpowers/plans/2026-12-23-m5a-shortener.md)):
 
 ```
 Make tab, or "Shorten" on a link's result (used exactly as shown there)

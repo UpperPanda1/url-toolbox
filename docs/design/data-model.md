@@ -107,6 +107,8 @@ cleaned link, verdict, source, since rules may have changed) and keep what the p
   of keeping).
 - "Clear history" (Settings, built in M2b) asks first, says how many go, and deletes the scans that aren't kept, by the
   same rule. "Clear library" comes with M3.
+- Short links never expire and "Clear history" leaves them alone; deleting one here doesn't turn the link off. A link made again with
+  the same service is found by `provider` and `longUrl` and given back without asking (M5a), unless an ending was wanted.
 - Deleting one item offers Undo. If the same code was scanned again in between, undoing makes one item of both, with both
   counts. Tag links are deleted with an item; M3 must restore them too when tags get a screen.
 - **Backup: the library never goes into Android's cloud backup** (owner, 2026-12-22, decisions log

@@ -80,6 +80,10 @@ tab and back, Back after a share.
 **Test the app as it ships:** `AppFlowTest` starts the real activity with the real dependency graph, database and settings.
 On its first run it found a crash that 800 other tests had missed. Every new screen gets a step in it.
 
+**The whole app without the internet** (M5a): `MadeUpInternet` in `app/src/test` is a proxy on this machine plus a certificate the
+system trusts, so `AppFlowTest` runs the app's own network code, unchanged, and sees every server it asks for. Create it *after*
+the activity has started, because Android resets the proxy at start-up; it checks itself that nothing can slip past it.
+
 Coverage questions for any feature: every entry point (launcher, share sheet, text selection,
 "Open with", Quick Settings tile, shortcut), settings on/off/missing (fresh install vs upgrade), and
 what happens to data already stored on users' phones (Room migrations, DataStore keys).

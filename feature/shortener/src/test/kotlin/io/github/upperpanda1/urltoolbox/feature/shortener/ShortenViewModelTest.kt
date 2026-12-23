@@ -68,11 +68,15 @@ class ShortenViewModelTest {
     private var answer: ShortenOutcome = ShortenOutcome.Made("https://spoo.me/x7Kq2a")
     private var gate: CompletableDeferred<Unit>? = null
     private var storageFull = false
+
+    /** Holds back the storing of a link that was made. */
+    private var saving: CompletableDeferred<Unit>? = null
     private val stored = mutableListOf<NewShortLink>()
 
     private val links =
         object : ShortLinkRepository {
             override suspend fun save(link: NewShortLink): SavedItem {
+                saving?.await()
                 if (storageFull) throw android.database.sqlite.SQLiteFullException()
                 stored += link
                 return item(link)
@@ -568,6 +572,25 @@ class ShortenViewModelTest {
             gate?.complete(Unit)
             settle()
             vm.state.step.shouldBeInstanceOf<ShortenStep.Done>()
+        }
+
+    /** The old link is kept, but it must not take the place of what the reader is typing now. */
+    @Test
+    fun editingWhileTheLinkIsBeingSaved_keepsTheEdit() =
+        runTest(dispatcher) {
+            saving = CompletableDeferred()
+            val vm = viewModel()
+            type(vm)
+            tap(vm)
+            vm.state.step shouldBe ShortenStep.Sending(SPOO_ME)
+
+            type(vm, "https://example.net/")
+            saving?.complete(Unit)
+            settle()
+
+            stored.size shouldBe 1
+            vm.state.step shouldBe ShortenStep.Form()
+            vm.state.input shouldBe "https://example.net/"
         }
 
     /** The app after Android stopped it: a new ViewModel with what was saved. */

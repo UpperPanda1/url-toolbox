@@ -13,7 +13,9 @@ import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -121,12 +123,8 @@ class ShortenViewModel
                 }
                 is ShortenEvent.Shorten ->
                     unlessBusy {
-                        if (settings.shortenNoteSeen.first()) {
-                            send(event.service)
-                        } else {
-                            noteFor.value =
-                                event.service
-                        }
+                        val noteSeen = settings.shortenNoteSeen.first()
+                        if (noteSeen) send(event.service) else noteFor.value = event.service
                     }
                 is ShortenEvent.NoteConfirmed -> {
                     noteFor.value = null
@@ -182,8 +180,11 @@ class ShortenViewModel
                     wanted.takeIf { service.ending != null && it.isNotEmpty() },
                     found.inspection.verdict,
                 )
+            val result = shorten(request)
+            // Keeping a link that was made can't be stopped, so the reader may have moved on to another one meanwhile.
+            currentCoroutineContext().ensureActive()
             step.value =
-                when (val result = shorten(request)) {
+                when (result) {
                     is ShortenResult.Made -> ShortenStep.Done(result)
                     is ShortenResult.Failed -> ShortenStep.Form(problemOf(service, result.outcome))
                 }

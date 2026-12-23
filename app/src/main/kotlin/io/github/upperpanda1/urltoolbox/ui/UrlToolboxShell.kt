@@ -103,28 +103,35 @@ fun UrlToolboxShell(
             }
         },
     ) {
-        val links =
-            ShellLinks(
-                openSettings = { navigation = navigation.openSettings() },
-                openLicences = { navigation = navigation.openLicences() },
-                back = { navigation = navigation.back() },
-                scan = { navigation = navigation.select(TopLevelDestination.SCAN) },
-                result =
-                    ResultNavigation(
-                        onOpenLink,
-                        shorten = {
-                            onShortenLink(it)
-                            navigation = navigation.handOver(TopLevelDestination.MAKE)
-                        },
-                        check = {
-                            onCheckText(it)
-                            navigation = navigation.handOver(TopLevelDestination.CHECK)
-                        },
-                    ),
-            )
+        val links = shellLinks({ navigation = it(navigation) }, onOpenLink, onCheckText, onShortenLink)
         ShellNavDisplay(navigation, links, screens)
     }
 }
+
+/** @param go changes where the reader is. */
+private fun shellLinks(
+    go: (ShellNavigation.() -> ShellNavigation) -> Unit,
+    onOpenLink: (String) -> Boolean,
+    onCheckText: (ToCheck) -> Unit,
+    onShortenLink: (String) -> Unit,
+) = ShellLinks(
+    openSettings = { go { openSettings() } },
+    openLicences = { go { openLicences() } },
+    back = { go { back() } },
+    scan = { go { select(TopLevelDestination.SCAN) } },
+    result =
+        ResultNavigation(
+            onOpenLink,
+            shorten = {
+                onShortenLink(it)
+                go { handOver(TopLevelDestination.MAKE) }
+            },
+            check = {
+                onCheckText(it)
+                go { handOver(TopLevelDestination.CHECK) }
+            },
+        ),
+)
 
 @Composable
 private fun ShellNavDisplay(

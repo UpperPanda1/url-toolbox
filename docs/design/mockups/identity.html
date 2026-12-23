@@ -1,35 +1,39 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>URL Toolbox identity mock</title>
-<!-- A direction mock, not the app. Design rules: ../ui-ux.md §3.6. Render: 1640 px wide. -->
+<!-- A direction mock, not the app. Design rules: ../ui-ux.md §3.6. 1 px = 1 dp. Render at 914 px wide. -->
 <style>
 @font-face{font-family:Pix;src:url(../../../core/designsystem/src/main/res/font/pixelify_sans.ttf);font-weight:400 700}
 @font-face{font-family:Mono;src:url(../../../core/designsystem/src/main/res/font/jetbrains_mono.ttf);font-weight:100 800}
 *{box-sizing:border-box;margin:0}
-body{background:#d9d3da;padding:28px 28px 28px;font:14px/20px Roboto,"Liberation Sans",Arial,sans-serif;width:820px}
+body{background:#d9d3da;padding:28px 28px 28px;font:14px/20px Roboto,"Liberation Sans",Arial,sans-serif;width:914px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
 figure{margin:0}figcaption{font-size:14px;line-height:20px;color:#2a2030;padding:0 4px 10px;min-height:50px}
-.phone{--bg:#FFF6FA;--on:#22191C;--dim:#544247;--pri:#9B3E64;--onpri:#fff;--box:#FBEAED;--box2:#F5E4E7;--sel:#FDC2D4;--ink:#3B2A4F;--fill:#FF8FB8;--lip:#6d2443;--line:#3B2A4F;
- width:368px;height:740px;background:var(--bg);color:var(--on);position:relative;overflow:hidden;border-radius:22px}
-.blue{--bg:#101418;--on:#E0E2E8;--dim:#C2C7CF;--pri:#9ECAFC;--onpri:#003257;--box:#1C2024;--box2:#272A2F;--sel:#3A4857;--ink:#0b1a2a;--fill:#9ECAFC;--lip:#4f7fab;--line:#8C9199}
+.phone{--bg:#FFF6FA;--on:#22191C;--dim:#544247;--pri:#9B3E64;--onpri:#fff;--box:#FBEAED;--box2:#F5E4E7;--sel:#FDC2D4;--ink:#3B2A4F;--fill:#FF8FB8;--lip:#6d2443;--tonlip:#d08fa6;--onsel:#7A4C5C;--line:#3B2A4F;
+ width:415px;height:800px;background:var(--bg);color:var(--on);position:relative;overflow:hidden;border-radius:22px}
+.blue{--bg:#101418;--on:#E0E2E8;--dim:#C2C7CF;--pri:#9ECAFC;--onpri:#003257;--box:#1C2024;--box2:#272A2F;--sel:#3A4857;--ink:#0b1a2a;--fill:#9ECAFC;--lip:#4f7fab;--tonlip:#22303f;--onsel:#D6E4F7;--line:#8C9199}
 .top{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 10px;font:500 24px/32px Pix}
-.body{padding:4px 16px;display:flex;flex-direction:column;gap:14px}
+.body{padding:4px 16px;display:flex;flex-direction:column;gap:16px}
 .st{--s:4px;clip-path:polygon(0 calc(2*var(--s)),var(--s) calc(2*var(--s)),var(--s) var(--s),calc(2*var(--s)) var(--s),calc(2*var(--s)) 0,calc(100% - 2*var(--s)) 0,calc(100% - 2*var(--s)) var(--s),calc(100% - var(--s)) var(--s),calc(100% - var(--s)) calc(2*var(--s)),100% calc(2*var(--s)),100% calc(100% - 2*var(--s)),calc(100% - var(--s)) calc(100% - 2*var(--s)),calc(100% - var(--s)) calc(100% - var(--s)),calc(100% - 2*var(--s)) calc(100% - var(--s)),calc(100% - 2*var(--s)) 100%,calc(2*var(--s)) 100%,calc(2*var(--s)) calc(100% - var(--s)),var(--s) calc(100% - var(--s)),var(--s) calc(100% - 2*var(--s)),0 calc(100% - 2*var(--s)))}
 .st1{clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
 .card{background:var(--line);padding:2px}.card>div{padding:16px;display:flex;flex-direction:column;gap:10px}
 .word{font:600 24px/28px Pix}.row{display:flex;align-items:center;gap:14px}
 .url{font:15px/22px Mono;overflow-wrap:anywhere}.url b{font-weight:700}.url s{text-decoration-thickness:1px}
-/* key: a face on a darker lip, so it reads as something to press */
-.key{display:inline-block;background:var(--lip);padding-bottom:4px}
-.key>span{display:block;background:var(--pri);color:var(--onpri);padding:12px 18px;font-weight:500;text-align:center}
-.key.alt{background:var(--line);padding:2px 2px 4px}.key.alt>span{background:var(--bg);color:var(--on);padding:10px 14px}
-.keys{display:flex;gap:8px}.grow{flex:1}
+/* key: Material's button size (40 dp tall, 24 dp side padding), stepped corners, a 3 dp lip */
+.key{display:inline-block;background:var(--lip);height:40px;padding-bottom:3px}
+.key>span{display:block;height:37px;background:var(--pri);color:var(--onpri);padding:0 24px;font-weight:500;line-height:37px;white-space:nowrap}
+.key.alt{background:var(--line);padding:1px 1px 3px}.key.alt>span{height:36px;line-height:36px;background:var(--bg);color:var(--dim)}
+.key.ton{background:var(--tonlip)}.key.ton>span{background:var(--sel);color:var(--onsel)}
+.keys{display:flex;gap:8px}.sec{display:flex;justify-content:space-between;align-items:center;height:32px}
+.txt{color:var(--pri);font-weight:500;padding:0 12px}.rowp{display:flex;justify-content:space-between;align-items:center;height:44px}
+.hops{display:grid;grid-template-columns:12px 1fr;column-gap:12px}.stone{width:12px;height:12px;background:var(--pri);margin-top:4px}
+.rail{width:2px;background:var(--sel);flex:1;margin:0 auto}.hopc{display:flex;flex-direction:column}.hopt{padding-bottom:12px;font-weight:500}
+.hopt .url{font-weight:400;color:var(--dim)}
 h4{font-size:16px;line-height:24px;font-weight:500}.sub{color:var(--dim)}
-.nav{position:absolute;left:0;right:0;bottom:0;height:76px;background:var(--box);display:grid;grid-template-columns:repeat(4,1fr);padding-top:8px;text-align:center;font-size:12px;line-height:16px;border-top:2px solid var(--line)}
+.nav{position:absolute;left:0;right:0;bottom:0;height:76px;background:var(--box);display:grid;grid-template-columns:repeat(4,1fr);padding-top:8px;text-align:center;font-size:12px;line-height:16px}
 .nav i{display:block;width:56px;height:32px;margin:0 auto 2px;padding-top:4px}.nav .on i{background:var(--sel)}
 svg{display:block;flex:none;shape-rendering:crispEdges}.nav svg{margin:auto}
 .field{background:var(--box2);padding:10px 14px;font:14px/20px Mono;color:var(--dim);display:flex;justify-content:space-between;gap:10px;align-items:center}
 .field span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hop{min-height:44px;display:grid;grid-template-columns:28px 1fr;gap:12px}
 </style></head><body><div class="grid" id="g"></div>
 <script>
 (()=>{
@@ -51,9 +55,6 @@ function linky(face,right){const g=grid(40,18);ring(g,0,4,13,10);
  pill(g,8,1,24,16,[5,3,2,1,1],'o','f');
  faces[face].forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='o')g[6+y][14+x]='o'}));
  return px(g.map(r=>r.join('')),{o:'var(--ink)',f:'var(--fill)',d:'var(--dim)'},2);}
-function chain(n){ // vertical links joining the hops of a trace
- const g=grid(9,14);pill(g,0,0,9,14,[2,1],'o','f');for(let j=3;j<11;j++)for(let c=3;c<6;c++)g[j][c]=(j===3||j===10||c===3||c===5)?'o':'.';
- for(let j=4;j<10;j++)g[j][4]='.';return px(g.map(r=>r.join('')),{o:'var(--line)',f:n},3);}
 const I={scan:["#####......#####","#####......#####","##............##","##............##","##............##","................","......####......","......####......","......####......","......####......","................","##............##","##............##","##............##","#####......#####","#####......#####"],
 check:["................","....######......","...########.....","..###....###....",".###......###...",".##........##...",".##........##...",".##........##...",".##........##...",".###......###...","..###....####...","...##########...","....######.###..","............###.",".............###","..............##"],
 make:[".......##.......",".......##....#..",".......##...###.","......####...#..","......####......",".....######.....","...##########...","################","################","...##########...",".....######.....","......####......","......####......",".......##.......",".......##.......",".......##......."],
@@ -66,28 +67,34 @@ const nav=a=>`<div class="nav">${[['scan','Scan'],['check','Check'],['make','Mak
 const key=(t,c='')=>`<span class="key st1 ${c}"><span class="st1">${t}</span></span>`;
 const card=(bg,inner,on='#1A0E20')=>`<div class="card st"><div class="st" style="background:${bg};color:${on}">${inner}</div></div>`;
 const field=t=>`<div class="field st1"><span>${t}</span><span style="color:var(--on);font:500 14px Roboto,'Liberation Sans',sans-serif">Edit</span></div>`;
-const s1=`<div class="phone">${top('Check')}<div class="body">${field('https://bit.ly/3xYz?utm_source=newsletter')}
-${card('var(--box2)',`<div class="row">${linky('look','gone')}<span class="word">Can’t tell yet</span></div><div class="url">https://<b>bit.ly</b>/3xYz</div><div>This short link hides where it goes.</div>`,'var(--on)')}
-<div class="keys">${key('See where it goes','grow')}${key('Copy','alt')}</div><div class="sub">Asks bit.ly for the address. Your browser stays closed.</div>
-<h4>Cleaned</h4><div class="url"><s>utm_source=newsletter</s></div></div>${nav('Check')}</div>`;
-const hop=(c,l,u,last)=>`<div class="hop"><div>${chain(c)}</div><div><div style="font-weight:500">${l}</div><div class="url">${u}</div></div></div>`;
-const s2=`<div class="phone">${top('Check')}<div class="body">${field('https://bit.ly/3xYz?utm_source=newsletter')}
-${card('#4FC9A4',`<div class="row">${linky('happy','link')}<span class="word">No warnings<br>found</span></div><div class="url">https://www.<b>example.org</b>/<wbr>spring-recipes</div>`)}
-<div class="keys">${key('Open','grow')}${key('Copy','alt')}${key('Share','alt')}</div>
-<h4>The chain</h4><div style="display:flex;flex-direction:column;gap:0">${hop('var(--fill)','Short link','https://<b>bit.ly</b>/3xYz')}${hop('var(--fill)','Passes through','https://<b>news.example</b>/r/81')}${hop('#4FC9A4','Ends here','https://www.<b>example.org</b>/<wbr>spring-recipes')}</div></div>${nav('Check')}</div>`;
-const s3=`<div class="phone">${top('Check')}<div class="body">${field('http://shop.example.com:8080/cart?utm_so')}
-${card('#FFC94D',`<div class="row">${linky('wary','link')}<span class="word">Careful</span></div><div class="url">http://shop.<b>example.com</b>:8080/<wbr>cart<s>?utm_source=mail&amp;<wbr>utm_campaign=sale&amp;<wbr>fbclid=abc</s></div><div>3 trackers removed</div>`)}
-<div class="keys">${key('Copy','grow')}${key('Open anyway','alt')}${key('Share','alt')}</div>
-<h4>Why</h4><div class="row" style="align-items:flex-start">${ic('warn')}<div><div style="font-weight:500">Uses plain HTTP</div><div class="sub">Anyone on the same network can read or change what you send.</div></div></div></div>${nav('Check')}</div>`;
+const btns=o=>`<div class="keys">${o}${key('Copy','alt')}${key('Share','alt')}</div>`;
+const sec=(t,b)=>`<div class="sec"><h4>${t}</h4><span class="txt">${b}</span></div>`;
+const removed=l=>l.map(x=>`<div class="rowp"><span class="url">${x}</span><span class="txt">Put back</span></div>`).join('');
+const foot='<div class="sub" style="font-size:12px;line-height:16px">Tracking parts are removed using ClearURLs rules.</div>';
+const cleaned=(n,l)=>`<div>${sec(`Cleaned (${n} removed)`,l?'Hide':'Show')}${l?removed(l)+foot:''}</div>`;
+const trace=h=>key(`Trace redirects · contacts ${h}`,'ton');
+const hops=l=>`<div class="hops" style="margin-top:8px">${l.map(([t,u],i)=>`<div class="hopc"><div class="stone"></div>${i<l.length-1?'<div class="rail"></div>':''}</div><div class="hopt">${t}<div class="url">${u}</div></div>`).join('')}</div>`;
+const page=(...x)=>`<div class="phone">${top('Check')}<div class="body">${x.join('')}</div>${nav('Check')}</div>`;
+const s1=page(field('https://bit.ly/3xYz?utm_source=newsletter'),
+card('var(--box2)',`<div class="row">${linky('look','gone')}<span class="word">Can’t tell yet</span></div><div class="url">https://<b>bit.ly</b>/3xYz<s>?utm_source=<wbr>newsletter</s></div><div>This short link hides where it goes.</div>`,'var(--on)'),
+btns(key('Open anyway','alt')),cleaned(1,['utm_source = newsletter']),`<div>${sec('Where it goes','Hide')}<div style="margin-top:8px">${trace('bit.ly')}</div></div>`);
+const s2=page(field('https://bit.ly/3xYz?utm_source=newsletter'),
+card('#4FC9A4',`<div class="row">${linky('happy','link')}<span class="word">No warnings found</span></div><div class="url">https://www.<b>example.org</b>/<wbr>spring-recipes</div>`),
+btns(key('Open')),cleaned(1),`<div>${sec('Where it goes','Hide')}${hops([['301 · redirect','https://<b>bit.ly</b>/3xYz'],['Destination','https://www.<b>example.org</b>/<wbr>spring-recipes']])}</div>`);
+const s3=page(field('http://shop.example.com:8080/cart?utm_source=mail&amp;utm'),
+card('#FFC94D',`<div class="row">${linky('wary','link')}<span class="word">Careful</span></div><div class="url">http://shop.<b>example.com</b>:8080/cart<s>?<wbr>utm_source=mail&amp;<wbr>utm_campaign=sale&amp;<wbr>fbclid=abc</s></div>`),
+btns(key('Open anyway','alt')),
+`<div style="display:flex;flex-direction:column;gap:8px"><h4>Why</h4><div class="row" style="align-items:flex-start;gap:12px">${ic('warn')}<div><div style="font-weight:500">Uses plain HTTP</div><div class="sub">Anyone on the same network can read or change what you send.</div></div></div></div>`,
+cleaned(3,['utm_source = mail','utm_campaign = sale','fbclid = abc']),sec('Where it goes','Show'));
 // a stand-in code: finder patterns plus a fixed pattern, not a real QR code
 const q=grid(21,21);for(let y=0;y<21;y++)for(let x=0;x<21;x++)if(((x*7+y*13+x*y*3)%5)<2)q[y][x]='#';
 for(const[a,b]of[[0,0],[14,0],[0,14]])for(let y=-1;y<8;y++)for(let x=-1;x<8;x++){const X=a+x,Y=b+y;if(X<0||Y<0||X>20||Y>20)continue;const m=Math.max(Math.abs(x-3),Math.abs(y-3));q[Y][X]=(m===3||m<2)?'#':'.';}
 const corner=r=>`<div style="position:absolute;${r}">${px(["######..","######..","##......","##......","##......","##......","........","........"],{'#':'var(--pri)'},6)}</div>`;
 const s4=`<div class="phone blue"><div style="position:absolute;inset:0 0 76px;background:#3d4147"></div><div style="position:relative">${top('Scan')}</div>
-<div style="position:absolute;left:56px;top:150px;width:256px;height:256px">${corner('left:0;top:0')}${corner('right:0;top:0;transform:scaleX(-1)')}${corner('left:0;bottom:0;transform:scaleY(-1)')}${corner('right:0;bottom:0;transform:scale(-1)')}
+<div style="position:absolute;left:80px;top:130px;width:256px;height:256px">${corner('left:0;top:0')}${corner('right:0;top:0;transform:scaleX(-1)')}${corner('left:0;bottom:0;transform:scaleY(-1)')}${corner('right:0;bottom:0;transform:scale(-1)')}
 <div style="position:absolute;left:44px;top:44px;background:#f4f4f2;padding:10px">${px(q.map(r=>r.join('')),{'#':'#17191c'},7)}</div></div>
-<div style="position:absolute;left:0;right:0;top:432px;text-align:center">Point at a QR code or barcode</div>
-<div class="keys" style="position:absolute;left:16px;right:16px;bottom:100px">${key('Light','alt')}${key('Scan an image','grow')}${key('1×','alt')}</div>${nav('Scan')}</div>`;
-document.getElementById('g').innerHTML=[['Short link, not traced yet. A new neutral state replaces the green “Looks okay”; Linky’s next link is missing.',s1],['After tracing. The redirects are drawn as the chain they are, and the card shows the link that Open uses.',s2],['Trackers are struck out in place, so the address appears once instead of twice.',s3],['The scanner in dark mode with a blue wallpaper: keys, frame and selected tab follow Material You.',s4]].map(([c,s])=>`<figure><figcaption>${c}</figcaption>${s}</figure>`).join('');
+<div style="position:absolute;left:0;right:0;top:408px;text-align:center">Point at a QR code or barcode</div>
+<div class="keys" style="position:absolute;left:0;right:0;bottom:100px;justify-content:center">${key('Light','alt')}${key('Scan an image','ton')}${key('1×','alt')}</div>${nav('Scan')}</div>`;
+document.getElementById('g').innerHTML=[['Short link, not traced. The trace button is back in “Where it goes”, below Cleaned, at its original size.',s1],['Traced. Your current redirect list, unchanged, with Hide added. Cleaned is folded here.',s2],['Trackers are crossed out on the card and listed below with Put back. “Where it goes” is folded here.',s3],['Scanner, dark mode, blue wallpaper: the same small buttons.',s4]].map(([c,s])=>`<figure><figcaption>${c}</figcaption>${s}</figure>`).join('');
 })();
 </script></body></html>

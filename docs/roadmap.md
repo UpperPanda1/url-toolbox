@@ -87,8 +87,8 @@ verdicts on the phone. Findings A1–A17 and the tests that showed them are in t
 3. **Tracing** (`:core:network`): one GET after any HEAD error except 429 (A9).
 4. **Navigation** (`:app`): each tab keeps its state; Back after a share returns to the other app; typed
    text survives process death (A5, A6).
-5. **Identity** (`:core:designsystem`, `:core:ui`): the pixel key, Linky as a chain link, the chain, the
-   neutral card, the "Careful" word, a dark start-up window (A12, A14), as planned in
+5. **Identity** (`:core:designsystem`, `:core:ui`): the pixel key, Linky as a chain link, the
+   neutral card, the "Careful" word, a dark start-up window (A14), as planned in
    [ui-build-plan.md §4.12](design/ui-build-plan.md).
 6. **Check screen rework** on those parts (A10, A13, A15, A17).
 - **Exit:** each of A1–A11 has a test that failed first; the corpus still has no honest link at danger and at

@@ -47,7 +47,7 @@ Smaller, all **[code]**:
 
 | # | What | Where |
 |---|---|---|
-| A12 | The trace's "stepped" stones are plain squares: `SteppedCornerShape()` falls back to a rectangle under 16 dp and the stones are 12 dp | `TraceSection.kt`; golden `check_traced_light` |
+| A12 | The trace's "stepped" stones are plain squares: `SteppedCornerShape()` falls back to a rectangle under 16 dp and the stones are 12 dp. *The owner likes the squares, so they stay; only the code comment and the unused shape go* | `TraceSection.kt`; golden `check_traced_light` |
 | A13 | While tracing, the domain isn't bold (it is once done) | `TraceSection.kt`, `HopRow(it.url, null, …)`; golden `check_tracing_light` |
 | A14 | The window theme is always light, so a dark-mode cold start probably flashes white **[inference: needs a phone]**. `core-splashscreen` is in the catalog, unused | `AndroidManifest.xml` |
 | A15 | TalkBack doesn't say how serious a reason is; only the glyph does | `CheckSections.kt` |
@@ -81,6 +81,9 @@ what the app is about. A redirect chain is a chain, so:
 3. **What you press is a pixel key**: stepped corners and a darker lip that sinks when pressed. This turns the
    "tiny handheld gadget" idea in ui-ux.md §2 into something you feel. Text, lists and spacing stay clean
    Material, which keeps it sleek.
+
+**Owner's answer, same day:** the direction is right, but smaller: point 2 dropped (the current redirect list stays),
+keys at the original button size. ui-ux.md §3.6 and the mock are updated; the list above is the first proposal.
 
 It costs one shared component, one shape setting and new Linky art; no library. It is a mock in HTML, not the app.
 

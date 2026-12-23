@@ -398,8 +398,8 @@ The M1c plan adds its facts table; points marked *confirm* are checked there fir
 
 | Part | Plan |
 |---|---|
-| `PixelKey` (filled, outlined) | Material's `Button`/`OutlinedButton` with `SteppedCornerShape(steps = 1)` and the lip drawn behind it, so role, focus, disabled state and 48 dp come from Material. Lip: `primary` darkened (filled), the outline colour (outlined), at least 3:1 against the background in both themes. *Confirm:* the press ripple stays inside the stepped shape |
-| `LinkChain` | One 9 × 14 link per hop at 3 dp a pixel beside the hop's text; the join stretches when the text wraps. Decorative for TalkBack, which reads the hop rows |
+| `PixelKey` (filled, tonal, outlined) | Material's `Button`/`FilledTonalButton`/`OutlinedButton` with `SteppedCornerShape(steps = 1)` and a 3 dp lip drawn inside the button's own 40 dp, so size, padding, role, focus, disabled state and the 48 dp touch target come from Material. Lip: the fill darkened, or the outline colour. *Confirm:* the press ripple stays inside the stepped shape |
+| `FoldSection` | A section title with Show/Hide at its end, used by Cleaned and Where it goes. The choice is remembered while the screen is open; TalkBack hears expanded or collapsed |
 | Linky | 40 × 18 grid (today 24 × 24), five faces, right link whole or dotted. `PixelArt` takes a size instead of the fixed `ART_GRID` |
 | `VerdictCard` | Neutral tone; one link; removed parts struck out in place through `UrlDisplay`, which stays the only builder of link text |
 | Selected tab | *Confirm:* whether material3 1.5's navigation items accept an indicator shape. If not, draw it in the icon slot |
@@ -410,35 +410,30 @@ The M1c plan adds its facts table; points marked *confirm* are checked there fir
 1. **Input.** Empty: a full field and one filled key, Paste. With a result: one line and "Edit", so the link isn't shown twice.
 2. **"3 links in this text"** (only with several): one row each, verdict glyph and domain, worst first and selected.
 3. **Card:** Linky, word, the link that Open uses, removed parts struck out, one line of context.
-4. **Keys**, one filled:
-
-| Verdict | Filled | Outlined |
-|---|---|---|
-| No warnings found, Looks okay | Open | Copy, Share |
-| Can't tell yet | See where it goes | Copy, Open anyway |
-| Careful | Copy | Open anyway, Share |
-| Danger | none | Copy, Open anyway |
-
-5. **Why**, then **Cleaned** with Put back, then **The chain** (or, when it isn't the main key, a "See where it goes" key).
+4. **Keys**, one row, the same three in every state: Open (filled) or Open anyway (outlined), Copy, Share.
+5. **Why**, when there are reasons.
+6. **Cleaned (n removed)**, as built: Show/Hide, a row per part with Put back, the ClearURLs footnote. It stays
+   as well as the crossed-out link on the card (owner, 2026-12-23).
+7. **Where it goes**, always below Cleaned, with its own Show/Hide, open at first: the tonal key
+   "Trace redirects · contacts bit.ly", then the redirect list as built. The trace key is not repeated under the
+   card (owner, 2026-12-23).
 
 **New copy**
 
 | Where | Text |
 |---|---|
 | Short link, not traced | "Can't tell yet" / "This short link hides where it goes." |
-| Trace key, with the host under it | "See where it goes" / "Asks bit.ly for the address. Your browser stays closed." |
 | Trace ended on a shortener or a script page | "Can't tell yet" / "This page may send you on by itself. We can't see where." |
 | Home network | "Careful" / "This is a device on your own network, such as a router or printer." |
 | Redirects to itself | "This site needs cookies to continue, so we stopped here." |
-| Hops | "Short link", "Passes through", "Ends here" |
 
-The status number of a hop moves into its row's detail text ("301"): useful to a few, noise first for most.
+Hop labels stay as built ("301 · redirect", "Destination").
 
 **Accessibility:** each reason says its weight to TalkBack ("Warning: …", "Note: …"); struck-out parts are read
-as "removed: …"; the chain is read as "Step 2 of 3".
+as "removed: …".
 
-**Checks:** unit tests for the card's link text, key choice per verdict and link order; Compose tests for the
-pressed key, tab switching with a result and Back after a share; every §4.11 screenshot re-recorded and
+**Checks:** unit tests for the card's link text and link order; Compose tests for the
+pressed key, both sections folding, tab switching with a result and Back after a share; every §4.11 screenshot re-recorded and
 opened, plus: can't tell yet, several links, home network, script page, a blue wallpaper scheme in light and dark.
 
 ## 5. Later screens

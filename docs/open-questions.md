@@ -2,8 +2,8 @@
 
 All ten questions raised during research were answered by the project owner on **2026-12-19**; Q11 on 2026-12-20.
 Q12–Q14 were raised by the [plan review of 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md); Q15–Q17 by the
-[review of 2026-12-23](reviews/2026-12-23-app-and-plan-review.md). Q14–Q17 are open, each with a default that work
-follows until the owner answers.
+[review of 2026-12-23](reviews/2026-12-23-app-and-plan-review.md). Q14, Q16 and Q17 are open, each with a
+default that work follows until the owner answers.
 New questions go at the bottom with status *Open* until answered.
 
 | # | Question | Decision (2026-12-19) | Affects |
@@ -22,6 +22,6 @@ New questions go at the bottom with status *Open* until answered.
 | Q12 | The repository was private. Make it public now, or at M8? | **Public** (found public on 2026-12-23 through the GitHub API). CI minutes are free and runners larger; the history was searched for keys and tokens, none found. | M2a CI, M8, [testing.md](testing.md) layer 3b |
 | Q13 | Saved scans can hold Wi-Fi passwords. Should the library go into Android's cloud backup? | **Never** (owner, 2026-12-22). The database is excluded from cloud backup on every Android version; phone-to-phone transfer keeps it on Android 12+; export is the way to move it otherwise; API keys are never backed up. | M2a, [data-model.md](design/data-model.md) §5 |
 | Q14 | **Open.** F-Droid: one universal APK, or one APK per processor type (ABI)? | **Default until answered (recommended):** universal, which is what the release workflow signs today, about 5.4 MB with the scanner's native library by estimate. Per-ABI APKs are about 2.6 MB smaller each (arm64 about 2.8 MB, since each leaves out the other three processors' native code) but need version codes computed in the build so F-Droid's builds match ours. Revisit if size grows. | M2a spike, M8, [03-requirements.md](research/03-requirements.md) FD-11 |
-| Q15 | **Open.** The app's identity: how far should pixel art go? | **Default (recommended):** the [mock](design/mockups/identity.png) of 2026-12-23: Linky as a link in a chain, traces drawn as that chain, pixel keys for what you press, clean Material for the rest. Alternatives: keep today's look (nothing to build, but it stays generic), or go fully pixel (lists, fields and body text too: most distinctive, hardest to read and least sleek). | M1c, [ui-ux.md §3.6](design/ui-ux.md) |
+| Q15 | The app's identity: how far should pixel art go? | **Pixel art, presented modern and minimal** (owner, 2026-12-23). From the first [mock](design/mockups/identity.png): most is fine; pixel keys yes, but at the original button size; keep the current redirect list, not large chain links; keep the Cleaned list as well as the crossed-out link; the trace key stays in "Where it goes", below Cleaned, and that section gets Show/Hide. *Revised mock sent the same day; awaiting a last look.* | M1c, [ui-ux.md §3.6](design/ui-ux.md) |
 | Q16 | **Open.** Milestone order | **Default (recommended):** M1c, M2b scanner, M5a shortener without keys, M4 QR maker, M3 library, M5b keys and SmartLnks, M6, M7, M8. Costs: folders and tags arrive later; until then the Library tab is one list. | [next-steps](next-steps.md), [roadmap](roadmap.md) |
 | Q17 | **Open.** SmartLnks, now that scraping is allowed | **Default (recommended):** test an in-app page on your phone at the start of M5b; if their human check runs there, the short link is saved for you. Costs: their page loads Google and Facebook trackers inside the app while it is open. If you'd rather not have that, the hand-off stays. | M5b, [ADR-0006](adr/0006-shortener-provider-policy.md) |

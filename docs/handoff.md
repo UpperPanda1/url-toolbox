@@ -66,7 +66,7 @@ Task: <the task>
 ```text
 Task: Build M1c, trust and identity (docs/roadmap.md M1c). Read docs/reviews/2026-12-23-app-and-plan-review.md
 first: §1 has every wrong behaviour with the exact input that shows it, §2 the look.
-1. Check the decisions log for my answers to Q15 (look), Q16 (order) and Q17 (SmartLnks); the defaults apply
+1. Check the decisions log for my answers to Q15 (look: pixel art, modern and minimal), Q16 (order) and Q17 (SmartLnks); the defaults apply
    if I haven't answered.
 2. Write the M1c plan in docs/superpowers/plans/ (facts table, evidence tags). Settle the points marked
    "confirm" in docs/design/ui-build-plan.md §4.12.
@@ -74,8 +74,8 @@ first: §1 has every wrong behaviour with the exact input that shows it, §2 the
    failing test, see it fail, then fix it. Add UNKNOWN to Verdict and follow the compiler and every
    comparison of verdicts (CheckPresentation.kt, ScanRepository.kt, SeverityTest.kt). Run the corpus after
    A3, A7 and A8.
-4. Then the look and the Check screen (roadmap M1c 5-6): the pixel key, Linky as a chain link, the chain, the
-   neutral card, then the screen. Compare with docs/design/mockups/identity.png; the mock is a direction, the
+4. Then the look and the Check screen (roadmap M1c 5-6): the pixel key at Material's size, Linky as a chain link,
+   the neutral card, then the screen. Compare with docs/design/mockups/identity.png; the mock is a direction, the
    rules in ui-ux.md §3.6 decide. Re-record every screenshot and open each one, also with a blue
    wallpaper scheme in light and dark.
 5. Fresh review at the end, a CHANGELOG entry with my phone-test list, and the docs that describe today's
@@ -98,7 +98,7 @@ stepped corners, Linky, motion and copy voice) and the patterns the Check screen
    camera screen and every permission state, image import with several codes, a result sheet per
    payload type, the re-scan rule, "Scanned before · 3×", and the plain history list in the Library
    tab with delete and undo, and the first Settings screen (roadmap M2b). Use M1c's parts: pixel keys, Linky,
-   the chain, the neutral card. Check the flow from opening the app to acting on a result, step by step.
+   the neutral card. Check the flow from opening the app to acting on a result, step by step.
 3. Send me a short summary of the UI plan and any real choices; carry on with your defaults unless a
    choice changes what I'd see.
 4. Then the M2b plan in docs/superpowers/plans/ (facts table, evidence tags) and the build, test-first,
@@ -142,7 +142,7 @@ automatically (decisions log Q8), so the database comes with the scanner, not in
 needs the Check screen's reason wording, which must move to `:core:ui` first; and the native decoder
 is the riskiest new piece, so a spike settles reproducibility and 16 KB pages before camera code.
 Owner decided 2026-12-22: the library never goes into Android's cloud backup (Q13). The repository is
-public (Q12). Open, each with a default that work follows meanwhile: Q14 F-Droid APK shape, Q15 the look, Q16
+public (Q12). Open, each with a default that work follows meanwhile: Q14 F-Droid APK shape, Q16
 the order, Q17 SmartLnks ([decisions log](open-questions.md)).
 
 **Why M1c comes before the scanner:** the scanner reuses the verdict card, buttons and verdicts, and starts

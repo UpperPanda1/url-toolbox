@@ -13,7 +13,8 @@ Full review: [docs/reviews/2026-12-23-app-and-plan-review.md](docs/reviews/2026-
 1. **Eleven wrong behaviours found**, listed with the input that shows each. The worst: a trace that ends on a
    shortener's own page shows the green "No warnings found". They are **not fixed yet**.
 2. **New next milestone, M1c, trust and identity:** those fixes, and a look of the app's own: Linky as a link in
-   a chain, traces drawn as that chain, pixel keys for what you press ([mock](docs/design/mockups/identity.png)).
+   a chain, and pixel keys at Material's size for what you press ([mock](docs/design/mockups/identity.png),
+   revised the same day to the owner's notes).
 3. **New order:** M1c, M2b scanner, M5a shortener without keys, M4 QR maker, M3 library, M5b keys and SmartLnks,
    M6, M7, M8. M2b gains delete and a first Settings screen.
 4. **Scraping allowed** (ADR-0006 amended). It changes TinyURL (usable without a key) and SmartLnks (an in-app

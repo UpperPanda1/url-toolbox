@@ -2,6 +2,7 @@ package io.github.upperpanda1.urltoolbox.core.network.shorten
 
 import io.kotest.assertions.withClue
 import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import org.junit.Test
 
 class ServiceApiTest {
@@ -19,5 +20,17 @@ class ServiceApiTest {
             worker.join()
             withClue(open) { problem.shouldBeNull() }
         }
+    }
+
+    /**
+     * The same without depending on the stack, whose limit changes from run to run: what has more brackets than any
+     * service's answer isn't parsed at all. This one is valid, so only the count can refuse it.
+     */
+    @Test
+    fun jsonObject_moreBracketsThanAnyAnswer_isNoAnswer() {
+        fun answer(lists: Int) = """{"shorturl":"https://is.gd/abcde","x":[${List(lists) { "[]" }.joinToString()}]}"""
+
+        jsonObject(answer(50)).shouldNotBeNull()
+        jsonObject(answer(200)).shouldBeNull()
     }
 }

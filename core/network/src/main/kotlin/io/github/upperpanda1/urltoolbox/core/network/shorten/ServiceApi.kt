@@ -34,12 +34,20 @@ internal fun ShortenerId.api(): ServiceApi =
         ShortenerId.TINYURL -> TinyUrlApi
     }
 
-/** The object in [body], or null for anything else: a login page, half an answer, nothing. */
-internal fun jsonObject(body: String): JsonObject? =
-    try {
+/**
+ * The object in [body], or null for anything else: a login page, half an answer, nothing. The parser calls itself for
+ * every level, so an answer nested thousands deep could use up the stack and stop the app; it isn't parsed at all.
+ */
+internal fun jsonObject(body: String): JsonObject? {
+    if (body.count { it == '{' || it == '[' } > MAX_BRACKETS) return null
+    return try {
         Json.parseToJsonElement(body) as? JsonObject
     } catch (_: SerializationException) {
         null
     }
+}
+
+/** The services' answers have a handful. */
+private const val MAX_BRACKETS = 100
 
 internal fun JsonElement?.text(): String? = (this as? JsonPrimitive)?.contentOrNull

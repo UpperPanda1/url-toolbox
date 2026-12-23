@@ -2,6 +2,8 @@ package io.github.upperpanda1.urltoolbox.core.url.analyze
 
 import io.github.upperpanda1.urltoolbox.core.model.FindingKind
 import io.github.upperpanda1.urltoolbox.core.model.Severity
+import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
+import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
 import org.junit.Test
 
@@ -44,5 +46,11 @@ class ShortenerAnalyzerTest {
     @Test
     fun bundledList_hasAtLeast100Hosts() {
         ShortenerAnalyzer.bundledHosts().size shouldBeGreaterThanOrEqual 100
+    }
+
+    /** Or a link we made ourselves would be offered for shortening again, which is.gd's terms forbid. */
+    @Test
+    fun bundledHosts_everyServiceWeShortenWith_isKnown() {
+        ShortenerAnalyzer.bundledHosts() shouldContainAll ShortenerId.entries.map { it.host }
     }
 }

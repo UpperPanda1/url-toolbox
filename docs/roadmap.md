@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-19, updated 2026-12-23 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a planned and M5a–M8 reviewed the same day ([review](reviews/2026-12-23-plan-review-m5a-m8.md))
 
-**Build order: M1c (done) → M2b (done) → M5a → M4 → M3 → M5b → M6 → M7 → M8.** The numbers are names, kept so links in older
+**Build order: M1c (done) → M2b (done) → M5a (done) → M4 → M3 → M5b → M6 → M7 → M8.** The numbers are names, kept so links in older
 documents still work; they no longer give the order ([review, 2026-12-23](reviews/2026-12-23-app-and-plan-review.md) P1–P5).
 
 Milestones are ordered by dependency and risk, not by the numbering in the owner's brief. The URL
@@ -190,6 +190,8 @@ Built first so the scanner screen stands on reviewed, tested parts, the way M1a 
   returns to the tab a link came from; Linky on empty screens at the size of the approved mock; CI's phone builds install over each other.
 - **M5a exit:** every state on a screenshot; recorded answers, errors and limits for each service; nothing sent before a tap, proven
   by a test of the whole app; the owner's phone list, which is also the only live test.
+- **M5a status:** built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m5a-shortener.md)); exit criteria met on the JVM. The
+  live services are on the owner's phone list.
 - **M5b:** spoo.me, TinyURL and T.LY with the person's own key; own spoo.me server; expiry, password and click limit where a
   service has them (moved from M5a on 2026-12-23, review R5).
 - **M5b, SmartLnks:** first a spike the owner runs on a phone: the in-app page of ADR-0006's amendment. If their

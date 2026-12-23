@@ -3,6 +3,61 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-23 — M5a: short links with spoo.me, is.gd, v.gd and TinyURL
+
+**Request:** build M5a step by step, check the plan first, verify the implementation and the UI/UX logic critically, test it and update the
+docs (owner, 2026-12-23). [Plan and what came of it](docs/superpowers/plans/2026-12-23-m5a-shortener.md) ·
+[screens](docs/design/ui-build-plan.md) §6 · [mock](docs/design/mockups/shortener.png).
+
+**What changed**
+
+1. **Make** shortens links, no account needed: paste, tap "Shorten · sends to spoo.me", and the short link is there with Copy first. Four
+   services; a custom ending where the service has one. The button always names who gets the link; the first time, a note says that short
+   links are public and can't be deleted.
+2. **What you see is what is sent.** Tracking parts are taken off first, each with Put back. Careful and dangerous links say so before you
+   shorten them. Links that are already short, on your home network or not web links aren't sent at all.
+3. **"Shorten"** is a quiet word under a link's buttons, in Check, after a scan and in the Library.
+4. **Library:** short links say where they go ("to www.example.org"), open on their own card, and are never cleared with the scans. The same link
+   again with the same service comes from the Library, without asking.
+5. **Back** returns to the tab a link came from. Before, Library, See in Check, Back opened the camera.
+6. **Linky** on empty screens is now as small as in the mock you approved. Settings has the same margins as Check on tablets.
+7. **Phone builds:** one download of about 19 MB, and new builds install over old ones.
+8. **Two old faults fixed:** a trace could visit a page twice when it answered "try again at once"; a setting that couldn't be stored (full phone)
+   stopped the app.
+
+**How it was verified:**
+- Gate on `1be8dee` (code unchanged since): **964 Gradle tests, 0 failures** (`core/url` 287, `core/ui` 101, `core/payload` 99,
+  `feature/scanner` 70, `app` 60, `core/designsystem` 57, `core/network` 52, `feature/shortener` 50, `feature/check` 50, `core/data` 39,
+  `core/database` 29, `feature/library` 27, `feature/settings` 15, `core/barcode` 12, `core/datastore` 10, `core/model` 6), 38 script tests,
+  no lint issues, coverage above 90 % where required.
+- Release APK arm64 3,667,160 bytes (was 3,599,368), universal 6,496,464. `check_apk.py` OK: no new permission, no new library.
+- **The whole app against a made-up internet:** nothing is contacted before you agree, then only `spoo.me`, once, with exactly the link shown;
+  then Library, delete, Undo, and the same link again without a request.
+- **Every service** with answers built from its documentation: errors, limits, login pages, other hosts, huge and broken answers, lost
+  connections. No test talks to a real service.
+- **Mutation checks:** 53 deliberate breakages, all caught. Three went unnoticed at first and got better tests.
+- **Fresh read-only review:** eight findings, no serious ones; seven fixed test-first, one shown not to happen. My own re-reading found one more. An
+  intermittent test failure was traced to a real fault (about 1 request in 1,000 failed) and fixed.
+- **Screenshots:** 62 new, 39 re-recorded; all opened: light, dark, wallpaper colours, Android 8, double font size, small phone, tablet. The buttons
+  measure 40 dp, as in the mock. Found and fixed that way: in big fonts a link's domain was broken up.
+
+**Not verified:** nothing ran on a phone, and no real service was asked. Two assumptions wait for your test: that TinyURL's old address still
+answers in plain text, and that anyone can see the clicks of a spoo.me link made without an account.
+
+**What to test on your phone:**
+1. Install the new build ([how](docs/next-steps.md), step 6b).
+2. Make: paste a harmless link and shorten it once with each of the four services. Open each short link. TinyURL shows a countdown
+   page, v.gd a preview.
+3. On spoo.me's website, without signing in, look up the statistics of your link. Can you see its clicks?
+4. A custom ending; then the same ending for another link: "That ending isn't available."
+5. The same link with the same service again: "You made this one before." It also works in flight mode.
+6. Flight mode and a new link: "We couldn't reach…". Through Orbot, if you use it: does TinyURL refuse?
+7. A link with `?utm_source=test`: it is taken off. Put it back, shorten, open: the part is there.
+8. Check a link, tap Shorten, then Back: you are in Check again. The same from the Library and after a scan.
+9. Library: the short link says where it goes. Swipe it away, Undo, tap it.
+10. Leave the app while it says "Sending to…", come back: the link is there and in the Library.
+11. With TalkBack: the service rows, the ending field ("Ending, after is.gd/") and a problem line.
+
 ## 2026-12-23 — The shortener planned (M5a), and M5a to M8 reviewed
 
 **Request:** critically analyse the roadmap and the next steps, plan step by step how to proceed, align the docs and handoff, and keep

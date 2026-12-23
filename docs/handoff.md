@@ -372,6 +372,8 @@ find a direction before building it.
 | A mutation "survives" although a test names that very case | The test can't fail: OkHttp only repeats a request when it has a second address to try. Give the test what the failure needs |
 | A short `TextButton` isn't in line with what is above it | Material makes it at least 58 dp wide and centres the word: `Modifier.defaultMinSize(minWidth = 1.dp)` (`QuietAction`) |
 | A test fails once in many runs, "unreachable" or similar | Don't just run it again: catch the exception and repeat the call a few thousand times. In M5a that found a real fault (HTTP/2 on a connection being closed), which users would have met |
+| A cache step in CI is green but nothing is ever kept | Read its last lines: "Path(s) … do(es) not exist, hence no cache is being saved" is only a warning. The runner keeps `debug.keystore` in a folder of its own, so `ci.yml` sets `ANDROID_USER_HOME`. The first run saves, the second one proves it |
+| CI fails on detekt or lint although the tests passed here | Run the whole gate before pushing, not only the modules you touched; moving a screen can leave unused strings in another module |
 | A CI run shows *cancelled* | A newer push cancelled it (`cancel-in-progress`). Push a few commits at a time and read the last run. The repository is public, so minutes are free |
 | All tests pass and the app still says the wrong thing | The tests checked the design, and the design was wrong for a real situation. Try real inputs from start to end before calling a feature done (testing.md §3, *Test the joins*) |
 | A stepped shape shows as a plain square | `SteppedCornerShape()` needs 16 dp a side; below that it falls back to a rectangle. Use `steps = 1` (8 dp) for small things |

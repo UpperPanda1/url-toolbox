@@ -1,13 +1,14 @@
 # Decisions log (formerly open questions)
 
 All ten questions raised during research were answered by the project owner on **2026-12-19**; Q11 on 2026-12-20.
-Q12–Q14 were raised by the [plan review of 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md); Q13 was answered
-the same day, and Q12 and Q14 have a recommended default that work follows until the owner answers.
+Q12–Q14 were raised by the [plan review of 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md); Q15–Q17 by the
+[review of 2026-12-23](reviews/2026-12-23-app-and-plan-review.md). Q14–Q17 are open, each with a default that work
+follows until the owner answers.
 New questions go at the bottom with status *Open* until answered.
 
 | # | Question | Decision (2026-12-19) | Affects |
 |---|---|---|---|
-| Q1 | SmartLnks has no public API. Scrape it, ask for access, hand off, or drop? | **Hand off.** "Open on SmartLnks" copies the link and opens smartlnks.com in a Custom Tab so the user shortens it there. No scraping or private endpoints. Revisit if SmartLnks publishes an API. | M5, [ADR-0006](adr/0006-shortener-provider-policy.md) |
+| Q1 | SmartLnks has no public API. Scrape it, ask for access, hand off, or drop? | *Changed 2026-12-23: scraping allowed, see Q17.* **Hand off.** "Open on SmartLnks" copies the link and opens smartlnks.com in a Custom Tab so the user shortens it there. No scraping or private endpoints. Revisit if SmartLnks publishes an API. | M5, [ADR-0006](adr/0006-shortener-provider-policy.md) |
 | Q2 | TinyURL and T.LY need the user's own token. Keep or drop? | **Keep both as bring-your-own-key** providers. | M5, ADR-0006 |
 | Q3 | Meaning of "folders, labels, tags". | **As proposed:** folder = one location per item (one nesting level); tags = many per item; label = custom title plus optional colour label. | M3, [data-model.md](design/data-model.md) |
 | Q4 | minSdk. | **minSdk 26** (Android 8.0). | M0, [ADR-0001](adr/0001-kotlin-compose-single-activity.md) |
@@ -18,6 +19,9 @@ New questions go at the bottom with status *Open* until answered.
 | Q9 | Auto-trace redirects after a scan? | **Default accepted:** only when the user taps "Trace redirects"; automatic tracing is an opt-in setting. | M1/M2 |
 | Q10 | Self-hosted shorteners after v1? | **Default accepted:** yes, after 1.0 (Shlink, Kutt, YOURLS). | Post-1.0 |
 | Q11 | VirusTotal (feature 4) was planned after the integrations (tiles, shortcuts) nobody asked for. Swap? | **Swap** (owner, 2026-12-20): VirusTotal and rule updates are now M6, integrations M7. | [roadmap](roadmap.md), [plan review](reviews/2026-12-20-plan-review-m1b-m8.md) P8 |
-| Q12 | **Open.** The repository is private. Make it public now, or at M8? | **Default until answered:** stays private; the CI emulator job runs only when scanner code changes. **Recommended:** public now if you are comfortable: GitHub-hosted runners are free for public repositories and twice the size (4 vCPU, 16 GB), and F-Droid builds from public source anyway. Nothing secret is in the repository (no keys or tokens, by rule). | M2a CI, M8, [testing.md](testing.md) layer 3b |
+| Q12 | The repository was private. Make it public now, or at M8? | **Public** (found public on 2026-12-23 through the GitHub API). CI minutes are free and runners larger; the history was searched for keys and tokens, none found. | M2a CI, M8, [testing.md](testing.md) layer 3b |
 | Q13 | Saved scans can hold Wi-Fi passwords. Should the library go into Android's cloud backup? | **Never** (owner, 2026-12-22). The database is excluded from cloud backup on every Android version; phone-to-phone transfer keeps it on Android 12+; export is the way to move it otherwise; API keys are never backed up. | M2a, [data-model.md](design/data-model.md) §5 |
 | Q14 | **Open.** F-Droid: one universal APK, or one APK per processor type (ABI)? | **Default until answered (recommended):** universal, which is what the release workflow signs today, about 5.4 MB with the scanner's native library by estimate. Per-ABI APKs are about 2.6 MB smaller each (arm64 about 2.8 MB, since each leaves out the other three processors' native code) but need version codes computed in the build so F-Droid's builds match ours. Revisit if size grows. | M2a spike, M8, [03-requirements.md](research/03-requirements.md) FD-11 |
+| Q15 | **Open.** The app's identity: how far should pixel art go? | **Default (recommended):** the [mock](design/mockups/identity.png) of 2026-12-23: Linky as a link in a chain, traces drawn as that chain, pixel keys for what you press, clean Material for the rest. Alternatives: keep today's look (nothing to build, but it stays generic), or go fully pixel (lists, fields and body text too: most distinctive, hardest to read and least sleek). | M1c, [ui-ux.md §3.6](design/ui-ux.md) |
+| Q16 | **Open.** Milestone order | **Default (recommended):** M1c, M2b scanner, M5a shortener without keys, M4 QR maker, M3 library, M5b keys and SmartLnks, M6, M7, M8. Costs: folders and tags arrive later; until then the Library tab is one list. | [next-steps](next-steps.md), [roadmap](roadmap.md) |
+| Q17 | **Open.** SmartLnks, now that scraping is allowed | **Default (recommended):** test an in-app page on your phone at the start of M5b; if their human check runs there, the short link is saved for you. Costs: their page loads Google and Facebook trackers inside the app while it is open. If you'd rather not have that, the hand-off stays. | M5b, [ADR-0006](adr/0006-shortener-provider-policy.md) |

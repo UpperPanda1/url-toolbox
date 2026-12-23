@@ -1,6 +1,9 @@
 # Roadmap
 
-**Date:** 2026-12-19, updated 2026-12-22 · **Status:** Accepted (owner, 2026-12-19); M2 split on 2026-12-22; M2a built 2026-12-22
+**Date:** 2026-12-19, updated 2026-12-23 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16)
+
+**Build order: M1c → M2b → M5a → M4 → M3 → M5b → M6 → M7 → M8.** The numbers are names, kept so links in older
+documents still work; they no longer give the order ([review, 2026-12-23](reviews/2026-12-23-app-and-plan-review.md) P1–P5).
 
 Milestones are ordered by dependency and risk, not by the numbering in the owner's brief. The URL
 engine comes first because scanning (auto-clean, warnings), the inspector and the shortener all use it.
@@ -14,11 +17,13 @@ changelog), and the owner's phone-test list (the development sandbox has no devi
 | M0 | Foundation | Buildable skeleton, CI, design system v0, F-Droid-ready build config | — |
 | M1a | URL engine core | Pure-Kotlin offline cleaning, lookalike analysis and verdicts, fully tested | M0 |
 | M1b | Check screen + tracer | Redirect tracer, verdict UI, share/VIEW/PROCESS_TEXT entry, browser hand-off | M1a |
+| M1c | Trust and identity | Wrong verdicts fixed, several links per text, tabs that keep their state, the app's own look | M1b, M2a |
 | M2a | Scan engine + storage | Native-library spike, payload parsers, zxing-cpp adapter and CI emulator job, Room schema v1 and saved scans, backup rules | M1b |
-| M2b | Scanner screen | CameraX scanner, image import, typed result sheets, auto-clean/analyse, auto-save, plain history list | M2a |
-| M3 | Library | Folders, tags, labels, search, filters, export/import on the M2a schema | M2b |
+| M2b | Scanner screen | CameraX scanner, image import, typed result sheets, auto-clean/analyse, auto-save, plain history list with delete, first Settings screen | M1c, M2a |
+| M3 | Library | Folders, tags, labels, search, filters, export/import on the M2a schema | M2b; best after M4 and M5a |
 | M4 | QR generator | Typed forms, pixel styles, PNG/SVG export, display mode, save to library | M2a (payload builders, schema) |
-| M5 | Shortener | Provider abstraction, spoo.me, is.gd, v.gd, TinyURL & T.LY (BYOK), SmartLnks hand-off, history | M1b, M3 |
+| M5a | Shortener without keys | Provider interface, spoo.me, is.gd, v.gd, keyless TinyURL, results saved | M1c, M2a (schema) |
+| M5b | Keys and SmartLnks | Encrypted keys, TinyURL and T.LY with a key, SmartLnks in-app page or hand-off | M5a |
 | M6 | Reputation & rules | VirusTotal BYOK, opt-in rule updates, optional hosts lists | M1 |
 | M7 | Integrations | QS tiles, launcher shortcuts, "Open with" polish, multi-URL text | M1–M6 |
 | M8 | Release 1.0 | Accessibility & performance pass, localisation scaffold, reproducible build, F-Droid submission | all |
@@ -28,11 +33,11 @@ feature 4, so it now comes before the integrations, which are extras from the co
 M2 was split into M2a and M2b on 2026-12-22 ([plan review](reviews/2026-12-22-plan-review-m2-m8.md)
 N1, N3): scans are saved automatically (Q8), so the database comes with the scanner, not after it.
 
-**MVP (v0.1, internal):** M0–M2b (scans saved, plain history list). Detailed plans:
+**MVP (v0.1, internal):** M0–M2b with M1c (scans saved, plain history list). Detailed plans:
 [M0](superpowers/plans/2026-12-19-m0-foundation.md), [M1a](superpowers/plans/2026-12-19-m1a-url-engine-core.md),
 [M1b](superpowers/plans/2026-12-20-m1b-check-screen-tracer.md); see [next-steps.md](next-steps.md).
-**Public beta (v0.5):** + M3–M5.
-**1.0 on F-Droid:** + M6–M8.
+**Public beta (v0.5):** + M5a, M4, M3.
+**1.0 on F-Droid:** + M5b, M6–M8.
 
 ## M0 · Foundation
 
@@ -66,6 +71,29 @@ N1, N3): scans are saved automatically (Q8), so the database comes with the scan
   "Open with", browser hand-off and tracing a few harmless short links.
 - **Status:** M1a and M1b met their exit criteria on the JVM (2026-12-20/21; evidence in the
   [M1b completion check](reviews/2026-12-21-m1b-completion-check.md)); the phone tests are the owner's.
+
+## M1c · Trust and identity
+
+Comes first because the scanner reuses the verdict card, the buttons and the verdicts, and starts storing
+verdicts on the phone. Findings A1–A17 and the tests that showed them are in the
+[review](reviews/2026-12-23-app-and-plan-review.md) §1.
+
+1. **Verdicts that don't overclaim** (`:core:model`, `:core:url`): `Verdict.UNKNOWN` for a short link whose
+   destination isn't known (A2); a trace that ends on a shortener or on a page with a script redirect is
+   never "No warnings found" (A1); plain HTTP on a private address is "Careful", not "Danger" (A7);
+   brand + login word without a hyphen (A8); self-redirects without cookies reworded (A16).
+2. **Finding links** (`:core:url`): links glued to text and full-width punctuation (A3); every link in the
+   text inspected, the worst first (A4); the matched text kept, so Clean link works in place (A11).
+3. **Tracing** (`:core:network`): one GET after any HEAD error except 429 (A9).
+4. **Navigation** (`:app`): each tab keeps its state; Back after a share returns to the other app; typed
+   text survives process death (A5, A6).
+5. **Identity** (`:core:designsystem`, `:core:ui`): the pixel key, Linky as a chain link, the chain, the
+   neutral card, the "Careful" word, a dark start-up window (A12, A14), as planned in
+   [ui-build-plan.md §4.12](design/ui-build-plan.md).
+6. **Check screen rework** on those parts (A10, A13, A15, A17).
+- **Exit:** each of A1–A11 has a test that failed first; the corpus still has no honest link at danger and at
+  most 5 % at caution; every Check golden re-recorded and opened; fresh review fixed; the owner's phone
+  list includes the new look.
 
 ## M2a · Scan engine and storage (no new screen)
 
@@ -111,7 +139,11 @@ Built first so the scanner screen stands on reviewed, tested parts, the way M1a 
 - Result sheet per type; URLs run the offline pipeline automatically (auto-clean on by default) and
   "Trace redirects" opens the Check screen with that link (one tracer screen).
 - Auto-save with "Scanned before · 3×"; the Library tab (`:feature:library`) shows a plain
-  newest-first list until M3.
+  newest-first list until M3, with delete and undo. The list query takes every kind of item, not only scans,
+  so short links (M5a) and codes (M4) appear in it.
+- **First Settings screen** (`:feature:settings`): save scans, keep history, clear history, Material You
+  colours on or off, licences of the bundled data and fonts. Later milestones add their own rows. Without it,
+  scans would save themselves with no way to stop that (review 2026-12-23 P4).
 - Manifest: `CAMERA` plus `uses-feature` for `camera.any`, `camera`, `camera.autofocus` with
   `required="false"`, so devices without a camera can still install and import images (N8).
 - **Exit:** permission-denied, permanently denied and no-camera states tested in Robolectric and on
@@ -126,7 +158,7 @@ Built first so the scanner screen stands on reviewed, tested parts, the way M1a 
   migration with a test, because the owner's phone already holds saved scans by then).
 - Library screen: FTS4 search; filters; favourites.
 - Folders (1 nesting level), tags, title + colour label; multi-select move/tag/delete with undo.
-- Retention setting UI; "Clear library".
+- "Clear library" (the retention setting comes with M2b's Settings).
 - JSON/CSV export and import via SAF.
 - **Exit:** migration test harness in place; 1,000-item list scrolls smoothly; export→import round-trip test.
 
@@ -143,14 +175,19 @@ Built first so the scanner screen stands on reviewed, tested parts, the way M1a 
   (already in the encoder artifact), and on the CI emulator with zxing-cpp, the scanner's decoder (N11).
   Read ZXing core's release notes first: 3.6.0 is out (libraries.md lists 3.5.4).
 
-## M5 · Shortener
+## M5a · Shortener without keys  ·  M5b · Keys and SmartLnks
 
 - `ShortenerProvider` interface with capability flags ([ADR-0006](adr/0006-shortener-provider-policy.md)).
-- Providers: spoo.me (anonymous/key, custom instance), is.gd, v.gd, TinyURL (key), T.LY (key).
-- SmartLnks hand-off: copy link → open smartlnks.com in the chosen browser → "Paste short link" to save it (decisions log Q1).
+- **M5a:** spoo.me (no account, custom instance), is.gd, v.gd, and TinyURL's old keyless address, labelled
+  "shows a countdown page". A link that is already short is refused with an offer to trace it (is.gd's terms).
+  First use of each service names it before anything is sent.
+- **M5b:** spoo.me, TinyURL and T.LY with the person's own key.
+- **M5b, SmartLnks:** first a spike the owner runs on a phone: the in-app page of ADR-0006's amendment. If their
+  human check runs there and the short link can be read, it ships; if not, the hand-off: copy link → open
+  smartlnks.com in the chosen browser → "Paste short link" to save it (decisions log Q1, Q17).
 - TinyURL contract confirmed from its OpenAPI 2.4.2 spec (Bearer token, error codes). Live smoke tests are opt-in scripts the owner runs with tokens in environment variables; tokens never go into the repo, CI or chat.
 - Options UI only for supported features (alias, expiry, password, max clicks).
-- Key management screen (encrypted storage, "get a key" links, terms links); first-use disclosure per provider.
+- **M5b:** key management screen (encrypted storage, "get a key" links, terms links).
 - Client-side rate limiting; friendly 429 handling; results saved as library items.
 - **Exit:** recorded-response tests for every provider + one live smoke test each (manual, documented).
 
@@ -168,7 +205,7 @@ Built first so the scanner screen stands on reviewed, tested parts, the way M1a 
 - Quick Settings tiles: *Scan*, *Clean clipboard* (foreground read via a translucent activity), started
   with AndroidX `TileServiceCompat` and a `PendingIntent` (N16; confirm the Android 14 change in the plan).
 - Launcher shortcuts: Scan, Check clipboard, New QR.
-- Handle texts with several URLs; "Open immediately when there are no warnings" option for the VIEW flow.
+- "Open immediately when there are no warnings" option for the VIEW flow.
 - Optional home-screen widget (Glance) — only if size/battery budget allows.
 
 ## M8 · Release 1.0
@@ -187,9 +224,9 @@ Built first so the scanner screen stands on reviewed, tested parts, the way M1a 
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
 | Shortener APIs change or add CAPTCHA/keys | Med | Med | Provider abstraction, fixtures, quick provider disable via settings; spoo.me self-hosting |
+| A scraped page changes (SmartLnks) | High | Low | One provider class, recorded pages as fixtures, a clear error, the hand-off as fallback |
 | F-Droid labels app NonFreeNet | Med | Low | Disclose honestly; FOSS default provider; offline core |
 | Native zxing-cpp breaks reproducible builds | Low–Med | Med | M2a spike builds twice with the library and keeps its already-stripped `.so` unstripped by AGP; ZXing-Java fallback flavour |
-| CI minutes run out on the private repository | Med | Low | Emulator job only on relevant changes; making the repository public removes the cost (decisions log Q12) |
 | Lookalike false positives annoy users | Med | Med | Conservative thresholds, clear wording, "Not suspicious? Tell us" via issue link, curated lists |
-| Pixel style hurts readability/accessibility | Low | Med | Pixel font only for large display text; accessibility audit each milestone |
+| Pixel style hurts readability/accessibility | Med | Med | Pixel font only for large display text, verdict words chosen for its clear letters; pixel keys keep Material's button semantics and 48 dp; accessibility checks each milestone |
 | Scope creep (product lookup, frontends, widgets) | Med | Med | Roadmap gate: new features only after 1.0 unless the owner reprioritises |

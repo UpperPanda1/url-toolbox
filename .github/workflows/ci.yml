@@ -69,6 +69,9 @@ jobs:
     name: Build and check APKs
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:
+      # Where the Android plugin keeps the debug key. Said outright, because runners have it in a place of their own.
+      ANDROID_USER_HOME: /home/runner/android-user
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -87,7 +90,7 @@ jobs:
       - name: Keep the debug key between runs
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/.android/debug.keystore
+          path: /home/runner/android-user/debug.keystore
           key: debug-keystore-v1
       - name: Build
         run: ./gradlew --no-daemon assembleDebug assembleRelease

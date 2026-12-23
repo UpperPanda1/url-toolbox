@@ -141,4 +141,9 @@ class ResultMappingTest {
         image.tryHarder shouldBe true
         image.tryInvert shouldBe true
     }
+
+    @Test
+    fun orNothing_readerThatFails_foundNoCode() {
+        orNothing { error("native reader failed") } shouldBe emptyList()
+    }
 }

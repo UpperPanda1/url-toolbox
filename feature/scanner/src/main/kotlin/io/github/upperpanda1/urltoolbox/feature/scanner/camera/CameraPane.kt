@@ -32,9 +32,10 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.upperpanda1.urltoolbox.core.barcode.DecoderSettings
 import io.github.upperpanda1.urltoolbox.core.barcode.ZxingCppDecoder
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.job
+import kotlinx.coroutines.withContext
 import java.util.concurrent.Executors
 
 /**
@@ -102,48 +103,52 @@ private class CameraScreen(
     val onFailure: () -> Unit,
 )
 
-/** Runs the camera until the calling coroutine is cancelled, then lets go of it. */
+/** Runs the camera until the calling coroutine is cancelled, then lets go of it. CameraX insists on the main thread. */
 private suspend fun runCamera(
     context: Context,
     owner: LifecycleOwner,
     controls: CameraControls,
     screen: CameraScreen,
-) {
-    val provider = ProcessCameraProvider.awaitInstance(context)
-    val selector = provider.bestCamera()
-    val main = ContextCompat.getMainExecutor(context)
-    val reading = Executors.newSingleThreadExecutor()
-    val preview = Preview.Builder().setResolutionSelector(PREVIEW_SIZE).build()
-    val analysis = ImageAnalysis.Builder().setResolutionSelector(READING_SIZE).build()
-    try {
-        preview.setSurfaceProvider { screen.onSurface(it) }
-        val job = currentCoroutineContext().job
-        // A frame read just as the reader left the screen is dropped, or its result would open over another tab.
-        val report = { result: FrameResult -> main.execute { if (job.isActive) screen.onResult(result) } }
-        val decoder = ZxingCppDecoder(DecoderSettings.CAMERA)
-        analysis.setAnalyzer(reading, CodeAnalyzer(decoder, screen.viewfinder, SystemClock::elapsedRealtime, report))
-        val camera = provider.bindToLifecycle(owner, selector, preview, analysis)
-        val hardware = camera.asHardware()
-        controls.started(hardware)
-        camera.cameraInfo.cameraState.observe(owner) { state ->
-            if (state.isLost()) screen.onFailure()
-            // Also after the app was in the background, where the camera forgot its light and zoom (M2b plan, F4).
-            if (state.type == CameraState.Type.OPEN) controls.started(hardware)
-        }
+): Unit =
+    withContext(Dispatchers.Main.immediate) {
+        val provider = ProcessCameraProvider.awaitInstance(context)
+        val selector = provider.bestCamera()
+        val main = ContextCompat.getMainExecutor(context)
+        val reading = Executors.newSingleThreadExecutor()
+        val preview = Preview.Builder().setResolutionSelector(PREVIEW_SIZE).build()
+        val analysis = ImageAnalysis.Builder().setResolutionSelector(READING_SIZE).build()
         try {
-            awaitCancellation()
+            preview.setSurfaceProvider { screen.onSurface(it) }
+            val job = coroutineContext.job
+            // A frame read just as the reader left the screen is dropped, or its result would open over another tab.
+            val report = { result: FrameResult -> main.execute { if (job.isActive) screen.onResult(result) } }
+            val decoder = ZxingCppDecoder(DecoderSettings.CAMERA)
+            analysis.setAnalyzer(
+                reading,
+                CodeAnalyzer(decoder, screen.viewfinder, SystemClock::elapsedRealtime, report),
+            )
+            val camera = provider.bindToLifecycle(owner, selector, preview, analysis)
+            val hardware = camera.asHardware()
+            controls.started(hardware)
+            camera.cameraInfo.cameraState.observe(owner) { state ->
+                if (state.isLost()) screen.onFailure()
+                // Also after the app was in the background, where the camera forgot its light and zoom (M2b plan, F4).
+                if (state.type == CameraState.Type.OPEN) controls.started(hardware)
+            }
+            try {
+                awaitCancellation()
+            } finally {
+                camera.cameraInfo.cameraState.removeObservers(owner)
+            }
         } finally {
-            camera.cameraInfo.cameraState.removeObservers(owner)
+            analysis.clearAnalyzer()
+            provider.unbind(preview, analysis)
+            controls.stopped()
+            screen.onSurface(null)
+            // Lets a frame that is being read finish, then ends the thread.
+            reading.shutdown()
         }
-    } finally {
-        analysis.clearAnalyzer()
-        provider.unbind(preview, analysis)
-        controls.stopped()
-        screen.onSurface(null)
-        // Lets a frame that is being read finish, then ends the thread.
-        reading.shutdown()
     }
-}
 
 /** The back camera, or the one there is: a laptop or a tablet stand may only have one facing the person. */
 private fun ProcessCameraProvider.bestCamera(): CameraSelector =

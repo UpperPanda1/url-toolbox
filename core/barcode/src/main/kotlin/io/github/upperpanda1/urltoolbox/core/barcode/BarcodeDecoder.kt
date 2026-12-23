@@ -25,7 +25,8 @@ enum class DecoderSettings {
 
 /**
  * Finds codes in camera frames and pictures. The scanner depends on this, never on zxing-cpp, so a
- * ZXing-Java fallback (ADR-0002) would replace one class. Calls block: run them off the main thread.
+ * ZXing-Java fallback (ADR-0002) would replace one class. Calls block: run them off the main thread. They never
+ * throw: a picture the reader chokes on holds no code.
  */
 interface BarcodeDecoder {
     /** Reads a camera frame (YUV, Y plane), honouring its crop rectangle and rotation. Doesn't close it. */
@@ -44,7 +45,19 @@ class ZxingCppDecoder(
 ) : BarcodeDecoder {
     private val reader by lazy { BarcodeReader(settings.toOptions()) }
 
-    override fun decode(image: ImageProxy): List<DecodedBarcode> = reader.read(image).toDecoded()
+    override fun decode(image: ImageProxy): List<DecodedBarcode> = orNothing { reader.read(image).toDecoded() }
 
-    override fun decode(bitmap: Bitmap): List<DecodedBarcode> = reader.read(bitmap).toDecoded()
+    override fun decode(bitmap: Bitmap): List<DecodedBarcode> = orNothing { reader.read(bitmap).toDecoded() }
 }
+
+/**
+ * What the camera sees and what people pick can be anything, and the native reader reports trouble as a
+ * RuntimeException; on the camera's thread that would end the app. Its message is dropped: it could hold content.
+ */
+@Suppress("TooGenericExceptionCaught", "SwallowedException")
+internal inline fun orNothing(read: () -> List<DecodedBarcode>): List<DecodedBarcode> =
+    try {
+        read()
+    } catch (e: RuntimeException) {
+        emptyList()
+    }

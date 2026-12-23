@@ -63,6 +63,20 @@ class CameraControlsTest {
         controls.zoom shouldBe 1f
     }
 
+    /** Back from the home screen, CameraX opens the same camera again: only its opening tells us. */
+    @Test
+    fun theSameCameraOpenedAgain_alsoStartsAfresh() {
+        val camera = camera()
+        controls.started(camera)
+        controls.toggleLight()
+        controls.toggleZoom()
+
+        controls.started(camera)
+
+        controls.lightOn shouldBe false
+        controls.zoom shouldBe 1f
+    }
+
     @Test
     fun aSimpleCamera_hasNoButtonsForWhatItCantDo() {
         controls.started(camera(light = false, zoom = 1f))

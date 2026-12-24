@@ -525,7 +525,7 @@ Trace, one closing line.
 - **No app for a button:** snackbar inside the sheet, "No app can do that." A copied password is marked sensitive, so
   Android doesn't show it.
 
-### 5.5 Library (until M3)
+### 5.5 Library (until M3a, §9)
 
 One list, newest first, under day headings (Today, Yesterday, then the date). A row: the type's icon on a small stepped
 tile (a link that needs care shows its warning sign instead), the title, then "Wi-Fi · 14:05 · 3×". Never a password.
@@ -654,7 +654,7 @@ A quiet word (`TextButton`) under Open, Copy and Share, on Check and beside "See
 can't work: short links, the home network, non-web links. After a trace it uses the destination.
 
 **The pattern for later milestones**, so results don't grow a new idea each time: M4 adds "Make QR code" to the same line of words;
-M3's folder and tags go in the sheet's closing line; M6's VirusTotal is a `FoldCard` below Where it goes, because it has a
+M3a's label, folder and tags are one folded card above the sheet's closing line (§9.3); M6's VirusTotal is a `FoldCard` below Where it goes, because it has a
 result of its own to show. Never more than three keys.
 
 ### 6.7 Library
@@ -891,7 +891,109 @@ Library or what TalkBack reads by itself. No new motion.
 Screenshots, light and dark: Kind open, each form empty and filled in, each folded with its code, password shown, short password; plus blue wallpaper colours, font scale 2.0, 360 dp, tablet, landscape. Every picture with a whole code
 is read back. Compose tests: choosing a kind, the folding rule, Next and Done, the password's word, turning the phone, the keyboard.
 
-## 9. Later screens
+## 9. M3a: folders, tags, labels, search (planned 2026-12-24)
 
-Planned here, using the headings above, before each milestone starts: library (M3), keys and SmartLnks (M5b), VirusTotal and rule updates (M6), tiles and shortcuts (M7), and each settings page with the feature it
+Look: [mock](mockups/library.png) ([source](mockups/library.html)). Rules: [ui-ux.md §3.6](ui-ux.md). Facts and tasks: [M3a plan](../superpowers/plans/2026-12-24-m3a-library.md).
+Everything not named here is as in §5.4, §5.5, §6.7 and §7.7. Where this differs from ui-ux.md §5.6, this wins.
+
+### 9.1 Job
+
+Find a saved thing again, by where it was put, what it was called, or any word it shows.
+
+### 9.2 The flow, step by step
+
+1. **Scan.** The result has one new folded line, **Organise**. Whoever doesn't care never opens it.
+2. **Organise:** give it a label (a name, a colour, or both), put it in a folder, tag it. Each is one dialog.
+3. **Library** opens on everything by day, as before. Above the list are three words, **All, Folders, Tags**, and a search field.
+4. **Folders** and **Tags** list what there is, with how much is in each. A tap goes in, Back comes out.
+5. **Search** follows the typing and says why something was found.
+6. **Several at once:** hold a row, tap more, then Folder, Tags or Delete. Each can be undone.
+
+### 9.3 Layout
+
+| Part | Rule |
+|---|---|
+| **Three words** | `WordTabs` as in Make (§7.3), first thing under the title, scrolling with the list. The choice lasts while the app is open. Not shown while nothing is saved |
+| **Search** (All only) | Material's outlined field, full width, 56 dp, label "Search", a cross to clear it. The keyboard's search key closes the keyboard |
+| **Kind** (All only) | `FoldCard`, one line of 48 dp, "Kind: Everything", as in Make. Open: Everything, Scans, QR codes, Short links. **Only when the library holds more than one of these**, so whoever only scans never sees it |
+| **Row** | As in §5.5. With a label's name, that is the title, and what was the title moves to the front of the second line: "www.example.org · Link · 14:20". **The site never disappears behind a name.** With a label's colour, the tile has it |
+| **Folders** | The quiet word **New folder**, then one row per folder by name: folder icon on the usual tile, name, "12 items · 1 folder". Last "Not in a folder", if there are both folders and items without one |
+| **Tags** | One row per tag by name: tag icon, name, "12 items" |
+| **In a folder or tag** | The bar says "Folder" or "Tag" with the Back arrow, as on Settings. Below it the name, bold, `titleMedium`, "Work › Events" for a folder in a folder; then quiet words: **Rename**, **New folder** (not inside a folder's folder), **Delete**. Then its folders, then its items by day. "Not in a folder" has no quiet words |
+| **Organise** | `FoldCard` above a saved result's closing line, in the Library and after a scan. Folded: the title and, when something is set, one line, "Office Wi-Fi · Work · wifi, guests". On a scan with nothing set, while Keep scans isn't Forever, that line is "Deleted after 30 days, unless you organise it." Open: three rows of 48 dp, Label, Folder, Tags, each with its value or "None"; a tap opens its dialog |
+| **Selecting** | The bar says "3 selected" with a cross in place of the gear. Selected rows stand on `surfaceContainer`, their tile is `primary` with a tick. Three outlined keys on a band above the tabs: Folder, Tags, Delete. The list doesn't move when it starts |
+
+**Nothing new in kind or size** (owner: buttons and pills not too big, consistent with what is there): keys 40 dp, never stretched, at most three; no chips, no menu, no floating button, no
+drag and drop. New are Material's check box, three pixel icons (folder, tag, tick) and five tile colours. **Names people type are never set in the pixel font:** it has no Bengali or Arabic, among others, and draws some letters badly.
+
+### 9.4 Dialogs
+
+Material's `AlertDialog`, as in Settings, its content scrolling when it is long. Nothing changes before Done; Cancel, Back or a tap outside drops it.
+
+| Dialog | Content |
+|---|---|
+| **Label** | Field "Name", then radio rows No colour, Pink, Purple, Blue, Teal, Brown, each with a 16 dp square. The keyboard waits for a tap, because a colour alone is fine. Empty name and No colour take the label off |
+| **Folder** | Radio rows: No folder, then every folder, "Work › Events" after "Work". **A tap chooses and closes**, as there is nothing else to say. Last, the quiet word New folder: it asks for the name and puts the item in it. With several items in different places no row is chosen |
+| **Tags** | Field "Add a tag", then a check box per tag. Enter or a comma turns what was typed into a ticked row; what is still in the field at Done counts, too. With several items a tag that only some have shows a dash and stays as it is unless tapped |
+| **New folder, Rename** | Field "Name". Save is gone while the name is empty or taken; then the field says "There is already a folder with that name." (a tag: "There is already a tag with that name.") |
+| **Delete a folder** | "Delete “Work”?" · "What is in it stays in the Library, without a folder." With folders in it: "Its folders go, too. What is in them stays in the Library, without a folder." |
+| **Delete a tag** | "Delete “wifi”?" · "What has this tag stays in the Library, without it." |
+| Both, while Keep scans isn't Forever | One more sentence: "You keep scans for 30 days, so older ones that only this folder kept are deleted the next time you open the app." (tag: "that only this tag kept") |
+
+Names: spaces at the ends and line breaks go, at most 40 letters; a `#` typed before a tag goes. `Wifi` and `wifi` are the same name, in every alphabet that has capitals.
+
+### 9.5 Label colours
+
+One set for light and dark, like the verdict colours, with the same ink on them. **Red, yellow and green are left out:** here they mean danger, careful and okay. Five, not the eight once planned: more can't be told
+apart by everyone. These five differ in lightness as well as hue [measured, plan F9].
+
+| Pink | Purple | Blue | Teal | Brown |
+|---|---|---|---|---|
+| `#EE4E9B` | `#A879E3` | `#B1D0FE` | `#3FA3B5` | `#CDA674` |
+
+A colour is never the only sign of anything the app knows. Its name is in Organise and read out by TalkBack ("Blue label"). A link that needs care keeps its warning sign on a coloured tile.
+
+### 9.6 Search
+
+- **It finds** words of the label, the text of the code or link, where a short link goes, and the beginning of a tag's or folder's name. Capitals and accents don't matter. Every word must be there, by its beginning: "exam" finds example.org, "ample" doesn't.
+- **It never finds a password.** A Wi-Fi code that matches only by its password isn't shown, as the row couldn't say why.
+- **Why:** when the row doesn't show the words by itself, its second line begins with what matched: the rest of a link ("/spring-recipes/lemon"), a line of the card ("Lemon Bakery"), "Tag: lemonade", "Folder: Work".
+- Results stay in the order of days. Search and Kind work together. Search is on All only; a folder's items are found there by the folder's name.
+
+### 9.7 States
+
+| State | Shows |
+|---|---|
+| Nothing saved | As now: Linky (sleepy), "Nothing saved yet", Scan a code. No words, no search |
+| Nothing found | Linky (sleepy), "Nothing found", "Search looks for the beginning of words." |
+| No folders | Linky (sleepy), "No folders yet", "Keep things that belong together in one place.", **New folder** (filled) in place of the quiet word |
+| No tags | Linky (sleepy), "No tags yet", "Open something you saved and tag it under Organise." |
+| Empty folder or tag | "Nothing in here yet." in place of the list |
+| Deleted, one or several | "Deleted" / "3 deleted" · Undo |
+| Moved, several | "3 moved to Work" / "3 taken out of their folder" · Undo |
+| Tagged, several | "Tags changed" · Undo |
+| Folder or tag deleted while open | Back to the list of folders or tags |
+| What is selected goes or the list changes | Selection ends with a new search, kind, word or folder; items that are gone leave it |
+| Scan not saved | No Organise until Save was tapped |
+| Couldn't be stored (phone full) | Snackbar: "Couldn't save it. The phone may be full." Nothing half done |
+| Android ended the app | Word, folder, search text and kind are back; a selection and a half-filled dialog aren't |
+
+A single item's own changes show in the open card at once, so they need no message. Organising never moves an item in the list: days are when it was scanned or made.
+
+### 9.8 Accessibility and motion
+
+- Hold is also TalkBack's "Select" action, with the phone's long-press tick. While selecting, a row is a check box to TalkBack; swiping is off.
+- Back undoes one step: selection, then the folder, then as before.
+- A row reads title, second line, "Blue label". Rows in Organise read "Folder, Work, change". The number selected is a live region.
+- In big fonts the words and the three keys wrap; a row's lines stay one line each, as now.
+- No new motion: cards fold and rows move as elsewhere.
+
+### 9.9 Checks
+
+Screenshots, light and dark, of every state in 9.7 and dialog in 9.4, the five colours, Organise folded and open in the Library and after a scan, selecting; plus blue wallpaper colours, Android 8, font scale 2.0, 360 dp, tablet, landscape.
+Compose tests for the flow in 9.2, Back, both ends of Undo, TalkBack's actions, and a folder dialog with 50 folders.
+
+## 10. Later screens
+
+Planned here, using the headings above, before each milestone starts: keys and SmartLnks (M5b), VirusTotal and rule updates (M6), export and import (M3b), tiles and shortcuts (M7), and each settings page with the feature it
 belongs to. Each plan is reviewed against ui-ux.md before code is written.

@@ -1,6 +1,6 @@
 # UI/UX design direction
 
-**Date:** 2026-12-19, updated 2026-12-23 · **Status:** Accepted (owner, 2026-12-19; decisions log Q6); §3.6 is the
+**Date:** 2026-12-19, updated 2026-12-24 · **Status:** Accepted (owner, 2026-12-19; decisions log Q6); §3.6 is the
 stronger identity of 2026-12-23, revised the same day to the owner's notes (Q15)
 
 Exact values, components and per-screen plans that implement this direction: [ui-build-plan.md](ui-build-plan.md).
@@ -44,6 +44,8 @@ not harmonised toward the wallpaper, because that would shift the warning colour
 | *Cherry* | `#E5484D` | Verdict: danger |
 
 Verdict colour is never the only signal: every verdict also has an icon, a word and a mascot pose.
+
+**Label colours** (M3a): pink, purple, blue, teal, brown, for the tile of an item in the Library. No red, yellow or green, which mean something here. Values: [ui-build-plan.md §9.5](ui-build-plan.md).
 
 ### 3.2 Type
 
@@ -124,7 +126,7 @@ Bottom navigation (navigation rail on wide windows) with four destinations; sett
 | **Scan** (start) | Camera viewfinder, torch, zoom, "Scan an image", recent-scan chip |
 | **Check** | Paste/type a link → verdict, cleaning diff, "Trace redirects", VirusTotal |
 | **Make** | Two halves, *QR code* (text and look) and *Short link* (service and ending), as two words under the title |
-| **Library** | All saved items; folders, tags, colour labels, search, filters, export |
+| **Library** | All saved items, folders and tags, as three words under the title; labels, search, export |
 
 Entry points outside the app: share target, text-selection action ("Check link", "Clean link",
 "Shorten"), "Open with URL Toolbox" for any http(s) link, Quick Settings tiles (Scan, Clean clipboard),
@@ -202,7 +204,7 @@ a one-line disclosure: "Your link will be sent to is.gd."
 
 ### 5.6 Library
 
-Until M3a: one list by day, with delete and Undo ([ui-build-plan.md §5.5](ui-build-plan.md)). The chips in this sketch break §3.6; M3a's screen plan replaces them with the parts the app has.
+Planned for M3a as [ui-build-plan.md §9](ui-build-plan.md) describes ([mock](mockups/library.png)); that section wins over this sketch, whose chips break §3.6. Until it is built: one list by day, with delete and Undo (§5.5 there).
 
 Search field on top; filter chips (All, Scans, Made, Short links, Favourites, verdict, colour);
 folder row; item list with colour label stripe, title or content, small type icon, tag chips.
@@ -216,7 +218,7 @@ will show up here."
 3. **Explain, don't scold.** Each warning says what was found and why it matters in one sentence.
    The user can always proceed (except for `javascript:`/`data:`/`file:`/`intent:` links).
 4. **Undo over confirm.** Deleting items, removing tracking parts and moving items offer Undo
-   (snackbar) instead of confirmation dialogs; destructive bulk actions (clear library) confirm.
+   (snackbar) instead of confirmation dialogs; what can't be undone (clear history, clear library, deleting a folder or tag) asks first.
 5. **Fast paths.** Scan opens instantly; result actions are one tap; frequent actions are reachable
    from the share sheet, tiles and launcher shortcuts.
 

@@ -79,7 +79,7 @@ M0 creates `build-logic`, `:app` and `:core:designsystem`; M1a adds `:core:model
 `:core:datastore` and `:feature:check`; M2a adds `:core:payload`, `:core:barcode`, `:core:database` and
 `:core:data` (the scan repository and `ProcessScannedCode`, built 2026-12-22); M2b adds `:feature:scanner` and
 `:feature:library`, which starts as the plain newest-first list of saved scans and grows into the full
-library in M3, and `:feature:settings` with its first rows (built 2026-12-23); M5a adds `:feature:shortener`
+library in M3a, and `:feature:settings` with its first rows (built 2026-12-23); M5a adds `:feature:shortener`
 (built 2026-12-23).
 
 `:core:payload` exists because the scanner reads payloads and the QR maker (M4) writes the same ones:

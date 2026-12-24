@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>URL Toolbox Library mock (M3a)</title>
+<!-- A direction mock, not the app. Plan: ../ui-build-plan.md §9. Same drawing kit as qr-forms.html; heights measured on the app's own screenshots. 1 px = 1 dp. Render at 1800 px wide. -->
+<style>
+@font-face{font-family:Pix;src:url(../../../core/designsystem/src/main/res/font/pixelify_sans.ttf);font-weight:400 700}
+@font-face{font-family:Mono;src:url(../../../core/designsystem/src/main/res/font/jetbrains_mono.ttf);font-weight:100 800}
+*{box-sizing:border-box;margin:0}
+body{background:#d9d3da;padding:28px 28px 28px;font:14px/20px Roboto,"Liberation Sans",Arial,sans-serif;width:1800px}
+.grid{display:grid;grid-template-columns:repeat(4,415px);gap:28px}
+figure{margin:0}figcaption{font-size:14px;line-height:20px;color:#2a2030;padding:0 4px 10px;min-height:50px}
+.phone{--bg:#FFF6FA;--on:#22191C;--dim:#544247;--pri:#9B3E64;--onpri:#fff;--box:#FBEAED;--box2:#F5E4E7;--sel:#FDC2D4;--ink:#3B2A4F;--fill:#FF8FB8;--lip:#6d2443;--tonlip:#d08fa6;--onsel:#7A4C5C;--line:#3B2A4F;
+ width:415px;height:800px;background:var(--bg);color:var(--on);position:relative;overflow:hidden;border-radius:22px}
+.blue{--bg:#101418;--on:#E0E2E8;--dim:#C2C7CF;--pri:#9ECAFC;--onpri:#003257;--box:#1C2024;--box2:#272A2F;--sel:#3A4857;--ink:#0b1a2a;--fill:#9ECAFC;--lip:#4f7fab;--tonlip:#22303f;--onsel:#D6E4F7;--line:#8C9199}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 10px;font:500 24px/32px Pix}
+.body{padding:4px 16px;display:flex;flex-direction:column;gap:16px}
+.st{--s:4px;clip-path:polygon(0 calc(2*var(--s)),var(--s) calc(2*var(--s)),var(--s) var(--s),calc(2*var(--s)) var(--s),calc(2*var(--s)) 0,calc(100% - 2*var(--s)) 0,calc(100% - 2*var(--s)) var(--s),calc(100% - var(--s)) var(--s),calc(100% - var(--s)) calc(2*var(--s)),100% calc(2*var(--s)),100% calc(100% - 2*var(--s)),calc(100% - var(--s)) calc(100% - 2*var(--s)),calc(100% - var(--s)) calc(100% - var(--s)),calc(100% - 2*var(--s)) calc(100% - var(--s)),calc(100% - 2*var(--s)) 100%,calc(2*var(--s)) 100%,calc(2*var(--s)) calc(100% - var(--s)),var(--s) calc(100% - var(--s)),var(--s) calc(100% - 2*var(--s)),0 calc(100% - 2*var(--s)))}
+.st1{clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
+.card{background:var(--line);padding:2px}.card>div{padding:16px;display:flex;flex-direction:column;gap:10px}
+.word{font:600 24px/28px Pix}.row{display:flex;align-items:center;gap:14px}
+.url{font:15px/22px Mono;overflow-wrap:anywhere}.url b{font-weight:700}.url s{text-decoration-thickness:1px}
+/* key: Material's button size (40 dp tall, 24 dp side padding), stepped corners, a 3 dp lip */
+.key{display:inline-block;background:var(--lip);height:40px;padding-bottom:3px}
+.key>span{display:block;height:37px;background:var(--pri);color:var(--onpri);padding:0 24px;font-weight:500;line-height:37px;white-space:nowrap}
+.key.alt{background:var(--line);padding:1px 1px 3px}.key.alt>span{height:36px;line-height:36px;background:var(--bg);color:var(--dim)}
+.key.ton{background:var(--tonlip)}.key.ton>span{background:var(--sel);color:var(--onsel)}
+.keys{display:flex;gap:8px}.sec{display:flex;justify-content:space-between;align-items:center;height:32px}
+.txt{color:var(--pri);font-weight:500;padding:0 12px}.rowp{display:flex;justify-content:space-between;align-items:center;height:44px}
+.panel{background:var(--box);padding:8px 4px 8px 12px}.panel.open{padding-bottom:12px}.panel h4{font-weight:700}
+.hops{padding-right:8px;display:grid;grid-template-columns:12px 1fr;column-gap:12px}.stone{width:12px;height:12px;background:var(--pri);margin-top:4px}
+.rail{width:2px;background:var(--sel);flex:1;margin:0 auto}.hopc{display:flex;flex-direction:column}.hopt:last-child{padding-bottom:0}.hopt{padding-bottom:12px;font-weight:500}
+.hopt .url{font-weight:400;color:var(--dim)}
+h4{font-size:16px;line-height:24px;font-weight:500}.sub{color:var(--dim)}
+.nav{position:absolute;left:0;right:0;bottom:0;height:76px;background:var(--box);display:grid;grid-template-columns:repeat(4,1fr);padding-top:8px;text-align:center;font-size:12px;line-height:16px}
+.nav i{display:block;width:56px;height:32px;margin:0 auto 2px;padding-top:4px}.nav .on i{background:var(--sel)}
+svg{display:block;flex:none;shape-rendering:crispEdges}.nav svg{margin:auto}
+.field{background:var(--box2);padding:10px 14px;font:14px/20px Mono;color:var(--dim);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.field span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.cam{position:absolute;inset:58px 0 76px;background:#5b5f63}.shade{position:absolute;background:rgba(0,0,0,.45)}
+.cam .hint{position:absolute;left:0;right:0;text-align:center;color:#fff}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:10px 16px 20px;display:flex;flex-direction:column;gap:16px}
+.grab{width:32px;height:4px;border-radius:2px;background:var(--dim);margin:6px auto 4px}.dimmed{position:absolute;inset:0;background:rgba(0,0,0,.4)}
+.phone{--sheet:#FFF0F4}.blue{--sheet:#181C20}
+.kv{display:grid;grid-template-columns:88px 1fr;row-gap:8px;font:14px/20px Roboto,"Liberation Sans",sans-serif}.kv span:nth-child(odd){color:var(--dim)}
+.item{display:flex;gap:16px;align-items:center;min-height:56px;padding:0 0}.item .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px;line-height:24px}
+.item .m{color:var(--dim);font-size:14px}.ico{width:40px;height:40px;background:var(--box2);display:grid;place-items:center;flex:none}
+.day{font-weight:700;font-size:14px;margin:4px 0 2px}.sw{width:52px;height:32px;border-radius:16px;background:var(--pri);position:relative;flex:none}.sw:after{content:"";position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:12px;background:var(--onpri)}
+.set{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:56px}.center{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:120px 24px 0}
+.radio{width:20px;height:20px;border-radius:10px;border:2px solid var(--dim);flex:none}.radio.on{border:6px solid var(--pri)}
+
+/* measured on the app's screenshots, 2026-12-23: folded field 48, open field 56, keys 40, folded card 48 */
+.field{height:48px;padding:0 16px}.open-field{height:56px;border:1px solid var(--dim);border-radius:4px;padding:0 16px;display:flex;align-items:center;flex:1;color:var(--dim);font-size:16px;position:relative}
+.open-field i{position:absolute;left:12px;top:-8px;background:var(--back,var(--bg));padding:0 4px;font:12px/16px Roboto,"Liberation Sans",sans-serif}
+.panel{padding:0 4px 0 12px}.panel .sec{height:48px}.panel.sum{padding-bottom:12px}.panel .sub{padding-right:8px}
+.opt{display:flex;gap:12px;align-items:center;min-height:56px;padding-right:8px}.opt b{font:15px/22px Mono}
+.act{display:flex;gap:24px;height:40px;align-items:center;margin:-8px 0}.act .txt{padding:0}
+.kv .url{font:15px/22px Mono;color:var(--on)}
+ .two{display:flex;gap:4px;height:48px;align-items:center;margin:-4px 0 -8px}.two span{height:32px;line-height:32px;padding:0 12px;font-size:16px;font-weight:500;color:var(--dim)}.two .on{background:var(--sel);color:var(--onsel)}
+.code{display:grid;place-items:center;gap:10px}.frame{background:var(--line);padding:2px}.frame>div{background:#fff}.full{position:absolute;inset:0;background:#fff;color:#22191C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+/* M3a: nothing here is a new kind of control. Rows, words, folding card, field, radio rows and dialogs are the app's; new are a check box (Material's) and five tile colours. */
+.body.lib{gap:16px}.list{display:flex;flex-direction:column;margin-top:-4px}.item{min-height:58px}.day{margin:12px 0 4px}
+.t.name{font:500 16px/24px Roboto,"Liberation Sans",sans-serif}
+.ico.pink{background:#EE4E9B}.ico.purple{background:#A879E3}.ico.blue{background:#B1D0FE}.ico.teal{background:#3FA3B5}.ico.brown{background:#CDA674}.ico.pink,.ico.purple,.ico.blue,.ico.teal,.ico.brown{color:#1A0E20}
+.ico.sel{background:var(--pri);color:var(--onpri)}
+.item.on{background:var(--box);margin:0 -16px;padding:0 16px}
+.path{font-weight:700;font-size:16px;line-height:24px}
+.orow{display:grid;grid-template-columns:72px 1fr;align-items:center;min-height:48px;padding-right:8px}.orow span:first-child{color:var(--dim)}.orow span:last-child{font-size:16px;line-height:24px}
+.chip{display:inline-block;width:16px;height:16px;vertical-align:-2px;margin-right:8px}
+.dlg{position:absolute;left:32px;right:32px;background:var(--dlgbg);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:8px}.phone{--dlgbg:#FBEAED}.blue{--dlgbg:#272A2F}
+.dlg h3{font-size:24px;line-height:32px;font-weight:400;margin-bottom:4px}.dlg .open-field{--back:var(--dlgbg);flex:none}.dlg .opt{min-height:48px}
+.dbtn{display:flex;justify-content:flex-end;gap:8px;height:40px;align-items:center;margin-top:8px}
+.box{width:18px;height:18px;border:2px solid var(--dim);border-radius:2px;flex:none;display:grid;place-items:center}.box.on{background:var(--pri);border-color:var(--pri);color:var(--onpri);font:700 13px/14px sans-serif}
+.selbar{position:absolute;left:0;right:0;bottom:76px;background:var(--box);padding:10px 16px;display:flex;gap:8px;border-bottom:1px solid var(--box2)}
+</style></head><body><div class="grid" id="g"></div>
+<script>
+(()=>{
+// ---- pixel drawing: rows of characters, one rect per pixel
+const px=(rows,map,u)=>`<svg width="${rows[0].length*u}" height="${rows.length*u}">`+rows.map((r,y)=>[...r].map((c,x)=>map[c]?`<rect x="${x*u}" y="${y*u}" width="${u}" height="${u}" fill="${map[c]}"/>`:'').join('')).join('')+'</svg>';
+const grid=(w,h)=>Array.from({length:h},()=>Array(w).fill('.'));
+function pill(g,x,y,w,h,r,out,fill){ // r = list of insets per row from the edge
+  for(let j=0;j<h;j++){const k=Math.min(j,h-1-j),i=r[k]||0;for(let c=x+i;c<x+w-i;c++){const next=(r[k-1]??0);
+    const edge=k===0||c===x+i||c===x+w-1-i||(k>0&&(c<x+(r[k-1]??0)||c>x+w-1-(r[k-1]??0)));
+    if(edge)g[y+j][c]=out;else if(fill)g[y+j][c]=fill;}}}
+function ring(g,x,y,w,h){pill(g,x,y,w,h,[3,1,1],'o','f');for(let j=3;j<h-3;j++)for(let c=x+3;c<x+w-3;c++)g[y+j][c]=(j===3||j===h-4||c===x+3||c===x+w-4)?'o':'.';}
+const faces={
+ happy:["..oo....oo..","..oo....oo..","..oo....oo..","............",".o........o.","..oooooooo.."],
+ look: ["..oo....oo..","..oo....oo..","..oo....oo..","............",".....oo.....",".....oo....."],
+ wary: [".ooo....ooo.","..oo....oo..","..oo....oo..","............","...oooooo...","............"]};
+function linky(face,right){const g=grid(40,18);ring(g,0,4,13,10);
+ if(right==='link')ring(g,27,4,13,10);
+ if(right==='gone')for(const[x,y]of[[30,4],[33,4],[36,5],[38,7],[38,10],[36,13],[33,13],[30,13]]){g[y][x]='d';}
+ pill(g,8,1,24,16,[5,3,2,1,1],'o','f');
+ faces[face].forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='o')g[6+y][14+x]='o'}));
+ return px(g.map(r=>r.join('')),{o:'var(--ink)',f:'var(--fill)',d:'var(--dim)'},2);}
+const I={scan:["#####......#####","#####......#####","##............##","##............##","##............##","................","......####......","......####......","......####......","......####......","................","##............##","##............##","##............##","#####......#####","#####......#####"],
+check:["................","....######......","...########.....","..###....###....",".###......###...",".##........##...",".##........##...",".##........##...",".##........##...",".###......###...","..###....####...","...##########...","....######.###..","............###.",".............###","..............##"],
+make:[".......##.......",".......##....#..",".......##...###.","......####...#..","......####......",".....######.....","...##########...","################","################","...##########...",".....######.....","......####......","......####......",".......##.......",".......##.......",".......##......."],
+lib:["................","..############..","..#..........#..","..############..","................",".##############.",".#............#.",".#....####....#.",".#............#.",".##############.","................","################","#..............#","#.....####.....#","#..............#","################"],
+gear:["......####......","..##..####..##..",".####.####.####.","..############..","...####..####...","..###......###..","####........####","####........####","####........####","####........####","..###......###..","...####..####...","..############..",".####.####.####.","..##..####..##..","......####......"],
+warn:[".......##.......","......####......","......####......",".....######.....",".....##..##.....","....###..###....","....###..###....","...####..####...","...####..####...","..############..","..#####..#####..",".######..######.",".##############.","################","################","................"]};
+const N={"light": ["................", "...##########...", "...##########...", "...#........#...", "...##########...", "....########....", ".....######.....", ".....######.....", ".....##..##.....", ".....##..##.....", ".....######.....", ".....######.....", ".....######.....", ".....######.....", ".....######.....", "................"], "image": ["................", "################", "################", "##............##", "##..##........##", "##..##....#...##", "##.......###..##", "##......#####.##", "##..#..########.", "##.#############", "##.#############", "################", "################", "################", "................", "................"], "wifi": ["................", "....########....", "..############..", ".####......####.", "###..........###", "#....######....#", "...##########...", "..####....####..", "..#..........#..", "......####......", ".....######.....", "......#..#......", ".......##.......", ".......##.......", "................", "................"], "contact": ["................", ".....######.....", "....########....", "....########....", "....########....", "....########....", ".....######.....", "......####......", "................", "...##########...", "..############..", ".##############.", ".##############.", ".##############.", ".##############.", "................"], "mail": ["................", "................", "################", "###..........###", "####........####", "##.##......##.##", "##..##....##..##", "##...##..##...##", "##....####....##", "##.....##.....##", "##............##", "##............##", "################", "################", "................", "................"], "phone": ["................", "..###...........", ".#####..........", ".######.........", ".#####..........", ".####...........", ".####...........", ".#####..........", "..#####.........", "..######..#.....", "...##########...", "....##########..", ".....##########.", "......########..", "........####....", "................"], "message": ["................", ".##############.", "################", "##............##", "##............##", "##.##..##..##.##", "##.##..##..##.##", "##............##", "##............##", "################", ".##############.", "...####.........", "...###..........", "...##...........", "...#............", "................"], "place": ["......####......", "....########....", "...##########...", "..############..", "..####....####..", "..###......###..", "..###......###..", "..####....####..", "..############..", "...##########...", "....########....", "....########....", ".....######.....", "......####......", ".......##.......", ".......##......."], "event": ["...##......##...", "...##......##...", "################", "################", "################", "##............##", "##.##.##.##...##", "##.##.##.##...##", "##............##", "##.##.##.##...##", "##.##.##.##...##", "##............##", "################", "################", "................", "................"], "product": ["................", "................", "##.#.##.###.#.##", "##.#.##.###.#.##", "##.#.##.###.#.##", "##.#.##.###.#.##", "##.#.##.###.#.##", "##.#.##.###.#.##", "##.#.##.###.#.##", "##.#.##.###.#.##", "##.#.##.###.#.##", "##.#.##.###.#.##", "##.#.##.###.#.##", "................", "................", "................"], "text": ["................", "................", "##############..", "##############..", "................", "################", "################", "................", "###########.....", "###########.....", "................", "##############..", "##############..", "................", "................", "................"], "link": ["................", "................", "................", "................", ".#######........", "#########.......", "##.....##.......", "##...#######....", "##..####...###..", "##..##.##...##..", ".#######....##..", "..######....##..", "....##......##..", "....##########..", ".....########...", "................"]};Object.assign(I,N,{info:["................",".....######.....","...##########...","..############..","..#####..#####..",".######..######.",".##############.",".#####...######.",".######..######.",".######..######.",".#####....#####.","..############..","..############..","...##########...",".....######.....","................"]});
+const ic=(n,c='currentColor')=>px(I[n],{'#':c},1.5);
+const top=t=>`<div class="top"><span>${t}</span>${ic('gear')}</div>`;
+const nav=a=>`<div class="nav">${[['scan','Scan'],['check','Check'],['make','Make'],['lib','Library']].map(([i,l])=>`<div class="${a===l?'on':''}"><i class="st1">${ic(i)}</i>${l}</div>`).join('')}</div>`;
+const key=(t,c='')=>`<span class="key st1 ${c}"><span class="st1">${t}</span></span>`;
+const card=(bg,inner,on='#1A0E20')=>`<div class="card st"><div class="st" style="background:${bg};color:${on}">${inner}</div></div>`;
+const field=t=>`<div class="field st1"><span>${t}</span><span style="color:var(--on);font:500 14px Roboto,'Liberation Sans',sans-serif">Edit</span></div>`;
+const btns=o=>`<div class="keys">${o}${key('Copy','alt')}${key('Share','alt')}</div>`;
+const sec=(t,b)=>`<div class="sec"><h4>${t}</h4><span class="txt">${b}</span></div>`;
+const removed=l=>l.map(x=>`<div class="rowp"><span class="url">${x}</span><span class="txt">Put back</span></div>`).join('');
+const foot='<div class="sub" style="font-size:12px;line-height:16px">Tracking parts are removed using ClearURLs rules.</div>';
+const panel=(t,x)=>`<div class="panel st1 ${x?'open':''}">${sec(t,x?'Hide':'Show')}${x||''}</div>`;
+const cleaned=(n,l)=>panel(`Cleaned (${n} removed)`,l&&removed(l)+foot);
+const trace=h=>key(`Trace redirects · contacts ${h}`,'ton');
+const hops=l=>`<div class="hops" style="margin-top:8px">${l.map(([t,u],i)=>`<div class="hopc"><div class="stone"></div>${i<l.length-1?'<div class="rail"></div>':''}</div><div class="hopt">${t}<div class="url">${u}</div></div>`).join('')}</div>`;
+
+const sleepy=()=>{faces.sleepy=["............",".ooo....ooo.","............","............",".....oo.....","............"];return linky('sleepy','link')};
+const phone=(tab,inner,c='')=>`<div class="phone ${c}">${top(tab)}${inner}${nav(tab)}</div>`;
+const under=(sheet,c='')=>`<div class="phone ${c}">${top('Scan')}<div class="cam" style="background:#303336"></div>${nav('Scan')}<div class="dimmed"></div><div class="sheet"><div class="grab"></div>${sheet}</div></div>`;
+const saved=t=>`<div class="sub">${t}</div>`;
+const fold=(t,summary)=>`<div class="panel sum st1">${sec(t,'Show')}<div class="sub">${summary}</div></div>`;
+const opt=(name,hint,on)=>`<div class="opt"><span class="radio ${on?'on':''}"></span><div><b>${name}</b><div class="sub">${hint}</div></div></div>`;
+const actions=(...t)=>`<div class="act">${t.map(x=>`<span class="txt">${x}</span>`).join('')}</div>`;
+const body=x=>`<div class="body">${x}</div>`;
+const link=field('https://www.example.org/spring-recipes/lemon');
+const done=(word)=>typed('link',word,[['Short link','<span class="url"><b>spoo.me</b>/x7Kq2a</span>'],['Goes to','<span class="url" style="font-weight:400">https://www.<b>example.org</b>/spring-recipes/lemon</span>']]);
+const typed=(i,t,rows)=>card('var(--box2)',`<div class="row" style="gap:12px">${ic(i)}<span class="word">${t}</span></div><div class="kv">${rows.map(([k,v])=>`<span>${k}</span>${v}`).join('')}</div>`,'var(--on)');
+const outKeys=`<div class="keys">${key('Copy')}${key('Share','alt')}${key('Open','alt')}</div>`;
+// New pixel icons, 16 x 16 as the others: a folder, a tag, a tick, Back and Close.
+Object.assign(I,{
+ folder:["................","................",".######.........",".#....##........",".#.....########.",".#............#.",".##############.",".#............#.",".#............#.",".#............#.",".#............#.",".#............#.",".#............#.",".##############.","................","................"],
+ tag:["................","................",".########.......",".#......##......",".#.......##.....",".#..##....##....",".#..##.....##...",".#..........##..",".#..........##..",".#.........##...",".#........##....",".#.......##.....",".#......##......",".########.......","................","................"],
+ tick:["................","................","..............#.",".............###","............###.","...........###..","..........###...",".#.......###....","###.....###.....",".###...###......","..###.###.......","...#####........","....###.........",".....#..........","................","................"],
+ back:["................","......##........",".....##.........","....##..........","...##...........","..##............",".##.............",".##############.",".##############.",".##.............","..##............","...##...........","....##..........",".....##.........","......##........","................"],
+ close:["................",".##..........##.",".###........###.","..###......###..","...###....###...","....###..###....",".....######.....","......####......","......####......",".....######.....","....###..###....","...###....###...","..###......###..",".###........###.",".##..........##.","................"]});
+const row=(i,t,m,o={})=>`<div class="item ${o.on?'on':''}"><span class="ico st1 ${o.on?'sel':o.c||''}">${ic(o.on?'tick':i)}</span><div style="min-width:0"><div class="t" ${o.mono?'style="font:15px/24px Mono"':''}>${t}</div><div class="m">${m}</div></div></div>`;
+const words=a=>`<div class="two" style="margin:-4px 0 -4px">${['All','Folders','Tags'].map(t=>`<span class="${t===a?'on st1':''}">${t}</span>`).join('')}</div>`;
+const search=v=>`<div class="open-field" style="flex:none">${v?`<i style="color:var(--pri)">Search</i><span style="color:var(--on);flex:1">${v}<span style="border-left:2px solid var(--pri);margin-left:1px"></span></span>${ic('close')}`:'Search'}</div>`;
+const kind=`<div class="panel st1">${sec('Kind: Everything','Show')}</div>`;
+const day=t=>`<div class="day">${t}</div>`;
+const list=(...x)=>`<div class="list">${x.join('')}</div>`;
+const lib=(inner,c='',extra='')=>`<div class="phone ${c}">${top('Library')}<div class="body lib">${inner}</div>${extra}${nav('Library')}</div>`;
+const above=(title,inner)=>`<div class="phone"><div class="top" style="justify-content:flex-start;gap:20px">${ic('back')}<span>${title}</span></div><div class="body lib">${inner}</div>${nav('Library')}</div>`;
+const L={
+ office:o=>row('wifi','Office Wi-Fi','Pixel-5G &middot; Wi-Fi &middot; 14:26',{c:'blue',...o}),
+ menu:o=>row('link','Lunch menu','www.example.org &middot; Link &middot; 14:20',{c:'brown',...o}),
+ shop:o=>row('warn','shop.example.com','Link &middot; 14:31 &middot; 3&times;',{mono:1,...o}),
+ short:o=>row('link','spoo.me/x7Kq2a','Short link &middot; to www.example.org &middot; 14:02',{mono:1,...o}),
+ ada:o=>row('contact','Ada Lovelace','Contact &middot; 16:46',{c:'purple',...o}),
+ cafe:o=>row('wifi','Cafe Pixel','QR code &middot; Wi-Fi &middot; 13:58',o),
+ prod:o=>row('product','4006381333931','Product code &middot; 14:00',{mono:1,...o})};
+const s1=lib(words('All')+search()+kind+list(day('Today'),L.shop(),L.office(),L.menu(),L.short(),L.cafe(),day('Yesterday'),L.ada(),L.prod()));
+const s2=lib(words('Folders')+`<div class="act" style="margin:-8px 0 -12px"><span class="txt">New folder</span></div>`+list(row('folder','Home','8 items'),row('folder','Trips','No items &middot; 3 folders'),row('folder','Work','12 items &middot; 1 folder'),row('lib','Not in a folder','34 items')));
+const s3=above('Folder',`<div><div class="path">Work</div><div class="act" style="margin:0"><span class="txt">Rename</span><span class="txt">New folder</span><span class="txt">Delete</span></div></div>`+list(row('folder','Events','5 items'),day('Today'),L.office(),L.menu(),day('Yesterday'),L.ada(),L.prod()));
+const wifiCard=card('var(--box2)',`<div class="row" style="gap:12px">${ic('wifi')}<span class="word">Wi-Fi</span></div><div class="kv"><span>Network</span><span>Pixel-5G</span><span>Security</span><span>WPA</span><span>Password</span><span>&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull; <span class="txt">Show</span></span></div>`,'var(--on)');
+const wkeys=`<div class="keys">${key('Connect')}${key('Copy password','alt')}</div>`;
+const organise=(open)=>open?panel('Organise',`<div class="orow"><span>Label</span><span><i class="chip" style="background:#B1D0FE"></i>Office Wi-Fi</span></div><div class="orow"><span>Folder</span><span>Work</span></div><div class="orow"><span>Tags</span><span>wifi, guests</span></div>`):fold('Organise','Office Wi-Fi &middot; Work &middot; wifi, guests');
+const sheet=(o)=>`<div class="phone">${top('Library')}<div class="body lib">${words('All')+search()+kind}</div>${nav('Library')}<div class="dimmed"></div><div class="sheet"><div class="grab"></div>${wifiCard}<div>${wkeys}<div class="act" style="margin:4px 0 -8px"><span class="txt">Make QR code</span></div></div>${organise(o)}<div class="sec" style="margin-top:-8px">${saved('Scanned Dec 23, 2026, 14:26')}<span class="txt" style="padding:0">Delete</span></div></div></div>`;
+const s4=sheet(true);
+const box=(t,on)=>`<div class="opt"><span class="box ${on?'on':''}">${on===1?'&#10003;':on===2?'&ndash;':''}</span><span style="font-size:16px;line-height:24px">${t}</span></div>`;
+const rad=(t,on,c)=>`<div class="opt"><span class="radio ${on?'on':''}"></span><span style="font-size:16px;line-height:24px;flex:1">${t}</span>${c?`<span style="width:16px;height:16px;background:${c}"></span>`:''}</div>`;
+const over=(under,dlg,c='',y=170)=>`<div class="phone ${c}">${top('Library')}<div class="body lib">${under}</div>${nav('Library')}<div class="dimmed"></div><div class="dlg" style="top:${y}px">${dlg}</div></div>`;
+const dbtn=(...b)=>`<div class="dbtn">${b.map(t=>`<span class="txt">${t}</span>`).join('')}</div>`;
+const base=words('All')+search()+kind+list(day('Today'),L.shop(),L.office(),L.menu(),L.short(),L.cafe());
+const s5=over(base,`<h3>Tags</h3><div class="open-field">Add a tag</div><div style="height:4px"></div>${box('guests',1)}${box('recipes')}${box('to check')}${box('wifi',1)}${dbtn('Cancel','Done')}`);
+const s6=lib(words('All')+search('lemon')+kind+list(day('Today'),row('link','www.example.org','/spring-recipes/lemon &middot; Link &middot; 14:20',{mono:1}),row('text','Table 12, order at the bar','Tag: lemonade &middot; Text &middot; 11:26'),day('Yesterday'),row('contact','Ana Lima','Lemon Bakery &middot; Contact &middot; 16:46')));
+const s7=`<div class="phone"><div class="top" style="justify-content:flex-start;gap:20px">${ic('close')}<span>3 selected</span></div><div class="body lib">${words('All')+search()+kind+list(day('Today'),L.shop(),L.office({on:1}),L.menu({on:1}),L.short(),L.cafe({on:1}),day('Yesterday'))}</div><div class="selbar">${key('Folder','alt')}${key('Tags','alt')}${key('Delete','alt')}</div>${nav('Library')}</div>`;
+const s8=over(base,`<h3>Label</h3><div class="open-field" style="border:2px solid var(--pri)"><i style="color:var(--pri)">Name</i><span style="color:var(--on)">Office Wi-Fi<span style="border-left:2px solid var(--pri);margin-left:1px"></span></span></div><div style="height:4px"></div>${rad('No colour')}${rad('Pink',0,'#EE4E9B')}${rad('Purple',0,'#A879E3')}${rad('Blue',1,'#B1D0FE')}${rad('Teal',0,'#3FA3B5')}${rad('Brown',0,'#CDA674')}${dbtn('Cancel','Done')}`,'blue',130);
+document.getElementById('g').innerHTML=[['1. All: search and Kind above the list. A label gives a row its name and its tile a colour; the site stays below it.',s1],['2. Folders: rows like any other. Tags looks the same.',s2],['3. In a folder: its folders first, then its items by day. Back leads out.',s3],['4. Organise is one folded card on every saved result, also right after a scan. Open: label, folder, tags.',s4],['5. Tags: tick or type. Nothing changes until Done.',s5],['6. Search says why an item was found, and never finds a password.',s6],['7. Hold a row to select several. Three keys, 40 dp, above the tabs.',s7],['8. A label: a name, a colour, or both. Dark, blue wallpaper.',s8]].map(([c,s])=>`<figure><figcaption>${c}</figcaption>${s}</figure>`).join('');
+})();
+</script></body></html>

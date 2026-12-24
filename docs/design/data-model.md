@@ -106,12 +106,13 @@ cleaned link, verdict, source, since rules may have changed) and keep what the p
   note or colour label (M2a widened the plan's list with note and colour label, which are also signs
   of keeping).
 - "Clear history" (Settings, built in M2b) asks first, says how many go, and deletes the scans that aren't kept, by the
-  same rule. "Clear library" comes with M3.
+  same rule. "Clear library" comes with M3b.
 - Short links never expire and "Clear history" leaves them alone; deleting one here doesn't turn the link off. A link made again with
   the same service is found by `provider` and `longUrl` and given back without asking (M5a), unless an ending was wanted.
 - Codes made here (M4a) are saved on request, never expire, and "Clear history" leaves them alone; the same text saved again updates its look.
 - Deleting one item offers Undo. If the same code was scanned again in between, undoing makes one item of both, with both
-  counts. Tag links are deleted with an item; M3 must restore them too when tags get a screen.
+  counts. Not yet safe for tags and folders, which nothing in the app can give today: tag links are deleted with an item and not restored, and an item whose
+  folder was deleted meanwhile can't be put back (the database refuses it) [measured 2026-12-24]. M3a fixes both first.
 - **Backup: the library never goes into Android's cloud backup** (owner, 2026-12-22, decisions log
   Q13; it can hold Wi-Fi passwords). Databases are in Android's Auto Backup unless excluded
   [verified: developer.android.com Auto Backup], so M2a adds `<exclude domain="database" path="." />`
@@ -132,7 +133,7 @@ cleaned link, verdict, source, since rules may have changed) and keep what the p
   **CSV** (flat, for spreadsheets). Written/read via Storage Access Framework
   (`CreateDocument`/`OpenDocument`) — no storage permission.
 - Import merges by `(kind, content, createdAt)`; folders/tags matched by name.
-- API keys are never exported. Wi-Fi passwords are, in plain text, as part of a code's content: M3 says so before writing the file.
+- API keys are never exported. Wi-Fi passwords are, in plain text, as part of a code's content: M3b says so before writing the file.
 
 ## 7. Migrations
 

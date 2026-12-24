@@ -1,8 +1,8 @@
 # Handoff: start here
 
 **Updated:** 2026-12-24 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
-open one only when the owner asks) · **State:** M0 to M2b, M5a and M4a done; next are the owner's
-first phone run (next-steps.md step 6b, with a short list) and **M4b, forms for QR codes**, which needs its plan first.
+open one only when the owner asks) · **State:** M0 to M2b, M5a, M4a and M4b done; next are the owner's
+first phone run (next-steps.md step 6b, with a short list) and **M3a, folders, tags, labels and search**, which needs its plan first.
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
 is, which files to read in which order, how we research, plan, build, test and verify, and what we
@@ -12,7 +12,7 @@ Current numbers (tests, coverage, APK size) live only in [CHANGELOG.md](../CHANG
 ## 1. Prompt for a new session
 
 Paste this as the first message of a new session, with its last line replaced by the task. The next task,
-planning and building M4b, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching.
+planning and building M3a, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching.
 
 ```text
 You are continuing URL Toolbox, a FOSS Android app for F-Droid (Kotlin, Jetpack Compose, Material You,
@@ -63,16 +63,16 @@ claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
 Task: <the task>
 ```
 
-**The next task (M4b), ready to paste as the last line:**
+**The next task (M3a), ready to paste as the last line:**
 
 ```text
-Task: Plan and build M4b, forms for QR codes: Wi-Fi, contact, email, phone, text message (docs/roadmap.md, M4b; docs/design/ui-build-plan.md §7.11).
+Task: Plan and build M3a, organising the Library: folders, tags, labels, search, several items at once (docs/roadmap.md, M3a; docs/reviews/2026-12-24-plan-review-m3-m8.md U1 to U7).
 0. My phone notes (the short list in docs/next-steps.md), if any, come first: <paste them here, or "none yet">.
-1. Plan first: the section in ui-build-plan.md, a mock, then the plan with its facts table. Check the formats against ZXing's Barcode Contents, RFC 6350
-   and RFC 6068. Open from the M2a review: CardWriter escapes phone numbers and links as if they were text.
-2. The form takes the field's place; the code, keys, Look card and closing line below it stay as they are. Same controls and sizes as now.
-3. Build test-first, one commit per step: what a form writes must read back as the same fields. Never show a password by itself.
-4. Finish as the definition of done says: gate, mutation checks, a step in AppFlowTest, a fresh review, docs, and a CHANGELOG entry with my phone-test list.
+1. First in the database, without a screen: Undo must bring back an item's tags, and must work when its folder is gone. Both fail today; start with those two tests.
+2. Then the plan for the screen: its section in ui-build-plan.md, a mock, the plan with its facts table. No chips (ui-ux.md §3.6), no new kind of control, keys 40 dp. Settle there: may
+   search find a Wi-Fi password, and how to say why an item was found.
+3. Build test-first, one commit per step. A schema change is a migration with a test: my phone may hold saved scans. Run the emulator workflow.
+4. Finish as the definition of done says: gate, mutation checks, a step in AppFlowTest, a fresh review, docs, and a CHANGELOG entry with my phone-test list. Export and import are M3b.
 ```
 
 ## 2. The project in one page
@@ -104,11 +104,12 @@ scraping within limits (allowed since 2026-12-23, ADR-0006; T.LY stays bring-you
 | M2b Scanner screen | Done | `:feature:scanner` (camera, pictures, permission states), `:core:ui/result` (cards, buttons and sheet for every kind of code), `:feature:library` (list by day, delete with Undo), `:feature:settings` (scans, wallpaper colours, licences); built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m2b-scanner-screen.md)) |
 | M5a Shortener without keys | Done | `:feature:shortener` (Make tab), `:core:network/shorten` (four services), `ShortenLink` in `:core:data`, "Shorten" on every link's result, short links in the Library, Back to the tab a link came from; built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m5a-shortener.md), [review of M5a–M8](reviews/2026-12-23-plan-review-m5a-m8.md)). The live services are untried |
 | M4a QR maker | Done | `:core:qr` (encoder, three measured looks), `:feature:generator` (QR half of Make), sharing and saving the picture, "Make QR code" on every result, made codes in the Library; built 2026-12-24 ([plan, As built](superpowers/plans/2026-12-24-m4a-qr-maker.md)) |
-| M4b (forms), M3, M5b, M6, M7, M8 | Planned, in this order | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
+| M4b Forms for QR codes | Done | Kind card and five forms in `:feature:generator` (`CodeForms`, `CodeFormInput`), read back by ZXing in `:core:payload`'s `OtherReadersTest`; built 2026-12-24 ([plan, As built](superpowers/plans/2026-12-24-m4b-qr-forms.md)) |
+| M3a, M3b, M5b, M6, M7, M8 | Planned, in this order | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
 
 **Settled by the owner:** the library never goes into Android's cloud backup (Q13), the look (Q15), the
 repository is public (Q12). **Open**, each with a default that work follows meanwhile: Q14 F-Droid APK shape, Q16
-the order, Q17 SmartLnks, Q18 what M5a leaves for later ([decisions log](open-questions.md)). Scans are saved automatically (Q8), which is why the
+the order, Q17 SmartLnks, Q18 what M5a leaves for later, Q20 favourites ([decisions log](open-questions.md)). Scans are saved automatically (Q8), which is why the
 database came before the scanner screen.
 
 Known gaps carried forward: brand names under four letters (dhl, ups) aren't checked; the tracer reports script
@@ -138,7 +139,7 @@ fixed, not harmonised (ui-build-plan.md §4.1).
 | Libraries, versions, licences | [libraries.md](design/libraries.md) | `gradle/libs.versions.toml` |
 | Scanner, payloads, library, folders/tags | [ui-build-plan.md §5](design/ui-build-plan.md) (scanner, results, list, settings), [ui-ux.md](design/ui-ux.md) §5.6 (library in M3), [M2b plan, As built](superpowers/plans/2026-12-23-m2b-scanner-screen.md), [M2a plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md) (what the scanner gets, the table "What M2a hands to the M2b screens", deviations), [architecture.md](design/architecture.md) §4 (scan flow), [data-model.md](design/data-model.md), [plan review 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md) (why M2 is split), [ADR-0002](adr/0002-barcode-engine.md), [ADR-0004](adr/0004-storage-room3.md) | `core/payload/…/PayloadParser.kt` and `PayloadWriter.kt`, `core/barcode/…/BarcodeDecoder.kt`, `core/database/…/LibraryDaos.kt`, `core/data/…/ProcessScannedCode.kt`, `core/ui/…/FindingCopy.kt`, `app/…/di/LibraryModule.kt`, `app/…/navigation/NavKeys.kt` (where "Trace redirects" hands a scanned link to Check) |
 | Shorteners | [M5a plan](superpowers/plans/2026-12-23-m5a-shortener.md), [ui-build-plan.md §6](design/ui-build-plan.md), [02-shortener-services.md](research/02-shortener-services.md), [ADR-0006](adr/0006-shortener-provider-policy.md) | `core/model/…/Shortening.kt` (the contract), `core/network/…/shorten/` (a new service is one `ServiceApi`), `core/data/…/ShortenLink.kt`, `feature/shortener/`, `core/ui/…/ShortenBlock.kt` (what can't be shortened), `core/ui/…/result/ShortLinkAnswer.kt` |
-| QR maker | [M4a plan](superpowers/plans/2026-12-24-m4a-qr-maker.md), [ui-build-plan.md §7](design/ui-build-plan.md) with §6 for the parts it shares, [ADR-0002](adr/0002-barcode-engine.md) | `feature/shortener/` (the other half of Make, the pattern to follow), `core/ui/…/result/ResultSheet.kt`, `core/payload/…/PayloadWriter.kt`, `core/data/…/ShortLinkRepository.kt`, `app/…/ui/ShellScreens.kt` |
+| QR maker and its forms | [M4a](superpowers/plans/2026-12-24-m4a-qr-maker.md) and [M4b](superpowers/plans/2026-12-24-m4b-qr-forms.md) plans, [ui-build-plan.md §7, §8](design/ui-build-plan.md) with §6 for the parts it shares, [ADR-0002](adr/0002-barcode-engine.md) | `feature/generator/` (`CodeForms.kt`: from fields to a payload), `feature/shortener/` (the other half of Make), `core/ui/…/result/ResultSheet.kt`, `core/payload/…/PayloadWriter.kt`, `core/data/…/ShortLinkRepository.kt`, `app/…/ui/ShellScreens.kt` |
 | VirusTotal, privacy, permissions | [03-requirements.md](research/03-requirements.md) §2–4, [ADR-0007](adr/0007-privacy-and-network-policy.md) | (not built yet) |
 | CI, release, F-Droid | [03-requirements.md §1](research/03-requirements.md), testing.md layer 7 | `.github/workflows/`, `scripts/check_apk.py`, `scripts/repro_check.sh`, `fastlane/` |
 | What other apps do | [01-competitive-analysis.md](research/01-competitive-analysis.md) | — |
@@ -202,7 +203,7 @@ docs/                     Research, design, ADRs, plans, reviews, this handoff
 
 Modules are created when a milestone first needs them ([ADR-0008](adr/0008-modularization.md)): M2a
 added `:core:payload` (pure JVM), `:core:barcode`, `:core:database` and `:core:data`; M2b
-added `:feature:scanner`, `:feature:library` (a plain list until M3) and `:feature:settings`; M5a added `:feature:shortener`; M4a added `:core:qr` (pure JVM) and `:feature:generator`.
+added `:feature:scanner`, `:feature:library` (a plain list until M3a) and `:feature:settings`; M5a added `:feature:shortener`; M4a added `:core:qr` (pure JVM) and `:feature:generator`.
 
 ## 5. Researching a feature in online documentation
 
@@ -231,9 +232,9 @@ method that worked for M0 and M1a:
 |---|---|
 | M2b (done) | Kept for reference: CameraX docs and the `camera-compose` sources jar, Requesting permissions, Photo picker, Common intents; AOSP Settings for how `ACTION_WIFI_ADD_NETWORKS` behaves |
 | M2a (done) | Kept for reference: zxing-cpp's wrapper and AAR, F-Droid's Reproducible Builds page, Android's 16 KB page-size guide, Room 3 docs and sources (`room3-runtime` sources jar on Google Maven), Auto Backup, `reactivecircus/android-emulator-runner` source |
-| M3 library | Room 3 release notes and docs (FTS4 with the platform driver), DataStore, Storage Access Framework |
+| M3a, M3b library | Room 3 release notes and docs (FTS4 with the platform driver), DataStore, Storage Access Framework |
 | M4a QR maker (read 2026-12-24, facts in its plan) | ZXing's `Encoder` source and release notes, FileProvider reference, Sharing simple data, Documents and files, Keep the screen on, Android 17 behaviour changes, qrcode.com |
-| M4b forms | ZXing's Barcode Contents page (Wi-Fi, contact), RFC 6350, RFC 6068; the M2a review's open point on escaping |
+| M4b forms (read 2026-12-24, facts in its plan) | ZXing's Barcode Contents page, RFC 2426, 6350, 3966, 5724 and 6068, AOSP's Wi-Fi and vCard readers (android.googlesource.com, `?format=TEXT` gives base64) |
 | M5 shorteners | Each provider's API page listed in [02-shortener-services.md](research/02-shortener-services.md) (spoo.me docs, is.gd API reference, TinyURL OpenAPI, T.LY docs) and their terms |
 | M6 VirusTotal | docs.virustotal.com: URL object, URL info, public vs premium API limits |
 | M8 F-Droid | f-droid.org docs: Inclusion Policy, Anti-Features, Submitting quick start, reproducible builds |
@@ -405,6 +406,10 @@ find a direction before building it.
 | A setting is changed and something is done with it in the same moment, and the old value is used | It goes by way of DataStore. Wait for the write before reading it (`MakeCodeViewModel.save`) |
 | A file window's answer never arrives after Android ended the app | The launcher was in a sheet that didn't come back. Register it in the screen (`LibraryScreen`) |
 | Text handed to a screen shows raw for a moment | The state combined the new input with the old result. Emit neither until they belong together, above all when the text can hold a password |
+| A round-trip test passes and other apps still misread the code | Our writer and our reader can be wrong in the same way. Let another reader judge: ZXing's `ResultParser` (`OtherReadersTest`) |
+| A test finds a hidden password on screen | `onNodeWithText` also matches `InputText`, the text before it is turned into dots, which only tests and autofill see. Look at `EditableText` |
+| A field at the bottom of a screen lies under the keyboard | Put the content in `ScreenColumn`, which ends where the keyboard begins. In a test, dispatch the insets to the view `android.R.id.content` (`ScreenColumnTest`); `DeviceConfigurationOverride.WindowInsets` doesn't reach Compose's rulers |
+| After turning the phone the wrong field has the keyboard | A saved "is being edited" is no reason to ask for the focus again. Ask only after a tap (`CodeFormInput`) |
 | `workflow_dispatch` can't be used on this branch | GitHub runs it only for workflows on the default branch. Until the branch is merged, a pushed commit whose message holds `[all images]` runs every emulator image |
 
 detekt settings changed on purpose (`config/detekt/detekt.yml`): `MagicNumber` ignores property

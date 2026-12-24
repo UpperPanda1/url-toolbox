@@ -184,7 +184,7 @@ lists hosts contacted. "Open destination" opens the final URL, cleaned.
 ### 5.4 Make → QR code
 
 Planned for M4a as [ui-build-plan.md §7](ui-build-plan.md) describes ([mock](mockups/qr-maker.png)); that section wins over this sketch, which breaks §3.6's
-"no chips". Forms come with M4b.
+"no chips". Its forms (M4b) are §8 there ([mock](mockups/qr-forms.png)).
 
 Type chips (Link, Text, Wi-Fi, Contact, Email, SMS, Phone, Location, Event) → form → live preview in
 the stepped frame → style drawer (module style, colours with contrast check, error-correction level,
@@ -202,7 +202,7 @@ a one-line disclosure: "Your link will be sent to is.gd."
 
 ### 5.6 Library
 
-Until M3: one list by day, with delete and Undo ([ui-build-plan.md §5.5](ui-build-plan.md)).
+Until M3a: one list by day, with delete and Undo ([ui-build-plan.md §5.5](ui-build-plan.md)). The chips in this sketch break §3.6; M3a's screen plan replaces them with the parts the app has.
 
 Search field on top; filter chips (All, Scans, Made, Short links, Favourites, verdict, colour);
 folder row; item list with colour label stripe, title or content, small type icon, tag chips.

@@ -3,6 +3,45 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-24 — M4b: forms for QR codes, and M3 to M8 reviewed
+
+**Request:** critically analyse the roadmap and the next steps, plan step by step, build, keep the look consistent (pixel art but sleek, buttons and pills not too
+big), verify carefully and align docs and handoff (owner, 2026-12-24). [Plan and what came of it](docs/superpowers/plans/2026-12-24-m4b-qr-forms.md) · [screens](docs/design/ui-build-plan.md) §8 ·
+[mock](docs/design/mockups/qr-forms.png) · [review of M3 to M8](docs/reviews/2026-12-24-plan-review-m3-m8.md).
+
+**What changed**
+
+1. **Make, QR code** has a folded line, **Kind**: link or text, as before, or a form for **Wi-Fi, a contact, an email, a phone number or a text message**. The code follows the typing; Done folds the form to one line.
+2. **Wi-Fi asks for name and password only.** WPA, WPA2 and WPA3 are written the same way, so there is no question about security. The password shows only when you tap Show. A network without one says "no password" before you print the code.
+3. **Every form keeps what you typed** when you look at another kind, and when Android ends the app.
+4. **Numbers and addresses are tidied:** spaces, invisible marks and Bengali or Arabic digits in numbers, `mailto:` and `<…>` around addresses, a missing `https://`.
+5. **An older fault fixed on every screen:** the keyboard could cover the lower part of a screen. Now everything can be scrolled above it.
+6. **Contacts** are always written with the name line their format requires, also when there is only a company.
+7. **Roadmap:** the Library comes in two parts, **M3a** folders, tags, labels and search, then **M3b** export and import. Found on the way: Undo would lose an item's tags, and fail when its folder is gone.
+   Neither can happen yet; it is M3a's first task. New question: Q20, favourites.
+
+**How it was verified:**
+- Gate on the last code commit: **1,150 Gradle tests, 0 failures** (`core/url` 287, `core/ui` 142, `core/payload` 104, `feature/generator` 103, `feature/scanner` 70, `app` 69, `core/designsystem` 57,
+  `core/network` 53, `feature/shortener` 50, `feature/check` 50, `core/data` 47, `feature/library` 31, `core/database` 29, `feature/settings` 15, `core/qr` 14, `core/barcode` 12, `core/datastore` 11,
+  `core/model` 6), 45 script tests, no lint issues, coverage above 90 % where required. CI and the emulators were still running on this code when this was written.
+- Release APK arm64 3,750,856 bytes (was 3,728,904), universal 6,580,160. `check_apk.py` OK: no new permission, no new library.
+- **A second reader:** what the forms write is read back by ZXing, which many scanner apps use, not only by our own parser. 2,000 rounds of random text in every field read back as the same fields.
+- **Screenshots:** 38 new, 30 re-recorded, all opened beside the mock; every one that shows a whole code is scanned by the test. Keys 40 dp, Kind one line of 48 dp; with the form folded everything still fits a phone's height.
+- **The whole app:** a Wi-Fi form from the first letter to the Library, with a trap for network traffic: no host contacted, no password in the Library.
+- **Mutation checks:** 26 deliberate breakages caught. One got through at first and led to a new test; one other changes nothing a person could see.
+- **Fresh read-only review:** nine findings, none high; eight fixed, one written into the screen plan. The worst: after turning the phone, the rest of a password would have been typed, readable, into the network's name.
+
+**Not verified:** nothing ran on a phone, so neither has the keyboard's behaviour. Whether iPhones fill in the text of a text message code is disputed; it is on the list. The WPA3 rule comes from Android's code and two secondary sources, because
+the Wi-Fi Alliance's document needs a login. Known and left: Android misreads a Wi-Fi name or password that ends with a backslash.
+
+**What to test on your phone:**
+1. Make, Kind, Wi-Fi: fill in your own network. Let another phone join with the code (an iPhone, too, if there is one).
+2. While you type the password: does a password manager get in the way?
+3. Contact: fill in all six fields. Can you reach the last one above the keyboard? Scan it with another phone: is every field in the right place?
+4. Text message with a message: does the other phone open it with number and text?
+5. Go through a form with Next and Done: does it stay open, and fold at the end? Turn the phone in between.
+6. With TalkBack: the kinds, and the password's Show.
+
 ## 2026-12-24 — M4a: the QR maker
 
 **Request:** finish the feature that was stopped midway: check the plan and the next steps, keep the look consistent (pixel art but sleek, buttons and

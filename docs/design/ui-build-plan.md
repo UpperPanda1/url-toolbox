@@ -824,7 +824,7 @@ picture that looks right but doesn't scan fails. Compose tests for the flow in 7
 
 Used by §8: a folded card for the kind stands above the field, and the chosen form takes the field's place.
 
-## 8. M4b: forms for QR codes
+## 8. M4b: forms for QR codes (built 2026-12-24)
 
 Look: [mock](mockups/qr-forms.png) ([source](mockups/qr-forms.html); its codes are real). Facts and tasks: [M4b plan](../superpowers/plans/2026-12-24-m4b-qr-forms.md).
 Everything not named here is as in §7.
@@ -837,7 +837,8 @@ Make a code for a Wi-Fi network, a contact, an email, a phone number or a text m
 
 1. **Say what kind,** or don't: "Link or text" is chosen when the app starts, so nothing changes for whoever wants a link.
 2. **Fill in the form.** The code is there as soon as the least it needs is filled in, and follows the typing.
-3. **Done** on the keyboard folds the form to one line, "Wi-Fi · Cafe Pixel", as a link folds. Edit opens it again.
+3. **Done** on the keyboard folds the form to one line, "Wi-Fi · Cafe Pixel", as a link folds. Edit opens it again. A form that ends in a message stays open while it is typed in, as the
+   text field does: there Enter makes a new line.
 4. The code, keys, Look and closing line below are the same as for a link.
 
 ### 8.3 Layout
@@ -862,10 +863,12 @@ Make a code for a Wi-Fi network, a contact, an email, a phone number or a text m
 | Text message | To · Message | A number | the same |
 
 - **No question about security.** Codes for WPA, WPA2 and WPA3 are written the same way, and a network without a password is one whose password is empty (plan, F1 to F3).
-- **Password:** dots, with the word **Show** in the field; hidden again when the form is left. Below it "Leave it empty if anyone can join.", and from one to seven characters
+- **Password:** dots, with the word **Show** in the field; hidden again when the field is left. Below it "Leave it empty if anyone can join.", and from one to seven characters
   "Most networks need 8 characters or more." It is a hint, not a barrier.
 - **No red fields.** While something is missing Linky says what, where the code will be. An error under a half-typed address would only scold.
-- Spaces at the ends are dropped, except in a password. A website typed without `https://` gets it.
+- Spaces at the ends are dropped, except in a password. A website typed without `https://` gets it. An address copied with `mailto:` or `<…>` loses that. Several addresses or numbers in To are parted by commas or semicolons.
+- **Numbers** go in as they are dialled, without spaces. In a contact, words beside a number ("ext 5") stay as typed.
+- **The keyboard:** the column of every screen ends where the keyboard begins, so the last field can be scrolled into sight. After the phone is turned the form is open, and no field has the keyboard.
 
 ### 8.5 States
 
@@ -886,7 +889,7 @@ Library or what TalkBack reads by itself. No new motion.
 ### 8.7 Checks
 
 Screenshots, light and dark: Kind open, each form empty and filled in, each folded with its code, password shown, short password; plus blue wallpaper colours, font scale 2.0, 360 dp, tablet, landscape. Every picture with a whole code
-is read back. Compose tests: choosing a kind, the folding rule, Next and Done, the password's word.
+is read back. Compose tests: choosing a kind, the folding rule, Next and Done, the password's word, turning the phone, the keyboard.
 
 ## 9. Later screens
 

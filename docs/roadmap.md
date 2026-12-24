@@ -1,8 +1,8 @@
 # Roadmap
 
-**Date:** 2026-12-19, updated 2026-12-24 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a built the same day; M4 split, M4a and M4b built, and M3 split on 2026-12-24 (reviews: [M4](reviews/2026-12-24-plan-review-m4-m8.md), [M3](reviews/2026-12-24-plan-review-m3-m8.md))
+**Date:** 2026-12-19, updated 2026-12-24 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a built the same day; M4 split, M4a and M4b built, M3 split and planned, and M3b moved behind M6 on 2026-12-24 (reviews: [M4](reviews/2026-12-24-plan-review-m4-m8.md), [M3](reviews/2026-12-24-plan-review-m3-m8.md), [M3a](reviews/2026-12-24-plan-review-m3a-m8.md))
 
-**Build order: M1c (done) → M2b (done) → M5a (done) → M4a (done) → M4b (done) → M3a → M3b → M5b → M6 → M7 → M8.** The numbers are names, kept so links in older
+**Build order: M1c (done) → M2b (done) → M5a (done) → M4a (done) → M4b (done) → M3a (planned) → M5b → M6 → M3b → M7 → M8.** The numbers are names, kept so links in older
 documents still work; they no longer give the order ([review, 2026-12-23](reviews/2026-12-23-app-and-plan-review.md) P1–P5).
 
 Milestones are ordered by dependency and risk, not by the numbering in the owner's brief. The URL
@@ -20,8 +20,8 @@ changelog), and the owner's phone-test list (the development sandbox has no devi
 | M1c | Trust and identity | Wrong verdicts fixed, several links per text, tabs that keep their state, the app's own look | M1b, M2a |
 | M2a | Scan engine + storage | Native-library spike, payload parsers, zxing-cpp adapter and CI emulator job, Room schema v1 and saved scans, backup rules | M1b |
 | M2b | Scanner screen | CameraX scanner, image import, typed result sheets, auto-clean/analyse, auto-save, plain history list with delete, first Settings screen | M1c, M2a |
-| M3a | Library: organise | Folders, tags, labels, search and filters, several items at once, on the M2a schema | M2b; best after M4a and M5a |
-| M3b | Library: take it along | Export, import, clear the library | M3a |
+| M3a | Library: organise | Label, folder and tags on every saved result, folders and tags as places in the Library, search, several items at once, on the M2a schema | M2b; best after M4a and M5a |
+| M3b | Library: take it along | Export, import, clear the library | M3a; best after M5b and M6, which can add to what a file holds |
 | M4a | QR maker | A code from a link or any text as you type, three measured looks, share, save as PNG, full screen, "Make QR code" on results, save to library | M2a (schema), M5a (Make tab, hand-over) |
 | M4b | Forms for QR codes | Wi-Fi, contact, email, phone, text message (decisions log Q19) | M4a, M2a (payload builders) |
 | M5a | Shortener without keys | spoo.me, is.gd, v.gd, keyless TinyURL, custom ending, "Shorten" on every link's result, results saved | M1c, M2a (schema), M2b (Library list, sheet) |
@@ -39,8 +39,8 @@ N1, N3): scans are saved automatically (Q8), so the database comes with the scan
 [M0](superpowers/plans/2026-12-19-m0-foundation.md), [M1a](superpowers/plans/2026-12-19-m1a-url-engine-core.md),
 [M1b](superpowers/plans/2026-12-20-m1b-check-screen-tracer.md), [M2a](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md),
 [M1c](superpowers/plans/2026-12-23-m1c-trust-identity.md), [M2b](superpowers/plans/2026-12-23-m2b-scanner-screen.md); see [next-steps.md](next-steps.md).
-**Public beta (v0.5):** + M5a, M4a, M4b, M3a, M3b.
-**1.0 on F-Droid:** + M5b, M6–M8.
+**Public beta (v0.5):** + M5a, M4a, M4b, M3a.
+**1.0 on F-Droid:** + M5b, M6, M3b, M7, M8.
 
 ## M0 · Foundation
 
@@ -159,13 +159,14 @@ Built first so the scanner screen stands on reviewed, tested parts, the way M1a 
 
 Split on 2026-12-24 ([review](reviews/2026-12-24-plan-review-m3-m8.md) U1): the brief names folders, labels and tags; export and import are ours, though they are the only way to move a library on Android 8 to 11 (Q13).
 
-- Builds on the M2a schema (no new database work unless the plan finds a gap; any change is a migration with a test, because the owner's phone already holds saved scans by then).
-- **M3a, first, without a screen:** Undo that brings an item's tags back, and that works when its folder is gone (today the first loses them and the second fails, review U2, U3); rename, move, unlink and list in the folder and tag DAOs.
-- **M3a, screen** (its plan first): folders (one nesting level), tags, title and colour label; FTS4 search; filters by kind, folder, tag and colour; several items at once with move, tag, delete and Undo.
-  No chips (ui-ux.md §3.6). Favourites are left out unless the owner wants them (Q20). Decide whether search may match a password: today's index covers a code's whole text (S12).
+- Planned 2026-12-24 ([UI plan](design/ui-build-plan.md) §9, [mock](design/mockups/library.png), [plan](superpowers/plans/2026-12-24-m3a-library.md), [review](reviews/2026-12-24-plan-review-m3a-m8.md)). The M2a schema is enough: nothing in it changes.
+- **M3b comes after M6** (2026-12-24, review X1): the brief names keys, SmartLnks and VirusTotal, not export, and both can add fields to what a file holds.
+- **M3a, first, without a screen:** Undo that brings an item's tags back, works when its folder is gone and keeps a label given in between (review U2, U3, W2); names, moving, tagging; the queries for the list and search.
+- **M3a, screens:** the card **Organise** on every saved result, also right after a scan: label (name and colour), folder (one nesting level), tags. In the Library the words **All, Folders, Tags**; search that says why it found something
+  and never finds a password (S12); a Kind card; several items at once with move, tag, delete and Undo. No chips, no filter by colour. Favourites are left out unless the owner wants them (Q20).
 - **M3b:** JSON and CSV export and import through Android's file window; "Clear library". An export holds Wi-Fi passwords in plain text: say so before writing the file (S13).
-- **M3a exit:** migration test harness in place, and an update over the owner's saved scans on the phone list; a paging test with 1,000 items, and smooth scrolling on the phone list (nothing here can measure it);
-  nothing a person added is lost by delete and Undo, shown by tests.
+- **M3a exit:** schema v1 unchanged (a migration test harness comes with the first change to it), and an update over the owner's saved scans on the phone list; a test with 1,000 items, and smooth scrolling on the phone list (nothing here can
+  measure it); nothing a person added is lost by delete and Undo, nor without being told when a folder or tag is deleted, shown by tests.
 - **M3b exit:** export→import round-trip test.
 
 ## M4a · QR maker  ·  M4b · Forms

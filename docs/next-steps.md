@@ -1,19 +1,19 @@
 # Next steps
 
 **Date:** 2026-12-19, updated 2026-12-24 · **Status:** M0 to M2b, M5a, M4a and M4b done (see [CHANGELOG](../CHANGELOG.md));
-next are **your first phone run** (step 6b, with a short list) and **M3a, folders, tags and labels**, which needs its plan first. A new session starts with the
+next are **your first phone run** (step 6b, with a short list) and **M3a, folders, tags, labels and search**, planned and ready to build. A new session starts with the
 [handoff](handoff.md).
 
-The plan has been reviewed seven times. [2026-12-23](reviews/2026-12-23-app-and-plan-review.md) reviewed the app itself and
-changed the order; [M5a to M8](reviews/2026-12-23-plan-review-m5a-m8.md), later that day, kept the order and tightened M5a. [M4 to M8](reviews/2026-12-24-plan-review-m4-m8.md), on 2026-12-24, split M4; [M3 to M8](reviews/2026-12-24-plan-review-m3-m8.md), later that day, split M3. This page has the order and the reasons for it; the
+The plan has been reviewed eight times. [2026-12-23](reviews/2026-12-23-app-and-plan-review.md) reviewed the app itself and
+changed the order; [M5a to M8](reviews/2026-12-23-plan-review-m5a-m8.md), later that day, kept the order and tightened M5a. [M4 to M8](reviews/2026-12-24-plan-review-m4-m8.md), on 2026-12-24, split M4; [M3 to M8](reviews/2026-12-24-plan-review-m3-m8.md), later that day, split M3; [M3a to M8](reviews/2026-12-24-plan-review-m3a-m8.md), last, moved M3b behind M6. This page has the order and the reasons for it; the
 [roadmap](roadmap.md) has what each milestone contains.
 
 ## Critical path
 
 ```
-done ─▶ M3a folders, tags, labels, search ─▶ M3b export, import
-                                                │
-  M8 release ◀─ M7 integrations ◀─ M6 VirusTotal ◀─ M5b keys, SmartLnks
+done ─▶ M3a folders, tags, labels, search ─▶ M5b keys, SmartLnks ─▶ M6 VirusTotal
+                                                                       │
+                    M8 release ◀─ M7 integrations ◀─ M3b export, import
 ```
 
 | Step | Why here |
@@ -22,9 +22,9 @@ done ─▶ M3a folders, tags, labels, search ─▶ M3b export, import
 | M4a | ✓ Built 2026-12-24. Finishes the Make tab: a QR code from a link or any text, as your brief asks |
 | M4b | ✓ Built 2026-12-24. Forms for Wi-Fi, contacts and the like: your choice (Q19) |
 | M3a | Folders, tags, labels and search, designed once all three kinds of item exist. Until then the Library tab is one list |
-| M3b | Export and import, on their own because your brief doesn't name them. Before keys, because they are the only way to keep a library on older phones |
 | M5b | Encrypted keys and the Services page, then SmartLnks, which needs a phone test first |
 | M6 | VirusTotal needs your own key, so it needs M5b's key store |
+| M3b | Export and import. After M5b and M6 since 2026-12-24: your brief names those, not this, and both can add to what a file holds. Cost: until then a library can't be moved off a phone with Android 8 to 11 |
 | M7, M8 | As before |
 
 ## Implementation readiness (checked 2026-12-23)
@@ -39,7 +39,7 @@ CHANGELOG.
 | M2b | Camera screen without a device | ✓ built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m2b-scanner-screen.md)); live scanning, light, focus and the 150 ms budget are on your phone-test list |
 | M4a | Encoder, looks, UI plan | ✓ built 2026-12-24 ([plan, As built](superpowers/plans/2026-12-24-m4a-qr-maker.md)); ◐ how real phones read the looks, and the brightness in Full screen, are for your phone |
 | M4b | Formats, UI plan | ✓ built 2026-12-24 ([plan, As built](superpowers/plans/2026-12-24-m4b-qr-forms.md)); ◐ how iPhones read a text message code is for a phone |
-| M3a | Database, UI plan | ✓ schema with folders and tags exists since M2a; ○ Undo must learn about tags and folders first ([review](reviews/2026-12-24-plan-review-m3-m8.md) U2, U3); ○ screen plan and mock |
+| M3a | Database, UI plan | ✓ the schema of M2a is enough; ✓ queries and the new Undo tried out with this project's Room; ✓ screen plan, [mock](design/mockups/library.png), [plan](superpowers/plans/2026-12-24-m3a-library.md); ○ the same on Android 8's own SQLite (emulator, Task 3) |
 | M5a | Services' contracts, UI plan | ✓ spoo.me, is.gd, v.gd and TinyURL's notice read 2026-12-23; ✓ built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m5a-shortener.md)); ◐ the live services can only be tried on your phone |
 | M5b | Shortener contracts | ✓ spoo.me and is.gd re-read 2026-12-23; T.LY from its docs on 2026-12-19 (the site refused reading on 2026-12-23); ○ SmartLnks in-app page needs a phone test; TinyURL [verified] from its OpenAPI 2.4.2 spec. Live smoke tests: owner's machine, tokens in environment variables |
 | M6 | VirusTotal submit/poll endpoint details | ◐ lookup endpoint verified; read the submit and analysis pages when M6 starts |
@@ -65,9 +65,11 @@ Nothing here blocks M3a: each open choice has a default that work follows until 
 | 6f | ✓ M4a planned 2026-12-24: looks measured, UI section with a mock, implementation plan, review of M4–M8 ([review](reviews/2026-12-24-plan-review-m4-m8.md)) | Claude | Done |
 | 6g | ✓ M4a built 2026-12-24: QR codes in the Make tab, "Make QR code" on every result, made codes in the Library (CHANGELOG) | Claude | Done |
 | 6h | ✓ M4b planned and built 2026-12-24: forms for Wi-Fi, contact, email, phone and text message; plan of M3 to M8 reviewed (CHANGELOG) | Claude | Done |
-| 6i | **Next: plan M3a, then build it** ([roadmap](roadmap.md)). Your phone notes come before its screens; its first tasks, in the database, don't depend on them. The decoder settings and the reading rate follow from what you see on your phone | Claude | M3a exit criteria met |
+| 6i | ✓ M3a planned 2026-12-24: queries and Undo tried out, UI section with a mock, implementation plan, review of M3a–M8 ([review](reviews/2026-12-24-plan-review-m3a-m8.md)) | Claude | Done |
+| 6j | **Next: build M3a** ([plan](superpowers/plans/2026-12-24-m3a-library.md), nine tasks). Your phone notes come before its screens (Task 4 on); Tasks 1 to 3, in the database, don't depend on them. The decoder settings and the reading rate follow from what you see on your phone | Claude | M3a exit criteria met |
 | 7 | **Owner to decide:** check each of the about 386 "official" domains from M1a in `lists/brands.json` against the brand's own site and add a source note (the list was written from knowledge in M1a, not from a published source; a wrong entry silences a warning, a missing one causes a false one, as `telegra.ph` did). The ones added in M1c have a source (libraries.md). Wikidata's "official website" property would be a citable source, but wikidata.org is blocked from the sandbox, so a script for it would run on your machine | You, then Claude | Each domain confirmed or listed as unconfirmed |
 | 8 | **Open question for M6:** which known-bad lists the optional blocklist download offers. Check each list's terms first: OpenPhish's forbid passing its data on. The feed test (url-safety-engine.md §7) shows why this matters: most phishing on new https sites passes the offline checks | You, then Claude | Lists and their terms recorded in the M6 plan |
+| 8a | Can start any time after your first phone run, needs no code: make the release key and keep a copy in a safe place, and ask Claude to prepare the request to F-Droid. Its review takes its own time (M8) | You, then Claude | Key stored as GitHub secrets |
 | 9 | Before M5b ships: run the opt-in live smoke test for TinyURL (and T.LY if you have a token) on your machine, with the token in an environment variable | You | Script output pasted into the PR (no token in it) |
 
 Plans for each milestone are written when it starts, so they use the code that exists rather than

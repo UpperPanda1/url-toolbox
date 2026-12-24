@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
+import io.github.upperpanda1.urltoolbox.core.model.QrLook
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -64,6 +65,14 @@ class SettingsRepository(
         keep { it[SHORTEN_NOTE_SEEN] = true }
     }
 
+    /** The look a QR code got last, Classic at first. A value this version doesn't know reads as Classic. */
+    val look: Flow<QrLook> =
+        store.data.map { prefs -> QrLook.entries.firstOrNull { it.name == prefs[LOOK] } ?: QrLook.CLASSIC }
+
+    suspend fun setLook(look: QrLook) {
+        keep { it[LOOK] = look.name }
+    }
+
     /** A setting that can't be stored, on a full phone say, is not kept; that is no reason for the app to stop. */
     private suspend fun keep(change: (MutablePreferences) -> Unit) {
         try {
@@ -78,6 +87,7 @@ class SettingsRepository(
         val SAVE_SCANS = booleanPreferencesKey("save_scans")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val SHORTENER = stringPreferencesKey("shortener")
+        val LOOK = stringPreferencesKey("qr_look")
         val SHORTEN_NOTE_SEEN = booleanPreferencesKey("shorten_note_seen")
         val HISTORY_RETENTION = stringPreferencesKey("history_retention")
     }

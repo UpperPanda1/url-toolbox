@@ -21,6 +21,7 @@ enum class HistoryRetention(
  *
  * @property service for a short link the person made, who made it; null when this version doesn't know the service.
  * @property longUrl for a short link the person made, where it goes.
+ * @property look for a QR code made here, how it is drawn; null for everything else.
  */
 data class SavedItem(
     val id: Long,
@@ -36,6 +37,7 @@ data class SavedItem(
     val updatedAt: Long,
     val service: ShortenerId? = null,
     val longUrl: String? = null,
+    val look: QrLook? = null,
 ) {
     /** True when this text had been scanned before, for "Scanned before · 3×". */
     val scannedBefore: Boolean get() = scanCount > 1

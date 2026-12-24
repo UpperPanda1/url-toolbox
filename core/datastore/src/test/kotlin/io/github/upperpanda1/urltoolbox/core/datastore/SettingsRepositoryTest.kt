@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
+import io.github.upperpanda1.urltoolbox.core.model.QrLook
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
@@ -95,6 +96,14 @@ class SettingsRepositoryTest {
         withRepository(file) { it.shortener.first() } shouldBe ShortenerId.SPOO_ME
         withRepository(file) { it.setShortener(ShortenerId.V_GD) }
         withRepository(file) { it.shortener.first() } shouldBe ShortenerId.V_GD
+    }
+
+    @Test
+    fun look_isClassicAtFirst_andTheLastOneUsedAfterwards() {
+        val file = File(folder.root, "look.preferences_pb")
+        withRepository(file) { it.look.first() } shouldBe QrLook.CLASSIC
+        withRepository(file) { it.setLook(QrLook.TILES) }
+        withRepository(file) { it.look.first() } shouldBe QrLook.TILES
     }
 
     @Test

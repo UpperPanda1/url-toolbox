@@ -114,6 +114,7 @@ internal fun LibraryItemEntity.toSavedItem() =
         updatedAt = updatedAt,
         service = provider?.let { name -> ShortenerId.entries.firstOrNull { it.name == name } },
         longUrl = longUrl,
+        look = if (kind == ItemKind.GENERATED.name) lookOf(styleJson) else null,
     )
 
 private inline fun <reified E : Enum<E>> enumOr(

@@ -15,6 +15,7 @@ dependencies {
     api(projects.core.datastore)
     implementation(projects.core.database)
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.javax.inject)
 
     testImplementation(libs.robolectric)

@@ -83,6 +83,22 @@ interface LibraryItemDao {
             ).also { update(it) }
     }
 
+    /**
+     * Saves a QR code the person made. The same text again is the same code, perhaps with another look: it moves to
+     * the top, and what the person added to it stays.
+     */
+    @Transaction
+    suspend fun recordMadeCode(code: LibraryItemEntity): LibraryItemEntity {
+        val earlier = find(code.kind, code.content) ?: return code.copy(id = insert(code))
+        return earlier
+            .copy(
+                contentType = code.contentType,
+                verdict = code.verdict,
+                styleJson = code.styleJson,
+                updatedAt = code.updatedAt,
+            ).also { update(it) }
+    }
+
     /** Items of every kind, the most recently scanned (or rescanned) first. */
     @Query("SELECT * FROM LibraryItem ORDER BY updatedAt DESC, id DESC LIMIT :limit")
     fun newest(limit: Int): Flow<List<LibraryItemEntity>>
@@ -138,6 +154,7 @@ interface LibraryItemDao {
                     cleanedUrl = since.cleanedUrl,
                     verdict = since.verdict,
                     source = since.source,
+                    styleJson = since.styleJson,
                     scanCount = item.scanCount + since.scanCount,
                     updatedAt = since.updatedAt,
                 ),

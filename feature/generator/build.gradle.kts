@@ -18,5 +18,6 @@ dependencies {
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
     testImplementation(projects.core.testing)
+    testImplementation(libs.kotest.property)
     testImplementation(libs.okhttp)
 }

@@ -189,6 +189,28 @@ class MakeCodeScreenTest {
             .shouldBeEmpty()
     }
 
+    /** The field was left open: what is handed over must fold it, or its password would stand there. */
+    @Test
+    fun aHandedOverCode_foldsAFieldThatWasBeingTypedIn() {
+        compose.onNodeWithTag("link_input").performTextInput("Table 12")
+        waitForCode("Table 12")
+
+        pending.offer("WIFI:S:Cafe Pixel;T:WPA;P:lemon-tart-42;;")
+
+        waitForCode("Wi-Fi \u00B7 Cafe Pixel")
+        compose.onNodeWithTag("link_input_folded").assertIsDisplayed()
+        compose.onAllNodesWithText("lemon", substring = true).fetchSemanticsNodes().shouldBeEmpty()
+    }
+
+    /** The code leads somewhere else than what was typed, so the screen says so. */
+    @Test
+    fun aLinkTakenOutOfARedirect_saysSo() {
+        compose.onNodeWithTag("link_input").performTextInput("https://www.google.com/url?q=https://example.org/a")
+
+        waitForCode("https://example.org/a")
+        compose.onNodeWithText("Taken out of a redirect through www.google.com").assertIsDisplayed()
+    }
+
     @Test
     fun tooLong_saysSo_withoutACode() {
         paste("a".repeat(2_400))

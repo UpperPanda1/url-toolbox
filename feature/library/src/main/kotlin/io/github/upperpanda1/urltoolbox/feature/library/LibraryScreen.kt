@@ -32,6 +32,8 @@ import io.github.upperpanda1.urltoolbox.core.model.QrLook
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.ui.LinkyMessage
 import io.github.upperpanda1.urltoolbox.core.ui.ScreenBar
+import io.github.upperpanda1.urltoolbox.core.ui.picture.PictureActions
+import io.github.upperpanda1.urltoolbox.core.ui.picture.rememberPictureActions
 import io.github.upperpanda1.urltoolbox.core.ui.result.MadeCodeSheet
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultFooter
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
@@ -63,6 +65,7 @@ fun LibraryScreen(
     modifier: Modifier = Modifier,
 ) {
     val snackbar = remember { SnackbarHostState() }
+    val pictures = rememberPictureActions(snackbar)
     OfferUndo(state.deleted, snackbar, onEvent)
     Scaffold(
         modifier = modifier.testTag("screen_Library"),
@@ -78,7 +81,7 @@ fun LibraryScreen(
             }
         }
     }
-    state.open?.let { OpenedItem(it, navigation, onEvent) }
+    state.open?.let { OpenedItem(it, navigation, pictures, snackbar, onEvent) }
 }
 
 /** Undo instead of a question before deleting (ui-ux.md §6). Another delete replaces the offer. */
@@ -120,6 +123,8 @@ private fun Empty(onScan: () -> Unit) {
 private fun OpenedItem(
     open: OpenItem,
     navigation: ResultNavigation,
+    pictures: PictureActions,
+    snackbar: SnackbarHostState,
     onEvent: (LibraryEvent) -> Unit,
 ) {
     val close = { onEvent(LibraryEvent.SheetClosed) }
@@ -129,9 +134,14 @@ private fun OpenedItem(
     val whenMade = stringResource(R.string.library_made_at, dateOf(open.item), timeOf(open.item))
     when {
         open.made != null ->
-            MadeCodeSheet(open.made, open.item.look ?: QrLook.CLASSIC, open.reading.inspection, close) {
-                Footer(open.item, whenMade, onEvent)
-            }
+            MadeCodeSheet(
+                open.made,
+                open.item.look ?: QrLook.CLASSIC,
+                open.reading.inspection,
+                pictures,
+                snackbar,
+                close,
+            ) { Footer(open.item, whenMade, onEvent) }
         longUrl != null && destination != null ->
             ShortLinkSheet(open.item.content, longUrl, destination, leaving, close) {
                 Text(

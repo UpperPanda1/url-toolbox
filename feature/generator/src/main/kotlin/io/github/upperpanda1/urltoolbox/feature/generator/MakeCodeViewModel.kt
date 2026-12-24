@@ -63,21 +63,19 @@ class MakeCodeViewModel
             viewModelScope.launch { input.mapLatest { it to codeOf(it) }.collect { latest.value = it } }
             viewModelScope.launch {
                 pendingInput.text.filterNotNull().collect {
-                    if (pendingInput.take(
-                            it,
-                        )
-                    ) {
-                        start(Input(it, asGiven = true))
-                    }
+                    val count = input.value.handOvers + 1
+                    if (pendingInput.take(it)) start(Input(it, asGiven = true, handOvers = count))
                 }
             }
         }
 
         val uiState: StateFlow<MakeCodeUiState> =
             combine(input, latest, settings.look, savedLook, saveFailed) { input, latest, look, savedLook, saveFailed ->
+                val waiting = input.asGiven && latest.first != input
                 MakeCodeUiState(
-                    input = input.text,
-                    code = if (input.text.isBlank()) CodeOnShow.None else latest.second,
+                    input = if (waiting) "" else input.text,
+                    handOvers = input.handOvers,
+                    code = if (waiting || input.text.isBlank()) CodeOnShow.None else latest.second,
                     look = look,
                     saved = savedLook == look.name,
                     saveFailed = saveFailed,
@@ -86,7 +84,7 @@ class MakeCodeViewModel
 
         fun onEvent(event: MakeCodeEvent) {
             when (event) {
-                is MakeCodeEvent.InputChanged -> if (event.text != input.value.text) start(Input(event.text))
+                is MakeCodeEvent.InputChanged -> if (event.text != input.value.text) start(typed(event.text))
                 is MakeCodeEvent.PutBack -> start(input.value.copy(keep = input.value.keep + event.name))
                 is MakeCodeEvent.LookChosen ->
                     choosing = viewModelScope.launch { settings.setLook(event.look) }
@@ -94,9 +92,11 @@ class MakeCodeViewModel
                     // A double tap saves once.
                     if (saving?.isActive != true) saving = viewModelScope.launch { save() }
                 MakeCodeEvent.SaveFailureShown -> saveFailed.value = false
-                MakeCodeEvent.Another -> start(Input(""))
+                MakeCodeEvent.Another -> start(typed(""))
             }
         }
+
+        private fun typed(text: String) = Input(text, handOvers = input.value.handOvers)
 
         private fun start(new: Input) {
             input.value = new
@@ -136,6 +136,7 @@ class MakeCodeViewModel
             val text: String,
             val asGiven: Boolean = false,
             val keep: Set<String> = emptySet(),
+            val handOvers: Int = 0,
         )
 
         private companion object {

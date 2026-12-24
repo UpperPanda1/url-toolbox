@@ -26,9 +26,9 @@ import io.github.upperpanda1.urltoolbox.core.ui.MakeWords
 import io.github.upperpanda1.urltoolbox.core.ui.Reasons
 import io.github.upperpanda1.urltoolbox.core.ui.ScreenBar
 import io.github.upperpanda1.urltoolbox.core.ui.ScreenColumn
+import io.github.upperpanda1.urltoolbox.core.ui.TakenOutOf
 import io.github.upperpanda1.urltoolbox.core.ui.present
 import io.github.upperpanda1.urltoolbox.core.ui.rememberLinkActions
-import io.github.upperpanda1.urltoolbox.core.ui.R as LinkR
 
 /**
  * The Check tab, wired to its ViewModel. [onOpenLink] returns false when no browser can open it; [onShorten] and
@@ -111,9 +111,7 @@ private fun Checked(
         MakeWords(view, onShorten, onMakeCode)
     }
     Reasons(view.reasons)
-    view.unwrappedFromHost?.let {
-        Text(stringResource(LinkR.string.link_unwrapped, it), style = MaterialTheme.typography.bodyMedium)
-    }
+    TakenOutOf(view)
     if (view.removed.isNotEmpty()) CleanedCard(view.removed) { onEvent(CheckEvent.PutBack(it)) }
     view.traceHost?.let { host -> TraceSection(host, trace, onEvent) }
 }

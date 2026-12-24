@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -32,6 +33,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityOptionsCompat
 import androidx.core.content.IntentCompat
+import androidx.core.view.WindowCompat
 import androidx.test.core.app.ApplicationProvider
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.QrLook
@@ -194,6 +196,43 @@ class MadeCodeAnswerTest {
         compose.onNodeWithText("Full screen").performSemanticsAction(SemanticsActions.OnClick)
 
         compose.onNodeWithText("Close").assertIsDisplayed()
+    }
+
+    /** An unfolded phone, or half a screen: hardly wider than high, with no room beside the code. */
+    @Test
+    @Config(qualifiers = "w600dp-h560dp-xhdpi")
+    fun fullScreen_almostSquare_hasCloseInSight() {
+        compose.setContent { Answer(WIFI) }
+        compose.onNodeWithText("Full screen").performSemanticsAction(SemanticsActions.OnClick)
+
+        compose.onNodeWithText("Close").assertIsDisplayed().assertWidthIsAtLeast(64.dp)
+    }
+
+    /** The window is white, so what Android draws on it is dark, at the top and at the bottom. */
+    @Test
+    fun fullScreen_hasDarkIconsInBothBars() {
+        compose.setContent { Answer(WIFI) }
+        compose.onNodeWithText("Full screen").performClick()
+        compose.waitForIdle()
+
+        val window = ShadowDialog.getLatestDialog().window!!
+        val bars = WindowCompat.getInsetsController(window, window.decorView)
+        bars.isAppearanceLightStatusBars shouldBe true
+        bars.isAppearanceLightNavigationBars shouldBe true
+    }
+
+    /** The message about the first try stays for seconds; a second tap meanwhile must do something. */
+    @Test
+    fun share_afterItFailed_canBeTriedAgainAtOnce() {
+        val inTheWay = File(context.cacheDir, "shared").apply { writeText("not a folder") }
+        compose.setContent { Answer(WIFI) }
+        compose.onNodeWithText("Share").performClick()
+        waitFor("The picture couldn't be shared. The phone may be full.")
+
+        inTheWay.delete()
+        compose.onNodeWithText("Share").performClick()
+
+        compose.waitUntil(2_000) { shadowOf(compose.activity).nextStartedActivity != null }
     }
 
     @Test

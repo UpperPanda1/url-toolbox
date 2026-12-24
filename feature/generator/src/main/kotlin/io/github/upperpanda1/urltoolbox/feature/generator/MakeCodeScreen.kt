@@ -8,6 +8,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -68,14 +69,16 @@ fun MakeCodeScreen(
     ) { padding ->
         ScreenColumn(padding) {
             header()
-            LinkInput(
-                state.input,
-                folded = (state.code as? CodeOnShow.Ready)?.made?.inOneLine(),
-                stringResource(R.string.make_code_field_label),
-                stringResource(R.string.make_code_field_placeholder),
-                lines = true,
-                onChange = { onEvent(MakeCodeEvent.InputChanged(it)) },
-            )
+            key(state.handOvers) {
+                LinkInput(
+                    state.input,
+                    folded = (state.code as? CodeOnShow.Ready)?.made?.inOneLine(),
+                    stringResource(R.string.make_code_field_label),
+                    stringResource(R.string.make_code_field_placeholder),
+                    lines = true,
+                    onChange = { onEvent(MakeCodeEvent.InputChanged(it)) },
+                )
+            }
             when (val code = state.code) {
                 CodeOnShow.None ->
                     LinkyMessage(

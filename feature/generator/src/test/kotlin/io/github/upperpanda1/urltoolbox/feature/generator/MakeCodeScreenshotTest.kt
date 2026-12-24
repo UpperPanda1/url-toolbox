@@ -82,10 +82,9 @@ class MakeCodeScreenshotTest {
         darkTheme: Boolean = false,
         dynamicColor: Boolean = false,
         options: RoborazziComposeOptions = RoborazziComposeOptions.Builder().build(),
-        scan: Boolean = true,
     ) {
         captureRoboImage(path(name), roborazziComposeOptions = options) { Screen(state, darkTheme, dynamicColor) }
-        if (scan) shouldScanAs(name, state)
+        shouldScanAs(name, state)
     }
 
     private fun path(name: String) = "src/test/screenshots/make_$name.png"
@@ -137,7 +136,10 @@ class MakeCodeScreenshotTest {
     /** Turned sideways the code starts below the edge; it is the scrolling that counts here. */
     @Test
     @Config(qualifiers = "w800dp-h411dp-xhdpi")
-    fun ready_landscape() = capture("ready_landscape", ready(), scan = false)
+    fun ready_landscape() =
+        captureRoboImage(path("ready_landscape")) {
+            Screen(ready(), darkTheme = false, dynamicColor = false)
+        }
 
     @Test
     @Config(qualifiers = "w411dp-h1400dp-xhdpi")

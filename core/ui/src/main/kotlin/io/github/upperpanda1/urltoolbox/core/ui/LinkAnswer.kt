@@ -107,8 +107,8 @@ fun MakeWords(
 }
 
 /**
- * Before a link is passed on as [url]: the verdict card and its reasons when it calls for care, else nothing, since a
- * card would only repeat the line above it.
+ * Before a link is passed on as [url]: the verdict card and its reasons when it calls for care, since otherwise a card
+ * would only repeat the line above it. When [url] was taken out of a redirect, so isn't what was typed, a line says so.
  */
 @Composable
 fun LinkWarning(
@@ -116,9 +116,18 @@ fun LinkWarning(
     url: String,
     modifier: Modifier = Modifier,
 ) {
-    if (view.verdict < Verdict.CAUTION) return
-    VerdictCard(view.verdict, url, view.cardDomain, modifier)
-    Reasons(view.reasons)
+    if (view.verdict >= Verdict.CAUTION) {
+        VerdictCard(view.verdict, url, view.cardDomain, modifier)
+        Reasons(view.reasons)
+    }
+    TakenOutOf(view)
+}
+
+/** Which redirect the link was taken out of, if any. */
+@Composable
+fun TakenOutOf(view: LinkView) {
+    val host = view.unwrappedFromHost ?: return
+    Text(stringResource(R.string.link_unwrapped, host), style = MaterialTheme.typography.bodyMedium)
 }
 
 /** Why the verdict is what it is, the most serious first. Shows nothing without [reasons]. */

@@ -67,7 +67,8 @@ fun rememberPictureActions(snackbar: SnackbarHostState): PictureActions {
                     scope.launch {
                         val picture = onDisk { files.shareable(pictureOf(shared, inLook)) }
                         if (picture == null) {
-                            snackbar.showSnackbar(notShared)
+                            // On its own: another try mustn't wait until the message has gone.
+                            scope.launch { snackbar.showSnackbar(notShared) }
                         } else {
                             context.startActivity(files.shareIntent(picture, title))
                         }

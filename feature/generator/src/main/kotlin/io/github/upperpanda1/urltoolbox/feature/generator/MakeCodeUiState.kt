@@ -7,8 +7,11 @@ import io.github.upperpanda1.urltoolbox.core.ui.code.MadeCode
 /**
  * Everything the screen shows (ui-build-plan.md §7.5).
  *
+ * @property input what the field holds; empty while the code of a handed-over text is worked out, since that text can
+ *   hold a password and there is nothing yet to fold it to.
  * @property saved the code is in the Library, in this look.
  * @property saveFailed the phone couldn't store it, and the reader hasn't been told yet.
+ * @property handOvers how many texts came from results. A new one folds the field, whatever state it was left in.
  */
 data class MakeCodeUiState(
     val input: String = "",
@@ -16,6 +19,7 @@ data class MakeCodeUiState(
     val look: QrLook = QrLook.CLASSIC,
     val saved: Boolean = false,
     val saveFailed: Boolean = false,
+    val handOvers: Int = 0,
 )
 
 sealed interface CodeOnShow {

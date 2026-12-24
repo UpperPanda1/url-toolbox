@@ -278,7 +278,7 @@ class UrlToolboxShellTest {
         navItem("Library").assertIsSelected()
     }
 
-    /** A new short link's own "Make QR code": the other half of the same tab, and Back returns, also after a restart. */
+    /** A new short link's "Make QR code": the other half of the same tab. Back returns, also after a restart. */
     @Test
     fun makeCode_fromTheShortLinks_showsTheOtherHalf_andBackReturns() {
         val restoration = StateRestorationTester(compose)

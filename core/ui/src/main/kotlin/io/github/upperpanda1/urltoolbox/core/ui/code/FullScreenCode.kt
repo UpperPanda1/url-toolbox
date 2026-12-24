@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
@@ -72,16 +73,21 @@ internal fun FullScreenCode(
                 .safeDrawingPadding(),
             contentAlignment = Alignment.Center,
         ) {
-            val code: @Composable () -> Unit = { CodeAsLargeAs(minOf(maxWidth, maxHeight), made, look) }
-            // Below the code, or beside it when the window is wider than tall: the way out must be in sight.
-            if (maxWidth > maxHeight) {
+            // Beside the code when there is room, else below it, with the code smaller if need be: the way out must
+            // be in sight.
+            val height = maxHeight
+            if (maxWidth - height >= ROOM) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    code()
+                    CodeAsLargeAs(height, made, look)
                     AboutAndClose(made, onClose, Modifier.weight(1f))
                 }
             } else {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    code()
+                val side = minOf(maxWidth, maxOf(height - ROOM, height / 2))
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    CodeAsLargeAs(side, made, look)
                     AboutAndClose(made, onClose, Modifier.fillMaxWidth())
                 }
             }
@@ -117,8 +123,14 @@ private fun Window.shine() {
     if (attributes.screenBrightness != WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL) {
         attributes = attributes.apply { screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL }
     }
-    // Dark icons for the clock and battery, on white.
-    WindowCompat.getInsetsController(this, decorView).isAppearanceLightStatusBars = true
+    // Dark icons on white: the clock and battery, and Android's own three buttons.
+    WindowCompat.getInsetsController(this, decorView).run {
+        isAppearanceLightStatusBars = true
+        isAppearanceLightNavigationBars = true
+    }
 }
 
 private val AWAKE = 2.minutes
+
+/** What the caption and Close take, below the code or beside it. */
+private val ROOM = 200.dp

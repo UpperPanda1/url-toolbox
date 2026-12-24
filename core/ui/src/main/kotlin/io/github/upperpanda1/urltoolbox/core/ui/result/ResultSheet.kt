@@ -34,23 +34,18 @@ import androidx.compose.ui.res.stringResource
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButtonStyle
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
-import io.github.upperpanda1.urltoolbox.core.model.QrLook
 import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.ui.LinkActions
 import io.github.upperpanda1.urltoolbox.core.ui.LinkAnswer
-import io.github.upperpanda1.urltoolbox.core.ui.LinkWarning
 import io.github.upperpanda1.urltoolbox.core.ui.MakeWords
 import io.github.upperpanda1.urltoolbox.core.ui.QuietAction
 import io.github.upperpanda1.urltoolbox.core.ui.R
 import io.github.upperpanda1.urltoolbox.core.ui.Reasons
 import io.github.upperpanda1.urltoolbox.core.ui.SectionTitle
+import io.github.upperpanda1.urltoolbox.core.ui.TakenOutOf
 import io.github.upperpanda1.urltoolbox.core.ui.ToCheck
 import io.github.upperpanda1.urltoolbox.core.ui.canBeRemade
-import io.github.upperpanda1.urltoolbox.core.ui.code.MadeCode
-import io.github.upperpanda1.urltoolbox.core.ui.code.MadeCodeAnswer
-import io.github.upperpanda1.urltoolbox.core.ui.picture.PictureActions
-import io.github.upperpanda1.urltoolbox.core.ui.picture.rememberPictureActions
 import io.github.upperpanda1.urltoolbox.core.ui.present
 import io.github.upperpanda1.urltoolbox.core.ui.rememberLinkActions
 import kotlinx.coroutines.launch
@@ -113,9 +108,9 @@ fun ResultSheet(
 @Composable
 fun CodeSheet(
     onDismiss: () -> Unit,
+    snackbar: SnackbarHostState = remember { SnackbarHostState() },
     content: @Composable (SnackbarHostState) -> Unit,
 ) {
-    val snackbar = remember { SnackbarHostState() }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState =
@@ -158,37 +153,6 @@ fun ShortLinkSheet(
         )
         footer()
     }
-}
-
-/**
- * A QR code the person made, from the Library (ui-build-plan.md §7.7).
- *
- * @param inspection the offline check of [made], when it is one link.
- */
-@Composable
-fun MadeCodeSheet(
-    made: MadeCode,
-    look: QrLook,
-    inspection: UrlInspection?,
-    onDismiss: () -> Unit,
-    footer: @Composable () -> Unit,
-) = CodeSheet(onDismiss) { snackbar ->
-    SheetColumn {
-        MadeCodeContent(made, look, inspection, rememberPictureActions(snackbar))
-        footer()
-    }
-}
-
-/** The warning first, as before a link is opened or made into a code; then the code and what it says. */
-@Composable
-internal fun MadeCodeContent(
-    made: MadeCode,
-    look: QrLook,
-    inspection: UrlInspection?,
-    actions: PictureActions,
-) {
-    if (made.payload is Payload.Link && inspection?.url != null) LinkWarning(present(inspection), made.text)
-    MadeCodeAnswer(made, look, actions, captioned = true)
 }
 
 @Composable
@@ -277,9 +241,7 @@ private fun LinkPart(
     val view = present(inspection)
     LinkAnswer(view, actions.link, Modifier.testTag("result_link_card"))
     Reasons(view.reasons)
-    view.unwrappedFromHost?.let {
-        Text(stringResource(R.string.link_unwrapped, it), style = MaterialTheme.typography.bodyMedium)
-    }
+    TakenOutOf(view)
     Column {
         view.traceHost?.let { host ->
             PixelButton(onClick = { actions.check(source.copy(trace = true)) }, style = PixelButtonStyle.Tonal) {

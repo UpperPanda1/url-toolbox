@@ -353,6 +353,25 @@ class MakeCodeViewModelTest {
             vm.text shouldBe "https://shop.example.com/sales"
         }
 
+    /** The text of a code can hold a password: until there is a name to fold it to, the field stays empty. */
+    @Test
+    fun aHandedOverText_isNotShownRaw_whileItsCodeIsWorkedOut() =
+        runTest(dispatcher) {
+            val slow = HeldBack()
+            val vm = viewModel(working = slow)
+
+            pending.offer("WIFI:S:Cafe;T:WPA;P:lemon-tart-42;;")
+            runCurrent()
+
+            vm.state.input shouldBe ""
+            while (slow.waiting.isNotEmpty()) {
+                slow.waiting.removeFirst().run()
+                runCurrent()
+            }
+            vm.text shouldBe "WIFI:S:Cafe;T:WPA;P:lemon-tart-42;;"
+            vm.state.input shouldBe "WIFI:S:Cafe;T:WPA;P:lemon-tart-42;;"
+        }
+
     @Test
     fun another_startsAnew() =
         runTest(dispatcher) {

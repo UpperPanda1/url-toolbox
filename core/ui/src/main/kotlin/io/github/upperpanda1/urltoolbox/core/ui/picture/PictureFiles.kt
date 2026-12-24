@@ -24,7 +24,8 @@ internal class PictureFiles(
 ) {
     /**
      * Puts [picture] where one other app can read it, under a new name each time: the app it was shared with before
-     * may still be sending the last one. Pictures over an hour old are deleted, since they can hold a password.
+     * may still be sending the last one. Pictures over an hour old go first, since they can hold a password; the
+     * last ones stay in the cache, which no other app can read, until the next share or until Android clears it.
      *
      * @throws IOException when the phone can't store it.
      */

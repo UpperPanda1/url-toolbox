@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fitInside
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -19,6 +20,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.WindowInsetsRulers
 import androidx.compose.ui.res.stringResource
 import io.github.upperpanda1.urltoolbox.core.designsystem.icon.PixelIcons
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.ScreenSize
@@ -47,13 +49,19 @@ fun ScreenBar(
     )
 }
 
-/** The scrolling column of a screen: centred and not too wide, with wider edges in a wide window. */
+/**
+ * The scrolling column of a screen: centred and not too wide, with wider edges in a wide window. It ends where the
+ * keyboard begins, so that every field of a form can be scrolled into sight.
+ */
 @Composable
 fun ScreenColumn(
     padding: PaddingValues,
     content: @Composable () -> Unit,
 ) {
-    BoxWithConstraints(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+    BoxWithConstraints(
+        Modifier.fillMaxSize().padding(padding).fitInside(WindowInsetsRulers.Ime.current),
+        contentAlignment = Alignment.TopCenter,
+    ) {
         val edge = if (maxWidth >= ScreenSize.wide) Spacing.xl else Spacing.l
         Column(
             Modifier

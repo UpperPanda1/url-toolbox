@@ -2,8 +2,10 @@ package io.github.upperpanda1.urltoolbox
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.view.WindowManager
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -71,6 +73,13 @@ class AppFlowTest {
         scenario!!.onActivity { activity ->
             check(shadowOf(activity).lastRequestedPermission.requestedPermissions.single() == CAMERA)
         }
+    }
+
+    /** Without it Android doesn't tell the screens where the keyboard is, and it covers the lower fields of a form. */
+    @Test
+    fun theKeyboard_isAnnouncedToTheScreens() {
+        val info = app.packageManager.getActivityInfo(ComponentName(app, MainActivity::class.java), 0)
+        check(info.softInputMode == WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
     }
 
     @Test

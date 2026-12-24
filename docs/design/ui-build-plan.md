@@ -822,11 +822,73 @@ picture that looks right but doesn't scan fails. Compose tests for the flow in 7
 
 ### 7.11 Room for M4b
 
-Forms for Wi-Fi, contact, email, phone and text message (decisions log Q19). A folded card "Kind: Link or text" goes above the field, with the same
-radio rows; the chosen form takes the field's place. Everything below it stays as it is. Until then a Wi-Fi code can be made from one that was scanned.
+Used by §8: a folded card for the kind stands above the field, and the chosen form takes the field's place.
 
-## 8. Later screens
+## 8. M4b: forms for QR codes
 
-Planned here, using the headings above, before each milestone starts: library (M3), keys and SmartLnks (M5b), VirusTotal and rule updates (M6), forms for
-QR codes (M4b), tiles and shortcuts (M7), and each settings page with the feature it
+Look: [mock](mockups/qr-forms.png) ([source](mockups/qr-forms.html); its codes are real). Facts and tasks: [M4b plan](../superpowers/plans/2026-12-24-m4b-qr-forms.md).
+Everything not named here is as in §7.
+
+### 8.1 Job
+
+Make a code for a Wi-Fi network, a contact, an email, a phone number or a text message without knowing how such codes are written.
+
+### 8.2 The flow, step by step
+
+1. **Say what kind,** or don't: "Link or text" is chosen when the app starts, so nothing changes for whoever wants a link.
+2. **Fill in the form.** The code is there as soon as the least it needs is filled in, and follows the typing.
+3. **Done** on the keyboard folds the form to one line, "Wi-Fi · Cafe Pixel", as a link folds. Edit opens it again.
+4. The code, keys, Look and closing line below are the same as for a link.
+
+### 8.3 Layout
+
+| Part | Rule |
+|---|---|
+| **Kind** | `FoldCard` under the two words. Folded it is one line, 48 dp: "Kind: Wi-Fi". Open: title "Kind" and six radio rows without hints, 48 dp each: Link or text, Wi-Fi, Contact, Email, Phone number, Text message (the names results use). Choosing folds it, because what changes is right below |
+| **Form** | Material's outlined fields, full width, one under the other, 12 dp apart. Addresses, numbers and passwords in the font of links, as on results. Labels are the words results use |
+| Folded form | The line of §7.3. An open network adds "no password", so a forgotten one is noticed before the code is printed |
+| All below | As in §7.3. With the form folded, everything down to the closing line fits a phone's usual height |
+
+**Nothing new in kind or size:** no chips, no menu, no icon buttons, no Paste key beside each field. The switch row is the one of Settings.
+
+### 8.4 The forms
+
+| Kind | Fields | Least it needs | Empty text |
+|---|---|---|---|
+| Wi-Fi | Network · Password · switch **Hidden network**, "Its name isn't in the list of networks" | Network | "Fill in the network to make a QR code." |
+| Contact | First name · Last name · Phone · Email · Company · Website | A name or a company | "Fill in a name or a company to make a QR code." |
+| Email | To · Subject · Message | An address with an @ | "Fill in an email address to make a QR code." |
+| Phone number | Phone | A number | "Fill in a phone number to make a QR code." |
+| Text message | To · Message | A number | the same |
+
+- **No question about security.** Codes for WPA, WPA2 and WPA3 are written the same way, and a network without a password is one whose password is empty (plan, F1 to F3).
+- **Password:** dots, with the word **Show** in the field; hidden again when the form is left. Below it "Leave it empty if anyone can join.", and from one to seven characters
+  "Most networks need 8 characters or more." It is a hint, not a barrier.
+- **No red fields.** While something is missing Linky says what, where the code will be. An error under a half-typed address would only scold.
+- Spaces at the ends are dropped, except in a password. A website typed without `https://` gets it.
+
+### 8.5 States
+
+| State | Shows |
+|---|---|
+| Not enough yet | The form, Linky (sleepy) with the empty text above, "It is made on your phone. Nothing is sent." |
+| Ready, too long, dense, saving, sharing | As in §7.5 |
+| Another kind chosen | Its own form, with what was typed there before. Never the other kind's code |
+| Make another | Empties this form only |
+| A code handed over from a result | Kind goes to "Link or text"; the code stays exactly as scanned. The forms keep what they had |
+| Android ended the app | Kind and fields are back |
+
+### 8.6 Accessibility and motion
+
+The kind is a radio group. Next moves from field to field, Done ends the last one (in a message, Enter makes a line). Show and Hide say what they show. The password is never in the folded line, the caption, the
+Library or what TalkBack reads by itself. No new motion.
+
+### 8.7 Checks
+
+Screenshots, light and dark: Kind open, each form empty and filled in, each folded with its code, password shown, short password; plus blue wallpaper colours, font scale 2.0, 360 dp, tablet, landscape. Every picture with a whole code
+is read back. Compose tests: choosing a kind, the folding rule, Next and Done, the password's word.
+
+## 9. Later screens
+
+Planned here, using the headings above, before each milestone starts: library (M3), keys and SmartLnks (M5b), VirusTotal and rule updates (M6), tiles and shortcuts (M7), and each settings page with the feature it
 belongs to. Each plan is reviewed against ui-ux.md before code is written.

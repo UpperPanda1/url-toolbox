@@ -1,6 +1,6 @@
 A friendly pocket toolbox for links and codes. It works offline by default and never contacts a server without you asking first.
 
-<b>Works now</b>: scan QR codes and barcodes with the camera or from a picture, and find them again by day; check a link (also shared from another app, tapped, or selected in text), clean it, and trace where it goes; make a short link with spoo.me, is.gd, v.gd or TinyURL, no account needed; make a QR code from a link or any text, in three looks, and share, save or show it. The button names the service that gets your link.
+<b>Works now</b>: scan QR codes and barcodes with the camera or from a picture, and find them again by day; check a link (also shared from another app, tapped, or selected in text), clean it, and trace where it goes; make a short link with spoo.me, is.gd, v.gd or TinyURL, no account needed; make a QR code from a link or any text, or fill in a form for your Wi-Fi, a contact, an email, a phone number or a text message, in three looks, and share, save or show it. The button names the service that gets your link.
 
 <b>The plan</b>:
 

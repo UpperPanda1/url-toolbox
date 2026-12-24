@@ -26,8 +26,8 @@ internal fun readPicture(
     }
 
 /**
- * What the squares themselves say. Not by way of a picture: ZXing's reader doesn't find about one in a hundred big codes
- * in a picture, although their squares are right (measured), which would make a test of random texts fail by chance.
+ * What the squares themselves say. Not by way of a picture: ZXing's reader doesn't find about one in a hundred big
+ * codes in a picture, although their squares are right (measured), so a test of random texts would fail by chance.
  */
 internal fun QrCode.read(): DecoderResult =
     Decoder().decode(Array(size) { y -> BooleanArray(size) { x -> isDark(x, y) } })

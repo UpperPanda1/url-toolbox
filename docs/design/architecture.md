@@ -42,8 +42,8 @@ Gradle multi-module with convention plugins in `build-logic/` (pattern from
  ├─ :feature:check           ← "Check" destination: verdict card, redirect chain, clean diff
  ├─ :feature:scanner         ← CameraX preview + analysis, image import, result sheet
  ├─ :feature:library         ← Saved items: folders, tags, labels, search, export/import
- ├─ :feature:generator       ← QR forms, styling, export, display mode
- ├─ :feature:shortener       ← The Make tab's short links (M5a); the QR maker joins the tab in M4
+ ├─ :feature:generator       ← The Make tab's QR codes: text, look, share, save (M4a); forms (M4b)
+ ├─ :feature:shortener       ← The Make tab's short links (M5a); `:app` joins it with the QR codes in M4a
  ├─ :feature:settings        ← Privacy centre, providers & keys, rules, appearance, licenses
  │
  ├─ :core:designsystem       ← Theme (Material You + pixel accents), components, icons, fonts
@@ -52,7 +52,8 @@ Gradle multi-module with convention plugins in `build-logic/` (pattern from
  ├─ :core:database           ← Room 3 schema, DAOs, migrations, FTS
  ├─ :core:datastore          ← Proto/Preferences DataStore, encrypted key store
  ├─ :core:network            ← OkHttp client factory, provider clients, VirusTotal, tracer transport
- ├─ :core:barcode            ← Decoder/encoder adapters over zxing-cpp + ZXing core (Android)
+ ├─ :core:barcode            ← Decoder over zxing-cpp (Android)
+ ├─ :core:qr      (pure JVM) ← Text into a QR code (ZXing core) and into its pixels, in three looks (M4a)
  ├─ :core:payload (pure JVM) ← Parse and build code contents: Wi-Fi, contact, event, geo, mailto, tel, sms, product
  ├─ :core:url   (pure JVM)   ← URL parsing, cleaning engine, lookalike analysis, verdict scoring
  ├─ :core:model (pure JVM)   ← Plain data classes shared everywhere
@@ -62,7 +63,7 @@ Gradle multi-module with convention plugins in `build-logic/` (pattern from
 Dependency rules (enforced by convention plugins and reviewed in PRs):
 - `feature:*` depend on `core:*`, never on each other. Cross-feature navigation goes through
   `NavKey`s defined in `:app` (or a tiny `:core:navigation` if needed later).
-- `core:url`, `core:payload` and `core:model` have **no Android dependency** → fast JVM tests, reusable.
+- `core:url`, `core:payload`, `core:qr` and `core:model` have **no Android dependency** → fast JVM tests, reusable.
 - Anything two features show the same way lives in `:core:ui`: the link card with its buttons and reasons, and the
   `result` package (a card for every kind of code, what its button starts, the sheet).
 - `core:network` implements interfaces that live in the pure modules (`HopFetcher` in `core:url`, `LinkShortener` in
@@ -149,6 +150,18 @@ Make tab, or "Shorten" on a link's result (used exactly as shown there)
         an answer counts only if it is a link on the service's own host
    → saved as a SHORT_LINK item, also when the person has left; shown even if saving fails
 ```
+
+### 4.4 Make a QR code (planned, M4a)
+
+```
+Make tab, or "Make QR code" on a result (a link as its card shows it, any other code as scanned)
+   → all of it one link? offline check: cleaned with Put back; anything else is used as typed
+   → QrEncoder (:core:qr): squares, level M, UTF-8 when it isn't plain ASCII
+   → QrPainter (:core:qr): pixels, a whole number for each square; the screen, the shared PNG and the tests use the same ones
+   → Share (cache file through PictureProvider), Save picture (Android's file window), Full screen, Save to Library (GENERATED item)
+```
+
+No step contacts a server.
 
 ## 5. Concurrency and lifecycle
 

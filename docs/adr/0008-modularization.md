@@ -26,6 +26,10 @@ created when a milestone first needs them (M0 starts with `:app` and `:core:desi
 logic with two users, the scanner (M2b) and the QR maker (M4), so it gets its own JVM module with
 round-trip tests and a coverage gate instead of living inside the Android `:core:barcode`.
 
+## Amendment, 2026-12-24
+`:core:qr` planned for M4a: encoding and drawing QR codes is pure logic with three users (the Make tab, the Library and the emulator's
+reading test). As a JVM module every look can be read back by fast tests, with the coverage gate, and its users don't get CameraX with it.
+
 ## Consequences
 - Feature modules can't depend on each other; shared navigation keys live in `:app`.
 - Revisit granularity if build times exceed ~1 min incremental.

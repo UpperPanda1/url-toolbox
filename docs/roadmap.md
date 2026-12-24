@@ -1,8 +1,8 @@
 # Roadmap
 
-**Date:** 2026-12-19, updated 2026-12-23 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a planned and M5a–M8 reviewed the same day ([review](reviews/2026-12-23-plan-review-m5a-m8.md))
+**Date:** 2026-12-19, updated 2026-12-24 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a built the same day; M4 split and planned on 2026-12-24 ([review](reviews/2026-12-24-plan-review-m4-m8.md))
 
-**Build order: M1c (done) → M2b (done) → M5a (done) → M4 → M3 → M5b → M6 → M7 → M8.** The numbers are names, kept so links in older
+**Build order: M1c (done) → M2b (done) → M5a (done) → M4a → M3 → M5b → M6 → M4b → M7 → M8.** The numbers are names, kept so links in older
 documents still work; they no longer give the order ([review, 2026-12-23](reviews/2026-12-23-app-and-plan-review.md) P1–P5).
 
 Milestones are ordered by dependency and risk, not by the numbering in the owner's brief. The URL
@@ -20,8 +20,9 @@ changelog), and the owner's phone-test list (the development sandbox has no devi
 | M1c | Trust and identity | Wrong verdicts fixed, several links per text, tabs that keep their state, the app's own look | M1b, M2a |
 | M2a | Scan engine + storage | Native-library spike, payload parsers, zxing-cpp adapter and CI emulator job, Room schema v1 and saved scans, backup rules | M1b |
 | M2b | Scanner screen | CameraX scanner, image import, typed result sheets, auto-clean/analyse, auto-save, plain history list with delete, first Settings screen | M1c, M2a |
-| M3 | Library | Folders, tags, labels, search, filters, export/import on the M2a schema | M2b; best after M4 and M5a |
-| M4 | QR generator | Typed forms, pixel styles, PNG/SVG export, display mode, save to library | M2a (payload builders, schema) |
+| M3 | Library | Folders, tags, labels, search, filters, export/import on the M2a schema | M2b; best after M4a and M5a |
+| M4a | QR maker | A code from a link or any text as you type, three measured looks, share, save as PNG, full screen, "Make QR code" on results, save to library | M2a (schema), M5a (Make tab, hand-over) |
+| M4b | Forms for QR codes | Wi-Fi, contact, email, phone, text message (decisions log Q19) | M4a, M2a (payload builders) |
 | M5a | Shortener without keys | spoo.me, is.gd, v.gd, keyless TinyURL, custom ending, "Shorten" on every link's result, results saved | M1c, M2a (schema), M2b (Library list, sheet) |
 | M5b | Keys and SmartLnks | Services page with encrypted keys, TinyURL and T.LY with a key, own spoo.me server, expiry, password and click limit, SmartLnks in-app page or hand-off | M5a |
 | M6 | Reputation & rules | VirusTotal BYOK, opt-in rule updates, optional hosts lists | M1, M5b (the encrypted key store) |
@@ -37,8 +38,8 @@ N1, N3): scans are saved automatically (Q8), so the database comes with the scan
 [M0](superpowers/plans/2026-12-19-m0-foundation.md), [M1a](superpowers/plans/2026-12-19-m1a-url-engine-core.md),
 [M1b](superpowers/plans/2026-12-20-m1b-check-screen-tracer.md), [M2a](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md),
 [M1c](superpowers/plans/2026-12-23-m1c-trust-identity.md), [M2b](superpowers/plans/2026-12-23-m2b-scanner-screen.md); see [next-steps.md](next-steps.md).
-**Public beta (v0.5):** + M5a, M4, M3.
-**1.0 on F-Droid:** + M5b, M6–M8.
+**Public beta (v0.5):** + M5a, M4a, M3.
+**1.0 on F-Droid:** + M5b, M6, M4b, M7, M8.
 
 ## M0 · Foundation
 
@@ -112,7 +113,7 @@ Built first so the scanner screen stands on reviewed, tested parts, the way M1a 
   calendar event, EAN/UPC (check digit) and plain text. Test-first, hostile-input property tests
   ("never throws"), round-trip property tests (`parse(build(x)) == x`), Kover gate 90 %.
 - **`:core:barcode`:** `BarcodeDecoder` over zxing-cpp (`ImageProxy` and `Bitmap`), tested with a fake
-  on the JVM; `BarcodeEncoder` over ZXing core lands with M4.
+  on the JVM; `BarcodeEncoder` over ZXing core lands with M4 (since 2026-12-24: `QrEncoder` in `:core:qr`, M4a).
 - **CI emulator job** (testing.md layer 3b): decodes a bundled set of sample barcode images with
   zxing-cpp, on API 37.2 for pushes that touch these modules, API 26 and a 16 KB-page image on demand
   and before the milestone ends. Its own workflow file (`emulator.yml`), because GitHub filters paths
@@ -162,23 +163,27 @@ Built first so the scanner screen stands on reviewed, tested parts, the way M1a 
 - "Clear library" (the retention setting comes with M2b's Settings).
 - JSON/CSV export and import via SAF.
 - Tags are restored by Undo (data-model.md §5); short links and codes made here are filterable by kind.
+- An export holds Wi-Fi passwords in plain text: say so before writing the file. Decide whether search may match a password: today's index
+  covers a code's whole text (review 2026-12-24 S12, S13).
 - **Exit:** migration test harness in place, and an update over the owner's saved scans on the phone list; a paging
   test with 1,000 items, and smooth scrolling on the phone list (nothing here can measure it); export→import
   round-trip test.
 
-## M4 · QR generator
+## M4a · QR maker  ·  M4b · Forms
 
-- Forms: link, text, Wi-Fi, contact, email, SMS, phone, location, event; validation and live preview.
-- Styles: classic / pixel candy / rounded; colours with scannability contrast check; error-correction
-  level; optional centre icon (forces level H).
-- Export PNG (share via FileProvider with explicit URI grant) and SVG; display mode; save to library.
-- "Make QR code" on scan results, check results and short links, in the line of words under the buttons
-  ([ui-build-plan.md §6.6](design/ui-build-plan.md)). The Make tab gets its switch between the QR code and the short link (§6.8).
-- Forms build their payloads with `:core:payload` (M2a), so a code made here reads back as the same
-  fields in the scanner.
-- **Exit:** every generated style decodes back to its input: on the JVM with ZXing core's reader
-  (already in the encoder artifact), and on the CI emulator with zxing-cpp, the scanner's decoder (N11).
-  Read ZXing core's release notes first: 3.6.0 is out (libraries.md lists 3.5.4).
+Split on 2026-12-24 ([review](reviews/2026-12-24-plan-review-m4-m8.md) S2, S3): the brief asks for codes "from a URL or plain text"; the forms are ours.
+
+- **M4a** ([UI plan](design/ui-build-plan.md) §7, [mock](design/mockups/qr-maker.png), [plan](superpowers/plans/2026-12-24-m4a-qr-maker.md)): one field for a link or any text, the code follows
+  the typing. Links are cleaned first, with Put back. The Make tab gets its two words, "QR code" and "Short link".
+- **Looks:** Classic, Candy, Tiles, chosen by measuring how well they scan. No colour picker, error-correction choice or centre picture: each makes codes that fail later.
+- Share and Save picture (PNG), Full screen with full brightness, Save to Library.
+- "Make QR code" on scan results of every kind, check results and short links, in the line of words under the buttons (§6.6). It hands over a link as its card shows it, any other code as scanned.
+- Encoder and drawing in a new pure module, `:core:qr`, with the 90 % coverage gate.
+- **M4a exit:** every look reads back to its text: on the JVM with ZXing core's reader, on the CI emulator with zxing-cpp, the scanner's reader (N11), and in every screenshot that shows a code; no host
+  contacted, proven by the test of the whole app; the owner's phone list.
+- **M4b:** forms for Wi-Fi, contact, email, phone and text message, above the same code and keys. They write with `:core:payload` (M2a), so a code made here reads back as the same fields. Open from the M2a review: `CardWriter`
+  escapes phone numbers and links as if they were text. Place and event forms and SVG only if the owner asks (Q19).
+- **M4b exit:** each form's code reads back as the same fields; a contact and a Wi-Fi code taken over by a phone's own camera app (phone list).
 
 ## M5a · Shortener without keys  ·  M5b · Keys and SmartLnks
 

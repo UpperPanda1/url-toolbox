@@ -13,6 +13,9 @@ Capture with CameraX `ImageAnalysis`; decode with the official zxing-cpp Android
 (`io.github.zxing-cpp:android`, Apache-2.0); encode QR/1D with ZXing Java core (Apache-2.0).
 Wrap both behind `BarcodeDecoder` / `BarcodeEncoder` interfaces in `:core:barcode`.
 
+*Amended 2026-12-24 (M4a plan):* the encoder goes into its own pure JVM module, `:core:qr`, as `QrEncoder`, without an interface: there is one
+implementation, and `:core:barcode` would bring CameraX to every module that shows a code.
+
 ## Options Considered
 
 ### Option A: zxing-cpp decode + ZXing encode (chosen)

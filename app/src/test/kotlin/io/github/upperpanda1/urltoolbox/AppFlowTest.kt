@@ -225,7 +225,7 @@ class AppFlowTest {
         }
     }
 
-    /** A form from end to end: typed, kept over a look at another tab, saved, and in the Library without its password. */
+    /** A form from end to end: typed, kept over a look at another tab, saved, and listed without its password. */
     @Test
     fun aWifiForm_becomesACodeInTheLibrary_offline() {
         launch()

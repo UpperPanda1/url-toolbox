@@ -109,14 +109,13 @@ class CodeFormScreenshotTest {
         state: MakeCodeUiState,
         darkTheme: Boolean = false,
         dynamicColor: Boolean = false,
-        scan: Boolean = true,
         tap: () -> Unit,
     ) {
         compose.setContent { Screen(state, darkTheme, dynamicColor) }
         tap()
         compose.waitForIdle()
         compose.onRoot().captureRoboImage(path(name))
-        if (scan) shouldScanAs(name, state)
+        if (name !in CUT_OFF) shouldScanAs(name, state)
     }
 
     private fun openKinds() =
@@ -169,14 +168,13 @@ class CodeFormScreenshotTest {
     @Config(qualifiers = "w840dp-h800dp-xhdpi")
     fun wifi_tablet() = captureAfter("wifi_tablet", wifi) { edit() }
 
-    /** Small, and turned sideways, the code starts below the edge; what counts here is that nothing is cut off. */
     @Test
     @Config(qualifiers = "w360dp-h640dp-xhdpi")
-    fun wifi_smallPhone() = captureAfter("wifi_smallPhone", wifi, scan = false) { edit() }
+    fun wifi_smallPhone() = captureAfter("wifi_smallPhone", wifi) { edit() }
 
     @Test
     @Config(qualifiers = "w800dp-h411dp-xhdpi")
-    fun wifi_landscape() = captureAfter("wifi_landscape", wifi, scan = false) { edit() }
+    fun wifi_landscape() = captureAfter("wifi_landscape", wifi) { edit() }
 
     @Test
     @Config(sdk = [26])
@@ -188,5 +186,10 @@ class CodeFormScreenshotTest {
         val big = RoborazziComposeOptions.Builder().fontScale(2f).build()
         capture("wifi_fontScale2", form(CodeKind.WIFI, FormField.PASSWORD to "lemon"), options = big)
         capture("contact_fontScale2", contact, options = big)
+    }
+
+    private companion object {
+        /** Here the code goes on below the edge. */
+        val CUT_OFF = setOf("wifi_smallPhone", "wifi_landscape")
     }
 }

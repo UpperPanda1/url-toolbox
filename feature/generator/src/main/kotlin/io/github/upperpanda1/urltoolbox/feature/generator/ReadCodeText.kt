@@ -51,7 +51,7 @@ class ReadCodeText
             return withContext(dispatcher) { if (asGiven) given(input) else typed(input.trim(), keep) }
         }
 
-        /** What the form of [kind] says. The payload is the written text read again, so the screen shows what a scanner finds. */
+        /** What the form of [kind] says: the written text read again, so that the screen shows what a scanner finds. */
         suspend operator fun invoke(
             forms: CodeForms,
             kind: CodeKind,

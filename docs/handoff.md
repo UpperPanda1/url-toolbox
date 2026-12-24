@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-24 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
 open one only when the owner asks) · **State:** M0 to M2b, M5a, M4a and M4b done; next are the owner's
-first phone run (next-steps.md step 6b, with a short list) and **M3a, folders, tags, labels and search**, which needs its plan first.
+first phone run (next-steps.md step 6b, with a short list) and **M3a, folders, tags, labels and search**, planned and ready to build.
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
 is, which files to read in which order, how we research, plan, build, test and verify, and what we
@@ -12,7 +12,7 @@ Current numbers (tests, coverage, APK size) live only in [CHANGELOG.md](../CHANG
 ## 1. Prompt for a new session
 
 Paste this as the first message of a new session, with its last line replaced by the task. The next task,
-planning and building M3a, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching.
+building M3a, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching.
 
 ```text
 You are continuing URL Toolbox, a FOSS Android app for F-Droid (Kotlin, Jetpack Compose, Material You,
@@ -66,13 +66,11 @@ Task: <the task>
 **The next task (M3a), ready to paste as the last line:**
 
 ```text
-Task: Plan and build M3a, organising the Library: folders, tags, labels, search, several items at once (docs/roadmap.md, M3a; docs/reviews/2026-12-24-plan-review-m3-m8.md U1 to U7).
-0. My phone notes (the short list in docs/next-steps.md), if any, come first: <paste them here, or "none yet">.
-1. First in the database, without a screen: Undo must bring back an item's tags, and must work when its folder is gone. Both fail today; start with those two tests.
-2. Then the plan for the screen: its section in ui-build-plan.md, a mock, the plan with its facts table. No chips (ui-ux.md §3.6), no new kind of control, keys 40 dp. Settle there: may
-   search find a Wi-Fi password, and how to say why an item was found.
-3. Build test-first, one commit per step. A schema change is a migration with a test: my phone may hold saved scans. Run the emulator workflow.
-4. Finish as the definition of done says: gate, mutation checks, a step in AppFlowTest, a fresh review, docs, and a CHANGELOG entry with my phone-test list. Export and import are M3b.
+Task: Build M3a, folders, tags, labels and search in the Library, as planned: docs/superpowers/plans/2026-12-24-m3a-library.md (nine tasks), docs/design/ui-build-plan.md §9 (every word and state), docs/design/mockups/library.png.
+0. My phone notes (the short list in docs/next-steps.md) and what I say about the mock, if any, come first: <paste them here, or "none yet">.
+1. Tasks 1 to 3 are in the database, without a screen. Start with the tests that fail today: Undo loses tags, stops when the folder is gone, and loses a label given in between. The schema doesn't change: my phone may hold saved scans.
+2. Tasks 4 to 8 are the screens, one commit each, test first. After Task 6 what my brief names works: push and read CI. No new kind of control, keys 40 dp, names people type never in the pixel font.
+3. Task 9 as the definition of done says: gate, mutation checks, AppFlowTest, emulators, a fresh review, docs, and a CHANGELOG entry with my phone-test list. Export and import are M3b, later.
 ```
 
 ## 2. The project in one page
@@ -105,7 +103,8 @@ scraping within limits (allowed since 2026-12-23, ADR-0006; T.LY stays bring-you
 | M5a Shortener without keys | Done | `:feature:shortener` (Make tab), `:core:network/shorten` (four services), `ShortenLink` in `:core:data`, "Shorten" on every link's result, short links in the Library, Back to the tab a link came from; built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m5a-shortener.md), [review of M5a–M8](reviews/2026-12-23-plan-review-m5a-m8.md)). The live services are untried |
 | M4a QR maker | Done | `:core:qr` (encoder, three measured looks), `:feature:generator` (QR half of Make), sharing and saving the picture, "Make QR code" on every result, made codes in the Library; built 2026-12-24 ([plan, As built](superpowers/plans/2026-12-24-m4a-qr-maker.md)) |
 | M4b Forms for QR codes | Done | Kind card and five forms in `:feature:generator` (`CodeForms`, `CodeFormInput`), read back by ZXing in `:core:payload`'s `OtherReadersTest`; built 2026-12-24 ([plan, As built](superpowers/plans/2026-12-24-m4b-qr-forms.md)) |
-| M3a, M3b, M5b, M6, M7, M8 | Planned, in this order | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
+| M3a Folders, tags, labels, search | Planned to the last word and test, nothing built | [plan](superpowers/plans/2026-12-24-m3a-library.md), [ui-build-plan.md §9](design/ui-build-plan.md), [mock](design/mockups/library.png), [review](reviews/2026-12-24-plan-review-m3a-m8.md) |
+| M5b, M6, M3b, M7, M8 | Next, in this order | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
 
 **Settled by the owner:** the library never goes into Android's cloud backup (Q13), the look (Q15), the
 repository is public (Q12). **Open**, each with a default that work follows meanwhile: Q14 F-Droid APK shape, Q16
@@ -137,7 +136,7 @@ fixed, not harmonised (ui-build-plan.md §4.1).
 | Entry points, browser hand-off | [architecture.md §4.2](design/architecture.md) | `app/…/entry/` (pure `EntryRules.kt`, `BrowserLauncher.kt`, `CleanTextActivity.kt`), `AndroidManifest.xml` |
 | Module layout, flows, DI | [architecture.md](design/architecture.md), [ADR-0008](adr/0008-modularization.md) | `settings.gradle.kts`, `build-logic/convention/` |
 | Libraries, versions, licences | [libraries.md](design/libraries.md) | `gradle/libs.versions.toml` |
-| Scanner, payloads, library, folders/tags | [ui-build-plan.md §5](design/ui-build-plan.md) (scanner, results, list, settings), [ui-ux.md](design/ui-ux.md) §5.6 (library in M3), [M2b plan, As built](superpowers/plans/2026-12-23-m2b-scanner-screen.md), [M2a plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md) (what the scanner gets, the table "What M2a hands to the M2b screens", deviations), [architecture.md](design/architecture.md) §4 (scan flow), [data-model.md](design/data-model.md), [plan review 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md) (why M2 is split), [ADR-0002](adr/0002-barcode-engine.md), [ADR-0004](adr/0004-storage-room3.md) | `core/payload/…/PayloadParser.kt` and `PayloadWriter.kt`, `core/barcode/…/BarcodeDecoder.kt`, `core/database/…/LibraryDaos.kt`, `core/data/…/ProcessScannedCode.kt`, `core/ui/…/FindingCopy.kt`, `app/…/di/LibraryModule.kt`, `app/…/navigation/NavKeys.kt` (where "Trace redirects" hands a scanned link to Check) |
+| Scanner, payloads, library, folders/tags | [ui-build-plan.md §5](design/ui-build-plan.md) (scanner, results, list, settings), for M3a its [plan](superpowers/plans/2026-12-24-m3a-library.md) and [ui-build-plan.md §9](design/ui-build-plan.md), [M2b plan, As built](superpowers/plans/2026-12-23-m2b-scanner-screen.md), [M2a plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md) (what the scanner gets, the table "What M2a hands to the M2b screens", deviations), [architecture.md](design/architecture.md) §4 (scan flow), [data-model.md](design/data-model.md), [plan review 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md) (why M2 is split), [ADR-0002](adr/0002-barcode-engine.md), [ADR-0004](adr/0004-storage-room3.md) | `core/payload/…/PayloadParser.kt` and `PayloadWriter.kt`, `core/barcode/…/BarcodeDecoder.kt`, `core/database/…/LibraryDaos.kt`, `core/data/…/ProcessScannedCode.kt`, `core/ui/…/FindingCopy.kt`, `app/…/di/LibraryModule.kt`, `app/…/navigation/NavKeys.kt` (where "Trace redirects" hands a scanned link to Check) |
 | Shorteners | [M5a plan](superpowers/plans/2026-12-23-m5a-shortener.md), [ui-build-plan.md §6](design/ui-build-plan.md), [02-shortener-services.md](research/02-shortener-services.md), [ADR-0006](adr/0006-shortener-provider-policy.md) | `core/model/…/Shortening.kt` (the contract), `core/network/…/shorten/` (a new service is one `ServiceApi`), `core/data/…/ShortenLink.kt`, `feature/shortener/`, `core/ui/…/ShortenBlock.kt` (what can't be shortened), `core/ui/…/result/ShortLinkAnswer.kt` |
 | QR maker and its forms | [M4a](superpowers/plans/2026-12-24-m4a-qr-maker.md) and [M4b](superpowers/plans/2026-12-24-m4b-qr-forms.md) plans, [ui-build-plan.md §7, §8](design/ui-build-plan.md) with §6 for the parts it shares, [ADR-0002](adr/0002-barcode-engine.md) | `feature/generator/` (`CodeForms.kt`: from fields to a payload), `feature/shortener/` (the other half of Make), `core/ui/…/result/ResultSheet.kt`, `core/payload/…/PayloadWriter.kt`, `core/data/…/ShortLinkRepository.kt`, `app/…/ui/ShellScreens.kt` |
 | VirusTotal, privacy, permissions | [03-requirements.md](research/03-requirements.md) §2–4, [ADR-0007](adr/0007-privacy-and-network-policy.md) | (not built yet) |
@@ -232,7 +231,8 @@ method that worked for M0 and M1a:
 |---|---|
 | M2b (done) | Kept for reference: CameraX docs and the `camera-compose` sources jar, Requesting permissions, Photo picker, Common intents; AOSP Settings for how `ACTION_WIFI_ADD_NETWORKS` behaves |
 | M2a (done) | Kept for reference: zxing-cpp's wrapper and AAR, F-Droid's Reproducible Builds page, Android's 16 KB page-size guide, Room 3 docs and sources (`room3-runtime` sources jar on Google Maven), Auto Backup, `reactivecircus/android-emulator-runner` source |
-| M3a, M3b library | Room 3 release notes and docs (FTS4 with the platform driver), DataStore, Storage Access Framework |
+| M3a library (read 2026-12-24, facts in its plan) | sqlite.org: FTS3 and FTS4, limits, AUTOINCREMENT; Tap and press, Predictive back, Dialogs in Compose; WCAG on colour |
+| M3b export, import | Storage Access Framework, Documents and files |
 | M4a QR maker (read 2026-12-24, facts in its plan) | ZXing's `Encoder` source and release notes, FileProvider reference, Sharing simple data, Documents and files, Keep the screen on, Android 17 behaviour changes, qrcode.com |
 | M4b forms (read 2026-12-24, facts in its plan) | ZXing's Barcode Contents page, RFC 2426, 6350, 3966, 5724 and 6068, AOSP's Wi-Fi and vCard readers (android.googlesource.com, `?format=TEXT` gives base64) |
 | M5 shorteners | Each provider's API page listed in [02-shortener-services.md](research/02-shortener-services.md) (spoo.me docs, is.gd API reference, TinyURL OpenAPI, T.LY docs) and their terms |
@@ -382,6 +382,8 @@ find a direction before building it.
 | A web page answers 403 to a fetch (t.ly) | The site refuses automated reading. Don't retry or work around it; say it wasn't read and when it was last read |
 | A mutation check reports a mutant killed or surviving wrongly | Python reused a stale `__pycache__` (same size and same second). Delete `scripts/__pycache__` and run with `python3 -B` |
 | FTS search for a word start finds nothing | In FTS4 the star goes inside the quotes: `"gru*"` is a prefix, `"gru"*` is not. Build queries with `FtsQuery.of` (measured 2026-12-22) |
+| A plan for the database rests on guesses | Try its queries out before writing it down: a worktree (above), a throwaway DAO with the planned SQL and a test that prints, `:core:database:testDebugUnitTest --tests '*Probe*' -i`; two to four minutes. For M3a that found three faults nobody had looked for |
+| "unable to use function MATCH in the requested context" | `MATCH` can't stand beside `OR`. Put it in `id IN (SELECT rowid FROM LibraryItemFts WHERE LibraryItemFts MATCH :match)` |
 | JUnit: "Method … should be void" on a test using `runBlocking` | The block's last expression is its value (kotest's `shouldBe` returns one); write `runBlocking<Unit> { … }` |
 | The emulator stays "device offline" and the job times out | The runners had 2 vCPUs while the repository was private. `ram-size: 4096M` and `emulator-boot-timeout: 900` made API 37.2 boot (2026-12-22) |
 | An emulator job shows success but its tests never ran | AGP's `connected…AndroidTest` passed when the test APKs failed to install ("Can't find service: package"). The workflow now waits for the package and settings services and counts the result files itself |

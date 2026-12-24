@@ -15,7 +15,7 @@ plan, build and test, and a prompt for starting a new session. Then [next steps]
 - [Architecture](design/architecture.md)
 - [URL safety engine](design/url-safety-engine.md)
 - [Data model and storage](design/data-model.md)
-- [UI/UX design direction](design/ui-ux.md), with the mocks of the [identity](design/mockups/identity.png), the [scanner](design/mockups/scanner.png), the [shortener](design/mockups/shortener.png) the [QR maker](design/mockups/qr-maker.png) and its [forms](design/mockups/qr-forms.png)
+- [UI/UX design direction](design/ui-ux.md), with the mocks of the [identity](design/mockups/identity.png), the [scanner](design/mockups/scanner.png), the [shortener](design/mockups/shortener.png), the [QR maker](design/mockups/qr-maker.png), its [forms](design/mockups/qr-forms.png) and the [Library](design/mockups/library.png)
 - [UI/UX build plan](design/ui-build-plan.md): exact tokens, components, states and checks per milestone, written before each screen is built
 - [Libraries and toolchain](design/libraries.md)
 
@@ -26,7 +26,7 @@ plan, build and test, and a prompt for starting a new session. Then [next steps]
 - [Roadmap](roadmap.md)
 - [Next steps](next-steps.md)
 - [Decisions log](open-questions.md)
-- Implementation plans: [M0 foundation](superpowers/plans/2026-12-19-m0-foundation.md), [M1a URL engine core](superpowers/plans/2026-12-19-m1a-url-engine-core.md), [M1b Check screen and tracer](superpowers/plans/2026-12-20-m1b-check-screen-tracer.md), [M2a scan engine and storage](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md), [M1c trust and identity](superpowers/plans/2026-12-23-m1c-trust-identity.md), [M2b scanner screen](superpowers/plans/2026-12-23-m2b-scanner-screen.md), [M5a shortener](superpowers/plans/2026-12-23-m5a-shortener.md), [M4a QR maker](superpowers/plans/2026-12-24-m4a-qr-maker.md), [M4b forms](superpowers/plans/2026-12-24-m4b-qr-forms.md)
+- Implementation plans: [M0 foundation](superpowers/plans/2026-12-19-m0-foundation.md), [M1a URL engine core](superpowers/plans/2026-12-19-m1a-url-engine-core.md), [M1b Check screen and tracer](superpowers/plans/2026-12-20-m1b-check-screen-tracer.md), [M2a scan engine and storage](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md), [M1c trust and identity](superpowers/plans/2026-12-23-m1c-trust-identity.md), [M2b scanner screen](superpowers/plans/2026-12-23-m2b-scanner-screen.md), [M5a shortener](superpowers/plans/2026-12-23-m5a-shortener.md), [M4a QR maker](superpowers/plans/2026-12-24-m4a-qr-maker.md), [M4b forms](superpowers/plans/2026-12-24-m4b-qr-forms.md), [M3a folders, tags, labels, search](superpowers/plans/2026-12-24-m3a-library.md)
 - [Plan review, 2026-12-19](reviews/2026-12-19-plan-review.md)
 - [Code review of M0 and M1a, 2026-12-20](reviews/2026-12-20-m0-m1a-code-review.md)
 - [Plan review of M1b–M8, 2026-12-20](reviews/2026-12-20-plan-review-m1b-m8.md)
@@ -37,5 +37,6 @@ plan, build and test, and a prompt for starting a new session. Then [next steps]
 - [Plan review of M5a–M8, 2026-12-23](reviews/2026-12-23-plan-review-m5a-m8.md)
 - [Plan review of M4–M8, 2026-12-24](reviews/2026-12-24-plan-review-m4-m8.md)
 - [Plan review of M4b and M3–M8, 2026-12-24](reviews/2026-12-24-plan-review-m3-m8.md)
+- [Plan review of M3a–M8, 2026-12-24](reviews/2026-12-24-plan-review-m3a-m8.md)
 
 Project rules and the owner's requirements live in [CLAUDE.md](../CLAUDE.md).

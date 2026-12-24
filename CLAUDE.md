@@ -16,7 +16,7 @@ shell, CI; the offline link engine; the Check screen, redirect tracer and share 
 text-selection entry points; the scan engine and storage: native decoder, payload parsers and builders,
 library database, CI emulator job; corrected verdicts and the app's own look, M1c; the scanner, results for every kind of code, the Library list and
 Settings, M2b; the shortener without keys, M5a; the QR maker, M4a, and its forms, M4b); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: the owner's first
-phone run, then **M3a, folders, tags, labels and search in the Library**, which needs its plan first. The order of all milestones is in [docs/next-steps.md](docs/next-steps.md).
+phone run, then **M3a, folders, tags, labels and search in the Library**, planned 2026-12-24 and ready to build ([plan](docs/superpowers/plans/2026-12-24-m3a-library.md)). The order of all milestones is in [docs/next-steps.md](docs/next-steps.md).
 
 ## Owner's requirements (from the original brief, 2026-12-19)
 
@@ -173,7 +173,7 @@ minutes are free.
 | [docs/roadmap.md](docs/roadmap.md) | Milestones M0–M8 with exit criteria, risks |
 | [docs/next-steps.md](docs/next-steps.md) | Critical path, immediate steps, milestone gates |
 | [docs/open-questions.md](docs/open-questions.md) | Decisions log (owner's answers, 2026-12-19) |
-| [docs/superpowers/plans/](docs/superpowers/plans/) | Task-by-task implementation plans (M0, M1a, M1b, M2a, M1c, M2b, M5a, M4a, M4b) |
+| [docs/superpowers/plans/](docs/superpowers/plans/) | Task-by-task implementation plans (M0, M1a, M1b, M2a, M1c, M2b, M5a, M4a, M4b, M3a) |
 | [docs/reviews/](docs/reviews/2026-12-19-plan-review.md) | Plan and code reviews and their fixes |
 | [docs/adr/](docs/adr/README.md) | Architecture decision records |
 

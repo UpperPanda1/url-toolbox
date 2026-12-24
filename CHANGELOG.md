@@ -3,6 +3,32 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-24 — Folders, tags, labels and search planned (M3a), and M3a to M8 reviewed
+
+**Request:** critically analyse the roadmap and the next steps, plan step by step how to proceed and what to build, align the docs and handoff, and keep the look consistent: pixel art but sleek, buttons and pills not too big; no gate now, it comes
+after the building (owner, 2026-12-24). [Review](docs/reviews/2026-12-24-plan-review-m3a-m8.md) · [mock](docs/design/mockups/library.png) · [screen plan](docs/design/ui-build-plan.md) §9 ·
+[build plan](docs/superpowers/plans/2026-12-24-m3a-library.md).
+
+**What changed** (documents and a drawing; no app code):
+1. **M3a is planned to the last word and test,** in nine steps. A card "Organise" on every saved result, also right after a scan: label (name and colour), folder, tags. The Library gets three words, All, Folders, Tags, a search field, and
+   several items at once.
+2. **Found before building:** deleting a folder could have deleted old scans days later, without a word; Undo would have lost a label in a third way; search finds a Wi-Fi network by its password, and too much for Bengali words and for numbers
+   like 192.168; a label could have hidden where a link goes. All are in the plan.
+3. **Simpler than the roadmap said:** no change to the database's schema, no filter panel, no chips. Five label colours instead of eight, none of them red, yellow or green, which mean something in this app.
+4. **The order changed:** export and import (M3b) now come after the keys (M5b) and VirusTotal (M6), because your brief names those two and both can change what an export holds. Until then a library can't be moved off a phone with Android 8 to 11.
+   You can turn this back (Q16).
+
+**How it was verified:**
+- The planned queries and the new Undo ran on this project's own Room in a throwaway copy, since removed: today's faults reproduced, the fix brings everything back, 10,000 items are listed in 13 to 20 ms (here, not on a phone).
+- Colours measured for normal and for red- and green-weak sight. A first, softer set failed: blue and purple looked the same.
+- The mock was opened and compared with the app's screenshots; its keys measure 40 dp. A small colour mark looked like a plus sign and was redrawn.
+- SQLite's, Android's and the W3C's pages were read; quotes and links are in the review. Every relative link in the documents resolves (script check).
+- M4b's CI and emulator runs, still running when its entry was written, ended green.
+
+**Not verified:** the gate wasn't run, as you asked; no app code changed. The queries haven't run on an Android 8 phone's older SQLite; the plan has that as a test on the emulator. Nothing ran on a phone. The review has the same author as the plan.
+
+**What to test on your phone:** nothing new; the [short list](docs/next-steps.md#the-short-phone-list) is still open. If you like, look at the mock and say what to change before it is built.
+
 ## 2026-12-24 — M4b: forms for QR codes, and M3 to M8 reviewed
 
 **Request:** critically analyse the roadmap and the next steps, plan step by step, build, keep the look consistent (pixel art but sleek, buttons and pills not too

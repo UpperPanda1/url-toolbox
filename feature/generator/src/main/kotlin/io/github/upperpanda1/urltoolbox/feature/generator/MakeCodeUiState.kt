@@ -9,6 +9,7 @@ import io.github.upperpanda1.urltoolbox.core.ui.code.MadeCode
  *
  * @property input what the field holds; empty while the code of a handed-over text is worked out, since that text can
  *   hold a password and there is nothing yet to fold it to.
+ * @property kind what the code is made of: [input], or one of the [forms].
  * @property saved the code is in the Library, in this look.
  * @property saveFailed the phone couldn't store it, and the reader hasn't been told yet.
  * @property handOvers how many texts came from results. A new one folds the field, whatever state it was left in.
@@ -20,6 +21,8 @@ data class MakeCodeUiState(
     val saved: Boolean = false,
     val saveFailed: Boolean = false,
     val handOvers: Int = 0,
+    val kind: CodeKind = CodeKind.TEXT,
+    val forms: CodeForms = CodeForms(),
 )
 
 sealed interface CodeOnShow {
@@ -47,6 +50,19 @@ sealed interface MakeCodeEvent {
         val text: String,
     ) : MakeCodeEvent
 
+    data class KindChosen(
+        val kind: CodeKind,
+    ) : MakeCodeEvent
+
+    data class FieldChanged(
+        val field: FormField,
+        val text: String,
+    ) : MakeCodeEvent
+
+    data class HiddenNetworkChanged(
+        val hidden: Boolean,
+    ) : MakeCodeEvent
+
     /** Restore one removed tracking part. */
     data class PutBack(
         val name: String,
@@ -61,5 +77,6 @@ sealed interface MakeCodeEvent {
     /** The reader was told that it wasn't saved. */
     data object SaveFailureShown : MakeCodeEvent
 
+    /** Empties what is on show: the field, or this kind's form. */
     data object Another : MakeCodeEvent
 }

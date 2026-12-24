@@ -25,7 +25,7 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /**
- * The Make tab's QR codes (ui-build-plan.md §7). The code follows the typing, offline; nothing is kept until the
+ * The Make tab's QR codes (ui-build-plan.md §7 and §8). The code follows the typing, offline; nothing is kept until the
  * reader asks for it. While the next code is worked out the last one stays on show, and Save means the one on show.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -47,6 +47,8 @@ class MakeCodeViewModel
                     savedState[SAVED_INPUT] ?: "",
                     asGiven = savedState[SAVED_AS_GIVEN] ?: false,
                     keep = savedState.get<ArrayList<String>>(SAVED_KEEP).orEmpty().toSet(),
+                    kind = savedState.get<String>(SAVED_KIND)?.let(CodeKind::valueOf) ?: CodeKind.TEXT,
+                    forms = savedForms(),
                 ),
             )
 
@@ -64,21 +66,26 @@ class MakeCodeViewModel
             viewModelScope.launch {
                 pendingInput.text.filterNotNull().collect {
                     val count = input.value.handOvers + 1
-                    if (pendingInput.take(it)) start(Input(it, asGiven = true, handOvers = count))
+                    if (pendingInput.take(it)) start(typed(it).copy(asGiven = true, handOvers = count))
                 }
             }
         }
 
         val uiState: StateFlow<MakeCodeUiState> =
             combine(input, latest, settings.look, savedLook, saveFailed) { input, latest, look, savedLook, saveFailed ->
-                val waiting = input.asGiven && latest.first != input
+                val ownText = input.kind == CodeKind.TEXT
+                val waiting = ownText && input.asGiven && latest.first != input
+                // Never the code of another kind, not even for the moment until this one's is there.
+                val none = waiting || latest.first.kind != input.kind || (ownText && input.text.isBlank())
                 MakeCodeUiState(
                     input = if (waiting) "" else input.text,
                     handOvers = input.handOvers,
-                    code = if (waiting || input.text.isBlank()) CodeOnShow.None else latest.second,
+                    code = if (none) CodeOnShow.None else latest.second,
                     look = look,
                     saved = savedLook == look.name,
                     saveFailed = saveFailed,
+                    kind = input.kind,
+                    forms = input.forms,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MakeCodeUiState())
 
@@ -92,11 +99,19 @@ class MakeCodeViewModel
                     // A double tap saves once.
                     if (saving?.isActive != true) saving = viewModelScope.launch { save() }
                 MakeCodeEvent.SaveFailureShown -> saveFailed.value = false
-                MakeCodeEvent.Another -> start(typed(""))
+                MakeCodeEvent.Another ->
+                    start(if (input.value.kind == CodeKind.TEXT) typed("") else fill { without(input.value.kind) })
+                is MakeCodeEvent.KindChosen ->
+                    if (event.kind != input.value.kind) start(input.value.copy(kind = event.kind))
+                is MakeCodeEvent.FieldChanged -> start(fill { with(event.field, event.text) })
+                is MakeCodeEvent.HiddenNetworkChanged -> start(fill { copy(hiddenNetwork = event.hidden) })
             }
         }
 
-        private fun typed(text: String) = Input(text, handOvers = input.value.handOvers)
+        private fun typed(text: String) =
+            input.value.copy(text = text, asGiven = false, keep = emptySet(), kind = CodeKind.TEXT)
+
+        private fun fill(change: CodeForms.() -> CodeForms) = input.value.copy(forms = input.value.forms.change())
 
         private fun start(new: Input) {
             input.value = new
@@ -106,11 +121,28 @@ class MakeCodeViewModel
             savedState[SAVED_INPUT] = new.text.takeIf { it.length <= MAX_SAVED_CHARS }.orEmpty()
             savedState[SAVED_AS_GIVEN] = new.asGiven
             savedState[SAVED_KEEP] = ArrayList(new.keep)
+            savedState[SAVED_KIND] = new.kind.name
+            savedState[SAVED_HIDDEN] = new.forms.hiddenNetwork
+            FormField.entries.forEach {
+                savedState[it.saved] = new.forms[it].takeIf { text -> text.length <= MAX_SAVED_FIELD }.orEmpty()
+            }
         }
 
+        private fun savedForms(): CodeForms =
+            FormField.entries.fold(CodeForms(hiddenNetwork = savedState[SAVED_HIDDEN] ?: false)) { forms, field ->
+                savedState.get<String>(field.saved)?.ifEmpty { null }?.let { forms.with(field, it) } ?: forms
+            }
+
+        private val FormField.saved get() = "form.$name"
+
         private suspend fun codeOf(input: Input): CodeOnShow {
-            val text =
-                readText(input.text, input.asGiven, input.keep) as? CodeText.Ready ?: return CodeOnShow.None
+            val read =
+                if (input.kind == CodeKind.TEXT) {
+                    readText(input.text, input.asGiven, input.keep)
+                } else {
+                    readText(input.forms, input.kind)
+                }
+            val text = read as? CodeText.Ready ?: return CodeOnShow.None
             val made = withContext(dispatcher) { MadeCode.of(text.text, text.payload, text.inspection) }
             return if (made == null) CodeOnShow.TooLong else CodeOnShow.Ready(made, text.inspection)
         }
@@ -137,6 +169,8 @@ class MakeCodeViewModel
             val asGiven: Boolean = false,
             val keep: Set<String> = emptySet(),
             val handOvers: Int = 0,
+            val kind: CodeKind = CodeKind.TEXT,
+            val forms: CodeForms = CodeForms(),
         )
 
         private companion object {
@@ -144,9 +178,14 @@ class MakeCodeViewModel
 
             /** Saved state has little room. No code holds this much. */
             const val MAX_SAVED_CHARS = 10_000
+
+            /** More than twice what a code holds, and fourteen of them still fit. */
+            const val MAX_SAVED_FIELD = 5_000
             const val SAVED_INPUT = "input"
             const val SAVED_AS_GIVEN = "asGiven"
             const val SAVED_KEEP = "keep"
             const val SAVED_LOOK = "savedLook"
+            const val SAVED_KIND = "kind"
+            const val SAVED_HIDDEN = "form.hidden"
         }
     }

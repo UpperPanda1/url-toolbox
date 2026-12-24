@@ -5,6 +5,7 @@ import io.github.upperpanda1.urltoolbox.core.data.DefaultDispatcher
 import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser
+import io.github.upperpanda1.urltoolbox.core.payload.PayloadWriter
 import io.github.upperpanda1.urltoolbox.core.url.UrlInspector
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -49,6 +50,16 @@ class ReadCodeText
             if (input.isBlank()) return CodeText.Empty
             return withContext(dispatcher) { if (asGiven) given(input) else typed(input.trim(), keep) }
         }
+
+        /** What the form of [kind] says. The payload is the written text read again, so the screen shows what a scanner finds. */
+        suspend operator fun invoke(
+            forms: CodeForms,
+            kind: CodeKind,
+        ): CodeText =
+            withContext(dispatcher) {
+                val text = forms.payload(kind)?.let(PayloadWriter::write)
+                if (text == null) CodeText.Empty else CodeText.Ready(text, PayloadParser.parse(text), null)
+            }
 
         private fun given(text: String): CodeText {
             val payload = PayloadParser.parse(text)

@@ -14,6 +14,8 @@ import io.github.upperpanda1.urltoolbox.core.model.ItemSource
 import io.github.upperpanda1.urltoolbox.core.model.QrLook
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
+import io.github.upperpanda1.urltoolbox.core.payload.Payload
+import io.github.upperpanda1.urltoolbox.core.payload.WifiSecurity
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
@@ -419,6 +421,183 @@ class MakeCodeViewModelTest {
             restart()
 
             viewModel().state shouldBe MakeCodeUiState()
+        }
+
+    private fun TestScope.fill(
+        vm: MakeCodeViewModel,
+        vararg texts: Pair<FormField, String>,
+    ) = send(vm, *texts.map { (field, text) -> MakeCodeEvent.FieldChanged(field, text) }.toTypedArray())
+
+    private fun TestScope.wifi(vm: MakeCodeViewModel) {
+        send(vm, MakeCodeEvent.KindChosen(CodeKind.WIFI))
+        fill(vm, FormField.NETWORK to "Cafe Pixel", FormField.PASSWORD to "lemon-tart")
+    }
+
+    @Test
+    fun aForm_makesTheCodeAsSoonAsItHasEnough() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            send(vm, MakeCodeEvent.KindChosen(CodeKind.WIFI))
+            vm.state.code shouldBe CodeOnShow.None
+
+            fill(vm, FormField.PASSWORD to "lemon-tart")
+            vm.state.code shouldBe CodeOnShow.None
+            fill(vm, FormField.NETWORK to "Cafe Pixel")
+
+            vm.text shouldBe "WIFI:S:Cafe Pixel;T:WPA;P:lemon-tart;;"
+            vm.ready.made.payload shouldBe Payload.Wifi("Cafe Pixel", "lemon-tart", WifiSecurity.WPA, false)
+
+            send(vm, MakeCodeEvent.HiddenNetworkChanged(true))
+            vm.text shouldBe "WIFI:S:Cafe Pixel;T:WPA;P:lemon-tart;H:true;;"
+            fill(vm, FormField.NETWORK to "")
+            vm.state.code shouldBe CodeOnShow.None
+        }
+
+    @Test
+    fun aForm_isSavedAsItsKind_andNotAnyMoreWhenItChanges() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            wifi(vm)
+
+            send(vm, MakeCodeEvent.Save)
+
+            stored.single() shouldBe
+                NewMadeCode("WIFI:S:Cafe Pixel;T:WPA;P:lemon-tart;;", ContentType.WIFI, null, QrLook.CLASSIC)
+            vm.state.saved shouldBe true
+            fill(vm, FormField.PASSWORD to "lemon-tarts")
+            vm.state.saved shouldBe false
+        }
+
+    @Test
+    fun aFormThatIsTooLong_saysSo() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            send(vm, MakeCodeEvent.KindChosen(CodeKind.MESSAGE))
+
+            fill(vm, FormField.SMS_TO to "+15550100", FormField.SMS_BODY to "a".repeat(2_400))
+
+            vm.state.code shouldBe CodeOnShow.TooLong
+        }
+
+    @Test
+    fun everyKind_keepsWhatWasTypedThere() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            type(vm, "Table 12")
+            wifi(vm)
+            send(vm, MakeCodeEvent.KindChosen(CodeKind.PHONE))
+            fill(vm, FormField.NUMBER to "+1 555 0100")
+            vm.text shouldBe "tel:+15550100"
+
+            send(vm, MakeCodeEvent.KindChosen(CodeKind.TEXT))
+            vm.text shouldBe "Table 12"
+            send(vm, MakeCodeEvent.KindChosen(CodeKind.WIFI))
+            vm.text shouldBe "WIFI:S:Cafe Pixel;T:WPA;P:lemon-tart;;"
+        }
+
+    /** Review focus of M4b: never the other kind's code, not even while the next one is worked out. */
+    @Test
+    fun anotherKind_neverShowsTheCodeOfTheLastOne() =
+        runTest(dispatcher) {
+            val slow = HeldBack()
+            val vm = viewModel(working = slow)
+            wifi(vm)
+            finish(slow)
+            vm.text shouldBe "WIFI:S:Cafe Pixel;T:WPA;P:lemon-tart;;"
+            type(vm, "Table 12")
+            finish(slow)
+
+            send(vm, MakeCodeEvent.KindChosen(CodeKind.WIFI))
+
+            vm.state.kind shouldBe CodeKind.WIFI
+            vm.state.code shouldBe CodeOnShow.None
+            finish(slow)
+            vm.text shouldBe "WIFI:S:Cafe Pixel;T:WPA;P:lemon-tart;;"
+        }
+
+    private fun TestScope.finish(slow: HeldBack) {
+        while (slow.waiting.isNotEmpty()) {
+            slow.waiting.removeFirst().run()
+            runCurrent()
+        }
+    }
+
+    /** The code must not blink at each letter, also when a text came from a result before. */
+    @Test
+    fun typingInAForm_keepsTheLastCodeOnShow_untilTheNextIsThere() =
+        runTest(dispatcher) {
+            val slow = HeldBack()
+            val vm = viewModel(working = slow)
+            pending.offer("Table 12")
+            runCurrent()
+            wifi(vm)
+            finish(slow)
+
+            fill(vm, FormField.PASSWORD to "lemon-tarts")
+
+            vm.text shouldBe "WIFI:S:Cafe Pixel;T:WPA;P:lemon-tart;;"
+            finish(slow)
+            vm.text shouldBe "WIFI:S:Cafe Pixel;T:WPA;P:lemon-tarts;;"
+        }
+
+    @Test
+    fun aHandedOverText_goesToLinkOrText_andLeavesTheForms() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            wifi(vm)
+
+            pending.offer("WIFI:S:Bar;T:WPA2-EAP;I:ann;P:secret;;")
+            runCurrent()
+
+            vm.state.kind shouldBe CodeKind.TEXT
+            vm.text shouldBe "WIFI:S:Bar;T:WPA2-EAP;I:ann;P:secret;;"
+            send(vm, MakeCodeEvent.KindChosen(CodeKind.WIFI))
+            vm.text shouldBe "WIFI:S:Cafe Pixel;T:WPA;P:lemon-tart;;"
+            send(vm, MakeCodeEvent.KindChosen(CodeKind.TEXT))
+            // Still used to the last character, not read as something typed.
+            vm.text shouldBe "WIFI:S:Bar;T:WPA2-EAP;I:ann;P:secret;;"
+        }
+
+    @Test
+    fun another_emptiesOnlyThisForm() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            type(vm, "Table 12")
+            wifi(vm)
+
+            send(vm, MakeCodeEvent.Another)
+
+            vm.state shouldBe MakeCodeUiState(input = "Table 12", kind = CodeKind.WIFI)
+            send(vm, MakeCodeEvent.KindChosen(CodeKind.TEXT))
+            vm.text shouldBe "Table 12"
+        }
+
+    @Test
+    fun afterARestart_kindAndFormsAreBack() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            wifi(vm)
+            send(vm, MakeCodeEvent.HiddenNetworkChanged(true))
+            send(vm, MakeCodeEvent.Save)
+
+            restart()
+
+            val again = viewModel()
+            again.state.kind shouldBe CodeKind.WIFI
+            again.text shouldBe "WIFI:S:Cafe Pixel;T:WPA;P:lemon-tart;H:true;;"
+            again.state.saved shouldBe true
+        }
+
+    @Test
+    fun afterARestart_aHugeFieldIsGone_notCut() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            send(vm, MakeCodeEvent.KindChosen(CodeKind.MESSAGE))
+            fill(vm, FormField.SMS_TO to "+15550100", FormField.SMS_BODY to "a".repeat(5_001))
+
+            restart()
+
+            viewModel().text shouldBe "sms:+15550100"
         }
 
     private fun restart() {

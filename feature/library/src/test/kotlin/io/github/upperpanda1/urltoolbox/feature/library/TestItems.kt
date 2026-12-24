@@ -8,6 +8,7 @@ import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.ItemSource
+import io.github.upperpanda1.urltoolbox.core.model.QrLook
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
@@ -48,6 +49,19 @@ fun shortLink(
     verdict = verdict,
     service = ShortenerId.SPOO_ME,
     longUrl = longUrl,
+)
+
+fun madeCode(
+    content: String,
+    type: ContentType,
+    at: Instant = Instant.EPOCH,
+    look: QrLook = QrLook.CANDY,
+) = item(content, type, at).copy(
+    // The same text can be in the Library twice, scanned and made.
+    id = content.hashCode() + 1L,
+    kind = ItemKind.GENERATED,
+    source = ItemSource.GENERATOR,
+    look = look,
 )
 
 /** A library in memory; deleting and undoing work as in the real one. */

@@ -63,6 +63,7 @@ dependencies {
     implementation(projects.core.url)
     implementation(projects.core.ui)
     implementation(projects.feature.check)
+    implementation(projects.feature.generator)
     implementation(projects.feature.library)
     implementation(projects.feature.scanner)
     implementation(projects.feature.settings)

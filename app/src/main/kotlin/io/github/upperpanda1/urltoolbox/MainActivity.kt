@@ -21,6 +21,7 @@ import io.github.upperpanda1.urltoolbox.entry.EntryRequest
 import io.github.upperpanda1.urltoolbox.entry.EntryRouter
 import io.github.upperpanda1.urltoolbox.entry.toIncoming
 import io.github.upperpanda1.urltoolbox.feature.check.PendingCheckInput
+import io.github.upperpanda1.urltoolbox.feature.generator.PendingCodeInput
 import io.github.upperpanda1.urltoolbox.feature.shortener.PendingShortenInput
 import io.github.upperpanda1.urltoolbox.ui.UrlToolboxShell
 import kotlinx.coroutines.flow.first
@@ -35,6 +36,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var pendingShorten: PendingShortenInput
+
+    @Inject
+    lateinit var pendingCode: PendingCodeInput
 
     @Inject
     lateinit var settings: SettingsRepository
@@ -67,6 +71,7 @@ class MainActivity : ComponentActivity() {
                         onOpenLink = browser::open,
                         onCheckText = pendingCheck::offer,
                         onShortenLink = pendingShorten::offer,
+                        onMakeCode = pendingCode::offer,
                     )
                 }
             }

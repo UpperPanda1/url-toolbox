@@ -63,6 +63,7 @@ class CheckScreenTest {
     private val traced = mutableListOf<String>()
     private val opened = mutableListOf<String>()
     private val shortened = mutableListOf<String>()
+    private val made = mutableListOf<String>()
     private var browserAvailable = true
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val clipboard get() = context.getSystemService(ClipboardManager::class.java)
@@ -97,6 +98,7 @@ class CheckScreenTest {
                         browserAvailable
                     },
                     onShorten = { shortened += it },
+                    onMakeCode = { made += it },
                     viewModel = vm,
                 )
             }
@@ -292,8 +294,11 @@ class CheckScreenTest {
         }
         compose.onNodeWithText("Shorten").performScrollTo().performClick()
 
+        compose.onNodeWithText("Make QR code").performClick()
+
         shortened shouldBe
             listOf("https://shop.example.com/a?id=1", "https://shop.example.com/a?utm_source=x&id=1")
+        made shouldBe listOf("https://shop.example.com/a?utm_source=x&id=1")
     }
 
     @Test
@@ -301,6 +306,7 @@ class CheckScreenTest {
         type("https://bit.ly/3xYz")
 
         compose.onNodeWithText("Shorten").assertDoesNotExist()
+        compose.onNodeWithText("Make QR code").assertExists()
     }
 
     /** The word belongs to the buttons above it: same left edge, and close below them, but still easy to tap. */

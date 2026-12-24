@@ -34,8 +34,8 @@ internal fun ScanSheets(
         is ScanSheet.Choice ->
             CodeSheet(close) { Column(Modifier.padding(bottom = Spacing.xl)) { CodeList(sheet.codes, onEvent) } }
         is ScanSheet.Result ->
-            ResultSheet(sheet.outcome.reading.payload, sheet.outcome.reading.inspection, leaving, close) {
-                Footer(sheet, onEvent)
+            with(sheet.outcome.reading) {
+                ResultSheet(sheet.code.text, payload, inspection, leaving, close) { Footer(sheet, onEvent) }
             }
     }
 }

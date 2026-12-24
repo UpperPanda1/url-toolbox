@@ -8,7 +8,6 @@ import io.github.upperpanda1.urltoolbox.core.data.DefaultDispatcher
 import io.github.upperpanda1.urltoolbox.core.data.MadeCodeRepository
 import io.github.upperpanda1.urltoolbox.core.data.NewMadeCode
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
-import io.github.upperpanda1.urltoolbox.core.qr.QrEncoder
 import io.github.upperpanda1.urltoolbox.core.ui.code.MadeCode
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -18,6 +17,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -54,6 +54,7 @@ class MakeCodeViewModel
         private val savedLook = savedState.getStateFlow<String?>(SAVED_LOOK, null)
         private val saveFailed = MutableStateFlow(false)
         private var saving: Job? = null
+        private var choosing: Job? = null
 
         /** The latest code with the input it was made from. */
         private val latest = MutableStateFlow(Input("") to (CodeOnShow.None as CodeOnShow))
@@ -87,7 +88,8 @@ class MakeCodeViewModel
             when (event) {
                 is MakeCodeEvent.InputChanged -> if (event.text != input.value.text) start(Input(event.text))
                 is MakeCodeEvent.PutBack -> start(input.value.copy(keep = input.value.keep + event.name))
-                is MakeCodeEvent.LookChosen -> viewModelScope.launch { settings.setLook(event.look) }
+                is MakeCodeEvent.LookChosen ->
+                    choosing = viewModelScope.launch { settings.setLook(event.look) }
                 MakeCodeEvent.Save ->
                     // A double tap saves once.
                     if (saving?.isActive != true) saving = viewModelScope.launch { save() }
@@ -109,15 +111,16 @@ class MakeCodeViewModel
         private suspend fun codeOf(input: Input): CodeOnShow {
             val text =
                 readText(input.text, input.asGiven, input.keep) as? CodeText.Ready ?: return CodeOnShow.None
-            val code = withContext(dispatcher) { QrEncoder.encode(text.text) } ?: return CodeOnShow.TooLong
-            val made = MadeCode(text.text, code, text.payload, text.inspection?.registrableDomain)
-            return CodeOnShow.Ready(made, text.inspection)
+            val made = withContext(dispatcher) { MadeCode.of(text.text, text.payload, text.inspection) }
+            return if (made == null) CodeOnShow.TooLong else CodeOnShow.Ready(made, text.inspection)
         }
 
         private suspend fun save() {
             val (madeFrom, code) = latest.value
             if (code !is CodeOnShow.Ready) return
-            val look = uiState.value.look
+            // A look tapped just before may still be on its way to the settings file.
+            choosing?.join()
+            val look = settings.look.first()
             val new = NewMadeCode(code.made.text, code.made.payload.type, code.inspection?.verdict, look)
             val item = codes.save(new)
             // The reader may have typed on meanwhile; what is there now isn't what was saved.

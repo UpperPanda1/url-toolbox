@@ -22,7 +22,7 @@ import io.github.upperpanda1.urltoolbox.core.ui.LinkActions
 import io.github.upperpanda1.urltoolbox.core.ui.LinkAnswer
 import io.github.upperpanda1.urltoolbox.core.ui.LinkInput
 import io.github.upperpanda1.urltoolbox.core.ui.LinkyMessage
-import io.github.upperpanda1.urltoolbox.core.ui.QuietAction
+import io.github.upperpanda1.urltoolbox.core.ui.MakeWords
 import io.github.upperpanda1.urltoolbox.core.ui.Reasons
 import io.github.upperpanda1.urltoolbox.core.ui.ScreenBar
 import io.github.upperpanda1.urltoolbox.core.ui.ScreenColumn
@@ -31,19 +31,20 @@ import io.github.upperpanda1.urltoolbox.core.ui.rememberLinkActions
 import io.github.upperpanda1.urltoolbox.core.ui.R as LinkR
 
 /**
- * The Check tab, wired to its ViewModel. [onOpenLink] returns false when no browser can open it; [onShorten] takes
- * a link to the Make tab.
+ * The Check tab, wired to its ViewModel. [onOpenLink] returns false when no browser can open it; [onShorten] and
+ * [onMakeCode] take a link to the Make tab.
  */
 @Composable
 fun CheckRoute(
     onOpenSettings: () -> Unit,
     onOpenLink: (String) -> Boolean,
     onShorten: (String) -> Unit,
+    onMakeCode: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CheckViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    CheckScreen(state, viewModel::onEvent, onOpenSettings, onOpenLink, onShorten, modifier)
+    CheckScreen(state, viewModel::onEvent, onOpenSettings, onOpenLink, onShorten, onMakeCode, modifier)
 }
 
 /** The Check screen (ui-build-plan.md §4.12): input, verdict, actions, reasons, cleaned parts, trace. */
@@ -54,6 +55,7 @@ fun CheckScreen(
     onOpenSettings: () -> Unit,
     onOpenLink: (String) -> Boolean,
     onShorten: (String) -> Unit,
+    onMakeCode: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -80,7 +82,7 @@ fun CheckScreen(
                     )
                 CheckResult.NoLink ->
                     Text(stringResource(R.string.check_no_link), style = MaterialTheme.typography.bodyLarge)
-                is CheckResult.Checked -> Checked(result, state.trace, onEvent, actions, onShorten)
+                is CheckResult.Checked -> Checked(result, state.trace, onEvent, actions, onShorten, onMakeCode)
             }
         }
     }
@@ -98,6 +100,7 @@ private fun Checked(
     onEvent: (CheckEvent) -> Unit,
     actions: LinkActions,
     onShorten: (String) -> Unit,
+    onMakeCode: (String) -> Unit,
 ) {
     if (result.partial) {
         Text(stringResource(R.string.check_partial), style = MaterialTheme.typography.bodyMedium)
@@ -105,7 +108,7 @@ private fun Checked(
     if (result.links.size > 1) LinkPicker(result, onEvent)
     val view = present(result.inspection, trace.assessment)
     LinkAnswer(view, actions, Modifier.testTag("check_card")) {
-        view.shortenLink?.let { link -> QuietAction(stringResource(LinkR.string.link_shorten)) { onShorten(link) } }
+        MakeWords(view, onShorten, onMakeCode)
     }
     Reasons(view.reasons)
     view.unwrappedFromHost?.let {

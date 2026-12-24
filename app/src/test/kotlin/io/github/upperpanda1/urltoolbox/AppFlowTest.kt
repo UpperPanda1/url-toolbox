@@ -142,6 +142,8 @@ class AppFlowTest {
                 """{"alias":"x7Kq2a","short_url":"https://spoo.me/x7Kq2a","status":"ACTIVE"}""",
                 code = 201,
             )
+            compose.onNodeWithTag("nav_Make").performClick()
+            compose.onNodeWithText("Short link").performClick()
             pasteIn("Make", "https://www.example.org/lemon?utm_source=x")
             waitFor("Shorten \u00B7 sends to spoo.me")
             compose.onNodeWithTag("shorten_send").performScrollTo().performClick()
@@ -194,6 +196,76 @@ class AppFlowTest {
             check(internet.contacted.isEmpty()) { "contacted ${internet.contacted}" }
         }
     }
+
+    /** A QR code from end to end: made, kept, opened, deleted and brought back, without a word to anyone. */
+    @Test
+    fun makeACode_keepDeleteUndo_offline() {
+        launch()
+        waitFor("Allow camera")
+        MadeUpInternet().use { internet ->
+            pasteIn("Make", "https://www.example.org/lemon?utm_source=x")
+            waitFor("Cleaned (1 removed)")
+            compose.onNodeWithContentDescription("QR code: https://www.example.org/lemon").assertExists()
+            compose.onNodeWithContentDescription("Show Look").performScrollTo().performClick()
+            compose.onNodeWithText("Candy").performScrollTo().performClick()
+            compose.onNodeWithText("Save to Library").performScrollTo().performClick()
+            waitFor("Saved to Library")
+
+            compose.onNodeWithTag("nav_Library").performClick()
+            waitFor("www.example.org")
+            compose.onNodeWithText("QR code \u00B7 Link", substring = true).performClick()
+            waitFor("Save picture")
+            compose.onNodeWithText("Delete").performScrollTo().performClick()
+            waitFor("Nothing saved yet")
+            compose.onNodeWithText("Undo").performClick()
+            waitFor("www.example.org")
+            check(internet.contacted.isEmpty()) { "contacted ${internet.contacted}" }
+        }
+    }
+
+    /** A text waits in one half while the other one is on show, and in another tab. */
+    @Test
+    fun bothHalvesOfMake_keepWhatWasTyped() {
+        launch()
+        waitFor("Allow camera")
+        pasteIn("Make", "Table 12")
+        waitForCode("Table 12")
+        compose.onNodeWithText("Short link").performClick()
+        compose.onNodeWithText("Paste").performClick()
+        waitFor("No link found in that text.")
+
+        compose.onNodeWithText("QR code").performClick()
+        waitForCode("Table 12")
+        compose.onNodeWithTag("nav_Library").performClick()
+        compose.onNodeWithTag("nav_Make").performClick()
+        waitForCode("Table 12")
+        compose.onNodeWithText("Short link").performClick()
+        waitFor("No link found in that text.")
+    }
+
+    /** From Check to a QR code with the link as it stands there, and Back to Check. */
+    @Test
+    fun aCheckedLink_becomesACode_andBack() {
+        launch()
+        waitFor("Allow camera")
+        pasteIn("Check", "https://www.example.org/lemon?utm_source=x")
+        waitFor("Looks okay")
+        compose.onNodeWithContentDescription("Put back utm_source").performScrollTo().performClick()
+        compose.waitUntil(10_000) {
+            runCatching { compose.onNodeWithText("Put back").assertDoesNotExist() }.isSuccess
+        }
+
+        compose.onNodeWithText("Make QR code").performScrollTo().performClick()
+
+        waitForCode("https://www.example.org/lemon?utm_source=x")
+        scenario!!.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        waitFor("Looks okay")
+    }
+
+    private fun waitForCode(caption: String) =
+        compose.waitUntil(10_000) {
+            runCatching { compose.onNodeWithContentDescription("QR code: $caption").assertExists() }.isSuccess
+        }
 
     private fun pasteIn(
         tab: String,

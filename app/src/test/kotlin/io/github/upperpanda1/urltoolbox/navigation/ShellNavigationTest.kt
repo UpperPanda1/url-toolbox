@@ -1,5 +1,7 @@
 package io.github.upperpanda1.urltoolbox.navigation
 
+import io.github.upperpanda1.urltoolbox.navigation.MakeHalf.QR_CODE
+import io.github.upperpanda1.urltoolbox.navigation.MakeHalf.SHORT_LINK
 import io.github.upperpanda1.urltoolbox.navigation.TopLevelDestination.CHECK
 import io.github.upperpanda1.urltoolbox.navigation.TopLevelDestination.LIBRARY
 import io.github.upperpanda1.urltoolbox.navigation.TopLevelDestination.MAKE
@@ -97,6 +99,41 @@ class ShellNavigationTest {
     fun select_afterAHandOver_forgetsWhereItCameFrom() {
         start.select(LIBRARY).handOver(CHECK).select(MAKE) shouldBe start.select(MAKE)
         start.select(LIBRARY).handOver(CHECK).openedFromOutside() shouldBe start.openedFromOutside()
+    }
+
+    /** "Make QR code" in the Library: Make shows its QR half, and Back leads to the Library, not to Short link. */
+    @Test
+    fun handOverToMake_fromAnotherTab_choosesTheHalf() {
+        val make = start.select(LIBRARY).choose(SHORT_LINK).handOverToMake(QR_CODE)
+
+        make.half shouldBe QR_CODE
+        make.backStack shouldBe listOf(ScanKey, LibraryKey, MakeKey)
+        make.back().tab shouldBe LIBRARY
+    }
+
+    /** From Check to Short link, and from the short link to its code: Back undoes both, one at a time. */
+    @Test
+    fun handOverToMake_fromItsOtherHalf_backReturnsToThatHalfFirst() {
+        val short = start.select(LIBRARY).handOverToMake(SHORT_LINK)
+        val code = short.handOverToMake(QR_CODE)
+
+        code.half shouldBe QR_CODE
+        code.openSettings().back() shouldBe code
+        code.back() shouldBe short
+        code.back().back().tab shouldBe LIBRARY
+    }
+
+    @Test
+    fun aHalfChosenByHand_isKept_andIsNothingToGoBackTo() {
+        val code = start.select(MAKE).choose(SHORT_LINK).handOverToMake(QR_CODE)
+
+        code.choose(SHORT_LINK).back().tab shouldBe SCAN
+        code.select(CHECK).select(MAKE).let {
+            it.half shouldBe QR_CODE
+            it.back().tab shouldBe SCAN
+        }
+        code.openedFromOutside().half shouldBe QR_CODE
+        code.handOverToMake(QR_CODE).halfBefore shouldBe null
     }
 
     @Test

@@ -1,5 +1,6 @@
 package io.github.upperpanda1.urltoolbox.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -35,6 +36,7 @@ import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.github.upperpanda1.urltoolbox.navigation.CheckKey
 import io.github.upperpanda1.urltoolbox.navigation.LibraryKey
 import io.github.upperpanda1.urltoolbox.navigation.LicencesKey
+import io.github.upperpanda1.urltoolbox.navigation.MakeHalf
 import io.github.upperpanda1.urltoolbox.navigation.MakeKey
 import io.github.upperpanda1.urltoolbox.navigation.ScanKey
 import io.github.upperpanda1.urltoolbox.navigation.SettingsKey
@@ -49,7 +51,8 @@ import io.github.upperpanda1.urltoolbox.navigation.TopLevelDestination
  *   opens the Check tab once, even after a rotation.
  * @param onOpenLink opens a link in a real browser; false when there is none.
  * @param onCheckText hands a text to the Check screen.
- * @param onShortenLink hands a link to the Make tab.
+ * @param onShortenLink hands a link to the Make tab, to be shortened.
+ * @param onMakeCode hands a text to the Make tab, for a QR code.
  */
 @Composable
 fun UrlToolboxShell(
@@ -58,6 +61,7 @@ fun UrlToolboxShell(
     onOpenLink: (String) -> Boolean = { false },
     onCheckText: (ToCheck) -> Unit = {},
     onShortenLink: (String) -> Unit = {},
+    onMakeCode: (String) -> Unit = {},
     screens: ShellScreens = remember { ShellScreens() },
 ) {
     var navigation by rememberSaveable(stateSaver = ShellNavigationSaver) { mutableStateOf(ShellNavigation()) }
@@ -103,7 +107,7 @@ fun UrlToolboxShell(
             }
         },
     ) {
-        val links = shellLinks({ navigation = it(navigation) }, onOpenLink, onCheckText, onShortenLink)
+        val links = shellLinks({ navigation = it(navigation) }, onOpenLink, onCheckText, onShortenLink, onMakeCode)
         ShellNavDisplay(navigation, links, screens)
     }
 }
@@ -114,21 +118,27 @@ private fun shellLinks(
     onOpenLink: (String) -> Boolean,
     onCheckText: (ToCheck) -> Unit,
     onShortenLink: (String) -> Unit,
+    onMakeCode: (String) -> Unit,
 ) = ShellLinks(
     openSettings = { go { openSettings() } },
     openLicences = { go { openLicences() } },
     back = { go { back() } },
     scan = { go { select(TopLevelDestination.SCAN) } },
+    chooseHalf = { go { choose(it) } },
     result =
         ResultNavigation(
             onOpenLink,
             shorten = {
                 onShortenLink(it)
-                go { handOver(TopLevelDestination.MAKE) }
+                go { handOverToMake(MakeHalf.SHORT_LINK) }
             },
             check = {
                 onCheckText(it)
                 go { handOver(TopLevelDestination.CHECK) }
+            },
+            makeCode = {
+                onMakeCode(it)
+                go { handOverToMake(MakeHalf.QR_CODE) }
             },
         ),
 )
@@ -154,7 +164,11 @@ private fun ShellNavDisplay(
                 entryProvider {
                     entry<ScanKey> { screens.scan(links) }
                     entry<CheckKey> { screens.check(links) }
-                    entry<MakeKey> { screens.make(links) }
+                    entry<MakeKey> {
+                        // Within the tab, so it isn't a step NavDisplay could show.
+                        BackHandler(enabled = navigation.halfBefore != null, onBack = links.back)
+                        screens.make(navigation.half, links)
+                    }
                     entry<LibraryKey> { screens.library(links) }
                     entry<SettingsKey> { screens.settings(links) }
                     entry<LicencesKey> { screens.licences(links) }
@@ -176,17 +190,31 @@ private fun tabColors(): NavigationSuiteItemColors =
 private val ABOVE = listOf(SettingsKey, LicencesKey)
 
 private const val CAME_FROM = 3
+private const val HALF = 4
+private const val HALF_BEFORE = 5
 
 private val ShellNavigationSaver =
     listSaver<ShellNavigation, Any>(
-        save = { listOf(it.tab.name, it.root.name, it.above.size, it.cameFrom?.name.orEmpty()) },
-        restore = {
+        save = {
+            listOf(
+                it.tab.name,
+                it.root.name,
+                it.above.size,
+                it.cameFrom?.name.orEmpty(),
+                it.half.name,
+                it.halfBefore?.name.orEmpty(),
+            )
+        },
+        restore = { saved ->
+            // The later ones are missing in what an earlier version of the app saved.
+            fun half(at: Int) = MakeHalf.entries.firstOrNull { it.name == saved.getOrNull(at) }
             ShellNavigation(
-                TopLevelDestination.valueOf(it[0] as String),
-                TopLevelDestination.valueOf(it[1] as String),
-                // Missing in what an earlier version of the app saved.
-                TopLevelDestination.entries.firstOrNull { tab -> tab.name == it.getOrNull(CAME_FROM) },
-                ABOVE.take(it[2] as Int),
+                tab = TopLevelDestination.valueOf(saved[0] as String),
+                root = TopLevelDestination.valueOf(saved[1] as String),
+                cameFrom = TopLevelDestination.entries.firstOrNull { it.name == saved.getOrNull(CAME_FROM) },
+                half = half(HALF) ?: MakeHalf.QR_CODE,
+                halfBefore = half(HALF_BEFORE),
+                above = ABOVE.take(saved[2] as Int),
             )
         },
     )

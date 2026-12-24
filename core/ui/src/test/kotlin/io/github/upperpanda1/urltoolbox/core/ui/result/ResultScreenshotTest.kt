@@ -1,23 +1,31 @@
 package io.github.upperpanda1.urltoolbox.core.ui.result
 
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.fontScale
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
+import io.github.upperpanda1.urltoolbox.core.model.QrLook
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser
+import io.github.upperpanda1.urltoolbox.core.testing.scannedText
 import io.github.upperpanda1.urltoolbox.core.ui.LinkActions
+import io.github.upperpanda1.urltoolbox.core.ui.code.MadeCode
 import io.github.upperpanda1.urltoolbox.core.ui.initOkHttpForTests
+import io.github.upperpanda1.urltoolbox.core.ui.picture.PictureActions
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
+import io.kotest.matchers.shouldBe
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.File
 import java.util.Locale
 import java.util.TimeZone
 
@@ -68,7 +76,7 @@ class ResultScreenshotTest {
             }
         captureRoboImage("src/test/screenshots/result_$name.png", roborazziComposeOptions = options) {
             UrlToolboxTheme(darkTheme = dark, dynamicColor = false) {
-                Surface { Content(payload) { ResultContent(payload, inspection, noActions, it) } }
+                Surface { Content(payload) { ResultContent("", payload, inspection, noActions, it) } }
             }
         }
     }
@@ -79,7 +87,7 @@ class ResultScreenshotTest {
         content: @Composable (footer: @Composable () -> Unit) -> Unit,
     ) = content { ResultFooter(if (payload is Payload.Link) "Scanned before \u00B7 3\u00D7" else "Saved to Library") }
 
-    private val noActions = ResultActions(LinkActions({}, {}, {}), {}, {}, {})
+    private val noActions = ResultActions(LinkActions({}, {}, {}), {}, {}, {}, {})
 
     private fun payload(name: String) = PayloadParser.parse(codes.getValue(name))
 
@@ -112,12 +120,43 @@ class ResultScreenshotTest {
                                 goesTo,
                                 engine.inspectUrl(goesTo),
                                 LinkActions({}, {}, {}),
+                                makeCode = {},
                             )
                             ResultFooter("Made Dec 23, 2026, 3:20 PM")
                         }
                     }
                 }
             }
+        }
+    }
+
+    /** A code the person made, as its sheet in the Library shows it: harmless, and a link to a worrying place. */
+    @Test
+    fun madeCode() {
+        for (dark in listOf(false, true)) {
+            val text = if (dark) codes.getValue("wifi") else "http://shop.example.com/menu"
+            val payload = PayloadParser.parse(text)
+            val inspection = (payload as? Payload.Link)?.let { engine.inspectUrl(it.url) }
+            val made = requireNotNull(MadeCode.of(text, payload, inspection))
+            val picture = File("src/test/screenshots/result_madeCode_${if (dark) "dark" else "light"}.png")
+            captureRoboImage(picture.path) {
+                UrlToolboxTheme(darkTheme = dark, dynamicColor = dark) {
+                    Surface {
+                        SheetColumn {
+                            MadeCodeContent(
+                                made,
+                                QrLook.CANDY,
+                                inspection,
+                                PictureActions({ _, _, _ -> }, { _, _ -> }),
+                            )
+                            ResultFooter("Made Dec 24, 2026, 3:31 PM") {
+                                TextButton(onClick = {}) { Text("Delete") }
+                            }
+                        }
+                    }
+                }
+            }
+            scannedText(picture) shouldBe text
         }
     }
 

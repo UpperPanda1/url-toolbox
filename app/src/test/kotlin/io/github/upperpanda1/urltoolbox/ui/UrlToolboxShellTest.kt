@@ -1,6 +1,7 @@
 package io.github.upperpanda1.urltoolbox.ui
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +27,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
+import io.github.upperpanda1.urltoolbox.navigation.MakeHalf
 import io.kotest.matchers.shouldBe
 import org.junit.Rule
 import org.junit.Test
@@ -274,6 +276,45 @@ class UrlToolboxShellTest {
         compose.activity.onBackPressedDispatcher.onBackPressed()
         compose.waitForIdle()
         navItem("Library").assertIsSelected()
+    }
+
+    /** A new short link's own "Make QR code": the other half of the same tab, and Back returns, also after a restart. */
+    @Test
+    fun makeCode_fromTheShortLinks_showsTheOtherHalf_andBackReturns() {
+        val restoration = StateRestorationTester(compose)
+        val handedOver = mutableListOf<String>()
+        restoration.setContent {
+            UrlToolboxTheme(dynamicColor = false) {
+                UrlToolboxShell(
+                    onMakeCode = { handedOver += it },
+                    screens =
+                        standInScreens(make = { half, links ->
+                            Column {
+                                Text("half $half")
+                                Button(onClick = { links.chooseHalf(MakeHalf.SHORT_LINK) }) { Text("short links") }
+                                Button(onClick = { links.result.makeCode("https://spoo.me/x") }) { Text("code") }
+                            }
+                        }),
+                )
+            }
+        }
+        navItem("Make").performClick()
+        compose.onNodeWithText("half QR_CODE").assertIsDisplayed()
+        compose.onNodeWithText("short links").performClick()
+        compose.onNodeWithText("half SHORT_LINK").assertIsDisplayed()
+
+        compose.onNodeWithText("code").performClick()
+        compose.onNodeWithText("half QR_CODE").assertIsDisplayed()
+        handedOver shouldBe listOf("https://spoo.me/x")
+
+        restoration.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+        compose.activity.onBackPressedDispatcher.onBackPressed()
+        compose.waitForIdle()
+        compose.onNodeWithText("half SHORT_LINK").assertIsDisplayed()
+        compose.activity.onBackPressedDispatcher.onBackPressed()
+        compose.waitForIdle()
+        navItem("Scan").assertIsSelected()
     }
 }
 

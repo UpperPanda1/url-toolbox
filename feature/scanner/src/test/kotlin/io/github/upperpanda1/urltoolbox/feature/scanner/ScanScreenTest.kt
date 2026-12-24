@@ -57,7 +57,13 @@ class ScanScreenTest {
                         pickPicture = { calls += "picture" },
                         openAppSettings = { calls += "android settings" },
                     ),
-                navigation = ResultNavigation({ true }, {}, { calls += "check ${it.text} ${it.trace} ${it.oneLink}" }),
+                navigation =
+                    ResultNavigation(
+                        { true },
+                        {},
+                        { calls += "check ${it.text} ${it.trace} ${it.oneLink}" },
+                        { calls += "code $it" },
+                    ),
                 onEvent = { events += it },
             ) { Text("the camera runs") }
         }

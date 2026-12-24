@@ -49,7 +49,13 @@ class ShortLinkAnswerTest {
             UrlToolboxTheme(dynamicColor = false) {
                 CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
-                        ShortLinkAnswer("https://spoo.me/x7Kq2a", destination, inspection, actions)
+                        ShortLinkAnswer(
+                            "https://spoo.me/x7Kq2a",
+                            destination,
+                            inspection,
+                            actions,
+                            { done += "code $it" },
+                        )
                     }
                 }
             }
@@ -61,10 +67,9 @@ class ShortLinkAnswerTest {
     fun buttons_useTheShortLink() {
         show("https://www.example.org/lemon")
 
-        for (button in listOf("Copy", "Share", "Open")) compose.onNodeWithText(button).performClick()
+        for (button in listOf("Copy", "Share", "Open", "Make QR code")) compose.onNodeWithText(button).performClick()
 
-        done shouldContainExactly
-            listOf("copy https://spoo.me/x7Kq2a", "share https://spoo.me/x7Kq2a", "open https://spoo.me/x7Kq2a")
+        done shouldContainExactly listOf("copy", "share", "open", "code").map { "$it https://spoo.me/x7Kq2a" }
         compose.onNodeWithText("Can't tell yet").assertDoesNotExist()
         compose.onNodeWithText("Why").assertDoesNotExist()
     }

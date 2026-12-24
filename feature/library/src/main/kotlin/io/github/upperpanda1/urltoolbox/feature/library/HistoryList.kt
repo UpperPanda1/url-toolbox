@@ -94,6 +94,7 @@ private fun HistoryItem(
     val delete = stringResource(R.string.library_delete)
     val kind =
         stringResource(if (item.kind == ItemKind.SHORT_LINK) UiR.string.short_link else item.contentType.look().name)
+    val made = if (item.kind == ItemKind.GENERATED) stringResource(UiR.string.made_code) else null
     val goesTo = row.goesTo?.let { stringResource(R.string.library_goes_to, it) }
     SwipeToDismissBox(
         state = swipe,
@@ -104,7 +105,7 @@ private fun HistoryItem(
         CodeRow(
             type = item.contentType,
             title = row.title ?: kind,
-            details = listOfNotNull(kind, goesTo, timeOf(item), times(item)).joinToString(" \u00B7 "),
+            details = listOfNotNull(made, kind, goesTo, timeOf(item), times(item)).joinToString(" \u00B7 "),
             onClick = { onEvent(LibraryEvent.Open(item)) },
             verdict = item.verdict,
             modifier =

@@ -2,6 +2,7 @@ package io.github.upperpanda1.urltoolbox.core.ui.result
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.Text
@@ -17,6 +18,7 @@ import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.ui.LinkActions
 import io.github.upperpanda1.urltoolbox.core.ui.OpenAction
+import io.github.upperpanda1.urltoolbox.core.ui.QuietAction
 import io.github.upperpanda1.urltoolbox.core.ui.R
 import io.github.upperpanda1.urltoolbox.core.ui.Reasons
 import io.github.upperpanda1.urltoolbox.core.ui.present
@@ -29,6 +31,7 @@ import io.github.upperpanda1.urltoolbox.core.url.webHostOf
  *
  * @param longUrl where it goes, exactly as the service got it, with every part that was put back.
  * @param destination the offline check of [longUrl].
+ * @param makeCode takes the short link to the QR codes.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -37,6 +40,7 @@ fun ShortLinkAnswer(
     longUrl: String,
     destination: UrlInspection,
     actions: LinkActions,
+    makeCode: (String) -> Unit,
     @StringRes heading: Int = R.string.short_link,
 ) {
     val target = present(destination)
@@ -48,18 +52,21 @@ fun ShortLinkAnswer(
         ),
         Modifier.testTag("short_link_card"),
     )
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
-    ) {
-        PixelButton(onClick = { actions.copy(shortUrl) }, style = PixelButtonStyle.Filled) {
-            Text(stringResource(R.string.link_copy))
+    Column {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
+            PixelButton(onClick = { actions.copy(shortUrl) }, style = PixelButtonStyle.Filled) {
+                Text(stringResource(R.string.link_copy))
+            }
+            PixelButton(onClick = { actions.share(shortUrl) }) { Text(stringResource(R.string.link_share)) }
+            PixelButton(onClick = { actions.open(shortUrl) }) {
+                val open = if (target.open == OpenAction.Open) R.string.link_open else R.string.link_open_anyway
+                Text(stringResource(open))
+            }
         }
-        PixelButton(onClick = { actions.share(shortUrl) }) { Text(stringResource(R.string.link_share)) }
-        PixelButton(onClick = { actions.open(shortUrl) }) {
-            val open = if (target.open == OpenAction.Open) R.string.link_open else R.string.link_open_anyway
-            Text(stringResource(open))
-        }
+        QuietAction(stringResource(R.string.link_make_code)) { makeCode(shortUrl) }
     }
     if (target.verdict >= Verdict.CAUTION) Reasons(target.reasons)
 }

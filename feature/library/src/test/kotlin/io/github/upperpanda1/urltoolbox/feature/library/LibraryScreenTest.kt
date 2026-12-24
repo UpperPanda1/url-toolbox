@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -64,6 +65,7 @@ class LibraryScreenTest {
                             openLink = { true },
                             shorten = { calls += "shorten $it" },
                             check = { calls += "check ${it.text} ${it.trace}" },
+                            makeCode = { calls += "code $it" },
                         ),
                 )
             }
@@ -221,5 +223,50 @@ class LibraryScreenTest {
         compose.onNodeWithText("spoo.me/x7Kq2a").performClick()
 
         waitFor("Looks like paypal.com")
+    }
+
+    /** Beside the scanned one it was made from; its password is nowhere, on screen or read aloud. */
+    @Test
+    fun aCodeMadeHere_isARowOfItsOwn_andOpensAsTheCode() {
+        val made = madeCode(wifi.content, ContentType.WIFI, now.minusSeconds(60))
+        show(FakeLibrary(listOf(wifi, made)))
+        waitFor("QR code \u00B7 Wi-Fi")
+        compose.onAllNodesWithText("Cafe").fetchSemanticsNodes().size shouldBe 2
+
+        compose.onNodeWithText("QR code \u00B7 Wi-Fi", substring = true).performClick()
+
+        waitFor("Save picture")
+        compose.onNodeWithContentDescription("QR code: Wi-Fi \u00B7 Cafe").assertExists()
+        compose.onNodeWithText("Made ", substring = true).assertExists()
+        compose.onNodeWithText("Copy password").assertDoesNotExist()
+        compose.onNodeWithText("secret-word", substring = true).assertDoesNotExist()
+
+        compose.onNodeWithText("Delete").performScrollTo().performClick()
+        waitGone("Save picture")
+        compose.onNodeWithText("Cafe").assertIsDisplayed()
+    }
+
+    @Test
+    fun aCodeMadeOfAWorryingLink_showsTheWarningFirst() {
+        show(FakeLibrary(listOf(madeCode("https://paypa1.com/login", ContentType.URL, now))))
+        waitFor("QR code \u00B7 Link")
+
+        compose.onNodeWithText("QR code \u00B7 Link", substring = true).performClick()
+
+        waitFor("Looks like paypal.com")
+        compose.onNodeWithText("Save picture").assertExists()
+    }
+
+    @Test
+    fun aScannedCode_canBeMadeAgain_andTheSheetCloses() {
+        show(FakeLibrary(listOf(wifi)))
+        waitFor("Cafe")
+
+        compose.onNodeWithText("Cafe").performClick()
+        waitFor("Make QR code")
+        compose.onNodeWithText("Make QR code").performScrollTo().performClick()
+
+        calls shouldBe listOf("code ${wifi.content}")
+        waitGone("Make QR code")
     }
 }

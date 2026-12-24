@@ -19,6 +19,7 @@ import io.github.upperpanda1.urltoolbox.core.model.ItemSource
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
+import io.github.upperpanda1.urltoolbox.core.ui.WordTabs
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import org.junit.Before
@@ -188,5 +189,12 @@ private fun Screen(
     darkTheme: Boolean,
     dynamicColor: Boolean,
 ) = UrlToolboxTheme(darkTheme = darkTheme, dynamicColor = dynamicColor) {
-    ShortenScreen(state, onEvent = {}, onOpenSettings = {}, ResultNavigation({ true }, {}, {}))
+    ShortenScreen(
+        state,
+        onEvent = {},
+        onOpenSettings = {},
+        ResultNavigation({ true }, {}, {}, {}),
+        // The words as :app shows them.
+        header = { WordTabs(listOf("QR code", "Short link"), chosen = 1) {} },
+    )
 }

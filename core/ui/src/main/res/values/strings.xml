@@ -98,6 +98,7 @@
     <string name="link_copy_text">Copy as text</string>
     <string name="link_share">Share</string>
     <string name="link_shorten">Shorten</string>
+    <string name="link_make_code">Make QR code</string>
     <string name="link_copied">Link copied</string>
     <string name="link_no_browser">No browser found. Copy the link instead?</string>
     <string name="link_trace">Trace redirects · contacts %1$s</string>
@@ -165,6 +166,7 @@
     <string name="result_network_saved">Network saved.</string>
     <string name="result_no_app">No app can do that.</string>
     <!-- A QR code made here (ui-build-plan.md §7) -->
+    <string name="made_code">QR code</string>
     <string name="code_description">QR code: %1$s</string>
     <string name="code_save_picture">Save picture</string>
     <string name="code_full_screen">Full screen</string>

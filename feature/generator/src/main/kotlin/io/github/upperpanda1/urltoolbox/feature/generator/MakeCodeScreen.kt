@@ -17,16 +17,14 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.ui.CleanedCard
 import io.github.upperpanda1.urltoolbox.core.ui.LinkInput
+import io.github.upperpanda1.urltoolbox.core.ui.LinkWarning
 import io.github.upperpanda1.urltoolbox.core.ui.LinkyMessage
 import io.github.upperpanda1.urltoolbox.core.ui.NoteRow
-import io.github.upperpanda1.urltoolbox.core.ui.Reasons
 import io.github.upperpanda1.urltoolbox.core.ui.ScreenBar
 import io.github.upperpanda1.urltoolbox.core.ui.ScreenColumn
-import io.github.upperpanda1.urltoolbox.core.ui.VerdictCard
 import io.github.upperpanda1.urltoolbox.core.ui.code.MadeCode
 import io.github.upperpanda1.urltoolbox.core.ui.code.MadeCodeAnswer
 import io.github.upperpanda1.urltoolbox.core.ui.code.caption
@@ -109,11 +107,7 @@ private fun Ready(
 ) {
     code.inspection?.let { inspection ->
         val view = present(inspection)
-        // Otherwise the card would only repeat the line above it.
-        if (view.verdict >= Verdict.CAUTION) {
-            VerdictCard(view.verdict, code.made.text, view.cardDomain, Modifier.testTag("make_code_warning"))
-            Reasons(view.reasons)
-        }
+        LinkWarning(view, code.made.text, Modifier.testTag("make_code_warning"))
         if (view.removed.isNotEmpty()) CleanedCard(view.removed) { onEvent(MakeCodeEvent.PutBack(it)) }
     }
     MadeCodeAnswer(code.made, state.look, pictures, captioned = false)

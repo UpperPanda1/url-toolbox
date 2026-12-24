@@ -1,9 +1,11 @@
 package io.github.upperpanda1.urltoolbox.core.ui
 
+import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 import io.github.upperpanda1.urltoolbox.core.model.Finding
 import io.github.upperpanda1.urltoolbox.core.model.FindingKind
 import io.github.upperpanda1.urltoolbox.core.model.Severity
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
+import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.github.upperpanda1.urltoolbox.core.url.trace.FailReason
 import io.github.upperpanda1.urltoolbox.core.url.trace.Hop
@@ -12,6 +14,7 @@ import io.github.upperpanda1.urltoolbox.core.url.trace.TraceAssessment
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceResult
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceStop
 import io.github.upperpanda1.urltoolbox.core.url.trace.assess
+import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
@@ -286,6 +289,40 @@ class LinkPresentationTest {
         present("https://bit.ly/3xYz").shortenLink.shouldBeNull()
         present("http://192.168.1.1/").shortenLink.shouldBeNull()
         present("mailto:ada@example.com").shortenLink.shouldBeNull()
+    }
+
+    @Test
+    fun present_codeLink_isTheLinkTheCardOpens_unlessItCanRunCode() {
+        present("https://example.org/a?utm_source=x").codeLink shouldBe "https://example.org/a"
+        // A short link, a home address and an email address make good codes, although no service shortens them.
+        present("https://bit.ly/3xYz").codeLink shouldBe "https://bit.ly/3xYz"
+        present("http://192.168.1.1/").codeLink shouldBe "http://192.168.1.1/"
+        present("mailto:ada@example.com").codeLink shouldBe "mailto:ada@example.com"
+        present("javascript:alert(1)").codeLink.shouldBeNull()
+    }
+
+    /** Every kind but a product's number, and nothing that can run code. */
+    @Test
+    fun canBeRemade_everyKind() {
+        fun remade(text: String) =
+            PayloadParser.parse(text).let { it.canBeRemade(engine.inspectAll(text).firstOrNull()) }
+
+        val codes =
+            listOf(
+                "https://example.org/a",
+                "Table 12",
+                "see https://paypa1.com/login",
+                "WIFI:S:Cafe;T:WPA;P:12345678;;",
+                "MECARD:N:Lovelace,Ada;TEL:123;;",
+                "mailto:ada@example.com",
+                "tel:+431234",
+                "smsto:+431234:Hi",
+                "geo:48.8584,2.2945",
+                "BEGIN:VEVENT\nSUMMARY:Party\nDTSTART:20270101T200000Z\nEND:VEVENT",
+            )
+        for (code in codes) withClue(code) { remade(code) shouldBe true }
+        PayloadParser.parse("4006381333931", BarcodeFormat.EAN_13).canBeRemade(null) shouldBe false
+        remade("javascript:alert(1)") shouldBe false
     }
 
     @Test

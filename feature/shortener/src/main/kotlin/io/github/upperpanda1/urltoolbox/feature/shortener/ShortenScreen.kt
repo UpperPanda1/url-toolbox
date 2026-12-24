@@ -22,14 +22,13 @@ import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.ui.CleanedCard
 import io.github.upperpanda1.urltoolbox.core.ui.LinkActions
 import io.github.upperpanda1.urltoolbox.core.ui.LinkInput
+import io.github.upperpanda1.urltoolbox.core.ui.LinkWarning
 import io.github.upperpanda1.urltoolbox.core.ui.LinkyMessage
 import io.github.upperpanda1.urltoolbox.core.ui.NoteRow
-import io.github.upperpanda1.urltoolbox.core.ui.Reasons
 import io.github.upperpanda1.urltoolbox.core.ui.ScreenBar
 import io.github.upperpanda1.urltoolbox.core.ui.ScreenColumn
 import io.github.upperpanda1.urltoolbox.core.ui.ShortenBlock
 import io.github.upperpanda1.urltoolbox.core.ui.ToCheck
-import io.github.upperpanda1.urltoolbox.core.ui.VerdictCard
 import io.github.upperpanda1.urltoolbox.core.ui.present
 import io.github.upperpanda1.urltoolbox.core.ui.rememberLinkActions
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultFooter
@@ -37,16 +36,21 @@ import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.github.upperpanda1.urltoolbox.core.ui.result.ShortLinkAnswer
 import io.github.upperpanda1.urltoolbox.core.ui.R as UiR
 
-/** The Make tab, wired to its ViewModel. The QR maker joins it in M4 (ui-build-plan.md §6.8). */
+/**
+ * The Make tab's short links, wired to their ViewModel.
+ *
+ * @param header the words that switch between the halves, above everything else in the column.
+ */
 @Composable
 fun ShortenRoute(
     onOpenSettings: () -> Unit,
     navigation: ResultNavigation,
+    header: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ShortenViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    ShortenScreen(state, viewModel::onEvent, onOpenSettings, navigation, modifier)
+    ShortenScreen(state, viewModel::onEvent, onOpenSettings, navigation, header, modifier)
 }
 
 /** Turns a long link into a short one (ui-build-plan.md §6). */
@@ -56,6 +60,7 @@ fun ShortenScreen(
     onEvent: (ShortenEvent) -> Unit,
     onOpenSettings: () -> Unit,
     navigation: ResultNavigation,
+    header: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -66,6 +71,7 @@ fun ShortenScreen(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         ScreenColumn(padding) {
+            header()
             val link = state.link
             LinkInput(
                 state.input,
@@ -100,15 +106,11 @@ private fun Found(
 ) {
     val step = state.step
     when {
-        step is ShortenStep.Done -> Done(step, link, onEvent, actions)
+        step is ShortenStep.Done -> Done(step, link, onEvent, actions, navigation.makeCode)
         link.block != null -> Blocked(link, link.block, navigation)
         else -> {
             val view = present(link.inspection)
-            // Otherwise the card would only repeat the line above it.
-            if (view.verdict >= Verdict.CAUTION) {
-                VerdictCard(view.verdict, link.link, view.cardDomain, Modifier.testTag("shorten_warning"))
-                Reasons(view.reasons)
-            }
+            LinkWarning(view, link.link, Modifier.testTag("shorten_warning"))
             if (view.removed.isNotEmpty()) CleanedCard(view.removed) { onEvent(ShortenEvent.PutBack(it)) }
             ServiceCard(state.service) { onEvent(ShortenEvent.ServiceChosen(it)) }
             state.service.ending?.let { rule ->
@@ -145,6 +147,7 @@ private fun Done(
     link: LinkToShorten.Found,
     onEvent: (ShortenEvent) -> Unit,
     actions: LinkActions,
+    makeCode: (String) -> Unit,
 ) {
     val made = step.made
     ShortLinkAnswer(
@@ -152,6 +155,7 @@ private fun Done(
         made.link.longUrl,
         link.inspection,
         actions,
+        makeCode,
         heading = if (made.before) UiR.string.short_link else R.string.shorten_done,
     )
     Text(

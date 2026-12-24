@@ -231,6 +231,19 @@ class MakeCodeViewModelTest {
             vm.state.saved shouldBe true
         }
 
+    /** The look goes by way of the settings file; a quick tap on Save must not get ahead of it. */
+    @Test
+    fun saveRightAfterALookWasChosen_keepsThatLook() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            type(vm, "Table 12")
+
+            send(vm, MakeCodeEvent.LookChosen(QrLook.CANDY), MakeCodeEvent.Save)
+
+            stored.single().look shouldBe QrLook.CANDY
+            vm.state.saved shouldBe true
+        }
+
     @Test
     fun aDoubleTap_savesOnce() =
         runTest(dispatcher) {

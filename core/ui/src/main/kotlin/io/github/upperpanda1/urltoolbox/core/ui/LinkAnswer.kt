@@ -18,6 +18,7 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButtonS
 import io.github.upperpanda1.urltoolbox.core.designsystem.icon.PixelIcons
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.model.Severity
+import io.github.upperpanda1.urltoolbox.core.model.Verdict
 
 /**
  * The answer for one link, the same wherever a link is shown (ui-build-plan.md §4.12, §5.4): the verdict card,
@@ -87,6 +88,37 @@ private fun LinkButtons(
             PixelButton(onClick = { actions.share(view.actionLink) }) { Text(stringResource(R.string.link_share)) }
         }
     }
+}
+
+/** The quiet words that take a link to the Make tab, each only where it can work, after [before]. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun MakeWords(
+    view: LinkView,
+    onShorten: (String) -> Unit,
+    onMakeCode: ((String) -> Unit)?,
+    before: @Composable () -> Unit = {},
+) = FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xl)) {
+    before()
+    view.shortenLink?.let { QuietAction(stringResource(R.string.link_shorten)) { onShorten(it) } }
+    if (view.codeLink != null && onMakeCode != null) {
+        QuietAction(stringResource(R.string.link_make_code)) { onMakeCode(view.codeLink) }
+    }
+}
+
+/**
+ * Before a link is passed on as [url]: the verdict card and its reasons when it calls for care, else nothing, since a
+ * card would only repeat the line above it.
+ */
+@Composable
+fun LinkWarning(
+    view: LinkView,
+    url: String,
+    modifier: Modifier = Modifier,
+) {
+    if (view.verdict < Verdict.CAUTION) return
+    VerdictCard(view.verdict, url, view.cardDomain, modifier)
+    Reasons(view.reasons)
 }
 
 /** Why the verdict is what it is, the most serious first. Shows nothing without [reasons]. */

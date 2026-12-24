@@ -9,12 +9,16 @@ import androidx.navigation3.runtime.NavKey
  * @property root the tab Back ends on: Scan, or Check when another app opened the link, so that Back
  *   returns to that app instead of starting the scanner.
  * @property cameFrom the tab that handed something over to [tab], such as a link to check; Back returns there.
+ * @property half what the Make tab shows; the choice lasts while the app is open.
+ * @property halfBefore the half of Make that handed something over to the other one; Back returns there first.
  * @property above the screens opened above the tab: Settings, and Licences above that.
  */
 data class ShellNavigation(
     val tab: TopLevelDestination = TopLevelDestination.SCAN,
     val root: TopLevelDestination = TopLevelDestination.SCAN,
     val cameFrom: TopLevelDestination? = null,
+    val half: MakeHalf = MakeHalf.QR_CODE,
+    val halfBefore: MakeHalf? = null,
     val above: List<NavKey> = emptyList(),
 ) {
     /** What Back goes through, the screen on show last. */
@@ -23,20 +27,36 @@ data class ShellNavigation(
 
     val canGoBack: Boolean get() = backStack.size > 1
 
-    fun select(destination: TopLevelDestination) = copy(tab = destination, cameFrom = null, above = emptyList())
+    fun select(destination: TopLevelDestination) =
+        copy(tab = destination, cameFrom = null, halfBefore = null, above = emptyList())
+
+    fun choose(half: MakeHalf) = copy(half = half, halfBefore = null)
 
     /** A result in this tab sends the reader to another one, as "See in Check" and "Shorten" do. */
     fun handOver(to: TopLevelDestination) =
         select(to).copy(cameFrom = tab.takeIf { it != root && it != to && to != root })
 
-    fun openedFromOutside() = ShellNavigation(tab = TopLevelDestination.CHECK, root = TopLevelDestination.CHECK)
+    /** "Shorten" and "Make QR code": also from one half of Make to the other, as from a new short link to its code. */
+    fun handOverToMake(to: MakeHalf) =
+        if (tab == TopLevelDestination.MAKE) {
+            copy(half = to, halfBefore = half.takeIf { it != to })
+        } else {
+            handOver(TopLevelDestination.MAKE).copy(half = to)
+        }
+
+    fun openedFromOutside() =
+        ShellNavigation(tab = TopLevelDestination.CHECK, root = TopLevelDestination.CHECK, half = half)
 
     fun openSettings() = copy(above = listOf(SettingsKey))
 
     fun openLicences() = copy(above = listOf(SettingsKey, LicencesKey))
 
     fun back(): ShellNavigation =
-        if (above.isEmpty()) copy(tab = cameFrom ?: root, cameFrom = null) else copy(above = above.dropLast(1))
+        when {
+            above.isNotEmpty() -> copy(above = above.dropLast(1))
+            halfBefore != null -> choose(halfBefore)
+            else -> copy(tab = cameFrom ?: root, cameFrom = null)
+        }
 
     companion object {
         /** Every tab stays in memory, so its screen is as it was left when the reader comes back to it. */

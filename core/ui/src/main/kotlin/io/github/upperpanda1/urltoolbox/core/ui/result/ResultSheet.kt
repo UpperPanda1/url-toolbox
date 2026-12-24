@@ -34,15 +34,23 @@ import androidx.compose.ui.res.stringResource
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButtonStyle
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
+import io.github.upperpanda1.urltoolbox.core.model.QrLook
 import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.ui.LinkActions
 import io.github.upperpanda1.urltoolbox.core.ui.LinkAnswer
+import io.github.upperpanda1.urltoolbox.core.ui.LinkWarning
+import io.github.upperpanda1.urltoolbox.core.ui.MakeWords
 import io.github.upperpanda1.urltoolbox.core.ui.QuietAction
 import io.github.upperpanda1.urltoolbox.core.ui.R
 import io.github.upperpanda1.urltoolbox.core.ui.Reasons
 import io.github.upperpanda1.urltoolbox.core.ui.SectionTitle
 import io.github.upperpanda1.urltoolbox.core.ui.ToCheck
+import io.github.upperpanda1.urltoolbox.core.ui.canBeRemade
+import io.github.upperpanda1.urltoolbox.core.ui.code.MadeCode
+import io.github.upperpanda1.urltoolbox.core.ui.code.MadeCodeAnswer
+import io.github.upperpanda1.urltoolbox.core.ui.picture.PictureActions
+import io.github.upperpanda1.urltoolbox.core.ui.picture.rememberPictureActions
 import io.github.upperpanda1.urltoolbox.core.ui.present
 import io.github.upperpanda1.urltoolbox.core.ui.rememberLinkActions
 import kotlinx.coroutines.launch
@@ -55,6 +63,8 @@ class ResultNavigation(
     val shorten: (String) -> Unit,
     /** Shows a text in the Check screen. */
     val check: (ToCheck) -> Unit,
+    /** Takes a text to the Make tab, for a QR code that says exactly that. */
+    val makeCode: (String) -> Unit,
 ) {
     /**
      * The same, but runs [first] before leaving for another tab: a sheet closes itself, or it would be open again on
@@ -71,25 +81,31 @@ class ResultNavigation(
                 first()
                 check(it)
             },
+            makeCode = {
+                first()
+                makeCode(it)
+            },
         )
 }
 
 /**
  * A code's result, over the scanner or the Library (ui-build-plan.md §5.4).
  *
+ * @param text the code exactly as scanned; [payload] keeps only what the card shows of it.
  * @param inspection the offline check, when the code is or holds a link.
  * @param footer the closing line: whether it is saved, or when it was scanned.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ResultSheet(
+    text: String,
     payload: Payload,
     inspection: UrlInspection?,
     navigation: ResultNavigation,
     onDismiss: () -> Unit,
     footer: @Composable () -> Unit,
 ) = CodeSheet(onDismiss) { snackbar ->
-    ResultContent(payload, inspection, rememberResultActions(navigation, snackbar), footer)
+    ResultContent(text, payload, inspection, rememberResultActions(navigation, snackbar), footer)
 }
 
 /** Material's sheet, opened whole so that the answer is never half hidden, with room for messages inside it. */
@@ -133,9 +149,46 @@ fun ShortLinkSheet(
     footer: @Composable () -> Unit,
 ) = CodeSheet(onDismiss) { snackbar ->
     SheetColumn {
-        ShortLinkAnswer(shortUrl, longUrl, destination, rememberLinkActions(navigation.openLink, snackbar))
+        ShortLinkAnswer(
+            shortUrl,
+            longUrl,
+            destination,
+            rememberLinkActions(navigation.openLink, snackbar),
+            navigation.makeCode,
+        )
         footer()
     }
+}
+
+/**
+ * A QR code the person made, from the Library (ui-build-plan.md §7.7).
+ *
+ * @param inspection the offline check of [made], when it is one link.
+ */
+@Composable
+fun MadeCodeSheet(
+    made: MadeCode,
+    look: QrLook,
+    inspection: UrlInspection?,
+    onDismiss: () -> Unit,
+    footer: @Composable () -> Unit,
+) = CodeSheet(onDismiss) { snackbar ->
+    SheetColumn {
+        MadeCodeContent(made, look, inspection, rememberPictureActions(snackbar))
+        footer()
+    }
+}
+
+/** The warning first, as before a link is opened or made into a code; then the code and what it says. */
+@Composable
+internal fun MadeCodeContent(
+    made: MadeCode,
+    look: QrLook,
+    inspection: UrlInspection?,
+    actions: PictureActions,
+) {
+    if (made.payload is Payload.Link && inspection?.url != null) LinkWarning(present(inspection), made.text)
+    MadeCodeAnswer(made, look, actions, captioned = true)
 }
 
 @Composable
@@ -150,6 +203,7 @@ internal class ResultActions(
     val launch: (PayloadAction) -> Unit,
     val shorten: (String) -> Unit,
     val check: (ToCheck) -> Unit,
+    val makeCode: (String) -> Unit,
 )
 
 @Composable
@@ -177,11 +231,13 @@ private fun rememberResultActions(
         },
         shorten = navigation.shorten,
         check = navigation.check,
+        makeCode = navigation.makeCode,
     )
 }
 
 @Composable
 internal fun ResultContent(
+    text: String,
     payload: Payload,
     inspection: UrlInspection?,
     actions: ResultActions,
@@ -190,7 +246,12 @@ internal fun ResultContent(
     SheetColumn {
         payloadView(payload)?.let { view ->
             PayloadCard(payload.type.look(), view.rows, Modifier.testTag("result_card"), view.note)
-            PayloadButtons(view, payload.mainAction(), actions)
+            Column {
+                PayloadButtons(view, payload.mainAction(), actions)
+                if (payload.canBeRemade(inspection)) {
+                    QuietAction(stringResource(R.string.link_make_code)) { actions.makeCode(text) }
+                }
+            }
         }
         val source =
             when (payload) {
@@ -207,7 +268,6 @@ internal fun ResultContent(
 }
 
 /** @param source the code's whole text, so that Check finds the same links in it. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LinkPart(
     inspection: UrlInspection,
@@ -226,11 +286,9 @@ private fun LinkPart(
                 Text(stringResource(R.string.link_trace, host))
             }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xl)) {
+        // A link inside a text has its QR code offered above, for the whole text.
+        MakeWords(view, actions.shorten, actions.makeCode.takeIf { source.oneLink }) {
             QuietAction(stringResource(R.string.result_see_in_check)) { actions.check(source) }
-            view.shortenLink?.let { link ->
-                QuietAction(stringResource(R.string.link_shorten)) { actions.shorten(link) }
-            }
         }
     }
 }

@@ -28,9 +28,11 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButtonStyle
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.ScreenSize
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
+import io.github.upperpanda1.urltoolbox.core.model.QrLook
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.ui.LinkyMessage
 import io.github.upperpanda1.urltoolbox.core.ui.ScreenBar
+import io.github.upperpanda1.urltoolbox.core.ui.result.MadeCodeSheet
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultFooter
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultSheet
@@ -124,20 +126,26 @@ private fun OpenedItem(
     val leaving = navigation.leavingAfter(close)
     val longUrl = open.item.longUrl
     val destination = open.reading.inspection?.takeIf { it.url != null }
-    if (longUrl != null && destination != null) {
-        ShortLinkSheet(open.item.content, longUrl, destination, leaving, close) {
-            Text(
-                stringResource(R.string.library_short_link_stays),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Footer(open.item, stringResource(R.string.library_made_at, dateOf(open.item), timeOf(open.item)), onEvent)
-        }
-    } else {
-        ResultSheet(open.reading.payload, open.reading.inspection, leaving, close) {
-            val whenScanned = stringResource(R.string.library_scanned_at, dateOf(open.item), timeOf(open.item))
-            Footer(open.item, listOfNotNull(whenScanned, times(open.item)).joinToString(" \u00B7 "), onEvent)
-        }
+    val whenMade = stringResource(R.string.library_made_at, dateOf(open.item), timeOf(open.item))
+    when {
+        open.made != null ->
+            MadeCodeSheet(open.made, open.item.look ?: QrLook.CLASSIC, open.reading.inspection, close) {
+                Footer(open.item, whenMade, onEvent)
+            }
+        longUrl != null && destination != null ->
+            ShortLinkSheet(open.item.content, longUrl, destination, leaving, close) {
+                Text(
+                    stringResource(R.string.library_short_link_stays),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Footer(open.item, whenMade, onEvent)
+            }
+        else ->
+            ResultSheet(open.item.content, open.reading.payload, open.reading.inspection, leaving, close) {
+                val whenScanned = stringResource(R.string.library_scanned_at, dateOf(open.item), timeOf(open.item))
+                Footer(open.item, listOfNotNull(whenScanned, times(open.item)).joinToString(" \u00B7 "), onEvent)
+            }
     }
 }
 

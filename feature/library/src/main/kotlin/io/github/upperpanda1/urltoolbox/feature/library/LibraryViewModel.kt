@@ -3,11 +3,14 @@ package io.github.upperpanda1.urltoolbox.feature.library
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.upperpanda1.urltoolbox.core.data.CodeReading
 import io.github.upperpanda1.urltoolbox.core.data.DefaultDispatcher
 import io.github.upperpanda1.urltoolbox.core.data.LibraryRepository
 import io.github.upperpanda1.urltoolbox.core.data.ReadCode
 import io.github.upperpanda1.urltoolbox.core.data.UndoDelete
+import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
+import io.github.upperpanda1.urltoolbox.core.ui.code.MadeCode
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -22,6 +25,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Clock
 import java.time.ZoneId
 import javax.inject.Inject
@@ -38,7 +42,7 @@ class LibraryViewModel
         private val library: LibraryRepository,
         private val read: ReadCode,
         private val clock: Clock,
-        @DefaultDispatcher dispatcher: CoroutineDispatcher,
+        @param:DefaultDispatcher private val dispatcher: CoroutineDispatcher,
     ) : ViewModel() {
         private val limit = MutableStateFlow(PAGE)
         private val open = MutableStateFlow<OpenItem?>(null)
@@ -78,7 +82,18 @@ class LibraryViewModel
         private fun show(item: SavedItem) {
             opening?.cancel()
             opening =
-                viewModelScope.launch { open.value = OpenItem(item, read(item.longUrl ?: item.content, item.format)) }
+                viewModelScope.launch {
+                    val reading = read(item.longUrl ?: item.content, item.format)
+                    open.value = OpenItem(item, reading, madeCode(item, reading))
+                }
+        }
+
+        private suspend fun madeCode(
+            item: SavedItem,
+            reading: CodeReading,
+        ): MadeCode? {
+            if (item.kind != ItemKind.GENERATED) return null
+            return withContext(dispatcher) { MadeCode.of(item.content, reading.payload, reading.inspection) }
         }
 
         private fun close() {

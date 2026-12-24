@@ -8,10 +8,16 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
+import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
+import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser
+import io.github.upperpanda1.urltoolbox.core.ui.initOkHttpForTests
 import io.github.upperpanda1.urltoolbox.core.ui.revealHidden
+import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.kotest.matchers.shouldBe
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,12 +33,70 @@ class ResultSheetTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private fun show(text: String) =
+    private val made = mutableListOf<String>()
+
+    private fun show(
+        text: String,
+        format: BarcodeFormat = BarcodeFormat.QR_CODE,
+    ) {
+        val payload = PayloadParser.parse(text, format)
+        val inspection =
+            when (payload) {
+                is Payload.Link -> engine.inspectUrl(payload.url)
+                is Payload.Text -> engine.inspectAll(payload.text).firstOrNull()
+                else -> null
+            }
+        val navigation = ResultNavigation({ true }, {}, {}, makeCode = { made += it })
         compose.setContent {
             UrlToolboxTheme(dynamicColor = false) {
-                ResultSheet(PayloadParser.parse(text), null, ResultNavigation({ true }, {}, {}), onDismiss = {}) {}
+                ResultSheet(text, payload, inspection, navigation, onDismiss = {}) {}
             }
         }
+    }
+
+    private val engine by lazy { UrlEngineFactory.create() }
+
+    @Before
+    fun setUp() = initOkHttpForTests()
+
+    /** The card doesn't show the login name; the new code must have it all the same. */
+    @Test
+    fun makeCode_handsOverTheCodeExactlyAsScanned() {
+        val login = "WIFI:T:WPA2-EAP;S:Office;I:ada;P:12345678;E:PEAP;;"
+        show(login)
+
+        compose.onNodeWithText("Make QR code").performClick()
+
+        made shouldBe listOf(login)
+    }
+
+    @Test
+    fun makeCode_ofALink_isTheLinkOnItsCard() {
+        show("https://www.example.org/lemon?utm_source=x")
+
+        compose.onNodeWithText("Make QR code").performScrollTo().performClick()
+
+        made shouldBe listOf("https://www.example.org/lemon")
+    }
+
+    /** One text, one offer: the link in it has Shorten, not a second "Make QR code". */
+    @Test
+    fun makeCode_ofATextWithALink_isTheWholeText_andOfferedOnce() {
+        show("Order at https://www.example.org/lemon please")
+
+        compose.onNodeWithText("Shorten").assertExists()
+        compose.onNodeWithText("Make QR code").performScrollTo().performClick()
+
+        made shouldBe listOf("Order at https://www.example.org/lemon please")
+    }
+
+    @Test
+    fun makeCode_isNotOfferedForAProduct() {
+        show("4006381333931", BarcodeFormat.EAN_13)
+
+        compose.onNodeWithText("Copy").assertIsDisplayed()
+        compose.onNodeWithText("Make QR code").assertDoesNotExist()
+    }
 
     /** Android's Wi-Fi screen closes itself unless it was started for a result, and then nothing would happen. */
     @Test

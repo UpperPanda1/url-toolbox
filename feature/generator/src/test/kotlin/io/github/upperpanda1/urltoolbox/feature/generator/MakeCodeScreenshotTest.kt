@@ -13,7 +13,6 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.fontScale
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.QrLook
-import io.github.upperpanda1.urltoolbox.core.qr.QrEncoder
 import io.github.upperpanda1.urltoolbox.core.testing.scannedText
 import io.github.upperpanda1.urltoolbox.core.ui.WordTabs
 import io.github.upperpanda1.urltoolbox.core.ui.code.MadeCode
@@ -55,13 +54,9 @@ class MakeCodeScreenshotTest {
         asGiven: Boolean = false,
     ): MakeCodeUiState {
         val found = runBlocking { read(text, asGiven, emptySet()) } as CodeText.Ready
-        val code = QrEncoder.encode(found.text)
-        val shown =
-            code?.let {
-                val made = MadeCode(found.text, it, found.payload, found.inspection?.registrableDomain)
-                CodeOnShow.Ready(made, found.inspection)
-            }
-        return MakeCodeUiState(text, shown ?: CodeOnShow.TooLong, look)
+        val made = MadeCode.of(found.text, found.payload, found.inspection)
+        val shown = if (made == null) CodeOnShow.TooLong else CodeOnShow.Ready(made, found.inspection)
+        return MakeCodeUiState(text, shown, look)
     }
 
     private fun states() =

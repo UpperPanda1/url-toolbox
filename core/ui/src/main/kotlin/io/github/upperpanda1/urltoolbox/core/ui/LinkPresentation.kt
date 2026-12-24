@@ -6,6 +6,7 @@ import io.github.upperpanda1.urltoolbox.core.model.RemovedParam
 import io.github.upperpanda1.urltoolbox.core.model.Severity
 import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
+import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceAssessment
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceStop
 import io.github.upperpanda1.urltoolbox.core.url.webHostOf
@@ -67,6 +68,7 @@ enum class CardContext {
  *   cleaned link; for a non-web link, the link as written (copied as text only).
  * @property traceHost the host a trace would contact first, or null when the link can't be traced.
  * @property shortenLink what "Shorten" hands over, [actionLink], or null when no service could shorten it.
+ * @property codeLink what "Make QR code" hands over, [actionLink], or null for a link that can run code.
  */
 data class LinkView(
     val verdict: Verdict,
@@ -80,6 +82,7 @@ data class LinkView(
     val unwrappedFromHost: String?,
     val traceHost: String?,
     val shortenLink: String?,
+    val codeLink: String?,
     val nonWeb: NonWeb?,
 )
 
@@ -131,6 +134,7 @@ fun present(
                 ?.takeIf { inspection.findings.none { it.kind == FindingKind.PRIVATE_ADDRESS } }
                 ?.let(::webHostOf),
         shortenLink = actionLink.takeIf { (destinationInspection ?: inspection).shortenBlock() == null },
+        codeLink = actionLink.takeUnless { nonWeb?.dangerous == true },
         nonWeb = nonWeb,
     )
 }
@@ -181,6 +185,15 @@ private fun reasonsOf(
         assessment?.findings.orEmpty().map { Reason(it, host = null, registrableDomain = null) }
     return (seen + tracerOnly).distinctBy { it.finding }
 }
+
+/**
+ * Whether "Make QR code" is offered for a scanned code. Not for the number under a barcode, which means nothing in a
+ * QR code, and not to pass on something that can run code.
+ *
+ * @param inspection the check of the link it is or holds.
+ */
+fun Payload.canBeRemade(inspection: UrlInspection?): Boolean =
+    this !is Payload.Product && inspection?.let(::nonWebOf)?.dangerous != true
 
 private fun nonWebOf(inspection: UrlInspection): NonWeb? {
     if (inspection.cleanedUrl != null) return null

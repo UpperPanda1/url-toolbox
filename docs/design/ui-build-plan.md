@@ -713,7 +713,7 @@ the note shown once, a double tap sending once, Cancel, and Back to where the li
 - **Hand-overs replace** a link or result that was in the Make tab. After Android stopped the app, the link, its put-back parts and
   the ending are still there; a text over 10,000 characters isn't, because half a link would lead elsewhere.
 
-## 7. M4a: make a QR code (planned 2026-12-24)
+## 7. M4a: make a QR code (built 2026-12-24)
 
 Look: [mock](mockups/qr-maker.png) ([source](mockups/qr-maker.html); its codes are real and scan). Rules: [ui-ux.md §3.6](ui-ux.md). Facts and
 tasks: [M4a plan](../superpowers/plans/2026-12-24-m4a-qr-maker.md). Where this differs from ui-ux.md §3.3 and §5.4, this wins.
@@ -812,7 +812,15 @@ Screenshots, light and dark, of every state in 7.5, the three looks, Full screen
 wallpaper colours, Android 8, font scale 2.0, tablet, 360 dp wide, landscape. **Every screenshot that shows a code is read back by the test**, so a
 picture that looks right but doesn't scan fails. Compose tests for the flow in 7.2, both halves keeping their text, and Back.
 
-### 7.10 Room for M4b
+### 7.10 As built, where it differs from the plan above
+
+- The two words scroll with the page. Back from a code made of a new short link returns to Short link first.
+- A link taken out of a redirect says so below the field ("Taken out of a redirect through www.google.com"), here and in Short link: the code leads
+  somewhere else than what was typed.
+- While a handed-over text is worked out the field is empty, and it is always folded afterwards: such a text can hold a password.
+- Full screen puts Close beside the code only when there are 200 dp for it; in an almost square window the code gets smaller instead.
+
+### 7.11 Room for M4b
 
 Forms for Wi-Fi, contact, email, phone and text message (decisions log Q19). A folded card "Kind: Link or text" goes above the field, with the same
 radio rows; the chosen form takes the field's place. Everything below it stays as it is. Until then a Wi-Fi code can be made from one that was scanned.

@@ -222,8 +222,7 @@ will show up here."
 
 ## 7. Accessibility baseline
 
-- WCAG 2.1 AA contrast on all text; colour-picker in the QR generator warns when the code's contrast
-  is too low to scan.
+- WCAG 2.1 AA contrast on all text. QR codes are always dark on white, also in dark mode.
 - Verdicts conveyed by text + icon + colour. TalkBack reads suspicious characters explicitly
   ("Cyrillic small letter a, looks like Latin a").
 - Touch targets ≥ 48 dp; supports font scale up to 200 %; layouts reflow, nothing clips.

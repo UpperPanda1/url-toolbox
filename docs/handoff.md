@@ -1,8 +1,8 @@
 # Handoff: start here
 
 **Updated:** 2026-12-24 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
-open one only when the owner asks) · **State:** M0 to M2b and M5a done; next are the owner's
-first phone run (next-steps.md step 6b, with a short list) and **M4a, the QR maker**, planned and ready to build.
+open one only when the owner asks) · **State:** M0 to M2b, M5a and M4a done; next are the owner's
+first phone run (next-steps.md step 6b, with a short list) and **M4b, forms for QR codes**, which needs its plan first.
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
 is, which files to read in which order, how we research, plan, build, test and verify, and what we
@@ -12,7 +12,7 @@ Current numbers (tests, coverage, APK size) live only in [CHANGELOG.md](../CHANG
 ## 1. Prompt for a new session
 
 Paste this as the first message of a new session, with its last line replaced by the task. The next task,
-building M4a, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching.
+planning and building M4b, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching.
 
 ```text
 You are continuing URL Toolbox, a FOSS Android app for F-Droid (Kotlin, Jetpack Compose, Material You,
@@ -63,21 +63,16 @@ claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
 Task: <the task>
 ```
 
-**The next task (M4a), ready to paste as the last line:**
+**The next task (M4b), ready to paste as the last line:**
 
 ```text
-Task: Finish building M4a, the QR maker (Tasks 0-5 done; go on at Task 6, see the plan's Status), from its plan: docs/superpowers/plans/2026-12-24-m4a-qr-maker.md. Its screens are
-docs/design/ui-build-plan.md §7, its look is docs/design/mockups/qr-maker.png.
-0. My phone notes (the short list in docs/next-steps.md), if any, come first: <paste them here, or "none yet">. Fix those before
-   M4a. To settle from them: the scanner's reading time per frame, the 100 ms between reads and the frame's margin; whether
-   tinyurl.com's answer and spoo.me's public click counts are as the M5a plan assumes (F2, F6).
-1. Check the plan against the code first; where they disagree the code wins, and you fix the plan.
-2. Build task by task, test-first, one commit each. The facts table has the traps: UTF-8 for text that isn't ASCII, the light off
-   the middle of its square, no PURE_BARCODE in tests, a FileProvider of our own.
-3. Keep the look: the parts and sizes that exist, keys 40 dp, two of them; open every screenshot beside the mock, and let the test
-   read every QR code in it.
-4. Finish as the definition of done says: gate, the emulator workflow, mutation checks, a step in AppFlowTest, a fresh review, docs,
-   and a CHANGELOG entry with my phone-test list.
+Task: Plan and build M4b, forms for QR codes: Wi-Fi, contact, email, phone, text message (docs/roadmap.md, M4b; docs/design/ui-build-plan.md §7.11).
+0. My phone notes (the short list in docs/next-steps.md), if any, come first: <paste them here, or "none yet">.
+1. Plan first: the section in ui-build-plan.md, a mock, then the plan with its facts table. Check the formats against ZXing's Barcode Contents, RFC 6350
+   and RFC 6068. Open from the M2a review: CardWriter escapes phone numbers and links as if they were text.
+2. The form takes the field's place; the code, keys, Look card and closing line below it stay as they are. Same controls and sizes as now.
+3. Build test-first, one commit per step: what a form writes must read back as the same fields. Never show a password by itself.
+4. Finish as the definition of done says: gate, mutation checks, a step in AppFlowTest, a fresh review, docs, and a CHANGELOG entry with my phone-test list.
 ```
 
 ## 2. The project in one page
@@ -108,7 +103,7 @@ scraping within limits (allowed since 2026-12-23, ADR-0006; T.LY stays bring-you
 | M1c Trust and identity | Done | Every finding A1–A17 of the [2026-12-23 review](reviews/2026-12-23-app-and-plan-review.md) and B1–B14 of the link-logic audit fixed; every link in a text checked; tabs keep their state; pixel buttons, chain-link Linky, folding cards, reworked Check screen ([plan, As built](superpowers/plans/2026-12-23-m1c-trust-identity.md)) |
 | M2b Scanner screen | Done | `:feature:scanner` (camera, pictures, permission states), `:core:ui/result` (cards, buttons and sheet for every kind of code), `:feature:library` (list by day, delete with Undo), `:feature:settings` (scans, wallpaper colours, licences); built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m2b-scanner-screen.md)) |
 | M5a Shortener without keys | Done | `:feature:shortener` (Make tab), `:core:network/shorten` (four services), `ShortenLink` in `:core:data`, "Shorten" on every link's result, short links in the Library, Back to the tab a link came from; built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m5a-shortener.md), [review of M5a–M8](reviews/2026-12-23-plan-review-m5a-m8.md)). The live services are untried |
-| M4a QR maker | **In progress: Tasks 0–5 of 9 done, Task 6 unverified** | [Plan](superpowers/plans/2026-12-24-m4a-qr-maker.md), [screens](design/ui-build-plan.md) (§7), [mock](design/mockups/qr-maker.png), [review of M4–M8](reviews/2026-12-24-plan-review-m4-m8.md); looks measured with `tools/design/measure_qr_looks.py`. |
+| M4a QR maker | Done | `:core:qr` (encoder, three measured looks), `:feature:generator` (QR half of Make), sharing and saving the picture, "Make QR code" on every result, made codes in the Library; built 2026-12-24 ([plan, As built](superpowers/plans/2026-12-24-m4a-qr-maker.md)) |
 | M4b (forms), M3, M5b, M6, M7, M8 | Planned, in this order | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
 
 **Settled by the owner:** the library never goes into Android's cloud backup (Q13), the look (Q15), the
@@ -166,8 +161,10 @@ app/                      Activity, navigation shell (Nav3 back stack, Navigatio
 build-logic/convention/   Convention plugins: Android app/library, Compose, Hilt, JVM library
 core/designsystem/        Theme (dynamic + generated fallback colours), type, spacing, verdict colours,
                           SteppedCornerShape, PixelButton, tab marker, pixel icons, Linky, fonts and licences
+core/qr/                  Pure Kotlin: text into a QR code (ZXing core) and into its pixels, in three looks
 core/ui/                  Shared Compose pieces: UrlText (domain kept on one line, hidden characters shown),
                           VerdictCard, LinkAnswer, FoldCard, LinkyMessage, the wording of every finding
+  code/, picture/         A made code on screen and full screen; sharing and saving its picture
   result/                 A card for every kind of code, what its button starts (intents), the result sheet
 core/datastore/           Settings (DataStore Preferences): one-time notes, save scans, keep history, last shortener
 core/payload/             Pure Kotlin: scanned text into typed payloads (Wi-Fi, contact, event…) and back
@@ -190,7 +187,8 @@ feature/check/            The Check screen: UI state, view model, sections
 feature/scanner/          The Scan tab. camera/ holds everything that knows CameraX, and the rules for what is read
 feature/library/          The Library tab: everything saved, by day
 feature/settings/         Settings and Licences
-feature/shortener/        The Make tab: short links (the QR maker joins it in M4a)
+feature/shortener/        The Make tab: short links
+feature/generator/        The Make tab: QR codes (:app joins the two halves, ui/MakeTab.kt)
 config/detekt/            detekt rules (tuned, see §8)
 scripts/                  check_apk.py, test_summary.py, repro_check.sh, gen_tlds.py, gen_confusables.py,
                           gen_barcode_samples.py (each Python script has a test_*.py); test_backup_rules.py
@@ -204,7 +202,7 @@ docs/                     Research, design, ADRs, plans, reviews, this handoff
 
 Modules are created when a milestone first needs them ([ADR-0008](adr/0008-modularization.md)): M2a
 added `:core:payload` (pure JVM), `:core:barcode`, `:core:database` and `:core:data`; M2b
-added `:feature:scanner`, `:feature:library` (a plain list until M3) and `:feature:settings`; M5a added `:feature:shortener`; M4a adds `:core:qr` (pure JVM) and `:feature:generator`.
+added `:feature:scanner`, `:feature:library` (a plain list until M3) and `:feature:settings`; M5a added `:feature:shortener`; M4a added `:core:qr` (pure JVM) and `:feature:generator`.
 
 ## 5. Researching a feature in online documentation
 
@@ -404,6 +402,9 @@ find a direction before building it.
 | An emulator test is refused a permission although it is granted | The module's own manifest must declare it: a library's test APK doesn't contain the app's |
 | An emulator test on API 37.2 leaves no result ("hasReadColorBufferDma") | It showed a window, which crashes that emulator. Mark it `@SdkSuppress(maxSdkVersion = 36)`; it runs on API 26 |
 | CI fails within a minute with "429 Too Many Requests" | Maven Central refused the runner. Wait a few minutes and re-run the failed jobs; nothing is wrong with the code |
+| A setting is changed and something is done with it in the same moment, and the old value is used | It goes by way of DataStore. Wait for the write before reading it (`MakeCodeViewModel.save`) |
+| A file window's answer never arrives after Android ended the app | The launcher was in a sheet that didn't come back. Register it in the screen (`LibraryScreen`) |
+| Text handed to a screen shows raw for a moment | The state combined the new input with the old result. Emit neither until they belong together, above all when the text can hold a password |
 | `workflow_dispatch` can't be used on this branch | GitHub runs it only for workflows on the default branch. Until the branch is merged, a pushed commit whose message holds `[all images]` runs every emulator image |
 
 detekt settings changed on purpose (`config/detekt/detekt.yml`): `MagicNumber` ignores property

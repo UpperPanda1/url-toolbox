@@ -3,6 +3,51 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-24 — M4a: the QR maker
+
+**Request:** finish the feature that was stopped midway: check the plan and the next steps, keep the look consistent (pixel art but sleek, buttons and
+pills not too big) and verify the work carefully (owner, 2026-12-24). [Plan and what came of it](docs/superpowers/plans/2026-12-24-m4a-qr-maker.md) ·
+[screens](docs/design/ui-build-plan.md) §7 · [mock](docs/design/mockups/qr-maker.png).
+
+**What changed**
+
+1. **Make** has two words, **QR code** and **Short link**; each keeps what you typed. Type or paste a link or any text and the code is there at once, also for
+   Bengali, Arabic and emoji. It is made on the phone; nothing is sent.
+2. **Links are cleaned first,** with Put back. Careful and dangerous links say so above the code, and a link taken out of a redirect says which one.
+3. **Three looks:** Classic, Candy and Tiles. The last one is remembered.
+4. **Share, Save picture, Full screen:** a sharp PNG of at least 1,024 pixels, or the code in white from edge to edge, bright, for someone next to you.
+5. **"Make QR code"** is a quiet word on every result except product codes and links that can run code. A Wi-Fi or contact code is made again exactly as
+   it was scanned. Back returns to where you came from.
+6. **Save to Library** when you want to. Made codes are rows of their own ("QR code · Wi-Fi") and are never cleared with the scans.
+
+**How it was verified:**
+- Gate on the last code commit: **1,088 Gradle tests, 0 failures** (`core/url` 287, `core/ui` 140, `core/payload` 99, `feature/scanner` 70, `app` 67, `core/designsystem` 57,
+  `core/network` 53, `feature/shortener` 50, `feature/check` 50, `feature/generator` 50, `core/data` 47, `feature/library` 31, `core/database` 29,
+  `feature/settings` 15, `core/qr` 14, `core/barcode` 12, `core/datastore` 11, `core/model` 6), 45 script tests, no lint issues, coverage above 90 % where required.
+- Release APK arm64 3,728,904 bytes (was 3,667,160), universal 6,558,208. `check_apk.py` OK: no new permission. One new library: ZXing core 3.6.0, Apache-2.0.
+- **Emulators, Android 8 and 17:** the app's own scanner reads every look (run on `897b03c`; the scanner and the drawing haven't changed since).
+- **Every screenshot with a whole code is scanned by the test.** 44 new screenshots, 121 re-recorded, all opened: light, dark, wallpaper colours, Android 8, double
+  font size, small phone, tablet, landscape. The buttons are the ones the app had (40 dp); the marker of the two words is 32 dp high, like that of the tabs.
+- **The whole app:** make, keep, open, delete, Undo, with a trap for network traffic: no host contacted.
+- **Mutation checks** for the last three steps: 16 deliberate breakages, all caught.
+- **Fresh read-only review:** nine findings, none critical; seven fixed. The worst: a scanned Wi-Fi code handed to Make showed its password for a moment.
+- Found by the tests on the way: a quick tap on Save after choosing a look saved the old look.
+
+**Not verified:** nothing ran on a phone. How well other phones read the looks, the brightness in Full screen, and sharing to real apps are on the list below.
+The emulator image with 16 KB pages wasn't run. Known and left: "Saved to Library" stays on the Make screen after you delete the code in the Library.
+
+**What to test on your phone:**
+1. Make: type a link, then scan the code on the screen with another phone's camera app. Each look once.
+2. The same in poor light, and with the phone in dark mode. Which look fails first?
+3. A text in Bengali or with an emoji: does the other phone show it right? Does typing a long text stutter?
+4. Full screen: does it get bright, stay on, and go back to normal after Close?
+5. Share to a chat app: is the preview there, and does the received picture scan?
+6. Save picture, then find it in Files. Print it if you can, and scan the paper.
+7. Scan your own Wi-Fi code, Make QR code, and let another phone join with the new one.
+8. Save to Library, open it there, swipe it away, Undo.
+9. Type something in QR code, look at Short link, come back: is the text still there?
+10. With TalkBack: the two words, the code, the three looks.
+
 ## 2026-12-24 — The QR maker planned (M4a), and M4 to M8 reviewed
 
 **Request:** critically analyse the roadmap and the next steps, plan step by step how to proceed and what to build, align the docs and handoff, and keep

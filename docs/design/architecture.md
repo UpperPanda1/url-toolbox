@@ -43,7 +43,7 @@ Gradle multi-module with convention plugins in `build-logic/` (pattern from
  ├─ :feature:scanner         ← CameraX preview + analysis, image import, result sheet
  ├─ :feature:library         ← Saved items: folders, tags, labels, search, export/import
  ├─ :feature:generator       ← The Make tab's QR codes: text, look, share, save (M4a); forms (M4b)
- ├─ :feature:shortener       ← The Make tab's short links (M5a); `:app` joins it with the QR codes in M4a
+ ├─ :feature:shortener       ← The Make tab's short links (M5a); `:app` joins it with the QR codes (`MakeTab`)
  ├─ :feature:settings        ← Privacy centre, providers & keys, rules, appearance, licenses
  │
  ├─ :core:designsystem       ← Theme (Material You + pixel accents), components, icons, fonts
@@ -151,7 +151,7 @@ Make tab, or "Shorten" on a link's result (used exactly as shown there)
    → saved as a SHORT_LINK item, also when the person has left; shown even if saving fails
 ```
 
-### 4.4 Make a QR code (planned, M4a)
+### 4.4 Make a QR code (M4a)
 
 ```
 Make tab, or "Make QR code" on a result (a link as its card shows it, any other code as scanned)

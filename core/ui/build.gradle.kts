@@ -11,10 +11,12 @@ dependencies {
     api(projects.core.designsystem)
     api(projects.core.model)
     api(projects.core.payload)
+    api(projects.core.qr)
     api(projects.core.url)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
 
     testImplementation(libs.kotest.property)
     testImplementation(libs.okhttp)
+    testImplementation(libs.zxing.core)
 }

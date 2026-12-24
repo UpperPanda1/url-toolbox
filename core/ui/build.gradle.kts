@@ -16,7 +16,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
 
+    testImplementation(projects.core.testing)
     testImplementation(libs.kotest.property)
     testImplementation(libs.okhttp)
-    testImplementation(libs.zxing.core)
 }

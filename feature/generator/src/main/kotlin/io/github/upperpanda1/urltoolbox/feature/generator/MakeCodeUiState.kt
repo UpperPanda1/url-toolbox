@@ -1,0 +1,61 @@
+package io.github.upperpanda1.urltoolbox.feature.generator
+
+import io.github.upperpanda1.urltoolbox.core.model.QrLook
+import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
+import io.github.upperpanda1.urltoolbox.core.ui.code.MadeCode
+
+/**
+ * Everything the screen shows (ui-build-plan.md §7.5).
+ *
+ * @property saved the code is in the Library, in this look.
+ * @property saveFailed the phone couldn't store it, and the reader hasn't been told yet.
+ */
+data class MakeCodeUiState(
+    val input: String = "",
+    val code: CodeOnShow = CodeOnShow.None,
+    val look: QrLook = QrLook.CLASSIC,
+    val saved: Boolean = false,
+    val saveFailed: Boolean = false,
+)
+
+sealed interface CodeOnShow {
+    data object None : CodeOnShow
+
+    data object TooLong : CodeOnShow
+
+    /** @property inspection the offline check, when the code is one link. */
+    class Ready(
+        val made: MadeCode,
+        val inspection: UrlInspection?,
+    ) : CodeOnShow {
+        /** The squares are so small that some phones won't read it. */
+        val dense: Boolean get() = made.code.size > DENSE
+    }
+
+    private companion object {
+        /** Squares a side, reached from about 670 letters. */
+        const val DENSE = 100
+    }
+}
+
+sealed interface MakeCodeEvent {
+    data class InputChanged(
+        val text: String,
+    ) : MakeCodeEvent
+
+    /** Restore one removed tracking part. */
+    data class PutBack(
+        val name: String,
+    ) : MakeCodeEvent
+
+    data class LookChosen(
+        val look: QrLook,
+    ) : MakeCodeEvent
+
+    data object Save : MakeCodeEvent
+
+    /** The reader was told that it wasn't saved. */
+    data object SaveFailureShown : MakeCodeEvent
+
+    data object Another : MakeCodeEvent
+}

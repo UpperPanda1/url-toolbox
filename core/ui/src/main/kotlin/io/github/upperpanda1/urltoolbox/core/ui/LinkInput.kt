@@ -51,6 +51,7 @@ import kotlinx.coroutines.launch
  * with Edit, so the link isn't shown twice in full.
  *
  * @param folded what the one-line form shows, or null to keep the field open.
+ * @param lines the field takes any text, not only a link: Enter makes a new line.
  */
 @Composable
 fun LinkInput(
@@ -58,13 +59,14 @@ fun LinkInput(
     folded: String?,
     label: String,
     placeholder: String,
+    lines: Boolean = false,
     onChange: (String) -> Unit,
 ) {
     var editing by rememberSaveable { mutableStateOf(false) }
     if (folded != null && !editing) {
         FoldedInput(folded, onEdit = { editing = true })
     } else {
-        InputRow(input, label, placeholder, takeFocus = editing, onEditing = { editing = it }, onChange)
+        InputRow(input, label, placeholder, lines, takeFocus = editing, onEditing = { editing = it }, onChange)
     }
 }
 
@@ -104,6 +106,7 @@ private fun InputRow(
     input: String,
     label: String,
     placeholder: String,
+    lines: Boolean,
     takeFocus: Boolean,
     onEditing: (Boolean) -> Unit,
     onChange: (String) -> Unit,
@@ -141,8 +144,8 @@ private fun InputRow(
             keyboardOptions =
                 KeyboardOptions(
                     autoCorrectEnabled = false,
-                    keyboardType = KeyboardType.Uri,
-                    imeAction = ImeAction.Done,
+                    keyboardType = if (lines) KeyboardType.Text else KeyboardType.Uri,
+                    imeAction = if (lines) ImeAction.Default else ImeAction.Done,
                 ),
             keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
         )

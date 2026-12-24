@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Make tab's QR codes (ui-build-plan.md §7) -->
+    <string name="make_code_title">Make</string>
+    <string name="make_code_field_label">Link or text</string>
+    <string name="make_code_field_placeholder">Type or paste it here</string>
+    <string name="make_code_empty_title">Type or paste something to make a QR code.</string>
+    <string name="make_code_empty_hint">It is made on your phone. Nothing is sent.</string>
+    <string name="make_code_dense">This is a lot of text, so the squares are tiny. Some phones won\'t read it.</string>
+    <string name="make_code_too_long">This is too long for a QR code.</string>
+    <string name="make_code_too_long_text">About 2,300 letters fit, fewer with accents, emoji or other alphabets.</string>
+
+    <string name="make_code_look">Look</string>
+    <string name="make_code_classic">Classic</string>
+    <string name="make_code_classic_hint">Black squares. Reads best in poor light.</string>
+    <string name="make_code_candy">Candy</string>
+    <string name="make_code_candy_hint">Plum squares with a pink light.</string>
+    <string name="make_code_tiles">Tiles</string>
+    <string name="make_code_tiles_hint">Small plum tiles.</string>
+
+    <string name="make_code_not_saved">Not saved</string>
+    <string name="make_code_save">Save to Library</string>
+    <string name="make_code_saved">Saved to Library</string>
+    <string name="make_code_another">Make another</string>
+    <string name="make_code_save_failed">Couldn\'t save it. The phone may be full.</string>
+</resources>

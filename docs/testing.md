@@ -84,6 +84,9 @@ On its first run it found a crash that 800 other tests had missed. Every new scr
 system trusts, so `AppFlowTest` runs the app's own network code, unchanged, and sees every server it asks for. Create it *after*
 the activity has started, because Android resets the proxy at start-up; it checks itself that nothing can slip past it.
 
+**A picture that must scan is tested by scanning it** (from M4a): every screenshot and every shared file that shows a QR code is read back and compared
+with its text. Use ZXing's reader with `TRY_HARDER`, not `PURE_BARCODE`, which refuses the drawn looks.
+
 Coverage questions for any feature: every entry point (launcher, share sheet, text selection,
 "Open with", Quick Settings tile, shortcut), settings on/off/missing (fresh install vs upgrade), and
 what happens to data already stored on users' phones (Room migrations, DataStore keys).

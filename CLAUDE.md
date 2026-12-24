@@ -16,7 +16,7 @@ shell, CI; the offline link engine; the Check screen, redirect tracer and share 
 text-selection entry points; the scan engine and storage: native decoder, payload parsers and builders,
 library database, CI emulator job; corrected verdicts and the app's own look, M1c; the scanner, results for every kind of code, the Library list and
 Settings, M2b; the shortener without keys, M5a); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: the owner's first
-phone run, then **M4, the QR maker** (its UI section and mock first). The order of all milestones is in [docs/next-steps.md](docs/next-steps.md).
+phone run, then **M4a, the QR maker**, planned 2026-12-24 and ready to build ([plan](docs/superpowers/plans/2026-12-24-m4a-qr-maker.md)). The order of all milestones is in [docs/next-steps.md](docs/next-steps.md).
 
 ## Owner's requirements (from the original brief, 2026-12-19)
 
@@ -54,8 +54,8 @@ What this means in practice:
 |---|---|
 | **Requirements** | Critically evaluate the owner's requirements against official docs before coding; note gaps or conflicts and settle them from the docs, asking only about real choices. |
 | **Structure** | Choose the most efficient, clean structure: rule/adapter split, small focused files, no speculative abstractions; justify notable choices in the plan's facts/decisions. |
-| **Backend code** (`:core:*` logic, parsers, engine, data, network) | Extensive tests, written first: edge cases, hostile input, property tests where useful, mutation checks; 90 % coverage gate on `:core:url`, `:core:network` and `:core:payload`; Room code is tested on Robolectric and, for the platform SQLite, on the CI emulator. |
-| **UI/UX** | In-depth, step-by-step plan for every screen *before* implementing: layout, states (empty/loading/error/success), copy, accessibility, motion, and how it applies the design language in [ui-ux.md](docs/design/ui-ux.md), written into [ui-build-plan.md](docs/design/ui-build-plan.md) (Material You + pixel accents: stepped corners, pixel icons, Pixelify Sans display, JetBrains Mono URLs, Linky). **Buttons and pills not too big, and consistent with the screens that exist** (owner, 2026-12-23): 40 dp, never stretched, no new kind of control where an existing one fits (rules: ui-build-plan.md §6.6, §6.9). Verify with Roborazzi screenshots that are opened and checked. |
+| **Backend code** (`:core:*` logic, parsers, engine, data, network) | Extensive tests, written first: edge cases, hostile input, property tests where useful, mutation checks; 90 % coverage gate on `:core:url`, `:core:network`, `:core:payload` and, from M4a, `:core:qr`; Room code is tested on Robolectric and, for the platform SQLite, on the CI emulator. |
+| **UI/UX** | In-depth, step-by-step plan for every screen *before* implementing: layout, states (empty/loading/error/success), copy, accessibility, motion, and how it applies the design language in [ui-ux.md](docs/design/ui-ux.md), written into [ui-build-plan.md](docs/design/ui-build-plan.md) (Material You + pixel accents: stepped corners, pixel icons, Pixelify Sans display, JetBrains Mono URLs, Linky). **Buttons and pills not too big, and consistent with the screens that exist** (owner, 2026-12-23): 40 dp, never stretched, no new kind of control where an existing one fits (rules: ui-build-plan.md §6.6, §6.9, §7.3). Verify with Roborazzi screenshots that are opened and checked. |
 | **Verification** | Verify and test after each step; finish undone work before starting new work; commit each small step. |
 
 ## Key decisions (details in docs/adr)
@@ -71,7 +71,7 @@ What this means in practice:
 | Shorteners | Scraping allowed where a service has no usable API (owner, 2026-12-23), within the limits below; spoo.me default; is.gd/v.gd anonymous; TinyURL without a key or with your own; T.LY bring-your-own-key; SmartLnks as a hand-off until an in-app page passes a phone test ([ADR-0006](docs/adr/0006-shortener-provider-policy.md)) |
 | Privacy | Offline by default; network only on user action or opt-in setting; no analytics/crash reporting ([ADR-0007](docs/adr/0007-privacy-and-network-policy.md)) |
 | Library items | Folder = one per item (1 nesting level), tags = many, label = custom title + colour label; scans auto-saved; redirects traced only on tap ([decisions log](docs/open-questions.md)) |
-| Modules | `:app`, `:feature:{check,scanner,library,generator,shortener,settings}`, `:core:{designsystem,ui,data,database,datastore,network,barcode,payload,url,model,testing}` ([ADR-0008](docs/adr/0008-modularization.md)); created only when a milestone needs them |
+| Modules | `:app`, `:feature:{check,scanner,library,generator,shortener,settings}`, `:core:{designsystem,ui,data,database,datastore,network,barcode,qr,payload,url,model,testing}` ([ADR-0008](docs/adr/0008-modularization.md)); created only when a milestone needs them |
 
 ## Hard rules
 
@@ -106,7 +106,7 @@ What this means in practice:
 - UDF: stateless composables, one `@HiltViewModel` per screen exposing `StateFlow<UiState>` and `onEvent()`.
 - Use cases only when logic spans repositories or is reused; repositories hide data sources.
 - Coroutines with injected dispatchers; no `GlobalScope`; Flow for streams.
-- `:core:url`, `:core:payload` and `:core:model` stay pure Kotlin (no Android imports).
+- `:core:url`, `:core:payload`, `:core:qr` (from M4a) and `:core:model` stay pure Kotlin (no Android imports).
 - Prefer fakes over mocks in tests. Name tests `whatIsTested_condition_expectedResult`.
 - Strings in resources (no hard-coded UI text); sentence case; plain, friendly copy (see ui-ux.md §8).
 - Pixel font only for display text ≥ 22 sp; URLs in JetBrains Mono with the registrable domain bold.
@@ -173,7 +173,7 @@ minutes are free.
 | [docs/roadmap.md](docs/roadmap.md) | Milestones M0–M8 with exit criteria, risks |
 | [docs/next-steps.md](docs/next-steps.md) | Critical path, immediate steps, milestone gates |
 | [docs/open-questions.md](docs/open-questions.md) | Decisions log (owner's answers, 2026-12-19) |
-| [docs/superpowers/plans/](docs/superpowers/plans/) | Task-by-task implementation plans (M0, M1a, M1b, M2a, M1c, M2b, M5a) |
+| [docs/superpowers/plans/](docs/superpowers/plans/) | Task-by-task implementation plans (M0, M1a, M1b, M2a, M1c, M2b, M5a, M4a) |
 | [docs/reviews/](docs/reviews/2026-12-19-plan-review.md) | Plan and code reviews and their fixes |
 | [docs/adr/](docs/adr/README.md) | Architecture decision records |
 

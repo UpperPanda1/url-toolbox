@@ -1,8 +1,8 @@
 # Handoff: start here
 
-**Updated:** 2026-12-23 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
-open one only when the owner asks) · **State:** M0 to M2b and M5a done; next is the owner's
-first phone run (next-steps.md step 6b), then **M4, the QR maker**.
+**Updated:** 2026-12-24 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
+open one only when the owner asks) · **State:** M0 to M2b and M5a done; next are the owner's
+first phone run (next-steps.md step 6b, with a short list) and **M4a, the QR maker**, planned and ready to build.
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
 is, which files to read in which order, how we research, plan, build, test and verify, and what we
@@ -12,7 +12,7 @@ Current numbers (tests, coverage, APK size) live only in [CHANGELOG.md](../CHANG
 ## 1. Prompt for a new session
 
 Paste this as the first message of a new session, with its last line replaced by the task. The next task,
-M4, is written out below it, ready to paste there.
+building M4a, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching.
 
 ```text
 You are continuing URL Toolbox, a FOSS Android app for F-Droid (Kotlin, Jetpack Compose, Material You,
@@ -63,25 +63,22 @@ claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
 Task: <the task>
 ```
 
-**The next task (M4), ready to paste as the last line:**
+**The next task (M4a), ready to paste as the last line:**
 
 ```text
-Task: Build M4, the QR maker (docs/roadmap.md M4).
-0. My phone notes on M1c, M2b and M5a, if any, come first: <paste them here, or "none yet">. Fix those before M4. To settle
-   from them: the scanner's reading time per frame, the 100 ms between reads and the frame's margin; whether tinyurl.com's
-   answer and spoo.me's public click counts are as the M5a plan assumes (F2, F6).
-1. Research first: ZXing core's release notes and encoder options, FileProvider and sharing pictures, saving through
-   Android's file picker, screen brightness while a code is shown, and what each kind of code's text must look like
-   (core/payload writes them since M2a; the M2a review left one point open about escaping in contact codes).
-2. Plan the UI/UX in depth: a section in docs/design/ui-build-plan.md with the headings §6 uses, and a mock drawn like
-   docs/design/mockups/shortener.html. Room for it is planned in §6.8 (the Make tab gets two words, "QR code" and "Short
-   link") and §6.6 ("Make QR code" is a quiet word on results). Reuse what exists and its sizes (§6.9): no new kind of
-   button or pill, keys 40 dp.
-3. Send me a short summary with the mock and any real choices. Carry on with your defaults unless a choice changes what I'd see.
-4. Then the plan in docs/superpowers/plans/ and the build, test-first, task by task, one commit each. Every style must be
-   readable again: with ZXing's reader on the JVM, with zxing-cpp in the emulator workflow.
-5. Finish as the definition of done says: screenshots opened and compared with the mock, a step in AppFlowTest, mutation checks,
-   a fresh review, and a CHANGELOG entry with my phone-test list.
+Task: Build M4a, the QR maker, from its plan: docs/superpowers/plans/2026-12-24-m4a-qr-maker.md. Its screens are
+docs/design/ui-build-plan.md §7, its look is docs/design/mockups/qr-maker.png.
+0. My phone notes (the short list in docs/next-steps.md), if any, come first: <paste them here, or "none yet">. Fix those before
+   M4a. To settle from them: the scanner's reading time per frame, the 100 ms between reads and the frame's margin; whether
+   tinyurl.com's answer and spoo.me's public click counts are as the M5a plan assumes (F2, F6).
+   My answer to Q19 (when the forms come): <after VirusTotal, or right after M4a>.
+1. Check the plan against the code first; where they disagree the code wins, and you fix the plan.
+2. Build task by task, test-first, one commit each. The facts table has the traps: UTF-8 for text that isn't ASCII, the light off
+   the middle of its square, no PURE_BARCODE in tests, a FileProvider of our own.
+3. Keep the look: the parts and sizes that exist, keys 40 dp, two of them; open every screenshot beside the mock, and let the test
+   read every QR code in it.
+4. Finish as the definition of done says: gate, the emulator workflow, mutation checks, a step in AppFlowTest, a fresh review, docs,
+   and a CHANGELOG entry with my phone-test list.
 ```
 
 ## 2. The project in one page
@@ -112,12 +109,12 @@ scraping within limits (allowed since 2026-12-23, ADR-0006; T.LY stays bring-you
 | M1c Trust and identity | Done | Every finding A1–A17 of the [2026-12-23 review](reviews/2026-12-23-app-and-plan-review.md) and B1–B14 of the link-logic audit fixed; every link in a text checked; tabs keep their state; pixel buttons, chain-link Linky, folding cards, reworked Check screen ([plan, As built](superpowers/plans/2026-12-23-m1c-trust-identity.md)) |
 | M2b Scanner screen | Done | `:feature:scanner` (camera, pictures, permission states), `:core:ui/result` (cards, buttons and sheet for every kind of code), `:feature:library` (list by day, delete with Undo), `:feature:settings` (scans, wallpaper colours, licences); built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m2b-scanner-screen.md)) |
 | M5a Shortener without keys | Done | `:feature:shortener` (Make tab), `:core:network/shorten` (four services), `ShortenLink` in `:core:data`, "Shorten" on every link's result, short links in the Library, Back to the tab a link came from; built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m5a-shortener.md), [review of M5a–M8](reviews/2026-12-23-plan-review-m5a-m8.md)). The live services are untried |
-| M4 QR maker | **Next** | Its section in ui-build-plan.md and a mock first, then the plan |
-| M3, M5b, M6–M8 | Planned, in this order | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
+| M4a QR maker | **Next, ready to build** | [Plan](superpowers/plans/2026-12-24-m4a-qr-maker.md), [screens](design/ui-build-plan.md) (§7), [mock](design/mockups/qr-maker.png), [review of M4–M8](reviews/2026-12-24-plan-review-m4-m8.md); looks measured with `tools/design/measure_qr_looks.py`. No app code yet |
+| M3, M5b, M6, M4b (forms), M7, M8 | Planned, in this order | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
 
 **Settled by the owner:** the library never goes into Android's cloud backup (Q13), the look (Q15), the
 repository is public (Q12). **Open**, each with a default that work follows meanwhile: Q14 F-Droid APK shape, Q16
-the order, Q17 SmartLnks, Q18 what M5a leaves for later ([decisions log](open-questions.md)). Scans are saved automatically (Q8), which is why the
+the order, Q17 SmartLnks, Q18 what M5a leaves for later, Q19 when the QR forms come ([decisions log](open-questions.md)). Scans are saved automatically (Q8), which is why the
 database came before the scanner screen.
 
 Known gaps carried forward: brand names under four letters (dhl, ups) aren't checked; the tracer reports script
@@ -147,6 +144,7 @@ fixed, not harmonised (ui-build-plan.md §4.1).
 | Libraries, versions, licences | [libraries.md](design/libraries.md) | `gradle/libs.versions.toml` |
 | Scanner, payloads, library, folders/tags | [ui-build-plan.md §5](design/ui-build-plan.md) (scanner, results, list, settings), [ui-ux.md](design/ui-ux.md) §5.6 (library in M3), [M2b plan, As built](superpowers/plans/2026-12-23-m2b-scanner-screen.md), [M2a plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md) (what the scanner gets, the table "What M2a hands to the M2b screens", deviations), [architecture.md](design/architecture.md) §4 (scan flow), [data-model.md](design/data-model.md), [plan review 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md) (why M2 is split), [ADR-0002](adr/0002-barcode-engine.md), [ADR-0004](adr/0004-storage-room3.md) | `core/payload/…/PayloadParser.kt` and `PayloadWriter.kt`, `core/barcode/…/BarcodeDecoder.kt`, `core/database/…/LibraryDaos.kt`, `core/data/…/ProcessScannedCode.kt`, `core/ui/…/FindingCopy.kt`, `app/…/di/LibraryModule.kt`, `app/…/navigation/NavKeys.kt` (where "Trace redirects" hands a scanned link to Check) |
 | Shorteners | [M5a plan](superpowers/plans/2026-12-23-m5a-shortener.md), [ui-build-plan.md §6](design/ui-build-plan.md), [02-shortener-services.md](research/02-shortener-services.md), [ADR-0006](adr/0006-shortener-provider-policy.md) | `core/model/…/Shortening.kt` (the contract), `core/network/…/shorten/` (a new service is one `ServiceApi`), `core/data/…/ShortenLink.kt`, `feature/shortener/`, `core/ui/…/ShortenBlock.kt` (what can't be shortened), `core/ui/…/result/ShortLinkAnswer.kt` |
+| QR maker | [M4a plan](superpowers/plans/2026-12-24-m4a-qr-maker.md), [ui-build-plan.md §7](design/ui-build-plan.md) with §6 for the parts it shares, [ADR-0002](adr/0002-barcode-engine.md) | `feature/shortener/` (the other half of Make, the pattern to follow), `core/ui/…/result/ResultSheet.kt`, `core/payload/…/PayloadWriter.kt`, `core/data/…/ShortLinkRepository.kt`, `app/…/ui/ShellScreens.kt` |
 | VirusTotal, privacy, permissions | [03-requirements.md](research/03-requirements.md) §2–4, [ADR-0007](adr/0007-privacy-and-network-policy.md) | (not built yet) |
 | CI, release, F-Droid | [03-requirements.md §1](research/03-requirements.md), testing.md layer 7 | `.github/workflows/`, `scripts/check_apk.py`, `scripts/repro_check.sh`, `fastlane/` |
 | What other apps do | [01-competitive-analysis.md](research/01-competitive-analysis.md) | — |
@@ -193,11 +191,11 @@ feature/check/            The Check screen: UI state, view model, sections
 feature/scanner/          The Scan tab. camera/ holds everything that knows CameraX, and the rules for what is read
 feature/library/          The Library tab: everything saved, by day
 feature/settings/         Settings and Licences
-feature/shortener/        The Make tab: short links (the QR maker joins it in M4)
+feature/shortener/        The Make tab: short links (the QR maker joins it in M4a)
 config/detekt/            detekt rules (tuned, see §8)
 scripts/                  check_apk.py, test_summary.py, repro_check.sh, gen_tlds.py, gen_confusables.py,
                           gen_barcode_samples.py (each Python script has a test_*.py); test_backup_rules.py
-tools/design/             One-off generators: fallback colour scheme, font subsetting
+tools/design/             One-off generators: fallback colour scheme, font subsetting; how well QR looks scan
 fastlane/                 F-Droid store metadata
 .claude/hooks/            session-start.sh: Android SDK, Maven mirror, warm-up (cloud sessions only)
 .github/workflows/        ci.yml (gate, APK checks, reproducibility), emulator.yml (instrumented tests on
@@ -207,7 +205,7 @@ docs/                     Research, design, ADRs, plans, reviews, this handoff
 
 Modules are created when a milestone first needs them ([ADR-0008](adr/0008-modularization.md)): M2a
 added `:core:payload` (pure JVM), `:core:barcode`, `:core:database` and `:core:data`; M2b
-added `:feature:scanner`, `:feature:library` (a plain list until M3) and `:feature:settings`; M5a added `:feature:shortener`.
+added `:feature:scanner`, `:feature:library` (a plain list until M3) and `:feature:settings`; M5a added `:feature:shortener`; M4a adds `:core:qr` (pure JVM) and `:feature:generator`.
 
 ## 5. Researching a feature in online documentation
 
@@ -237,7 +235,8 @@ method that worked for M0 and M1a:
 | M2b (done) | Kept for reference: CameraX docs and the `camera-compose` sources jar, Requesting permissions, Photo picker, Common intents; AOSP Settings for how `ACTION_WIFI_ADD_NETWORKS` behaves |
 | M2a (done) | Kept for reference: zxing-cpp's wrapper and AAR, F-Droid's Reproducible Builds page, Android's 16 KB page-size guide, Room 3 docs and sources (`room3-runtime` sources jar on Google Maven), Auto Backup, `reactivecircus/android-emulator-runner` source |
 | M3 library | Room 3 release notes and docs (FTS4 with the platform driver), DataStore, Storage Access Framework |
-| M4 QR maker | ZXing core (`QRCodeWriter`, error-correction levels), FileProvider and URI grants |
+| M4a QR maker (read 2026-12-24, facts in its plan) | ZXing's `Encoder` source and release notes, FileProvider reference, Sharing simple data, Documents and files, Keep the screen on, Android 17 behaviour changes, qrcode.com |
+| M4b forms | ZXing's Barcode Contents page (Wi-Fi, contact), RFC 6350, RFC 6068; the M2a review's open point on escaping |
 | M5 shorteners | Each provider's API page listed in [02-shortener-services.md](research/02-shortener-services.md) (spoo.me docs, is.gd API reference, TinyURL OpenAPI, T.LY docs) and their terms |
 | M6 VirusTotal | docs.virustotal.com: URL object, URL info, public vs premium API limits |
 | M8 F-Droid | f-droid.org docs: Inclusion Policy, Anti-Features, Submitting quick start, reproducible builds |
@@ -366,7 +365,10 @@ find a direction before building it.
 | A long command is moved to the background | Gradle runs take 20–60 s warm; a loop of runs can pass two minutes. Wait for it before reporting |
 | No Android SDK although the session hook exists | The hook runs at session start only for a repository that is already there. If the repository was cloned during the session, run it by hand: `CLAUDE_CODE_REMOTE=true CLAUDE_PROJECT_DIR=$PWD bash .claude/hooks/session-start.sh` (about 4 minutes), then `export ANDROID_HOME=$HOME/android-sdk` |
 | `sdkmanager` prints that it is deprecated and downloads an "Android CLI" | Harmless so far: the packages still install (measured 2026-12-22). If it ever stops working, the replacement is `android sdk` in the same `cmdline-tools` folder; update the hook and CI together |
-| The docs describe an older state than the owner's message, or `git fetch` reports "forced update" | The container started from an old, shallow copy of the branch. `git fetch --unshallow origin`, check with `git merge-base --is-ancestor HEAD origin/<branch>` that it is a fast-forward, `git merge --ff-only`, and read the docs again (2026-12-23: 51 commits behind, two whole milestones) |
+| The docs describe an older state than the owner's message, or `git fetch` reports "forced update" | The container started from an old, shallow copy of the branch. `git fetch --unshallow origin`, check with `git merge-base --is-ancestor HEAD origin/<branch>` that it is a fast-forward, `git merge --ff-only`, and read the docs again (2026-12-23: 51 commits behind, two whole milestones; 2026-12-24: 81 behind) |
+| `git status` or `git rev-list` says "ahead 50, behind 50" right after a fetch | Both sides are shallow copies of 50 commits, so git can't see that one contains the other. Unshallow first; don't reset or merge on that number |
+| A design idea sounds harmless, or a rule of thumb sounds right ("stepped corners hurt scanning") | Measure before planning on it. For the QR looks the first guess was wrong twice: the corner squares can be stepped, the small ones can't |
+| ZXing's reader refuses a drawn QR code that every scanner reads | `PURE_BARCODE` expects plain squares. Use `TRY_HARDER` |
 | A test of the whole app reaches for the real internet although `ProxySelector.setDefault` or `https.proxyHost` was set | Android's start-up code resets both. Set the proxy after `ActivityScenario.launch`, and check that it is in place (`MadeUpInternet`, M5a) |
 | A test hangs instead of failing | `MockWebServer.takeRequest()` without a time waits for ever. Give it one, and turn null into a failure |
 | A mutation "survives" although a test names that very case | The test can't fail: OkHttp only repeats a request when it has a second address to try. Give the test what the failure needs |

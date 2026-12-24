@@ -3,6 +3,36 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-24 — The QR maker planned (M4a), and M4 to M8 reviewed
+
+**Request:** critically analyse the roadmap and the next steps, plan step by step how to proceed and what to build, align the docs and handoff, and keep
+the look consistent: pixel art but sleek, buttons and pills not too big (owner, 2026-12-24).
+[Review](docs/reviews/2026-12-24-plan-review-m4-m8.md) · [mock](docs/design/mockups/qr-maker.png) ·
+[screen plan](docs/design/ui-build-plan.md) §7 · [build plan](docs/superpowers/plans/2026-12-24-m4a-qr-maker.md).
+
+**What changed** (documents, a drawing and a measuring script; no app code):
+1. **M4 is split.** M4a is the QR maker of your brief: a link or any text, the code at once, three looks, Share, Save picture, Full screen, and "Make QR
+   code" on every result. It is planned to the last word and test. M4b, the forms, comes after VirusTotal unless you say otherwise (Q19).
+2. **Looks chosen by measuring, not by taste.** Two of the roadmap's ideas made codes scan worse: stepped small squares, and lighter colours. Classic,
+   Candy and Tiles stay; the colour picker, the centre picture and the error-correction choice go.
+3. **Found before building:** Bengali, Arabic, Japanese and emoji would have turned into `????`; a handed-over Wi-Fi code would have shown its password; Candy
+   as first drawn failed in perfect pictures.
+4. **A short phone list** in [next-steps.md](docs/next-steps.md): the 12 of the 36 open steps that could change what is built next.
+5. **M3's notes gain two points:** an export will hold Wi-Fi passwords in plain text, and search can match one.
+
+**How it was verified:**
+- Gate on `de2aa87` before any change: **965 Gradle tests, 0 failures**, 38 script tests, no lint issues, `check_apk.py` OK, release APK sizes identical
+  to the entry below. CI on the branch was green.
+- **Looks:** 80 pictures per look and situation through a made-up camera, read by zxing-cpp 3.2.2 (the app's version) and OpenCV; 2,265 clean pictures of the three looks, all read by zxing-cpp;
+  336 read by ZXing's own reader. The script is `tools/design/measure_qr_looks.py`; it takes about half a minute.
+- **Encoder:** ZXing 3.5.4 and 3.6.0 made the same codes for 32 texts; the limits in the plan (667, 2,331 bytes) were tried out.
+- The mock was opened and compared with the app's screenshots; its keys measure 40 dp, and its five QR codes were read back from the picture.
+- Android's and ZXing's pages were read, not only found; quotes are in the plan's facts table. Every relative link in the documents resolves (script check).
+
+**Not verified:** nothing ran on a phone. The made-up camera ranks the looks against each other; it doesn't show how a real phone reads them. The review has the same author as the plan.
+
+**What to test on your phone:** the [short list](docs/next-steps.md#the-short-phone-list). Nothing new was built.
+
 ## 2026-12-23 — M5a: short links with spoo.me, is.gd, v.gd and TinyURL
 
 **Request:** build M5a step by step, check the plan first, verify the implementation and the UI/UX logic critically, test it and update the

@@ -1,28 +1,29 @@
 # Next steps
 
-**Date:** 2026-12-19, updated 2026-12-23 · **Status:** M0 to M2b and M5a done (see [CHANGELOG](../CHANGELOG.md));
-next is **your first phone run** (step 6b), now also for the shortener, and then **M4, the QR maker**. A new session starts with the
+**Date:** 2026-12-19, updated 2026-12-24 · **Status:** M0 to M2b and M5a done (see [CHANGELOG](../CHANGELOG.md));
+next are **your first phone run** (step 6b, with a short list) and **M4a, the QR maker**, planned and ready to build. A new session starts with the
 [handoff](handoff.md).
 
-The plan has been reviewed five times. [2026-12-23](reviews/2026-12-23-app-and-plan-review.md) reviewed the app itself and
-changed the order; [M5a to M8](reviews/2026-12-23-plan-review-m5a-m8.md), later that day, kept the order and tightened M5a. This page has the order and the reasons for it; the
+The plan has been reviewed six times. [2026-12-23](reviews/2026-12-23-app-and-plan-review.md) reviewed the app itself and
+changed the order; [M5a to M8](reviews/2026-12-23-plan-review-m5a-m8.md), later that day, kept the order and tightened M5a. [M4 to M8](reviews/2026-12-24-plan-review-m4-m8.md), on 2026-12-24, split M4. This page has the order and the reasons for it; the
 [roadmap](roadmap.md) has what each milestone contains.
 
 ## Critical path
 
 ```
-done ─▶ M4 QR maker ─▶ M3 library
-                            │
-  M8 release ◀─ M7 integrations ◀─ M6 VirusTotal ◀─ M5b keys, SmartLnks
+done ─▶ M4a QR maker ─▶ M3 library ─▶ M5b keys, SmartLnks
+                                               │
+  M8 release ◀─ M7 integrations ◀─ M4b forms ◀─ M6 VirusTotal
 ```
 
 | Step | Why here |
 |---|---|
 | M5a | ✓ Built 2026-12-23 |
-| M4 | Fills the other half of the Make tab; the payload writers exist since M2a |
+| M4a | Finishes the Make tab: a QR code from a link or any text, as your brief asks |
 | M3 | Folders, tags and search, designed once all three kinds of item exist. Until then the Library tab is one list |
 | M5b | Encrypted keys and the Services page, then SmartLnks, which needs a phone test first |
 | M6 | VirusTotal needs your own key, so it needs M5b's key store |
+| M4b | Forms for Wi-Fi, contacts and the like: ours, not in your brief, so after what it names (Q19) |
 | M7, M8 | As before |
 
 ## Implementation readiness (checked 2026-12-23)
@@ -35,13 +36,13 @@ CHANGELOG.
 | M2a | Native decoder, emulator decoding, database, backup rules | ✓ built 2026-12-22 ([plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md)); the release build stays reproducible with zxing-cpp; the CI emulator workflow decodes the sample pictures and creates the schema on the platform SQLite |
 | M1c | Reproductions, design rules | ✓ built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m1c-trust-identity.md)) |
 | M2b | Camera screen without a device | ✓ built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m2b-scanner-screen.md)); live scanning, light, focus and the 150 ms budget are on your phone-test list |
-| M4 | Round-trip tests | ✓ ZXing core's reader decodes on the JVM (same artifact as the encoder); zxing-cpp on the CI emulator |
+| M4a | Encoder, looks, UI plan | ✓ planned 2026-12-24 ([plan](superpowers/plans/2026-12-24-m4a-qr-maker.md)): ZXing 3.6.0 checked, all three looks read by ZXing and zxing-cpp [measured], sharing and saving read in Android's docs; ◐ brightness in Full screen is for your phone |
 | M5a | Services' contracts, UI plan | ✓ spoo.me, is.gd, v.gd and TinyURL's notice read 2026-12-23; ✓ built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m5a-shortener.md)); ◐ the live services can only be tried on your phone |
 | M5b | Shortener contracts | ✓ spoo.me and is.gd re-read 2026-12-23; T.LY from its docs on 2026-12-19 (the site refused reading on 2026-12-23); ○ SmartLnks in-app page needs a phone test; TinyURL [verified] from its OpenAPI 2.4.2 spec. Live smoke tests: owner's machine, tokens in environment variables |
 | M6 | VirusTotal submit/poll endpoint details | ◐ lookup endpoint verified; read the submit and analysis pages when M6 starts |
 | M8 | Release key, F-Droid submission | ✓ repository public; ○ owner creates the release keystore and adds it as GitHub secrets; owner (or Claude, preparing the files) opens the `fdroiddata` merge request |
 
-Nothing here blocks M4: each open choice has a default that work follows until the owner answers.
+Nothing here blocks M4a: each open choice has a default that work follows until the owner answers.
 
 ## Immediate steps
 
@@ -52,19 +53,37 @@ Nothing here blocks M4: each open choice has a default that work follows until t
 | 3 | ✓ Plan review of M2–M8 ([review](reviews/2026-12-22-plan-review-m2-m8.md), 2026-12-22) | Claude | Docs match the new plan |
 | 4 | ✓ M2a built 2026-12-22: spike, `FindingCopy` in `:core:ui`, `:core:payload`, `:core:barcode` + CI emulator workflow, `:core:database` and `:core:data` + backup rules (CHANGELOG) | Claude | Done |
 | 5 | ✓ Review of the app and the plan ([review](reviews/2026-12-23-app-and-plan-review.md), 2026-12-23) | Claude | Docs match the new plan |
-| 6 | Answer Q16 (order), Q17 (SmartLnks) and Q18 (what M5a leaves for later) in the [decisions log](open-questions.md). Q14 (APK shape) can wait for M8 | You | Answers in the decisions log; defaults apply meanwhile (Q15, the look, was approved 2026-12-23) |
+| 6 | Answer Q19 (when the QR forms come), Q16 (order), Q17 (SmartLnks) and Q18 (what M5a leaves for later) in the [decisions log](open-questions.md). Q14 (APK shape) can wait for M8 | You | Answers in the decisions log; defaults apply meanwhile (Q15, the look, was approved 2026-12-23) |
 | 6a | ✓ M1c built 2026-12-23: verdict and link-finding fixes, tab state, the app's own look (CHANGELOG) | Claude | Done |
-| 6b | **Next: first phone run.** Four milestones of screens have never been on a phone. In GitHub, open the newest green CI run, download `phone-…` (one zip of about 19 MB, kept 14 days; you need to be signed in) and install the `app-arm64-v8a-debug.apk` in it. If the phone refuses it as not made for it, take `debug/app-universal-debug.apk` from the big `apks-…` download. Newer builds from this branch install over it and keep your saved items; if Android says the app conflicts with the installed one, uninstall that first. Then follow the M5a, M2b and M1c phone-test lists in the [CHANGELOG](../CHANGELOG.md) | You | What you saw, in a message |
+| 6b | **Next: first phone run.** Four milestones of screens have never been on a phone. In GitHub, open the newest green CI run, download `phone-…` (one zip of about 19 MB, kept 14 days; you need to be signed in) and install the `app-arm64-v8a-debug.apk` in it. If the phone refuses it as not made for it, take `debug/app-universal-debug.apk` from the big `apks-…` download. Newer builds from this branch install over it and keep your saved items; if Android says the app conflicts with the installed one, uninstall that first. Then do the [short list](#the-short-phone-list) below; the full lists stay in the [CHANGELOG](../CHANGELOG.md) | You | What you saw, in a message |
 | 6c | ✓ M2b built 2026-12-23: scanner, results for every kind of code, Library list, Settings (CHANGELOG) | Claude | Done |
 | 6d | ✓ M5a planned 2026-12-23: services read again, UI section with a mock, implementation plan, review of M5a–M8 ([review](reviews/2026-12-23-plan-review-m5a-m8.md)) | Claude | Done |
 | 6e | ✓ M5a built 2026-12-23: Make tab with four services, "Shorten" on every link's result, short links in the Library (CHANGELOG) | Claude | Done |
-| 6f | Then M4, the QR maker: its UI section and mock first (room for it is planned in [ui-build-plan.md §6.8](design/ui-build-plan.md)), its plan, the build. Your phone notes come before it. The decoder settings and the reading rate follow from what you see on your phone | Claude | M4 exit criteria met |
+| 6f | ✓ M4a planned 2026-12-24: looks measured, UI section with a mock, implementation plan, review of M4–M8 ([review](reviews/2026-12-24-plan-review-m4-m8.md)) | Claude | Done |
+| 6g | **Next: build M4a** ([plan](superpowers/plans/2026-12-24-m4a-qr-maker.md)). Your phone notes come before it; Tasks 1–4 can start without them. The decoder settings and the reading rate follow from what you see on your phone | Claude | M4a exit criteria met |
 | 7 | **Owner to decide:** check each of the about 386 "official" domains from M1a in `lists/brands.json` against the brand's own site and add a source note (the list was written from knowledge in M1a, not from a published source; a wrong entry silences a warning, a missing one causes a false one, as `telegra.ph` did). The ones added in M1c have a source (libraries.md). Wikidata's "official website" property would be a citable source, but wikidata.org is blocked from the sandbox, so a script for it would run on your machine | You, then Claude | Each domain confirmed or listed as unconfirmed |
 | 8 | **Open question for M6:** which known-bad lists the optional blocklist download offers. Check each list's terms first: OpenPhish's forbid passing its data on. The feed test (url-safety-engine.md §7) shows why this matters: most phishing on new https sites passes the offline checks | You, then Claude | Lists and their terms recorded in the M6 plan |
 | 9 | Before M5b ships: run the opt-in live smoke test for TinyURL (and T.LY if you have a token) on your machine, with the token in an environment variable | You | Script output pasted into the PR (no token in it) |
 
 Plans for each milestone are written when it starts, so they use the code that exists rather than
 guesses.
+
+## The short phone list
+
+Twelve steps out of the 36 in the CHANGELOG: the ones whose answer could change what is built next. Install as step 6b says; have a second screen with a QR code ready.
+
+1. Open the app, tap Allow camera, scan a QR code, a tiny one, and the barcode on a product. Is it quick?
+2. In the camera's top left corner is a number. Tell me the usual one and the highest.
+3. Close a result with the code still in view: it stays closed. Point away and back: it opens again.
+4. Scan your own Wi-Fi code and tap Connect. Does the phone join?
+5. Go to another tab: Android's green camera dot goes out within a few seconds.
+6. Share a link from a browser to URL Toolbox, then press Back: you are in the browser again.
+7. Paste a short link in Check and tap Trace: each step shows, and where it ends.
+8. Make: shorten one harmless link with each of the four services, and open each short link. On spoo.me's website, without signing in: can you see your link's clicks?
+9. Library: swipe a row away, Undo, tap a row.
+10. Compare the buttons and Linky with the [mock](design/mockups/identity.png): right size on a real screen?
+11. Change your wallpaper: the app takes its colours, and the text stays easy to read.
+12. Leave it scanning for five minutes: does the phone get warm?
 
 ## Gates between milestones
 

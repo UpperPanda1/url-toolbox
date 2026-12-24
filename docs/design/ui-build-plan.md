@@ -846,7 +846,7 @@ Make a code for a Wi-Fi network, a contact, an email, a phone number or a text m
 |---|---|
 | **Kind** | `FoldCard` under the two words. Folded it is one line, 48 dp: "Kind: Wi-Fi". Open: title "Kind" and six radio rows without hints, 48 dp each: Link or text, Wi-Fi, Contact, Email, Phone number, Text message (the names results use). Choosing folds it, because what changes is right below |
 | **Form** | Material's outlined fields, full width, one under the other, 12 dp apart. Addresses, numbers and passwords in the font of links, as on results. Labels are the words results use |
-| Folded form | The line of §7.3. An open network adds "no password", so a forgotten one is noticed before the code is printed |
+| Folded form | The line of §7.3. An open network reads "Wi-Fi, no password · Cafe Pixel", so a forgotten one is noticed before the code is printed, also when a long name is cut off |
 | All below | As in §7.3. With the form folded, everything down to the closing line fits a phone's usual height |
 
 **Nothing new in kind or size:** no chips, no menu, no icon buttons, no Paste key beside each field. The switch row is the one of Settings.

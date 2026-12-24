@@ -10,9 +10,15 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isOn
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -20,7 +26,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
@@ -38,6 +46,7 @@ import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -223,6 +232,131 @@ class MakeCodeScreenTest {
         compose.onNodeWithText("Save to Library").assertDoesNotExist()
         // Open, so that the text can be made shorter.
         compose.onNodeWithTag("link_input").assertIsDisplayed()
+    }
+
+    private fun choose(kind: String) {
+        compose.onNode(hasContentDescription("Show Kind", substring = true)).performClick()
+        compose.onNode(hasText(kind) and isSelectable()).assertHeightIsAtLeast(48.dp).performClick()
+    }
+
+    private fun field(field: FormField) = compose.onNodeWithTag("field_$field")
+
+    /** Next and Done lead through the form; it stays open until the last one, and then it is one line. */
+    @Test
+    fun wifi_nextAndDone_leadToTheCode() {
+        choose("Wi-Fi")
+        // Choosing folds the kinds away: the form is right below.
+        compose.onNodeWithText("Kind: Wi-Fi").assertIsDisplayed()
+        compose.onNode(isSelectable()).assertDoesNotExist()
+        compose.onNodeWithText("Fill in the network to make a QR code.").assertIsDisplayed()
+
+        field(FormField.NETWORK).performTextInput("Cafe Pixel")
+        waitForCode("Wi-Fi \u00B7 Cafe Pixel")
+        field(FormField.NETWORK).performImeAction()
+        field(FormField.PASSWORD).assertIsFocused().performTextInput("lemon-tart")
+        field(FormField.NETWORK).assertIsDisplayed()
+
+        field(FormField.PASSWORD).performImeAction()
+
+        compose.onNodeWithTag("link_input_folded").assertIsDisplayed()
+        field(FormField.NETWORK).assertDoesNotExist()
+        waitForCode("Wi-Fi \u00B7 Cafe Pixel")
+        compose.onNodeWithText("Save to Library").performScrollTo().performClick()
+        waitFor("Saved to Library")
+        stored shouldContainExactly listOf("WIFI:S:Cafe Pixel;T:WPA;P:lemon-tart;;" to QrLook.CLASSIC)
+    }
+
+    @Test
+    fun thePassword_showsOnlyOnRequest_andHidesAgain() {
+        // What stands in the field, dots or letters; `InputText` beside it is for tests and autofill only.
+        fun shown() =
+            compose
+                .onAllNodes(hasTestTag("field_PASSWORD"))
+                .fetchSemanticsNodes()
+                .any { "lemon" in it.config[SemanticsProperties.EditableText].text }
+        choose("Wi-Fi")
+        field(FormField.NETWORK).performTextInput("Cafe Pixel")
+        field(FormField.PASSWORD).performTextInput("lemon-tart")
+        shown() shouldBe false
+
+        compose.onNodeWithContentDescription("Show Password").performClick()
+        shown() shouldBe true
+        compose.onNodeWithContentDescription("Hide Password").assertExists()
+
+        field(FormField.PASSWORD).performImeAction()
+        shown() shouldBe false
+        compose.onNodeWithText("Edit").performClick()
+        field(FormField.NETWORK).assertIsFocused()
+        shown() shouldBe false
+    }
+
+    /** Before the code is printed, not after. */
+    @Test
+    fun aNetworkWithoutPassword_saysSo() {
+        choose("Wi-Fi")
+        field(FormField.NETWORK).performTextInput("Cafe Pixel")
+        compose.onNodeWithText("Leave it empty if anyone can join.").assertIsDisplayed()
+
+        field(FormField.PASSWORD).performTextInput("lemon")
+        compose.onNodeWithText("Most networks need 8 characters or more.").assertIsDisplayed()
+        field(FormField.PASSWORD).performTextClearance()
+        field(FormField.PASSWORD).performImeAction()
+
+        compose.onNodeWithText("Wi-Fi, no password \u00B7 Cafe Pixel").assertIsDisplayed()
+    }
+
+    @Test
+    fun hiddenNetwork_isPartOfTheCode() {
+        choose("Wi-Fi")
+        field(FormField.NETWORK).performTextInput("Cafe Pixel")
+
+        compose.onNodeWithText("Hidden network").assertIsOff().performClick()
+
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasText("Hidden network") and isOn()).fetchSemanticsNodes().isNotEmpty()
+        }
+        waitForCode("Wi-Fi \u00B7 Cafe Pixel")
+        compose.onNodeWithText("Save to Library").performScrollTo().performClick()
+        waitFor("Saved to Library")
+        stored.single().first shouldBe "WIFI:S:Cafe Pixel;T:nopass;H:true;;"
+    }
+
+    @Test
+    fun everyForm_leadsThroughItsFields_andSaysWhatIsMissing() {
+        val missing =
+            mapOf(
+                "Wi-Fi" to "Fill in the network to make a QR code.",
+                "Contact" to "Fill in a name or a company to make a QR code.",
+                "Email" to "Fill in an email address to make a QR code.",
+                "Phone number" to "Fill in a phone number to make a QR code.",
+                "Text message" to "Fill in a phone number to make a QR code.",
+            )
+        CodeKind.entries.drop(1).zip(missing.entries).forEach { (kind, entry) ->
+            choose(entry.key)
+            compose.onNodeWithText(entry.value).performScrollTo().assertIsDisplayed()
+            val fields = FormField.entries.filter { it.kind == kind }
+            field(fields.first()).performScrollTo().performClick()
+            fields.zipWithNext().forEach { (one, next) ->
+                field(one).performImeAction()
+                field(next).assertIsFocused()
+            }
+        }
+    }
+
+    /** What was typed as a contact is still there after a look at another kind. */
+    @Test
+    fun anotherKindAndBack_keepsTheForm() {
+        choose("Contact")
+        field(FormField.FIRST_NAME).performTextInput("Ana")
+        field(FormField.LAST_NAME).performTextInput("Lima")
+        waitForCode("Contact \u00B7 Ana Lima")
+
+        choose("Phone number")
+        compose.onNodeWithTag("code_square").assertDoesNotExist()
+        choose("Contact")
+
+        waitForCode("Contact \u00B7 Ana Lima")
+        compose.onNodeWithTag("link_input_folded").assertIsDisplayed()
     }
 
     @Test

@@ -1,5 +1,6 @@
 package io.github.upperpanda1.urltoolbox.feature.generator
 
+import androidx.annotation.StringRes
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -19,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
+import io.github.upperpanda1.urltoolbox.core.payload.WifiSecurity
 import io.github.upperpanda1.urltoolbox.core.ui.CleanedCard
 import io.github.upperpanda1.urltoolbox.core.ui.LinkInput
 import io.github.upperpanda1.urltoolbox.core.ui.LinkWarning
@@ -33,6 +35,7 @@ import io.github.upperpanda1.urltoolbox.core.ui.picture.PictureActions
 import io.github.upperpanda1.urltoolbox.core.ui.picture.rememberPictureActions
 import io.github.upperpanda1.urltoolbox.core.ui.present
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultFooter
+import io.github.upperpanda1.urltoolbox.core.ui.revealHidden
 
 /**
  * The QR half of the Make tab, wired to its ViewModel.
@@ -50,7 +53,7 @@ fun MakeCodeRoute(
     MakeCodeScreen(state, viewModel::onEvent, onOpenSettings, header, modifier)
 }
 
-/** Turns a link or any text into a QR code (ui-build-plan.md §7). */
+/** Turns a link, any text or a form into a QR code (ui-build-plan.md §7 and §8). */
 @Composable
 fun MakeCodeScreen(
     state: MakeCodeUiState,
@@ -69,22 +72,11 @@ fun MakeCodeScreen(
     ) { padding ->
         ScreenColumn(padding) {
             header()
-            key(state.handOvers) {
-                LinkInput(
-                    state.input,
-                    folded = (state.code as? CodeOnShow.Ready)?.made?.inOneLine(),
-                    stringResource(R.string.make_code_field_label),
-                    stringResource(R.string.make_code_field_placeholder),
-                    lines = true,
-                    onChange = { onEvent(MakeCodeEvent.InputChanged(it)) },
-                )
-            }
+            KindCard(state.kind) { onEvent(MakeCodeEvent.KindChosen(it)) }
+            Input(state, onEvent)
             when (val code = state.code) {
                 CodeOnShow.None ->
-                    LinkyMessage(
-                        stringResource(R.string.make_code_empty_title),
-                        stringResource(R.string.make_code_empty_hint),
-                    )
+                    LinkyMessage(stringResource(state.kind.missing()), stringResource(R.string.make_code_empty_hint))
                 CodeOnShow.TooLong ->
                     NoteRow(
                         stringResource(R.string.make_code_too_long),
@@ -97,9 +89,53 @@ fun MakeCodeScreen(
     }
 }
 
-/** What the code says: a link whole, anything else by its first line or name, and never with a password. */
 @Composable
-private fun MadeCode.inOneLine(): String = if (payload is Payload.Link) text else payload.caption()
+private fun Input(
+    state: MakeCodeUiState,
+    onEvent: (MakeCodeEvent) -> Unit,
+) {
+    val folded = (state.code as? CodeOnShow.Ready)?.made?.inOneLine()
+    key(state.kind, state.handOvers) {
+        if (state.kind == CodeKind.TEXT) {
+            LinkInput(
+                state.input,
+                folded,
+                stringResource(R.string.make_code_field_label),
+                stringResource(R.string.make_code_field_placeholder),
+                lines = true,
+                onChange = { onEvent(MakeCodeEvent.InputChanged(it)) },
+            )
+        } else {
+            CodeFormInput(state.kind, state.forms, folded, onEvent)
+        }
+    }
+}
+
+/** What to type before there can be a code. */
+@StringRes
+private fun CodeKind.missing(): Int =
+    when (this) {
+        CodeKind.TEXT -> R.string.make_code_empty_title
+        CodeKind.WIFI -> R.string.make_code_empty_wifi
+        CodeKind.CONTACT -> R.string.make_code_empty_contact
+        CodeKind.EMAIL -> R.string.make_code_empty_email
+        CodeKind.PHONE, CodeKind.MESSAGE -> R.string.make_code_empty_phone
+    }
+
+/**
+ * What the code says: a link whole, anything else by its first line or name, and never with a password. A network
+ * without one says so, in case it was forgotten.
+ */
+@Composable
+private fun MadeCode.inOneLine(): String {
+    val payload = payload
+    return when {
+        payload is Payload.Link -> text
+        payload is Payload.Wifi && payload.security == WifiSecurity.OPEN ->
+            stringResource(R.string.make_code_open_network, revealHidden(payload.ssid))
+        else -> payload.caption()
+    }
+}
 
 @Composable
 private fun Ready(

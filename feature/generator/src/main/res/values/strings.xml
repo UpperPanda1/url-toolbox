@@ -10,6 +10,22 @@
     <string name="make_code_too_long">This is too long for a QR code.</string>
     <string name="make_code_too_long_text">About 2,300 letters fit, fewer with accents, emoji or other alphabets.</string>
 
+    <!-- Forms (§8). %1$s is a kind of code, "Wi-Fi" say -->
+    <string name="make_code_kind">Kind</string>
+    <string name="make_code_kind_is">Kind: %1$s</string>
+    <string name="make_code_first_name">First name</string>
+    <string name="make_code_last_name">Last name</string>
+    <string name="make_code_password_hint">Leave it empty if anyone can join.</string>
+    <string name="make_code_password_short">Most networks need 8 characters or more.</string>
+    <string name="make_code_hidden_network">Hidden network</string>
+    <string name="make_code_hidden_network_hint">Its name isn\'t in the list of networks</string>
+    <!-- %1$s is the network. In this order, because a long name is cut off at its end. -->
+    <string name="make_code_open_network">Wi-Fi, no password · %1$s</string>
+    <string name="make_code_empty_wifi">Fill in the network to make a QR code.</string>
+    <string name="make_code_empty_contact">Fill in a name or a company to make a QR code.</string>
+    <string name="make_code_empty_email">Fill in an email address to make a QR code.</string>
+    <string name="make_code_empty_phone">Fill in a phone number to make a QR code.</string>
+
     <string name="make_code_look">Look</string>
     <string name="make_code_classic">Classic</string>
     <string name="make_code_classic_hint">Black squares. Reads best in poor light.</string>

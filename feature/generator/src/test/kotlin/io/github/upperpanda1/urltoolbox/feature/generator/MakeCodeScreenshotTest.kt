@@ -174,10 +174,10 @@ class MakeCodeScreenshotTest {
 }
 
 @Composable
-private fun Screen(
+internal fun Screen(
     state: MakeCodeUiState,
     darkTheme: Boolean,
-    dynamicColor: Boolean,
+    dynamicColor: Boolean = false,
 ) = UrlToolboxTheme(darkTheme = darkTheme, dynamicColor = dynamicColor) {
     // The words as :app shows them.
     MakeCodeScreen(

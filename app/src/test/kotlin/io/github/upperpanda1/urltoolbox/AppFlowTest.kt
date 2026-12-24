@@ -10,7 +10,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import okhttp3.OkHttp
@@ -219,6 +221,37 @@ class AppFlowTest {
             waitFor("Nothing saved yet")
             compose.onNodeWithText("Undo").performClick()
             waitFor("www.example.org")
+            check(internet.contacted.isEmpty()) { "contacted ${internet.contacted}" }
+        }
+    }
+
+    /** A form from end to end: typed, kept over a look at another tab, saved, and in the Library without its password. */
+    @Test
+    fun aWifiForm_becomesACodeInTheLibrary_offline() {
+        launch()
+        waitFor("Allow camera")
+        MadeUpInternet().use { internet ->
+            compose.onNodeWithTag("nav_Make").performClick()
+            compose.onNodeWithText("Kind: Link or text").assertIsDisplayed()
+            compose.onNodeWithContentDescription("Show Kind: Link or text").performClick()
+            compose.onNodeWithText("Wi-Fi").performClick()
+            compose.onNodeWithTag("field_NETWORK").performTextInput("Cafe Pixel")
+            compose.onNodeWithTag("field_PASSWORD").performTextInput("lemon-tart")
+            compose.onNodeWithTag("field_PASSWORD").performImeAction()
+            waitForCode("Wi-Fi \u00B7 Cafe Pixel")
+
+            compose.onNodeWithTag("nav_Library").performClick()
+            waitFor("Nothing saved yet")
+            compose.onNodeWithTag("nav_Make").performClick()
+            waitForCode("Wi-Fi \u00B7 Cafe Pixel")
+            compose.onNodeWithText("Save to Library").performScrollTo().performClick()
+            waitFor("Saved to Library")
+
+            compose.onNodeWithTag("nav_Library").performClick()
+            waitFor("Cafe Pixel")
+            compose.onNodeWithText("QR code \u00B7 Wi-Fi", substring = true).performClick()
+            waitFor("Save picture")
+            compose.onNodeWithText("lemon", substring = true).assertDoesNotExist()
             check(internet.contacted.isEmpty()) { "contacted ${internet.contacted}" }
         }
     }

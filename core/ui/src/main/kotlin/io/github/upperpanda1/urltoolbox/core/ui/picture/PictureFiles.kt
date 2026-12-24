@@ -17,7 +17,7 @@ import java.io.OutputStream
  */
 class PictureProvider : FileProvider()
 
-/** Gets a QR code's picture out of the app, as a PNG. Everything here reads or writes files: not for the main thread. */
+/** Gets a QR code's picture out of the app, as a PNG. Everything here works on files: not for the main thread. */
 internal class PictureFiles(
     private val context: Context,
     private val now: () -> Long = System::currentTimeMillis,

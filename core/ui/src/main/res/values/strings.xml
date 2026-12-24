@@ -164,6 +164,14 @@
     <string name="result_copy_name">Copy name</string>
     <string name="result_network_saved">Network saved.</string>
     <string name="result_no_app">No app can do that.</string>
+    <!-- A QR code made here (ui-build-plan.md §7) -->
+    <string name="code_description">QR code: %1$s</string>
+    <string name="code_save_picture">Save picture</string>
+    <string name="code_full_screen">Full screen</string>
+    <string name="code_close">Close</string>
+    <string name="code_picture_saved">Picture saved.</string>
+    <string name="code_picture_failed">The picture couldn\'t be saved.</string>
+    <string name="code_share_failed">The picture couldn\'t be shared. The phone may be full.</string>
     <!-- Links: hand over to the Check screen -->
     <string name="result_link_inside">Link in this text</string>
     <string name="result_see_in_check">See in Check</string>

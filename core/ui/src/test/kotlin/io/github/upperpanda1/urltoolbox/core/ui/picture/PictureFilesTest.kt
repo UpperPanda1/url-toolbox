@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
-import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
 import androidx.test.core.app.ApplicationProvider
 import io.github.upperpanda1.urltoolbox.core.model.QrLook
@@ -33,12 +32,8 @@ class PictureFilesTest {
     private var now = System.currentTimeMillis()
     private val files = PictureFiles(context) { now }
 
-    /** The provider remembers its folder for as long as the process lives; here every test gets a new one. */
     @Before
-    fun forgetFolders() {
-        val cache = FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }
-        (cache.get(null) as MutableMap<*, *>).clear()
-    }
+    fun setUp() = forgetSharedFolders()
 
     private fun picture(text: String) =
         QrPainter.paint(QrEncoder.encode(text).shouldNotBeNull(), QrLook.CANDY, square = 8)

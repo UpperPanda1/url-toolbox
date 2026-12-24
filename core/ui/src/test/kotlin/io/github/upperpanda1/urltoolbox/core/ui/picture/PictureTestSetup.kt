@@ -1,6 +1,7 @@
 package io.github.upperpanda1.urltoolbox.core.ui.picture
 
 import android.graphics.Bitmap
+import androidx.core.content.FileProvider
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.DecodeHintType
 import com.google.zxing.RGBLuminanceSource
@@ -17,4 +18,10 @@ internal fun Bitmap.scannedText(): String? {
     } catch (_: ReaderException) {
         null
     }
+}
+
+/** The provider remembers its folder for as long as the process lives; under Robolectric every test gets a new one. */
+internal fun forgetSharedFolders() {
+    val cache = FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }
+    (cache.get(null) as MutableMap<*, *>).clear()
 }

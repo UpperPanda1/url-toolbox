@@ -2,15 +2,17 @@ package io.github.upperpanda1.urltoolbox.core.payload
 
 import java.time.format.DateTimeFormatter
 
-/** vCard 3.0 and VEVENT writing for [PayloadWriter]: content lines in CRLF, TEXT escaping. */
+/**
+ * vCard 3.0 and VEVENT writing for [PayloadWriter]: content lines in CRLF, TEXT escaping. Phone numbers and links are
+ * escaped, too: RFC 6350 §3.4 asks for it in every value, and other readers take it off again (`OtherReadersTest`).
+ */
 internal object CardWriter {
     fun vcard(c: Payload.Contact): String =
         lines {
             line("BEGIN:VCARD")
             line("VERSION:3.0")
-            if (c.familyName != null || c.givenName != null) {
-                line("N:" + text(c.familyName.orEmpty()) + ";" + text(c.givenName.orEmpty()) + ";;;")
-            }
+            // N and FN are both required in 3.0 (RFC 2426 §3.1), also when they are empty.
+            line("N:" + text(c.familyName.orEmpty()) + ";" + text(c.givenName.orEmpty()) + ";;;")
             line("FN:" + text(c.name.orEmpty()))
             c.organization?.let { line("ORG:" + text(it)) }
             c.title?.let { line("TITLE:" + text(it)) }

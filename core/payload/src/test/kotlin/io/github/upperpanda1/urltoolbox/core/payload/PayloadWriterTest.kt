@@ -57,6 +57,13 @@ class PayloadWriterTest {
             "TEL:+1 212\r\nEMAIL:s@example.com\r\nNOTE:a\\nb\\, c\r\nEND:VCARD\r\n"
     }
 
+    /** vCard 3.0 asks for both N and FN (RFC 2426 §3.1). */
+    @Test
+    fun write_contactWithoutNameParts_stillHasAnNLine() {
+        write(Contact(name = "Pixel Bakery", organization = "Pixel Bakery")) shouldBe
+            "BEGIN:VCARD\r\nVERSION:3.0\r\nN:;;;;\r\nFN:Pixel Bakery\r\nORG:Pixel Bakery\r\nEND:VCARD\r\n"
+    }
+
     @Test
     fun write_email_asMailtoWithCrlfBody() {
         write(Email(listOf("a@b.c", "x+y@z.w"), cc = listOf("c@d.e"), subject = "Hi & bye", body = "one\ntwo")) shouldBe

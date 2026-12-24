@@ -9,6 +9,8 @@ plugins {
 dependencies {
     api(projects.core.model)
     testImplementation(libs.kotest.property)
+    // A second reader for what is written here (OtherReadersTest).
+    testImplementation(libs.zxing.core)
 }
 
 kover {

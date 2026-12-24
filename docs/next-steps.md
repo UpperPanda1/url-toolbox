@@ -11,19 +11,19 @@ changed the order; [M5a to M8](reviews/2026-12-23-plan-review-m5a-m8.md), later 
 ## Critical path
 
 ```
-done ─▶ M4a QR maker ─▶ M3 library ─▶ M5b keys, SmartLnks
-                                               │
-  M8 release ◀─ M7 integrations ◀─ M4b forms ◀─ M6 VirusTotal
+done ─▶ M4a QR maker ─▶ M4b its forms ─▶ M3 library
+                                             │
+  M8 release ◀─ M7 integrations ◀─ M6 VirusTotal ◀─ M5b keys, SmartLnks
 ```
 
 | Step | Why here |
 |---|---|
 | M5a | ✓ Built 2026-12-23 |
 | M4a | Finishes the Make tab: a QR code from a link or any text, as your brief asks |
+| M4b | Forms for Wi-Fi, contacts and the like, right after it: your choice (Q19, 2026-12-24) |
 | M3 | Folders, tags and search, designed once all three kinds of item exist. Until then the Library tab is one list |
 | M5b | Encrypted keys and the Services page, then SmartLnks, which needs a phone test first |
 | M6 | VirusTotal needs your own key, so it needs M5b's key store |
-| M4b | Forms for Wi-Fi, contacts and the like: ours, not in your brief, so after what it names (Q19) |
 | M7, M8 | As before |
 
 ## Implementation readiness (checked 2026-12-23)
@@ -53,7 +53,7 @@ Nothing here blocks M4a: each open choice has a default that work follows until 
 | 3 | ✓ Plan review of M2–M8 ([review](reviews/2026-12-22-plan-review-m2-m8.md), 2026-12-22) | Claude | Docs match the new plan |
 | 4 | ✓ M2a built 2026-12-22: spike, `FindingCopy` in `:core:ui`, `:core:payload`, `:core:barcode` + CI emulator workflow, `:core:database` and `:core:data` + backup rules (CHANGELOG) | Claude | Done |
 | 5 | ✓ Review of the app and the plan ([review](reviews/2026-12-23-app-and-plan-review.md), 2026-12-23) | Claude | Docs match the new plan |
-| 6 | Answer Q19 (when the QR forms come), Q16 (order), Q17 (SmartLnks) and Q18 (what M5a leaves for later) in the [decisions log](open-questions.md). Q14 (APK shape) can wait for M8 | You | Answers in the decisions log; defaults apply meanwhile (Q15, the look, was approved 2026-12-23) |
+| 6 | Answer Q16 (order), Q17 (SmartLnks) and Q18 (what M5a leaves for later) in the [decisions log](open-questions.md). Q14 (APK shape) can wait for M8 | You | Answers in the decisions log; defaults apply meanwhile (Q15, the look, was approved 2026-12-23) |
 | 6a | ✓ M1c built 2026-12-23: verdict and link-finding fixes, tab state, the app's own look (CHANGELOG) | Claude | Done |
 | 6b | **Next: first phone run.** Four milestones of screens have never been on a phone. In GitHub, open the newest green CI run, download `phone-…` (one zip of about 19 MB, kept 14 days; you need to be signed in) and install the `app-arm64-v8a-debug.apk` in it. If the phone refuses it as not made for it, take `debug/app-universal-debug.apk` from the big `apks-…` download. Newer builds from this branch install over it and keep your saved items; if Android says the app conflicts with the installed one, uninstall that first. Then do the [short list](#the-short-phone-list) below; the full lists stay in the [CHANGELOG](../CHANGELOG.md) | You | What you saw, in a message |
 | 6c | ✓ M2b built 2026-12-23: scanner, results for every kind of code, Library list, Settings (CHANGELOG) | Claude | Done |

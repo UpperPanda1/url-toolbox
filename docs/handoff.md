@@ -71,7 +71,6 @@ docs/design/ui-build-plan.md §7, its look is docs/design/mockups/qr-maker.png.
 0. My phone notes (the short list in docs/next-steps.md), if any, come first: <paste them here, or "none yet">. Fix those before
    M4a. To settle from them: the scanner's reading time per frame, the 100 ms between reads and the frame's margin; whether
    tinyurl.com's answer and spoo.me's public click counts are as the M5a plan assumes (F2, F6).
-   My answer to Q19 (when the forms come): <after VirusTotal, or right after M4a>.
 1. Check the plan against the code first; where they disagree the code wins, and you fix the plan.
 2. Build task by task, test-first, one commit each. The facts table has the traps: UTF-8 for text that isn't ASCII, the light off
    the middle of its square, no PURE_BARCODE in tests, a FileProvider of our own.
@@ -110,11 +109,11 @@ scraping within limits (allowed since 2026-12-23, ADR-0006; T.LY stays bring-you
 | M2b Scanner screen | Done | `:feature:scanner` (camera, pictures, permission states), `:core:ui/result` (cards, buttons and sheet for every kind of code), `:feature:library` (list by day, delete with Undo), `:feature:settings` (scans, wallpaper colours, licences); built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m2b-scanner-screen.md)) |
 | M5a Shortener without keys | Done | `:feature:shortener` (Make tab), `:core:network/shorten` (four services), `ShortenLink` in `:core:data`, "Shorten" on every link's result, short links in the Library, Back to the tab a link came from; built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m5a-shortener.md), [review of M5a–M8](reviews/2026-12-23-plan-review-m5a-m8.md)). The live services are untried |
 | M4a QR maker | **Next, ready to build** | [Plan](superpowers/plans/2026-12-24-m4a-qr-maker.md), [screens](design/ui-build-plan.md) (§7), [mock](design/mockups/qr-maker.png), [review of M4–M8](reviews/2026-12-24-plan-review-m4-m8.md); looks measured with `tools/design/measure_qr_looks.py`. No app code yet |
-| M3, M5b, M6, M4b (forms), M7, M8 | Planned, in this order | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
+| M4b (forms), M3, M5b, M6, M7, M8 | Planned, in this order | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
 
 **Settled by the owner:** the library never goes into Android's cloud backup (Q13), the look (Q15), the
 repository is public (Q12). **Open**, each with a default that work follows meanwhile: Q14 F-Droid APK shape, Q16
-the order, Q17 SmartLnks, Q18 what M5a leaves for later, Q19 when the QR forms come ([decisions log](open-questions.md)). Scans are saved automatically (Q8), which is why the
+the order, Q17 SmartLnks, Q18 what M5a leaves for later ([decisions log](open-questions.md)). Scans are saved automatically (Q8), which is why the
 database came before the scanner screen.
 
 Known gaps carried forward: brand names under four letters (dhl, ups) aren't checked; the tracer reports script

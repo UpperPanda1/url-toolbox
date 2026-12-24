@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-19, updated 2026-12-24 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a built the same day; M4 split and planned on 2026-12-24 ([review](reviews/2026-12-24-plan-review-m4-m8.md))
 
-**Build order: M1c (done) → M2b (done) → M5a (done) → M4a → M3 → M5b → M6 → M4b → M7 → M8.** The numbers are names, kept so links in older
+**Build order: M1c (done) → M2b (done) → M5a (done) → M4a → M4b → M3 → M5b → M6 → M7 → M8.** The numbers are names, kept so links in older
 documents still work; they no longer give the order ([review, 2026-12-23](reviews/2026-12-23-app-and-plan-review.md) P1–P5).
 
 Milestones are ordered by dependency and risk, not by the numbering in the owner's brief. The URL
@@ -38,8 +38,8 @@ N1, N3): scans are saved automatically (Q8), so the database comes with the scan
 [M0](superpowers/plans/2026-12-19-m0-foundation.md), [M1a](superpowers/plans/2026-12-19-m1a-url-engine-core.md),
 [M1b](superpowers/plans/2026-12-20-m1b-check-screen-tracer.md), [M2a](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md),
 [M1c](superpowers/plans/2026-12-23-m1c-trust-identity.md), [M2b](superpowers/plans/2026-12-23-m2b-scanner-screen.md); see [next-steps.md](next-steps.md).
-**Public beta (v0.5):** + M5a, M4a, M3.
-**1.0 on F-Droid:** + M5b, M6, M4b, M7, M8.
+**Public beta (v0.5):** + M5a, M4a, M4b, M3.
+**1.0 on F-Droid:** + M5b, M6–M8.
 
 ## M0 · Foundation
 
@@ -171,7 +171,8 @@ Built first so the scanner screen stands on reviewed, tested parts, the way M1a 
 
 ## M4a · QR maker  ·  M4b · Forms
 
-Split on 2026-12-24 ([review](reviews/2026-12-24-plan-review-m4-m8.md) S2, S3): the brief asks for codes "from a URL or plain text"; the forms are ours.
+Split on 2026-12-24 ([review](reviews/2026-12-24-plan-review-m4-m8.md) S2, S3): the brief asks for codes "from a URL or plain text"; the forms are ours. The owner wants them
+right after M4a (Q19).
 
 - **M4a** ([UI plan](design/ui-build-plan.md) §7, [mock](design/mockups/qr-maker.png), [plan](superpowers/plans/2026-12-24-m4a-qr-maker.md)): one field for a link or any text, the code follows
   the typing. Links are cleaned first, with Put back. The Make tab gets its two words, "QR code" and "Short link".
@@ -182,7 +183,7 @@ Split on 2026-12-24 ([review](reviews/2026-12-24-plan-review-m4-m8.md) S2, S3): 
 - **M4a exit:** every look reads back to its text: on the JVM with ZXing core's reader, on the CI emulator with zxing-cpp, the scanner's reader (N11), and in every screenshot that shows a code; no host
   contacted, proven by the test of the whole app; the owner's phone list.
 - **M4b:** forms for Wi-Fi, contact, email, phone and text message, above the same code and keys. They write with `:core:payload` (M2a), so a code made here reads back as the same fields. Open from the M2a review: `CardWriter`
-  escapes phone numbers and links as if they were text. Place and event forms and SVG only if the owner asks (Q19).
+  escapes phone numbers and links as if they were text. Place and event forms and SVG only if the owner asks.
 - **M4b exit:** each form's code reads back as the same fields; a contact and a Wi-Fi code taken over by a phone's own camera app (phone list).
 
 ## M5a · Shortener without keys  ·  M5b · Keys and SmartLnks

@@ -58,6 +58,8 @@ window may set the brightness is an inference for the phone list.
 
 ## For the owner
 
+*Answered the same day: the forms come right after M4a, before M3 (Q19). The order above was my proposal.*
+
 Nothing blocks the work. New: **Q19**, when the forms come. Still open, with defaults: Q14, Q16, Q17, Q18 ([decisions log](../open-questions.md)).
 
 Sources: [ZXing 3.6.0](https://github.com/zxing/zxing/releases/tag/zxing-3.6.0) ·

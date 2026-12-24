@@ -726,7 +726,7 @@ Turn a link or any text into a code that every phone can scan, and hand it over:
 
 1. **Get the text in:** open Make, type or paste. Or tap **Make QR code** under any result (Check, a scan, the Library).
 2. **The code is there at once.** No button makes it: it follows the typing.
-3. **A link is cleaned first,** shown with Put back, as in Short link. `example.org` becomes `https://example.org`, or phones would show it as text.
+3. **A link is cleaned first,** shown with Put back, as in Short link. `example.org` becomes `https://example.org/`, or phones would show it as text.
 4. **Hand it over:** Share, Save picture, or Full screen for someone standing next to you.
 5. **Change the look, or don't:** Classic is chosen at first, then the last one used.
 6. **Keep it, or don't:** "Save to Library" in the closing line. Back returns to where the text came from.

@@ -63,7 +63,7 @@ class ReadCodeTextTest {
     /** Without it a phone shows the code as text, with nothing to tap. */
     @Test
     fun aLinkWithoutHttps_getsIt() {
-        typed("example.org").text shouldBe "https://example.org"
+        typed("example.org").text shouldBe "https://example.org/"
         typed("www.example.org/a?b=c").text shouldBe "https://www.example.org/a?b=c"
     }
 

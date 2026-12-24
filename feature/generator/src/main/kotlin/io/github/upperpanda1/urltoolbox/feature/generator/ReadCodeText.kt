@@ -64,16 +64,18 @@ class ReadCodeText
             text: String,
             keep: Set<String>,
         ): CodeText {
+            val payload = PayloadParser.parse(text)
+            if (payload !is Payload.Link && payload !is Payload.Text) return CodeText.Ready(text, payload, null)
+            val engine = inspector.get()
             val link =
-                when (val payload = PayloadParser.parse(text)) {
-                    is Payload.Link -> inspector.get().inspectUrl(payload.url, keep)
-                    is Payload.Text ->
-                        // `example.org`, without https: a link only when nothing else stands beside it.
-                        inspector.get().inspectAll(text, keep).singleOrNull { it.matchedText == text }
-                    else -> return CodeText.Ready(text, payload, null)
+                if (payload is Payload.Link) {
+                    engine.inspectUrl(payload.url, keep)
+                } else {
+                    // `example.org`, without https: a link only when nothing else stands beside it.
+                    engine.inspectAll(text, keep).singleOrNull { it.matchedText == text }
                 }
-            val cleaned = link?.cleanedUrl ?: return asText(text)
-            return CodeText.Ready(cleaned, Payload.Link(cleaned), link)
+            val cleaned = link?.cleanedUrl
+            return if (cleaned == null) asText(text) else CodeText.Ready(cleaned, Payload.Link(cleaned), link)
         }
 
         private fun asText(text: String) = CodeText.Ready(text, Payload.Text(text), null)

@@ -23,7 +23,8 @@ class OtherReadersTest {
 
     @Test
     fun wifi_everySpecialCharacter_isReadAsTyped() {
-        val texts = listOf("Cafe Pixel", "ABCD", "a;b,c:d", "e\\f", "end\\", "\"quoted\"", "quo\"te", "ক্যাফে", " sp ace ")
+        val texts =
+            listOf("Cafe Pixel", "ABCD", "a;b,c:d", "e\\f", "end\\", "\"quoted\"", "quo\"te", "ক্যাফে", " sp ace ")
         for (name in texts) {
             for (password in texts) {
                 val read = read<WifiParsedResult>(Payload.Wifi(name, password, WifiSecurity.WPA, hidden = true))

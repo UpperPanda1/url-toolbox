@@ -13,7 +13,7 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 
 /** A word to tap at the end of a line of text, without a button's height pushing the lines apart. */
 @Composable
-internal fun SmallAction(
+fun SmallAction(
     text: String,
     description: String,
     onClick: () -> Unit,

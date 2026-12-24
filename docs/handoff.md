@@ -66,7 +66,7 @@ Task: <the task>
 **The next task (M4a), ready to paste as the last line:**
 
 ```text
-Task: Build M4a, the QR maker, from its plan: docs/superpowers/plans/2026-12-24-m4a-qr-maker.md. Its screens are
+Task: Finish building M4a, the QR maker (Tasks 0-5 done; go on at Task 6, see the plan's Status), from its plan: docs/superpowers/plans/2026-12-24-m4a-qr-maker.md. Its screens are
 docs/design/ui-build-plan.md §7, its look is docs/design/mockups/qr-maker.png.
 0. My phone notes (the short list in docs/next-steps.md), if any, come first: <paste them here, or "none yet">. Fix those before
    M4a. To settle from them: the scanner's reading time per frame, the 100 ms between reads and the frame's margin; whether
@@ -108,7 +108,7 @@ scraping within limits (allowed since 2026-12-23, ADR-0006; T.LY stays bring-you
 | M1c Trust and identity | Done | Every finding A1–A17 of the [2026-12-23 review](reviews/2026-12-23-app-and-plan-review.md) and B1–B14 of the link-logic audit fixed; every link in a text checked; tabs keep their state; pixel buttons, chain-link Linky, folding cards, reworked Check screen ([plan, As built](superpowers/plans/2026-12-23-m1c-trust-identity.md)) |
 | M2b Scanner screen | Done | `:feature:scanner` (camera, pictures, permission states), `:core:ui/result` (cards, buttons and sheet for every kind of code), `:feature:library` (list by day, delete with Undo), `:feature:settings` (scans, wallpaper colours, licences); built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m2b-scanner-screen.md)) |
 | M5a Shortener without keys | Done | `:feature:shortener` (Make tab), `:core:network/shorten` (four services), `ShortenLink` in `:core:data`, "Shorten" on every link's result, short links in the Library, Back to the tab a link came from; built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m5a-shortener.md), [review of M5a–M8](reviews/2026-12-23-plan-review-m5a-m8.md)). The live services are untried |
-| M4a QR maker | **Next, ready to build** | [Plan](superpowers/plans/2026-12-24-m4a-qr-maker.md), [screens](design/ui-build-plan.md) (§7), [mock](design/mockups/qr-maker.png), [review of M4–M8](reviews/2026-12-24-plan-review-m4-m8.md); looks measured with `tools/design/measure_qr_looks.py`. No app code yet |
+| M4a QR maker | **In progress: Tasks 0–5 of 9 done, Task 6 unverified** | [Plan](superpowers/plans/2026-12-24-m4a-qr-maker.md), [screens](design/ui-build-plan.md) (§7), [mock](design/mockups/qr-maker.png), [review of M4–M8](reviews/2026-12-24-plan-review-m4-m8.md); looks measured with `tools/design/measure_qr_looks.py`. |
 | M4b (forms), M3, M5b, M6, M7, M8 | Planned, in this order | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
 
 **Settled by the owner:** the library never goes into Android's cloud backup (Q13), the look (Q15), the

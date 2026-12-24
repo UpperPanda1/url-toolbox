@@ -28,7 +28,7 @@
     <string name="settings_licences_hint">What URL Toolbox is made of</string>
     <!-- What each licence covers -->
     <string name="licence_app">URL Toolbox itself, its icons and Linky</string>
-    <string name="licence_apache">AndroidX, Jetpack Compose, CameraX, Room, Kotlin, OkHttp, Hilt and zxing-cpp, which reads the codes</string>
+    <string name="licence_apache">AndroidX, Jetpack Compose, CameraX, Room, Kotlin, OkHttp, Hilt, zxing-cpp, which reads the codes, and ZXing, which makes them</string>
     <string name="licence_pixelify">The pixel font of the headings</string>
     <string name="licence_jetbrains">The font of links and numbers</string>
     <string name="licence_clearurls">The ClearURLs rules that clean links</string>

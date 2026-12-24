@@ -1,8 +1,8 @@
 # On an emulator (docs/testing.md layer 3b): decodes the committed sample pictures with the real native
 # reader, creates the library schema on the platform SQLite, and runs the scanner's camera on the emulator's
-# made-up one. Separate from ci.yml because GitHub
-# filters paths per workflow, and an emulator run costs minutes on a private repo: it runs only when the
-# scanner or library code, the samples or this file change.
+# made-up one. Reads the QR codes the app makes, too. Separate from ci.yml because GitHub filters paths per
+# workflow, and an emulator takes long to start: it runs only when the scanner, QR or library code, the
+# samples or this file change.
 name: Emulator
 
 on:
@@ -10,6 +10,7 @@ on:
     paths:
       - "core/barcode/**"
       - "core/payload/**"
+      - "core/qr/**"
       - "core/database/**"
       - "core/model/**"
       - "feature/scanner/**"
@@ -148,7 +149,7 @@ jobs:
             adb logcat -b crash -d | tail -n 80
       - name: Check that the tests ran
         # AGP reported success when the test APKs failed to install and nothing ran (2026-12-22), so the
-        # job counts the results itself: 4 decode tests, 1 database test, 3 picture tests and, on API 26, 1 camera test.
+        # job counts the results itself: 4 decode tests, 1 test of our own codes, 1 database test, 3 picture tests and, on API 26, 1 camera test.
         env:
           IMAGE: ${{ matrix.image }}
         run: |
@@ -157,7 +158,7 @@ jobs:
           ran = sum(1 for path in glob.glob("*/*/build/outputs/androidTest-results/connected/**/*.xml", recursive=True)
                     for _ in ET.parse(path).getroot().iter("testcase"))
           print(f"tests that ran: {ran}")
-          sys.exit(0 if ran >= (9 if os.environ["IMAGE"] == "API 26" else 8) else 1)
+          sys.exit(0 if ran >= (10 if os.environ["IMAGE"] == "API 26" else 9) else 1)
           EOF
       - name: Print failed tests
         if: always()

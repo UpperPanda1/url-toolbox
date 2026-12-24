@@ -5,6 +5,7 @@
 # environment before work starts and is safe to run again (it skips what is already there). It never
 # changes app code. Details and reasons: docs/testing.md §2.
 #
+#   0. Says so when the checkout is older than its branch on origin (scripts/checkout_age.sh).
 #   1. Android SDK command-line tools + the packages the build uses.
 #   2. ANDROID_HOME for the session and sdk.dir in local.properties (git-ignored).
 #   3. A Gradle init script (outside the repo) that downloads Maven Central artifacts from Google's
@@ -25,6 +26,9 @@ TOOLS_ZIP_URL="https://dl.google.com/android/repository/commandlinetools-linux-1
 SDK_PACKAGES=("platforms;android-37.2" "build-tools;36.0.0" "platform-tools")
 
 log() { echo "[session-start] $*" >&2; }
+
+# 0. First, because everything below takes minutes.
+bash "$PROJECT_DIR/scripts/checkout_age.sh" "$PROJECT_DIR" || true
 
 # 1a. Command-line tools.
 if [ ! -x "$SDKMANAGER" ]; then

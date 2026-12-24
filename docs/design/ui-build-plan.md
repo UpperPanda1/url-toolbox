@@ -667,8 +667,8 @@ result of its own to show. Never more than three keys.
 
 ### 6.8 Room for M4
 
-M5a puts the shortener straight into the Make tab, without a switch that has one side. In M4 the tab gets two words under the title,
-"QR code" and "Short link", the chosen one with the stepped marker the tabs have (32 dp high), the last one used first. `:app` owns
+M5a puts the shortener straight into the Make tab, without a switch that has one side. In M4a the tab gets two words under the title,
+"QR code" and "Short link", the chosen one with the stepped marker the tabs have (32 dp high); details in §7.3. `:app` owns
 that frame, because features can't depend on each other.
 
 ### 6.9 Consistency fixes that come first
@@ -713,8 +713,112 @@ the note shown once, a double tap sending once, Cancel, and Back to where the li
 - **Hand-overs replace** a link or result that was in the Make tab. After Android stopped the app, the link, its put-back parts and
   the ending are still there; a text over 10,000 characters isn't, because half a link would lead elsewhere.
 
-## 7. Later screens
+## 7. M4a: make a QR code (planned 2026-12-24)
 
-Planned here, using the headings above, before each milestone starts: QR maker (M4), library (M3), keys and SmartLnks (M5b),
-VirusTotal and rule updates (M6), tiles and shortcuts (M7), and each settings page with the feature it
+Look: [mock](mockups/qr-maker.png) ([source](mockups/qr-maker.html); its codes are real and scan). Rules: [ui-ux.md §3.6](ui-ux.md). Facts and
+tasks: [M4a plan](../superpowers/plans/2026-12-24-m4a-qr-maker.md). Where this differs from ui-ux.md §3.3 and §5.4, this wins.
+
+### 7.1 Job
+
+Turn a link or any text into a code that every phone can scan, and hand it over: on this screen, as a picture, or on paper.
+
+### 7.2 The flow, step by step
+
+1. **Get the text in:** open Make, type or paste. Or tap **Make QR code** under any result (Check, a scan, the Library).
+2. **The code is there at once.** No button makes it: it follows the typing.
+3. **A link is cleaned first,** shown with Put back, as in Short link. `example.org` becomes `https://example.org`, or phones would show it as text.
+4. **Hand it over:** Share, Save picture, or Full screen for someone standing next to you.
+5. **Change the look, or don't:** Classic is chosen at first, then the last one used.
+6. **Keep it, or don't:** "Save to Library" in the closing line. Back returns to where the text came from.
+
+### 7.3 Layout, top to bottom
+
+The column of §6.3. In a phone's usual height everything down to the closing line fits without scrolling.
+
+| Part | Rule |
+|---|---|
+| **Two words** under the title | "QR code" and "Short link", `titleMedium`. The chosen one has the tab marker's one-step shape in `secondaryContainer`, 32 dp high, 12 dp at each side, flush with the column. Each is 48 dp to the touch, and a tab to TalkBack. QR code first; the choice lasts while the app is open. Both halves keep what was typed |
+| Input | The field and filled Paste of §6.3, label "Link or text". Here Enter makes a new line. Folded it shows what the code says: the cleaned link, the first line of a text, or "Wi-Fi · Cafe Pixel" for a code handed over from a result. **Never a password** |
+| Verdict card, Why, Cleaned | As in §6.3: a warning only for "Careful" and "Danger", Cleaned only when something was removed |
+| **The code** | One white square, 232 dp, with the two-step corners and 2 dp outline of the verdict card, in the middle. White in dark mode, too: scanners need dark on light and the empty rim. Tapping it opens Full screen |
+| Keys | **Share** (filled), **Save picture** (outlined). Below them one quiet word, **Full screen** |
+| **Look** | `FoldCard`, folded, with the look's name. Open: three radio rows, as in Service (§7.4). The code stays in sight above |
+| Closing line | "Not saved" and **Save to Library**; then "Saved to Library" and **Make another** |
+
+**Nothing new in kind or size:** keys 40 dp, never stretched; two of them, not three; no chips, colour picker, slider or drawer.
+
+### 7.4 Looks, chosen by measuring
+
+Every small square is drawn on a 5 × 5 grid, so a light or a notch is one pixel of the pixel art. Two readers, zxing-cpp (the one in the app)
+and OpenCV, were given 80 pictures of each through a made-up camera [measured 2026-12-24: `tools/design/measure_qr_looks.py`]:
+
+| Look | Drawn as | Far (app / other) | Poor light (app / other) |
+|---|---|---|---|
+| **Classic** | Black squares | 100 / 25 % | 57 / 0 % |
+| **Candy** | Plum Ink squares, a Bubblegum light in each, stepped corner squares | 100 / 32 % | 47 / 0 % |
+| **Tiles** | Plum Ink squares with gaps, stepped corner squares | 100 / 75 % | 36 / 10 % |
+| ~~Stepped small squares~~ | Notches in every group of squares | 100 / **7** % | 55 / 1 % |
+| ~~Berry, green, pink~~ | Lighter colours | 100 / 26–31 % | **18, 33, 0** % |
+| ~~Linky in the middle~~ | Needs a bigger code (level H) as well | 96 / 28 % | 40 / 2 % |
+
+Differences under about 10 points are chance. What holds in every run: stepping the **corner** squares costs nothing, stepping the **small**
+ones does; each lighter colour costs reading in poor light; a picture in the middle costs reading everywhere.
+
+- **The light keeps off the middle of its square.** That is the point readers look at: with the light touching it, even perfect pictures of some
+  codes weren't read [measured].
+- **Dense codes are drawn plain:** below 5 screen pixels a square, there is no room for a 5 × 5 grid.
+- **No choice of colour, error correction or centre picture.** Each lets people make a code that fails later, on paper, at someone else's.
+- Rows: Classic "Black squares. Reads best in poor light." · Candy "Plum squares with a pink light." · Tiles "Small plum tiles."
+
+### 7.5 States
+
+| State | Shows |
+|---|---|
+| Empty | Linky (sleepy), "Type or paste something to make a QR code.", "It is made on your phone. Nothing is sent." |
+| Ready | The parts above |
+| Dense (over 100 squares a side, from about 670 letters) | The code, and with the info glyph: "This is a lot of text, so the squares are tiny. Some phones won't read it." |
+| Too long (over about 2,330 bytes) | No code or keys: "This is too long for a QR code.", "About 2,300 letters fit, fewer with accents, emoji or other alphabets." |
+| Careful or dangerous link | Verdict card and Why above the code. Nothing is blocked |
+| Handed over from a result | Exactly what the result handed over (§7.7), not cleaned again |
+| Changed after saving | "Not saved" again. The same text with another look updates the saved one |
+| Phone full | Snackbar: "Couldn't save it. The phone may be full." |
+| Save picture | Android's own file window, name "qr-code.png"; then snackbar "Picture saved." or "The picture couldn't be saved." Closing the window says nothing |
+| No app to share or save with | Snackbar: "No app can do that." (as in §5.4) |
+
+### 7.6 Full screen
+
+White from edge to edge, the code as large as whole pixels allow, what it says under it, and an outlined key **Close**; Back closes it, too. The
+screen goes to full brightness and stays on for two minutes, then Android's own time-out counts again. Leaving puts both back. It is the only
+place where the app keeps the screen awake, and only while someone is holding it out.
+
+### 7.7 "Make QR code" on results, and the Library
+
+- **A quiet word** after "Shorten" (§6.6), on Check and in the sheets. On a code that isn't a link it stands under the keys. Left out for product codes
+  (a barcode number means nothing in a QR code) and dangerous non-web links. A text with a link in it gets the word once, for the whole text.
+  A link is handed over as its card shows it, like "Shorten"; any other code exactly as scanned.
+- **Library row:** the kind's icon, the title, "QR code · Wi-Fi · 15:31". **Sheet:** the code in its look, what it says below it, the same keys and quiet
+  word; "Made Dec 24, 2026, 15:31" and Delete. A careful or dangerous link shows its verdict card first.
+- Clear history and Keep scans leave made codes alone, like short links.
+
+### 7.8 Accessibility and motion
+
+- The code is one picture to TalkBack: "QR code: Wi-Fi, Cafe Pixel. Full screen", and never reads a password. Typing doesn't announce every new code.
+- The two words are a tab row: name, chosen or not, and "1 of 2". In big fonts they wrap; the square keeps its size.
+- No animation when the code changes; the cards fold as elsewhere.
+
+### 7.9 Checks
+
+Screenshots, light and dark, of every state in 7.5, the three looks, Full screen, the Library row and sheet, Check and a Wi-Fi result with the new word; plus blue
+wallpaper colours, Android 8, font scale 2.0, tablet, 360 dp wide, landscape. **Every screenshot that shows a code is read back by the test**, so a
+picture that looks right but doesn't scan fails. Compose tests for the flow in 7.2, both halves keeping their text, and Back.
+
+### 7.10 Room for M4b
+
+Forms for Wi-Fi, contact, email, phone and text message (decisions log Q19). A folded card "Kind: Link or text" goes above the field, with the same
+radio rows; the chosen form takes the field's place. Everything below it stays as it is. Until then a Wi-Fi code can be made from one that was scanned.
+
+## 8. Later screens
+
+Planned here, using the headings above, before each milestone starts: library (M3), keys and SmartLnks (M5b), VirusTotal and rule updates (M6), forms for
+QR codes (M4b), tiles and shortcuts (M7), and each settings page with the feature it
 belongs to. Each plan is reviewed against ui-ux.md before code is written.

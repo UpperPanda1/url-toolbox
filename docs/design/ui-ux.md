@@ -66,8 +66,8 @@ display/headline roles.
   contrast is what makes the pixel bits feel deliberate.
 - **Pixel icons.** A small custom icon set drawn on a 16 × 16 grid, exported as vector drawables and
   shown at 24 dp (crisp at every density). Material Symbols fill the gaps for generic actions.
-- **Pixel QR styles.** The generator offers square (classic), "pixel candy" (square modules with a
-  1-px inner highlight) and rounded modules, with the finder patterns in the stepped-corner shape.
+- **Pixel QR looks.** Classic (black squares), Candy (plum squares with a pink light) and Tiles (plum squares with gaps), the last two with
+  stepped corner squares. Chosen by measuring what scans ([ui-build-plan.md §7.4](ui-build-plan.md)): stepped or lighter small squares don't.
 
 ### 3.4 Mascot: "Linky"
 
@@ -123,7 +123,7 @@ Bottom navigation (navigation rail on wide windows) with four destinations; sett
 |---|---|
 | **Scan** (start) | Camera viewfinder, torch, zoom, "Scan an image", recent-scan chip |
 | **Check** | Paste/type a link → verdict, cleaning diff, "Trace redirects", VirusTotal |
-| **Make** | Two tabs: *QR code* (forms + style) and *Short link* (provider + options) |
+| **Make** | Two halves, *QR code* (text and look) and *Short link* (service and ending), as two words under the title |
 | **Library** | All saved items; folders, tags, colour labels, search, filters, export |
 
 Entry points outside the app: share target, text-selection action ("Check link", "Clean link",
@@ -182,6 +182,9 @@ domain) and any finding badge; the last stone is the destination with its own ve
 lists hosts contacted. "Open destination" opens the final URL, cleaned.
 
 ### 5.4 Make → QR code
+
+Planned for M4a as [ui-build-plan.md §7](ui-build-plan.md) describes ([mock](mockups/qr-maker.png)); that section wins over this sketch, which breaks §3.6's
+"no chips". Forms come with M4b.
 
 Type chips (Link, Text, Wi-Fi, Contact, Email, SMS, Phone, Location, Event) → form → live preview in
 the stepped frame → style drawer (module style, colours with contrast check, error-correction level,

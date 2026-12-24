@@ -70,8 +70,8 @@ data class CodeForms(
             CodeKind.WIFI -> wifi()
             CodeKind.CONTACT -> contact()
             CodeKind.EMAIL -> email()
-            CodeKind.PHONE -> number(FormField.NUMBER)?.let { Payload.Phone(it) }
-            CodeKind.MESSAGE -> number(FormField.SMS_TO)?.let { Payload.Sms(listOf(it), filled(FormField.SMS_BODY)) }
+            CodeKind.PHONE -> number(get(FormField.NUMBER))?.let { Payload.Phone(it) }
+            CodeKind.MESSAGE -> message()
         }
 
     /** One of the texts can be a password. */
@@ -97,31 +97,50 @@ data class CodeForms(
             familyName = family,
             givenName = given,
             organization = company,
-            phones = listOfNotNull(dialable(get(FormField.PHONE)).ifEmpty { null }),
-            emails = listOfNotNull(filled(FormField.EMAIL)),
-            urls = listOfNotNull(filled(FormField.WEBSITE)?.let { if ("://" in it) it else "https://$it" }),
+            // Words beside a number, "ext 5" say, are for the reader of the card and stay as typed.
+            phones = listOfNotNull(number(get(FormField.PHONE)) ?: filled(FormField.PHONE)),
+            emails = listOfNotNull(address(get(FormField.EMAIL)).ifEmpty { null }),
+            urls = listOfNotNull(filled(FormField.WEBSITE)?.let { if (SCHEME.matchesAt(it, 0)) it else "https://$it" }),
         )
     }
 
     private fun email(): Payload? {
-        val to = get(FormField.MAIL_TO).split(',', ';').map { it.trim() }.filter { it.isNotEmpty() }
+        val to = several(FormField.MAIL_TO).map(::address)
         if (to.isEmpty() || !to.all { MAIL_ADDRESS.matches(it) }) return null
         return Payload.Email(to, subject = filled(FormField.SUBJECT), body = filled(FormField.MAIL_BODY))
     }
 
-    private fun number(field: FormField): String? =
-        dialable(get(field)).takeIf { number ->
-            number.any { it.isDigit() } && number.all { it.isDigit() || it in DIALLED }
-        }
+    private fun message(): Payload? {
+        val to = several(FormField.SMS_TO).map { number(it) ?: return null }
+        return if (to.isEmpty()) null else Payload.Sms(to, filled(FormField.SMS_BODY))
+    }
+
+    /** People part addresses with commas or semicolons. */
+    private fun several(field: FormField) = get(field).split(',', ';').filter { it.isNotBlank() }
 
     private companion object {
         val LINE_BREAK = Regex("\r\n|\r|\n")
         val MAIL_ADDRESS = Regex("[^\\s@]+@[^\\s@]+")
-
-        /** What a number has besides digits; `,` and `;` are pauses. */
-        const val DIALLED = "+*#-.(),;"
+        val SCHEME = Regex("[A-Za-z][A-Za-z0-9+.-]*://")
     }
 }
+
+/** An email address without what comes along when it is copied: `mailto:`, `<` and `>`, invisible marks. */
+private fun address(text: String): String =
+    text
+        .filter { it.category != CharCategory.FORMAT }
+        .trim()
+        .replaceFirst(Regex("^mailto:", RegexOption.IGNORE_CASE), "")
+        .removeSurrounding("<", ">")
+
+/** [text] as one number to dial, or null when it is something else, or more than one. */
+private fun number(text: String): String? =
+    dialable(text).takeIf { number ->
+        number.any { it.isDigit() } && number.all { it.isDigit() || it in DIALLED } && number.count { it == '+' } <= 1
+    }
+
+/** What a number has besides digits; `,` and `;` are pauses. */
+private const val DIALLED = "+*#-.(),;"
 
 /**
  * A number as phones dial it: no spaces, which a `tel:` link must not have (RFC 3966 §5.1.1), none of the invisible

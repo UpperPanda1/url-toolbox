@@ -79,7 +79,10 @@ class CodeFormScreenshotTest {
             "contact_empty" to form(CodeKind.CONTACT),
             "contact_ready" to contact.copy(saved = true),
             "email_empty" to form(CodeKind.EMAIL),
+            "email_ready" to
+                form(CodeKind.EMAIL, FormField.MAIL_TO to "ana@example.org", FormField.SUBJECT to "Lemon tart"),
             "phone_empty" to form(CodeKind.PHONE),
+            "phone_ready" to form(CodeKind.PHONE, FormField.NUMBER to "+1 555 0100"),
             "message_missing" to form(CodeKind.MESSAGE, message[1]),
             "message_ready" to form(CodeKind.MESSAGE, *message, look = QrLook.TILES),
         )

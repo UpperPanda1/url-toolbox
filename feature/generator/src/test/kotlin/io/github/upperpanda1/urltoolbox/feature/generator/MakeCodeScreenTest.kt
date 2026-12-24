@@ -290,6 +290,19 @@ class MakeCodeScreenTest {
         shown() shouldBe false
     }
 
+    /** Also when the form stays open because something is missing. */
+    @Test
+    fun aShownPassword_hidesWhenItsFieldIsLeft() {
+        choose("Wi-Fi")
+        field(FormField.PASSWORD).performTextInput("lemon-tart")
+        compose.onNodeWithContentDescription("Show Password").performClick()
+
+        field(FormField.PASSWORD).performImeAction()
+
+        field(FormField.PASSWORD).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Show Password").assertExists()
+    }
+
     /** Before the code is printed, not after. */
     @Test
     fun aNetworkWithoutPassword_saysSo() {

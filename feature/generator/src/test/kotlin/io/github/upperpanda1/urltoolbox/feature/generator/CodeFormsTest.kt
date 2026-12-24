@@ -86,6 +86,17 @@ class CodeFormsTest {
             )
     }
 
+    /** Not a number to dial, but the reader's own words: they stay as typed instead of being pulled together. */
+    @Test
+    fun payload_contactPhoneWithWords_staysAsTyped() {
+        fun phoneOf(text: String) =
+            (contact(FormField.COMPANY to "x", FormField.PHONE to text) as Payload.Contact).phones
+        phoneOf(" +1 555 0100 ext 5 ") shouldBe listOf("+1 555 0100 ext 5")
+        phoneOf("+1 555 0100 or 0101") shouldBe listOf("+1 555 0100 or 0101")
+        phoneOf("+1 555 0100") shouldBe listOf("+15550100")
+        phoneOf("  ") shouldBe emptyList()
+    }
+
     @Test
     fun payload_contactWithOneName_leavesTheOtherOut() {
         contact(FormField.LAST_NAME to "Lima") shouldBe Payload.Contact("Lima", familyName = "Lima")
@@ -105,6 +116,7 @@ class CodeFormsTest {
             (contact(FormField.COMPANY to "x", FormField.WEBSITE to text) as Payload.Contact).urls.single()
         website("example.org/a?b=1") shouldBe "https://example.org/a?b=1"
         website("example.org:8080") shouldBe "https://example.org:8080"
+        website("example.org/go?u=https://a.example") shouldBe "https://example.org/go?u=https://a.example"
         website("http://example.org") shouldBe "http://example.org"
         website("HTTPS://example.org") shouldBe "HTTPS://example.org"
     }
@@ -122,6 +134,26 @@ class CodeFormsTest {
     fun payload_emailToSeveral_isAList() {
         forms(FormField.MAIL_TO to "ann@example.org, bob@example.org;eve@example.org").payload(CodeKind.EMAIL) shouldBe
             Payload.Email(listOf("ann@example.org", "bob@example.org", "eve@example.org"))
+    }
+
+    /** As they are copied from a page or a mail program. */
+    @Test
+    fun payload_addressesCopiedWithTheirWrapping_loseIt() {
+        listOf("mailto:ann@example.org", "MAILTO:ann@example.org", "<ann@example.org>", "\u200Eann@example.org\u200E")
+            .forEach {
+                withClue(it) {
+                    forms(FormField.MAIL_TO to it).payload(CodeKind.EMAIL) shouldBe
+                        Payload.Email(listOf("ann@example.org"))
+                    contact(FormField.COMPANY to "x", FormField.EMAIL to it) shouldBe
+                        Payload.Contact("x", organization = "x", emails = listOf("ann@example.org"))
+                }
+            }
+    }
+
+    @Test
+    fun payload_messageToSeveral_isAList() {
+        forms(FormField.SMS_TO to "+1 555 0100, +1 555 0101;").payload(CodeKind.MESSAGE) shouldBe
+            Payload.Sms(listOf("+15550100", "+15550101"))
     }
 
     @Test
@@ -150,8 +182,14 @@ class CodeFormsTest {
         listOf("ann", "ann@", "@example.org", "ann@example.org, bob", " , ").forEach {
             withClue(it) { forms(FormField.MAIL_TO to it).payload(CodeKind.EMAIL) shouldBe null }
         }
-        listOf("+", "call me", "Ann 555").forEach { withClue(it) { phone(it) shouldBe null } }
+        listOf(
+            "+",
+            "call me",
+            "Ann 555",
+            "+1 555 0100 +1 555 0101",
+        ).forEach { withClue(it) { phone(it) shouldBe null } }
         forms(FormField.SMS_BODY to "Hi").payload(CodeKind.MESSAGE) shouldBe null
+        forms(FormField.SMS_TO to "+1 555 0100, Ann").payload(CodeKind.MESSAGE) shouldBe null
     }
 
     @Test
@@ -166,6 +204,7 @@ class CodeFormsTest {
     @Test
     fun toString_hasNothingThatWasTyped() {
         forms(FormField.PASSWORD to "lemon-tart").toString() shouldNotContain "lemon"
+        MakeCodeEvent.FieldChanged(FormField.PASSWORD, "lemon-tart").toString() shouldNotContain "lemon"
     }
 
     /** What is written reads back as the same fields, whatever was typed. */

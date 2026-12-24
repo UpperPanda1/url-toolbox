@@ -50,10 +50,19 @@ internal fun CodeFormInput(
     onEvent: (MakeCodeEvent) -> Unit,
 ) {
     var editing by rememberSaveable { mutableStateOf(false) }
+    // Not kept when the phone is turned: the form stays open then, but whoever was typing a password must not go on
+    // in the first field, where it can be read.
+    var tappedEdit by remember { mutableStateOf(false) }
     if (folded != null && !editing) {
-        FoldedInput(folded, onEdit = { editing = true })
+        FoldedInput(
+            folded,
+            onEdit = {
+                editing = true
+                tappedEdit = true
+            },
+        )
     } else {
-        Fields(kind, forms, takeFocus = editing, onEditing = { editing = it }, onEvent)
+        Fields(kind, forms, takeFocus = tappedEdit, onEditing = { editing = it }, onEvent)
     }
 }
 
@@ -109,11 +118,16 @@ private fun Field(
     val look = field.look()
     val secret = field == FormField.PASSWORD
     var shown by remember { mutableStateOf(!secret) }
+    var typing by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
     OutlinedTextField(
         value = text,
         onValueChange = onChange,
-        modifier = modifier.fillMaxWidth().testTag("field_$field"),
+        modifier =
+            modifier.fillMaxWidth().testTag("field_$field").onFocusChanged {
+                if (typing && !it.isFocused) shown = !secret
+                typing = it.isFocused
+            },
         label = { Text(stringResource(look.label)) },
         textStyle = if (look.exact) UrlTextStyle else LocalTextStyle.current,
         singleLine = !field.lines,

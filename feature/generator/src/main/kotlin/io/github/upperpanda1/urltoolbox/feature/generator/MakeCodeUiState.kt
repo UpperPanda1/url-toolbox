@@ -57,7 +57,10 @@ sealed interface MakeCodeEvent {
     data class FieldChanged(
         val field: FormField,
         val text: String,
-    ) : MakeCodeEvent
+    ) : MakeCodeEvent {
+        /** The text can be a password. */
+        override fun toString() = "FieldChanged($field)"
+    }
 
     data class HiddenNetworkChanged(
         val hidden: Boolean,

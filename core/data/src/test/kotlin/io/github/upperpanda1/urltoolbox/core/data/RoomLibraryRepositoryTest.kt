@@ -44,6 +44,7 @@ class RoomLibraryRepositoryTest {
             override fun instant() = now
         }
     private val repository = RoomLibraryRepository(db.items(), clock)
+    private val browser = RoomLibraryBrowser(db.items())
 
     @After
     fun close() = db.close()
@@ -94,7 +95,7 @@ class RoomLibraryRepositoryTest {
             again.createdAt shouldBe first.createdAt
             again.updatedAt shouldBe now.toEpochMilli()
             again.source shouldBe ItemSource.IMAGE
-            repository.recent().first().map { it.content } shouldContainExactly
+            browser.recent().first().map { it.content } shouldContainExactly
                 listOf("https://a.example", "https://b.example")
         }
 
@@ -124,7 +125,7 @@ class RoomLibraryRepositoryTest {
                 now = now.plusSeconds(1)
                 repository.save(link("https://$it.example"))
             }
-            repository.recent(limit = 2).first().map { it.content } shouldContainExactly
+            browser.recent(limit = 2).first().map { it.content } shouldContainExactly
                 listOf("https://2.example", "https://1.example")
         }
 
@@ -134,7 +135,7 @@ class RoomLibraryRepositoryTest {
             repository.save(link("https://old.example"))
             now = now.plus(Duration.ofDays(10_000))
             repository.applyRetention(HistoryRetention.FOREVER) shouldBe 0
-            repository.recent().first().size shouldBe 1
+            browser.recent().first().size shouldBe 1
         }
 
     @Test
@@ -145,7 +146,7 @@ class RoomLibraryRepositoryTest {
             repository.save(link("https://edge.example"))
             now = now.plus(Duration.ofDays(30))
             repository.applyRetention(HistoryRetention.DAYS_30) shouldBe 1
-            repository.recent().first().map { it.content } shouldContainExactly listOf("https://edge.example")
+            browser.recent().first().map { it.content } shouldContainExactly listOf("https://edge.example")
         }
 
     @Test
@@ -182,7 +183,7 @@ class RoomLibraryRepositoryTest {
                     updatedAt = 1,
                 ),
             )
-            val scan = repository.recent().first().single()
+            val scan = browser.recent().first().single()
             scan.contentType shouldBe ContentType.TEXT
             scan.format shouldBe BarcodeFormat.OTHER
             scan.verdict shouldBe null
@@ -196,7 +197,7 @@ class RoomLibraryRepositoryTest {
             db.items().insert(
                 db.items().get(scan.id)!!.copy(id = 0, kind = "SHORT_LINK", updatedAt = scan.updatedAt + 1),
             )
-            repository.recent().first().map { it.kind } shouldContainExactly listOf(ItemKind.SHORT_LINK, ItemKind.SCAN)
+            browser.recent().first().map { it.kind } shouldContainExactly listOf(ItemKind.SHORT_LINK, ItemKind.SCAN)
         }
 
     @Test
@@ -206,8 +207,8 @@ class RoomLibraryRepositoryTest {
             db.items().update(db.items().get(saved.id)!!.copy(title = "Mine", isFavorite = true))
             val before = db.items().get(saved.id)
 
-            val undo = repository.delete(saved.id)!!
-            repository.recent().first() shouldBe emptyList()
+            val undo = browser.delete(setOf(saved.id))!!
+            browser.recent().first() shouldBe emptyList()
             undo.undo()
 
             db.items().get(saved.id) shouldBe before
@@ -218,13 +219,13 @@ class RoomLibraryRepositoryTest {
         runTest {
             val first = repository.save(link("https://a.example"))
             db.items().update(db.items().get(first.id)!!.copy(title = "Mine", scanCount = 4))
-            val undo = repository.delete(first.id)!!
+            val undo = browser.delete(setOf(first.id))!!
             now = now.plusSeconds(5)
             repository.save(link("https://a.example").copy(verdict = Verdict.CAUTION))
 
             undo.undo()
 
-            val merged = repository.recent().first().single()
+            val merged = browser.recent().first().single()
             merged.id shouldBe first.id
             merged.scanCount shouldBe 5
             merged.verdict shouldBe Verdict.CAUTION
@@ -245,7 +246,7 @@ class RoomLibraryRepositoryTest {
     @Test
     fun delete_anItemThatIsGone_hasNothingToUndo() =
         runTest {
-            repository.delete(42) shouldBe null
+            browser.delete(setOf(42)) shouldBe null
         }
 
     @Test
@@ -258,7 +259,7 @@ class RoomLibraryRepositoryTest {
             repository.historySize().first() shouldBe 3
             repository.clearHistory() shouldBe 3
 
-            repository.recent().first().map { it.id } shouldBe listOf(kept.id)
+            browser.recent().first().map { it.id } shouldBe listOf(kept.id)
             repository.historySize().first() shouldBe 0
         }
 }

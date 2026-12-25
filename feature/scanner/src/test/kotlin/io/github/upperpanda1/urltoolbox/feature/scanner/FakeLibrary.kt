@@ -2,7 +2,6 @@ package io.github.upperpanda1.urltoolbox.feature.scanner
 
 import io.github.upperpanda1.urltoolbox.core.data.LibraryRepository
 import io.github.upperpanda1.urltoolbox.core.data.NewScan
-import io.github.upperpanda1.urltoolbox.core.data.UndoDelete
 import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
@@ -35,10 +34,6 @@ class FakeLibrary : LibraryRepository {
     }
 
     override suspend fun find(content: String) = items.firstOrNull { it.content == content }
-
-    override fun recent(limit: Int): Flow<List<SavedItem>> = emptyFlow()
-
-    override suspend fun delete(id: Long): UndoDelete? = null
 
     override fun historySize(): Flow<Int> = emptyFlow()
 

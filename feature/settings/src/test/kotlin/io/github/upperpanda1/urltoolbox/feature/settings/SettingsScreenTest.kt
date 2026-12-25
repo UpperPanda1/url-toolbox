@@ -17,7 +17,6 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import io.github.upperpanda1.urltoolbox.core.data.LibraryRepository
 import io.github.upperpanda1.urltoolbox.core.data.NewScan
-import io.github.upperpanda1.urltoolbox.core.data.UndoDelete
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
@@ -30,7 +29,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -70,11 +68,7 @@ class SettingsScreenTest {
 
             override suspend fun save(scan: NewScan): SavedItem = error("not here")
 
-            override fun recent(limit: Int): Flow<List<SavedItem>> = emptyFlow()
-
             override suspend fun find(content: String): SavedItem? = null
-
-            override suspend fun delete(id: Long): UndoDelete? = null
 
             override suspend fun applyRetention(retention: HistoryRetention) = 0
         }

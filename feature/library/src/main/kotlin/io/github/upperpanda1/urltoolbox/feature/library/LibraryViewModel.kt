@@ -5,9 +5,9 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.upperpanda1.urltoolbox.core.data.CodeReading
 import io.github.upperpanda1.urltoolbox.core.data.DefaultDispatcher
-import io.github.upperpanda1.urltoolbox.core.data.LibraryRepository
+import io.github.upperpanda1.urltoolbox.core.data.LibraryBrowser
 import io.github.upperpanda1.urltoolbox.core.data.ReadCode
-import io.github.upperpanda1.urltoolbox.core.data.UndoDelete
+import io.github.upperpanda1.urltoolbox.core.data.Undo
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.ui.code.MadeCode
@@ -39,7 +39,7 @@ import javax.inject.Inject
 class LibraryViewModel
     @Inject
     constructor(
-        private val library: LibraryRepository,
+        private val library: LibraryBrowser,
         private val read: ReadCode,
         private val clock: Clock,
         @param:DefaultDispatcher private val dispatcher: CoroutineDispatcher,
@@ -103,7 +103,7 @@ class LibraryViewModel
 
         private fun delete(id: Long) {
             close()
-            viewModelScope.launch { library.delete(id)?.let { deleted.value = Deleted(id, it) } }
+            viewModelScope.launch { library.delete(setOf(id))?.let { deleted.value = Deleted(id, it) } }
         }
 
         private fun undo() {
@@ -114,7 +114,7 @@ class LibraryViewModel
 
         private class Deleted(
             val id: Long,
-            val undo: UndoDelete,
+            val undo: Undo,
         )
 
         private companion object {

@@ -11,7 +11,6 @@ import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import java.time.Clock
 import java.time.Duration
 
@@ -25,24 +24,13 @@ data class NewScan(
     val cleanedUrl: String?,
 )
 
-/** Puts a deleted item back. Holds the item, so the database's own types stay in this module. */
-fun interface UndoDelete {
-    suspend fun undo()
-}
-
-/** The saved items (data-model.md §4, §5). Folders, tags and search arrive with the library screen (M3). */
+/** Saves scans and clears old ones (data-model.md §4, §5). [LibraryBrowser] looks through what is saved. */
 interface LibraryRepository {
     /** Saves [scan], or counts it again when the same text was scanned before. */
     suspend fun save(scan: NewScan): SavedItem
 
-    /** Items of every kind, the most recently scanned first, updated after every change. */
-    fun recent(limit: Int = RECENT_LIMIT): Flow<List<SavedItem>>
-
     /** The scan of exactly this text, if it was saved. */
     suspend fun find(content: String): SavedItem?
-
-    /** Deletes one item; null when it was already gone. */
-    suspend fun delete(id: Long): UndoDelete?
 
     /** How many scans [clearHistory] would delete. */
     fun historySize(): Flow<Int>
@@ -52,10 +40,6 @@ interface LibraryRepository {
 
     /** Deletes scans older than [retention] that the person hasn't kept; returns how many went. */
     suspend fun applyRetention(retention: HistoryRetention): Int
-
-    companion object {
-        const val RECENT_LIMIT = 50
-    }
 }
 
 class RoomLibraryRepository(
@@ -80,12 +64,7 @@ class RoomLibraryRepository(
             ).toSavedItem()
     }
 
-    override fun recent(limit: Int): Flow<List<SavedItem>> =
-        items.newest(limit).map { rows -> rows.map { it.toSavedItem() } }
-
     override suspend fun find(content: String): SavedItem? = items.find(ItemKind.SCAN.name, content)?.toSavedItem()
-
-    override suspend fun delete(id: Long): UndoDelete? = items.take(id)?.let { UndoDelete { items.putBack(it) } }
 
     override fun historySize(): Flow<Int> = items.countUnkept(ItemKind.SCAN.name)
 

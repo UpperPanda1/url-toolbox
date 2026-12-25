@@ -25,7 +25,8 @@ class LibraryModuleTest {
             try {
                 val scans = LibraryModule.libraryRepository(db, LibraryModule.clock())
                 scans.save(NewScan("hello", ContentType.TEXT, null, ItemSource.MANUAL, null, null))
-                scans
+                LibraryModule
+                    .libraryBrowser(db)
                     .recent()
                     .first()
                     .single()

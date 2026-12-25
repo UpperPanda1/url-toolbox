@@ -10,10 +10,12 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.upperpanda1.urltoolbox.core.data.DefaultDispatcher
+import io.github.upperpanda1.urltoolbox.core.data.LibraryBrowser
 import io.github.upperpanda1.urltoolbox.core.data.LibraryRepository
 import io.github.upperpanda1.urltoolbox.core.data.MadeCodeRepository
 import io.github.upperpanda1.urltoolbox.core.data.ProcessScannedCode
 import io.github.upperpanda1.urltoolbox.core.data.ReadCode
+import io.github.upperpanda1.urltoolbox.core.data.RoomLibraryBrowser
 import io.github.upperpanda1.urltoolbox.core.data.RoomLibraryRepository
 import io.github.upperpanda1.urltoolbox.core.data.RoomMadeCodeRepository
 import io.github.upperpanda1.urltoolbox.core.database.LibraryDatabase
@@ -53,6 +55,9 @@ object LibraryModule {
         database: LibraryDatabase,
         clock: Clock,
     ): LibraryRepository = RoomLibraryRepository(database.items(), clock)
+
+    @Provides
+    fun libraryBrowser(database: LibraryDatabase): LibraryBrowser = RoomLibraryBrowser(database.items())
 
     @Provides
     fun madeCodes(

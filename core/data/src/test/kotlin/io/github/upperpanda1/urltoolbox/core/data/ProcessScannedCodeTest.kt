@@ -72,11 +72,7 @@ class ProcessScannedCodeTest {
                 )
             }
 
-            override fun recent(limit: Int): Flow<List<SavedItem>> = emptyFlow()
-
             override suspend fun find(content: String): SavedItem? = null
-
-            override suspend fun delete(id: Long): UndoDelete? = null
 
             override fun historySize(): Flow<Int> = emptyFlow()
 

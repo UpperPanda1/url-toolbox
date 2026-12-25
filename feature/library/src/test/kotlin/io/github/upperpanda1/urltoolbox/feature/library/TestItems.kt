@@ -1,11 +1,9 @@
 package io.github.upperpanda1.urltoolbox.feature.library
 
-import io.github.upperpanda1.urltoolbox.core.data.LibraryRepository
-import io.github.upperpanda1.urltoolbox.core.data.NewScan
-import io.github.upperpanda1.urltoolbox.core.data.UndoDelete
+import io.github.upperpanda1.urltoolbox.core.data.LibraryBrowser
+import io.github.upperpanda1.urltoolbox.core.data.Undo
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
-import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.ItemSource
 import io.github.upperpanda1.urltoolbox.core.model.QrLook
@@ -67,7 +65,7 @@ fun madeCode(
 /** A library in memory; deleting and undoing work as in the real one. */
 class FakeLibrary(
     items: List<SavedItem>,
-) : LibraryRepository {
+) : LibraryBrowser {
     val stored = MutableStateFlow(items)
     val limits = mutableListOf<Int>()
 
@@ -76,19 +74,9 @@ class FakeLibrary(
         return stored.map { all -> all.sortedByDescending { it.updatedAt }.take(limit) }
     }
 
-    override suspend fun delete(id: Long): UndoDelete? {
-        val item = stored.value.firstOrNull { it.id == id } ?: return null
-        stored.update { it - item }
-        return UndoDelete { stored.update { it + item } }
+    override suspend fun delete(ids: Set<Long>): Undo? {
+        val taken = stored.value.filter { it.id in ids }.ifEmpty { return null }
+        stored.update { it - taken.toSet() }
+        return Undo { stored.update { it + taken } }
     }
-
-    override suspend fun save(scan: NewScan): SavedItem = error("the Library never saves")
-
-    override suspend fun find(content: String): SavedItem? = null
-
-    override fun historySize(): Flow<Int> = stored.map { it.size }
-
-    override suspend fun clearHistory() = 0
-
-    override suspend fun applyRetention(retention: HistoryRetention) = 0
 }

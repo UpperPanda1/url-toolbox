@@ -47,6 +47,7 @@ class RoomShortLinkRepositoryTest {
             override fun instant() = now
         }
     private val library = RoomLibraryRepository(db.items(), clock)
+    private val browser = RoomLibraryBrowser(db.items())
     private val links = RoomShortLinkRepository(db.items(), clock)
 
     @After
@@ -81,7 +82,7 @@ class RoomShortLinkRepositoryTest {
                     service = ShortenerId.SPOO_ME,
                     longUrl = "https://www.example.org/lemon",
                 )
-            library.recent().first() shouldContainExactly listOf(saved)
+            browser.recent().first() shouldContainExactly listOf(saved)
             db.items().get(saved.id)?.alias shouldBe "x7Kq2a"
         }
 
@@ -109,7 +110,7 @@ class RoomShortLinkRepositoryTest {
 
             again.id shouldBe first.id
             again.createdAt shouldBe first.createdAt
-            library.recent().first().map { it.content } shouldContainExactly
+            browser.recent().first().map { it.content } shouldContainExactly
                 listOf("https://spoo.me/x7Kq2a", "https://spoo.me/other")
         }
 
@@ -139,7 +140,7 @@ class RoomShortLinkRepositoryTest {
 
             links.find(ShortenerId.SPOO_ME, "https://spoo.me/x7Kq2a").shouldBeNull()
             links.save(made())
-            library.recent().first().size shouldBe 2
+            browser.recent().first().size shouldBe 2
         }
 
     @Test
@@ -151,7 +152,7 @@ class RoomShortLinkRepositoryTest {
             library.historySize().first() shouldBe 0
             library.clearHistory() shouldBe 0
             library.applyRetention(HistoryRetention.DAYS_30) shouldBe 0
-            library.recent().first().size shouldBe 1
+            browser.recent().first().size shouldBe 1
         }
 
     @Test
@@ -160,7 +161,7 @@ class RoomShortLinkRepositoryTest {
             val saved = links.save(made())
             val row = db.items().get(saved.id)
 
-            val undo = library.delete(saved.id).shouldNotBeNull()
+            val undo = browser.delete(setOf(saved.id)).shouldNotBeNull()
             links.find(ShortenerId.SPOO_ME, "https://www.example.org/lemon").shouldBeNull()
             undo.undo()
 
@@ -184,7 +185,7 @@ class RoomShortLinkRepositoryTest {
                 ),
             )
 
-            val item = library.recent().first().single()
+            val item = browser.recent().first().single()
             item.service.shouldBeNull()
             item.longUrl shouldBe "https://example.org/"
         }

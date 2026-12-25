@@ -132,39 +132,74 @@ interface LibraryItemDao {
     @Query("DELETE FROM LibraryItem WHERE id = :id")
     suspend fun delete(id: Long): Int
 
-    /** Deletes an item and returns it, so [putBack] can undo that; null when there is no such item. */
-    @Transaction
-    suspend fun take(id: Long): LibraryItemEntity? = get(id)?.also { delete(id) }
+    @Query("SELECT tagId FROM LibraryItemTag WHERE itemId = :itemId")
+    suspend fun tagIdsOf(itemId: Long): List<Long>
+
+    /** Tags an item, if the tag still exists and isn't on it already. */
+    @Query("INSERT OR IGNORE INTO LibraryItemTag (itemId, tagId) SELECT :itemId, id FROM Tag WHERE id = :tagId")
+    suspend fun link(
+        itemId: Long,
+        tagId: Long,
+    )
+
+    @Query("SELECT COUNT(*) FROM Folder WHERE id = :folderId")
+    suspend fun countFolders(folderId: Long): Int
 
     /**
-     * Undoes [take]. When the same text was scanned again in the meantime, the two become one item again: the
-     * new scan's result, everything the person had added, and both counts.
+     * Deletes items and returns them, so [putBack] can undo that. Ids without an item are skipped. One statement an
+     * item: before SQLite 3.32 a statement takes at most 999 values.
      */
     @Transaction
-    suspend fun putBack(item: LibraryItemEntity) {
-        val since = find(item.kind, item.content)
-        if (since == null) {
-            insert(item)
-        } else {
-            delete(since.id)
-            insert(
-                item.copy(
-                    contentType = since.contentType,
-                    format = since.format,
-                    cleanedUrl = since.cleanedUrl,
-                    verdict = since.verdict,
-                    source = since.source,
-                    styleJson = since.styleJson,
-                    scanCount = item.scanCount + since.scanCount,
-                    updatedAt = since.updatedAt,
-                ),
-            )
+    suspend fun take(ids: Collection<Long>): List<TakenItem> =
+        ids.mapNotNull { id -> get(id)?.let { TakenItem(it, tagIdsOf(id)) }?.also { delete(id) } }
+
+    /**
+     * Undoes [take], with what has happened since: a folder or tag that is gone is left out, and when the same text was
+     * scanned again the two become one item. That has the new scan's result, both counts and tags, and everything the
+     * person had added to either; where both have a title, say, the one put back wins.
+     */
+    @Transaction
+    suspend fun putBack(taken: List<TakenItem>) =
+        taken.forEach { (item, tagIds) ->
+            val since = find(item.kind, item.content)
+            val tagsSince = since?.let { tagIdsOf(it.id) }.orEmpty()
+            val folder = item.folderId?.takeIf { countFolders(it) > 0 }
+            since?.let { delete(it.id) }
+            insert(item.copy(folderId = folder).joinedWith(since))
+            (tagIds + tagsSince).forEach { link(item.id, it) }
         }
-    }
 
     @Query("SELECT COUNT(*) FROM LibraryItem")
     suspend fun count(): Int
 }
+
+/** An item that was deleted, with what the database deleted along with it. */
+data class TakenItem(
+    val item: LibraryItemEntity,
+    val tagIds: List<Long>,
+)
+
+/** One item of two with the same text: this one, and the one that was made [since] it was deleted. */
+private fun LibraryItemEntity.joinedWith(since: LibraryItemEntity?): LibraryItemEntity =
+    if (since == null) {
+        this
+    } else {
+        copy(
+            contentType = since.contentType,
+            format = since.format,
+            cleanedUrl = since.cleanedUrl,
+            verdict = since.verdict,
+            source = since.source,
+            styleJson = since.styleJson,
+            scanCount = scanCount + since.scanCount,
+            updatedAt = since.updatedAt,
+            title = title ?: since.title,
+            colorLabel = colorLabel ?: since.colorLabel,
+            folderId = folderId ?: since.folderId,
+            note = note ?: since.note,
+            isFavorite = isFavorite || since.isFavorite,
+        )
+    }
 
 @Dao
 interface FolderDao {

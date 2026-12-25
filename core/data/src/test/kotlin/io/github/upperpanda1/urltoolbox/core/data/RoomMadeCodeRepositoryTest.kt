@@ -50,6 +50,7 @@ class RoomMadeCodeRepositoryTest {
             override fun instant() = now
         }
     private val library = RoomLibraryRepository(db.items(), clock)
+    private val browser = RoomLibraryBrowser(db.items())
     private val codes = RoomMadeCodeRepository(db.items(), clock)
 
     @After
@@ -81,7 +82,7 @@ class RoomMadeCodeRepositoryTest {
                     updatedAt = at,
                     look = QrLook.CANDY,
                 )
-            library.recent().first() shouldContainExactly listOf(saved)
+            browser.recent().first() shouldContainExactly listOf(saved)
             db.items().get(saved.id)?.styleJson shouldBe """{"look":"CANDY"}"""
         }
 
@@ -110,8 +111,8 @@ class RoomMadeCodeRepositoryTest {
 
             save()
 
-            library.recent().first().map { it.kind } shouldContainExactly listOf(ItemKind.GENERATED, ItemKind.SCAN)
-            library.recent().first().map { it.look } shouldContainExactly listOf(QrLook.CANDY, null)
+            browser.recent().first().map { it.kind } shouldContainExactly listOf(ItemKind.GENERATED, ItemKind.SCAN)
+            browser.recent().first().map { it.look } shouldContainExactly listOf(QrLook.CANDY, null)
         }
 
     @Test
@@ -123,7 +124,7 @@ class RoomMadeCodeRepositoryTest {
             library.historySize().first() shouldBe 0
             library.clearHistory() shouldBe 0
             library.applyRetention(HistoryRetention.DAYS_30) shouldBe 0
-            library.recent().first() shouldContainExactly listOf(saved)
+            browser.recent().first() shouldContainExactly listOf(saved)
         }
 
     @Test
@@ -131,11 +132,11 @@ class RoomMadeCodeRepositoryTest {
         runTest {
             val saved = save(look = QrLook.TILES)
 
-            val undo = library.delete(saved.id).shouldNotBeNull()
-            library.recent().first().shouldBeEmpty()
+            val undo = browser.delete(setOf(saved.id)).shouldNotBeNull()
+            browser.recent().first().shouldBeEmpty()
             undo.undo()
 
-            library.recent().first() shouldContainExactly listOf(saved)
+            browser.recent().first() shouldContainExactly listOf(saved)
         }
 
     /** Saved again with another look before Undo: the newer look is the one they last chose. */
@@ -143,12 +144,12 @@ class RoomMadeCodeRepositoryTest {
     fun undo_afterSavingItAgain_keepsTheNewerLook() =
         runTest {
             val saved = save(look = QrLook.CLASSIC)
-            val undo = library.delete(saved.id).shouldNotBeNull()
+            val undo = browser.delete(setOf(saved.id)).shouldNotBeNull()
             save(look = QrLook.CANDY)
 
             undo.undo()
 
-            library.recent().first().map { it.look } shouldContainExactly listOf(QrLook.CANDY)
+            browser.recent().first().map { it.look } shouldContainExactly listOf(QrLook.CANDY)
         }
 
     @Test
@@ -158,7 +159,7 @@ class RoomMadeCodeRepositoryTest {
             for (style in listOf("""{"look":"GLITTER"}""", """{"look":3}""", "{}", "[", "", null)) {
                 db.items().update(db.items().get(saved.id)!!.copy(styleJson = style))
 
-                library
+                browser
                     .recent()
                     .first()
                     .single()

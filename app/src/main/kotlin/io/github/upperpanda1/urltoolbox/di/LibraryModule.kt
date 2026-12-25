@@ -13,11 +13,13 @@ import io.github.upperpanda1.urltoolbox.core.data.DefaultDispatcher
 import io.github.upperpanda1.urltoolbox.core.data.LibraryBrowser
 import io.github.upperpanda1.urltoolbox.core.data.LibraryRepository
 import io.github.upperpanda1.urltoolbox.core.data.MadeCodeRepository
+import io.github.upperpanda1.urltoolbox.core.data.OrganiseRepository
 import io.github.upperpanda1.urltoolbox.core.data.ProcessScannedCode
 import io.github.upperpanda1.urltoolbox.core.data.ReadCode
 import io.github.upperpanda1.urltoolbox.core.data.RoomLibraryBrowser
 import io.github.upperpanda1.urltoolbox.core.data.RoomLibraryRepository
 import io.github.upperpanda1.urltoolbox.core.data.RoomMadeCodeRepository
+import io.github.upperpanda1.urltoolbox.core.data.RoomOrganiseRepository
 import io.github.upperpanda1.urltoolbox.core.database.LibraryDatabase
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
 import io.github.upperpanda1.urltoolbox.core.url.UrlInspector
@@ -57,7 +59,13 @@ object LibraryModule {
     ): LibraryRepository = RoomLibraryRepository(database.items(), clock)
 
     @Provides
-    fun libraryBrowser(database: LibraryDatabase): LibraryBrowser = RoomLibraryBrowser(database.items())
+    fun libraryBrowser(database: LibraryDatabase): LibraryBrowser = RoomLibraryBrowser(database)
+
+    @Provides
+    fun organiseRepository(
+        database: LibraryDatabase,
+        clock: Clock,
+    ): OrganiseRepository = RoomOrganiseRepository(database, clock)
 
     @Provides
     fun madeCodes(

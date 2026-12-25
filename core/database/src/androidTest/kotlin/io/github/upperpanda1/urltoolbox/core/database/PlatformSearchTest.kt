@@ -6,59 +6,98 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The schema on the phone's own SQLite: Robolectric ships its own SQLite build, so this checks that the
- * platform one (back to API 26) creates the FTS4 `unicode61` table and folds case and accents the same.
+ * The library on the phone's own SQLite: Robolectric ships its own build, so this checks that the platform one (back to
+ * API 26) creates the FTS4 `unicode61` table, folds case and accents, and understands the queries the same way.
  */
 @RunWith(AndroidJUnit4::class)
 class PlatformSearchTest {
+    private val db =
+        Room
+            .inMemoryDatabaseBuilder(
+                InstrumentationRegistry.getInstrumentation().targetContext,
+                LibraryDatabase::class.java,
+            ).setDriver(AndroidSQLiteDriver())
+            .build()
+    private val items = db.items()
+
+    @After
+    fun close() = db.close()
+
+    private fun scan(content: String) =
+        LibraryItemEntity(
+            kind = "SCAN",
+            content = content,
+            contentType = "TEXT",
+            source = "CAMERA",
+            createdAt = 1,
+            updatedAt = 1,
+        )
+
+    private suspend fun found(typed: String) =
+        items
+            .search(FtsQuery.of(typed) ?: FtsQuery.NOTHING, LikePattern.prefixOf(typed), limit = 10)
+            .first()
+            .map { it.item.content }
+
     @Test
     fun schemaCreates_andSearchFoldsCaseAndAccents() =
         runBlocking<Unit> {
-            val db =
-                Room
-                    .inMemoryDatabaseBuilder(
-                        InstrumentationRegistry.getInstrumentation().targetContext,
-                        LibraryDatabase::class.java,
-                    ).setDriver(AndroidSQLiteDriver())
-                    .build()
-            try {
-                db.items().insert(
-                    LibraryItemEntity(
-                        kind = "SCAN",
-                        title = "Café",
-                        content = "https://example.com/Grüße",
-                        contentType = "URL",
-                        source = "CAMERA",
-                        createdAt = 1,
-                        updatedAt = 1,
-                    ),
-                )
-                for (query in listOf("gru", "GRÜSSE".take(3), "cafe", "EXAMPLE")) {
-                    assertEquals(
-                        query,
-                        1,
-                        db
-                            .items()
-                            .search(FtsQuery.of(query)!!, 10)
-                            .first()
-                            .size,
-                    )
-                }
-                assertEquals(
-                    0,
-                    db
-                        .items()
-                        .search(FtsQuery.of("ample")!!, 10)
-                        .first()
-                        .size,
-                )
-            } finally {
-                db.close()
+            items.insert(scan("https://example.com/Grüße").copy(title = "Café"))
+            for (typed in listOf("gru", "GRÜ", "cafe", "cafe\u0301", "EXAMPLE")) {
+                assertEquals(typed, listOf("https://example.com/Grüße"), found(typed))
             }
+            assertEquals(emptyList<String>(), found("ample"))
+        }
+
+    @Test
+    fun piecesOfAWord_areFoundOnlyTogether() =
+        runBlocking<Unit> {
+            listOf("বাংলা ভাষা", "বল লাল", "http://192.168.1.1/", "10.1.192.5 168").forEach { items.insert(scan(it)) }
+            assertEquals(listOf("বাংলা ভাষা"), found("বাংলা"))
+            assertEquals(listOf("http://192.168.1.1/"), found("192.168"))
+        }
+
+    @Test
+    fun tagsAndFolders_areFoundByTheirNames_andComeWithTheItem() =
+        runBlocking<Unit> {
+            val work = db.folders().insert(FolderEntity(name = "Work", createdAt = 1))
+            val id = items.insert(scan("a").copy(folderId = work))
+            items.link(id, db.tags().insert(TagEntity(name = "100% 🎉")))
+            items.insert(scan("b"))
+
+            for (typed in listOf("wor", "100%", "100% 🎉")) assertEquals(typed, listOf("a"), found(typed))
+            assertEquals(emptyList<String>(), found("%"))
+            val item = items.newest(limit = 1, folderId = work).first().single()
+            assertEquals("Work", item.folder?.name)
+            assertEquals(listOf("100% 🎉"), item.tags.map { it.name })
+        }
+
+    /** More than the 999 values an older SQLite takes in one statement. */
+    @Test
+    fun manyItems_areDeletedAndPutBackWithTheirTags() =
+        runBlocking<Unit> {
+            val tag = db.tags().insert(TagEntity(name = "many"))
+            val ids = (1..1_200).map { items.insert(scan("c$it")).also { id -> items.link(id, tag) } }
+
+            val taken = items.take(ids)
+            assertEquals(0, items.count())
+            items.putBack(taken)
+
+            assertEquals(1_200, items.count())
+            assertEquals(
+                1_200,
+                db
+                    .tags()
+                    .counts()
+                    .first()
+                    .single()
+                    .items,
+            )
         }
 }

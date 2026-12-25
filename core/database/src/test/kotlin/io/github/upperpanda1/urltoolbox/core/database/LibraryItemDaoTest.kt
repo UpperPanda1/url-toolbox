@@ -22,7 +22,13 @@ class LibraryItemDaoTest {
     @After
     fun close() = db.close()
 
-    private suspend fun contents(match: String) = items.search(FtsQuery.of(match)!!, LIMIT).first().map { it.content }
+    private suspend fun contents(
+        typed: String,
+        kind: String? = null,
+    ) = items
+        .search(FtsQuery.of(typed) ?: FtsQuery.NOTHING, LikePattern.prefixOf(typed), LIMIT, kind)
+        .first()
+        .map { it.item.content }
 
     @Test
     fun insert_readsBackEveryColumn() =
@@ -110,11 +116,11 @@ class LibraryItemDaoTest {
             items.newest(LIMIT).test {
                 awaitItem().shouldBeEmpty()
                 items.recordScan(scan("one", at = 1))
-                awaitItem().map { it.content } shouldContainExactly listOf("one")
+                awaitItem().map { it.item.content } shouldContainExactly listOf("one")
                 items.recordScan(scan("two", at = 2))
-                awaitItem().map { it.content } shouldContainExactly listOf("two", "one")
+                awaitItem().map { it.item.content } shouldContainExactly listOf("two", "one")
                 items.recordScan(scan("one", at = 3))
-                awaitItem().map { it.content } shouldContainExactly listOf("one", "two")
+                awaitItem().map { it.item.content } shouldContainExactly listOf("one", "two")
                 cancelAndIgnoreRemainingEvents()
             }
         }
@@ -124,7 +130,7 @@ class LibraryItemDaoTest {
         runTest {
             repeat(3) { items.recordScan(scan("s$it", at = it.toLong())) }
             items.insert(scan("generated", kind = "GENERATED").copy(updatedAt = 9))
-            items.newest(2).first().map { it.content } shouldContainExactly listOf("generated", "s2")
+            items.newest(2).first().map { it.item.content } shouldContainExactly listOf("generated", "s2")
         }
 
     /** The count in the "Clear history" question must be what the delete then does. */
@@ -170,6 +176,60 @@ class LibraryItemDaoTest {
             contents("ference").shouldBeEmpty()
         }
 
+    /** Bengali vowel signs and dots split a word; its pieces must still stand together. */
+    @Test
+    fun search_piecesOfAWord_areFoundOnlyTogether() =
+        runTest {
+            listOf("বাংলা ভাষা", "বল লাল", "http://192.168.1.1/", "10.1.192.5 168").forEach { items.insert(scan(it)) }
+            contents("বাংলা") shouldContainExactly listOf("বাংলা ভাষা")
+            contents("192.168") shouldContainExactly listOf("http://192.168.1.1/")
+        }
+
+    @Test
+    fun search_aLetterWithAnAccent_isFoundHoweverItIsWritten() =
+        runTest {
+            items.insert(scan("Caf\u00E9 one"))
+            items.insert(scan("Cafe\u0301 two"))
+            listOf("caf\u00E9", "cafe\u0301", "CAFE").forEach { contents(it).size shouldBe 2 }
+        }
+
+    @Test
+    fun search_findsByTheBeginningOfATagsOrFoldersName() =
+        runTest {
+            val work = db.folders().insert(FolderEntity(name = "Work", createdAt = 0))
+            db.folders().insert(FolderEntity(name = "Events", parentId = work, createdAt = 0)).let {
+                items.insert(scan("in events").copy(folderId = it))
+            }
+            items.insert(scan("in work").copy(folderId = work))
+            val tagged = items.insert(scan("tagged"))
+            listOf("100%", "🎉 party").forEach { items.link(tagged, db.tags().insert(TagEntity(name = it))) }
+            items.link(items.insert(scan("other")), db.tags().insert(TagEntity(name = "100 things")))
+
+            contents("wor") shouldContainExactly listOf("in work")
+            contents("ork").shouldBeEmpty()
+            contents("100%") shouldContainExactly listOf("tagged")
+            contents("🎉") shouldContainExactly listOf("tagged")
+            contents("_").shouldBeEmpty()
+        }
+
+    @Test
+    fun search_canBeForOneKind_andSeesATagGivenMeanwhile() =
+        runTest {
+            val scanned = items.insert(scan("lemon", at = 1))
+            items.insert(scan("lemon", at = 2, kind = "GENERATED"))
+            contents("lemon").size shouldBe 2
+            contents("lemon", kind = "SCAN").size shouldBe 1
+
+            items.search(FtsQuery.of("conf")!!, "conf%", LIMIT).test {
+                awaitItem().shouldBeEmpty()
+                items.link(scanned, db.tags().insert(TagEntity(name = "Conference")))
+                var found = awaitItem()
+                while (found.isEmpty()) found = awaitItem()
+                found.single().tags.map { it.name } shouldBe listOf("Conference")
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
     @Test
     fun search_followsUpdatesAndDeletes() =
         runTest {
@@ -210,7 +270,7 @@ class LibraryItemDaoTest {
             items
                 .newest(LIMIT)
                 .first()
-                .map { it.content }
+                .map { it.item.content }
                 .toSet() shouldBe
                 setOf("recent", "favourite", "foldered", "titled", "noted", "labelled", "tagged", "generated")
             items.count() shouldBe 8

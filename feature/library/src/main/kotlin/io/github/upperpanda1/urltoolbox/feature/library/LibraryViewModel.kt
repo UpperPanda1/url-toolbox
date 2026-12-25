@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.upperpanda1.urltoolbox.core.data.CodeReading
 import io.github.upperpanda1.urltoolbox.core.data.DefaultDispatcher
 import io.github.upperpanda1.urltoolbox.core.data.LibraryBrowser
+import io.github.upperpanda1.urltoolbox.core.data.Place
 import io.github.upperpanda1.urltoolbox.core.data.ReadCode
 import io.github.upperpanda1.urltoolbox.core.data.Undo
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
@@ -55,7 +56,7 @@ class LibraryViewModel
 
         private val days =
             limit
-                .flatMapLatest { library.recent(it) }
+                .flatMapLatest { library.items(Place.All, limit = it) }
                 .onEach { loaded = it.size }
                 .map { historyDays(it, clock.instant(), ZoneId.systemDefault()) }
                 .flowOn(dispatcher)

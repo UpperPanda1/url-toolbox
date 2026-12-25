@@ -119,19 +119,51 @@ interface LibraryItemDao {
             ).also { update(it) }
     }
 
-    /** Items of every kind, the most recently scanned (or rescanned) first. */
-    @Query("SELECT * FROM LibraryItem ORDER BY updatedAt DESC, id DESC LIMIT :limit")
-    fun newest(limit: Int): Flow<List<LibraryItemEntity>>
-
-    /** [match] is an FTS4 query; build it with [FtsQuery.of], never from raw input. */
+    /**
+     * The most recently scanned (or rescanned) items first. Null leaves a condition out.
+     *
+     * @param unsorted only those in no folder.
+     */
+    @Transaction
     @Query(
-        "SELECT LibraryItem.* FROM LibraryItem JOIN LibraryItemFts ON LibraryItem.id = LibraryItemFts.rowid " +
-            "WHERE LibraryItemFts MATCH :match ORDER BY LibraryItem.updatedAt DESC, LibraryItem.id DESC LIMIT :limit",
+        "SELECT * FROM LibraryItem WHERE (:kind IS NULL OR kind = :kind) " +
+            "AND (:folderId IS NULL OR folderId = :folderId) AND (:unsorted = 0 OR folderId IS NULL) " +
+            "AND (:tagId IS NULL OR id IN (SELECT itemId FROM LibraryItemTag WHERE tagId = :tagId)) " +
+            "ORDER BY updatedAt DESC, id DESC LIMIT :limit",
+    )
+    fun newest(
+        limit: Int,
+        kind: String? = null,
+        folderId: Long? = null,
+        unsorted: Boolean = false,
+        tagId: Long? = null,
+    ): Flow<List<OrganisedItem>>
+
+    /**
+     * Items that hold the words of [match], or whose folder or one of whose tags has a name like [name]. MATCH can't
+     * stand next to OR, so it is in a query of its own.
+     *
+     * @param match an FTS4 query; build it with [FtsQuery.of], never from raw input.
+     * @param name made by [LikePattern.prefixOf].
+     */
+    @Transaction
+    @Query(
+        "SELECT * FROM LibraryItem WHERE (:kind IS NULL OR kind = :kind) " +
+            "AND (id IN (SELECT rowid FROM LibraryItemFts WHERE LibraryItemFts MATCH :match) " +
+            "OR id IN (SELECT itemId FROM LibraryItemTag JOIN Tag ON Tag.id = tagId " +
+            "WHERE Tag.name LIKE :name ESCAPE '\\') " +
+            "OR folderId IN (SELECT id FROM Folder WHERE name LIKE :name ESCAPE '\\')) " +
+            "ORDER BY updatedAt DESC, id DESC LIMIT :limit",
     )
     fun search(
         match: String,
+        name: String,
         limit: Int,
-    ): Flow<List<LibraryItemEntity>>
+        kind: String? = null,
+    ): Flow<List<OrganisedItem>>
+
+    @Query("SELECT DISTINCT kind FROM LibraryItem")
+    fun kinds(): Flow<List<String>>
 
     /**
      * Deletes items of [kind] last scanned before [before] that the person hasn't kept: kept means a

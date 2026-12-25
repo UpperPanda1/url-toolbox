@@ -44,7 +44,7 @@ class RoomLibraryRepositoryTest {
             override fun instant() = now
         }
     private val repository = RoomLibraryRepository(db.items(), clock)
-    private val browser = RoomLibraryBrowser(db.items())
+    private val browser = RoomLibraryBrowser(db)
 
     @After
     fun close() = db.close()
@@ -95,7 +95,7 @@ class RoomLibraryRepositoryTest {
             again.createdAt shouldBe first.createdAt
             again.updatedAt shouldBe now.toEpochMilli()
             again.source shouldBe ItemSource.IMAGE
-            browser.recent().first().map { it.content } shouldContainExactly
+            browser.items(Place.All, limit = 50).first().map { it.content } shouldContainExactly
                 listOf("https://a.example", "https://b.example")
         }
 
@@ -125,7 +125,7 @@ class RoomLibraryRepositoryTest {
                 now = now.plusSeconds(1)
                 repository.save(link("https://$it.example"))
             }
-            browser.recent(limit = 2).first().map { it.content } shouldContainExactly
+            browser.items(Place.All, limit = 2).first().map { it.content } shouldContainExactly
                 listOf("https://2.example", "https://1.example")
         }
 
@@ -135,7 +135,7 @@ class RoomLibraryRepositoryTest {
             repository.save(link("https://old.example"))
             now = now.plus(Duration.ofDays(10_000))
             repository.applyRetention(HistoryRetention.FOREVER) shouldBe 0
-            browser.recent().first().size shouldBe 1
+            browser.items(Place.All, limit = 50).first().size shouldBe 1
         }
 
     @Test
@@ -146,7 +146,8 @@ class RoomLibraryRepositoryTest {
             repository.save(link("https://edge.example"))
             now = now.plus(Duration.ofDays(30))
             repository.applyRetention(HistoryRetention.DAYS_30) shouldBe 1
-            browser.recent().first().map { it.content } shouldContainExactly listOf("https://edge.example")
+            browser.items(Place.All, limit = 50).first().map { it.content } shouldContainExactly
+                listOf("https://edge.example")
         }
 
     @Test
@@ -183,7 +184,7 @@ class RoomLibraryRepositoryTest {
                     updatedAt = 1,
                 ),
             )
-            val scan = browser.recent().first().single()
+            val scan = browser.items(Place.All, limit = 50).first().single()
             scan.contentType shouldBe ContentType.TEXT
             scan.format shouldBe BarcodeFormat.OTHER
             scan.verdict shouldBe null
@@ -197,7 +198,8 @@ class RoomLibraryRepositoryTest {
             db.items().insert(
                 db.items().get(scan.id)!!.copy(id = 0, kind = "SHORT_LINK", updatedAt = scan.updatedAt + 1),
             )
-            browser.recent().first().map { it.kind } shouldContainExactly listOf(ItemKind.SHORT_LINK, ItemKind.SCAN)
+            browser.items(Place.All, limit = 50).first().map { it.kind } shouldContainExactly
+                listOf(ItemKind.SHORT_LINK, ItemKind.SCAN)
         }
 
     @Test
@@ -208,7 +210,7 @@ class RoomLibraryRepositoryTest {
             val before = db.items().get(saved.id)
 
             val undo = browser.delete(setOf(saved.id))!!
-            browser.recent().first() shouldBe emptyList()
+            browser.items(Place.All, limit = 50).first() shouldBe emptyList()
             undo.undo()
 
             db.items().get(saved.id) shouldBe before
@@ -225,7 +227,7 @@ class RoomLibraryRepositoryTest {
 
             undo.undo()
 
-            val merged = browser.recent().first().single()
+            val merged = browser.items(Place.All, limit = 50).first().single()
             merged.id shouldBe first.id
             merged.scanCount shouldBe 5
             merged.verdict shouldBe Verdict.CAUTION
@@ -259,7 +261,7 @@ class RoomLibraryRepositoryTest {
             repository.historySize().first() shouldBe 3
             repository.clearHistory() shouldBe 3
 
-            browser.recent().first().map { it.id } shouldBe listOf(kept.id)
+            browser.items(Place.All, limit = 50).first().map { it.id } shouldBe listOf(kept.id)
             repository.historySize().first() shouldBe 0
         }
 }

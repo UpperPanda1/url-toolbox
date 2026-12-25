@@ -1,6 +1,7 @@
 package io.github.upperpanda1.urltoolbox.feature.library
 
 import io.github.upperpanda1.urltoolbox.core.data.LibraryBrowser
+import io.github.upperpanda1.urltoolbox.core.data.Place
 import io.github.upperpanda1.urltoolbox.core.data.Undo
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
@@ -68,11 +69,45 @@ class FakeLibrary(
 ) : LibraryBrowser {
     val stored = MutableStateFlow(items)
     val limits = mutableListOf<Int>()
+    val searches = mutableListOf<String>()
 
-    override fun recent(limit: Int): Flow<List<SavedItem>> {
+    override val kinds: Flow<Set<ItemKind>> = stored.map { all -> all.map { it.kind }.toSet() }
+
+    override fun items(
+        place: Place,
+        kind: ItemKind?,
+        limit: Int,
+    ): Flow<List<SavedItem>> {
         limits += limit
-        return stored.map { all -> all.sortedByDescending { it.updatedAt }.take(limit) }
+        return newest(limit) { item ->
+            (kind == null || item.kind == kind) &&
+                when (place) {
+                    Place.All -> true
+                    is Place.InFolder -> item.folder?.id == place.id
+                    Place.Unsorted -> item.folder == null
+                    is Place.WithTag -> item.tags.any { it.id == place.id }
+                }
+        }
     }
+
+    /** Finds more roughly than the real one: any part of the text, a label or a name. */
+    override fun search(
+        typed: String,
+        kind: ItemKind?,
+        limit: Int,
+    ): Flow<List<SavedItem>> {
+        searches += typed
+        return newest(limit) { item ->
+            (kind == null || item.kind == kind) &&
+                (listOfNotNull(item.content, item.title, item.longUrl, item.folder?.name) + item.tags.map { it.name })
+                    .any { it.contains(typed, ignoreCase = true) }
+        }
+    }
+
+    private fun newest(
+        limit: Int,
+        matches: (SavedItem) -> Boolean,
+    ) = stored.map { all -> all.filter(matches).sortedByDescending { it.updatedAt }.take(limit) }
 
     override suspend fun delete(ids: Set<Long>): Undo? {
         val taken = stored.value.filter { it.id in ids }.ifEmpty { return null }

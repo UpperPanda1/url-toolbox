@@ -7,6 +7,10 @@ import io.github.upperpanda1.urltoolbox.core.database.FolderEntity
 import io.github.upperpanda1.urltoolbox.core.database.LibraryDatabase
 import io.github.upperpanda1.urltoolbox.core.database.LibraryItemEntity
 import io.github.upperpanda1.urltoolbox.core.database.TagEntity
+import io.github.upperpanda1.urltoolbox.core.model.Folder
+import io.github.upperpanda1.urltoolbox.core.model.ItemKind
+import io.github.upperpanda1.urltoolbox.core.model.LabelColor
+import io.github.upperpanda1.urltoolbox.core.model.Tag
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -26,7 +30,7 @@ class RoomLibraryBrowserTest {
             .inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), LibraryDatabase::class.java)
             .setDriver(AndroidSQLiteDriver())
             .build()
-    private val browser = RoomLibraryBrowser(db.items())
+    private val browser = RoomLibraryBrowser(db)
 
     @After
     fun close() = db.close()
@@ -169,5 +173,56 @@ class RoomLibraryBrowserTest {
 
             db.items().count() shouldBe 1
             browser.delete(setOf(98, 99)) shouldBe null
+        }
+
+    @Test
+    fun items_ofEachPlace_withFolderAndTags() =
+        runTest {
+            val work = folder("Work")
+            val events = db.folders().insert(FolderEntity(name = "Events", parentId = work, createdAt = 0))
+            val wifi = tag("wifi")
+            db.items().insert(scan("loose", at = 1))
+            db.items().insert(scan("in work", at = 2).copy(folderId = work))
+            val inEvents = db.items().insert(scan("in events", at = 3).copy(folderId = events, colorLabel = "PINK"))
+            db.items().link(inEvents, wifi)
+
+            suspend fun of(place: Place) = browser.items(place, limit = 9).first().map { it.content }
+            of(Place.All) shouldBe listOf("in events", "in work", "loose")
+            of(Place.InFolder(work)) shouldBe listOf("in work")
+            of(Place.Unsorted) shouldBe listOf("loose")
+            of(Place.WithTag(wifi)) shouldBe listOf("in events")
+            val item = browser.items(Place.WithTag(wifi), limit = 1).first().single()
+            item.folder shouldBe Folder(events, "Events", Folder(work, "Work"))
+            item.tags shouldBe listOf(Tag(wifi, "wifi"))
+            item.labelColor shouldBe LabelColor.PINK
+        }
+
+    @Test
+    fun items_andSearch_canBeOfOneKind_andKindsSaysWhichThereAre() =
+        runTest {
+            browser.kinds.first() shouldBe emptySet()
+            db.items().insert(scan("lemon a", at = 1))
+            db.items().insert(scan("lemon b", at = 2).copy(kind = "SHORT_LINK"))
+            db.items().insert(scan("lemon c", at = 3).copy(kind = "FROM_2030"))
+
+            browser.items(Place.All, ItemKind.SHORT_LINK, 9).first().map { it.content } shouldBe listOf("lemon b")
+            browser.search("lemon", ItemKind.SHORT_LINK, 9).first().map { it.content } shouldBe listOf("lemon b")
+            browser.search("lemon", limit = 9).first().size shouldBe 3
+            browser.kinds.first() shouldBe setOf(ItemKind.SCAN, ItemKind.SHORT_LINK)
+        }
+
+    @Test
+    fun items_1000_inStepsOf100_noneTwiceOrMissing() =
+        runTest {
+            // Many at the same moment, so that only the id orders them.
+            repeat(1_000) { db.items().insert(scan("c$it", at = it / 50L)) }
+            var before = emptyList<Long>()
+            for (limit in 100..1_100 step 100) {
+                val ids = browser.items(Place.All, limit = limit).first().map { it.id }
+                ids.size shouldBe minOf(limit, 1_000)
+                ids.take(before.size) shouldBe before
+                before = ids
+            }
+            before.toSet().size shouldBe 1_000
         }
 }

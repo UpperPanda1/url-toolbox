@@ -3,7 +3,6 @@ package io.github.upperpanda1.urltoolbox.core.data
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
-import io.github.upperpanda1.urltoolbox.core.database.FtsQuery
 import io.github.upperpanda1.urltoolbox.core.database.LibraryDatabase
 import io.github.upperpanda1.urltoolbox.core.database.LibraryItemEntity
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
@@ -47,7 +46,7 @@ class RoomShortLinkRepositoryTest {
             override fun instant() = now
         }
     private val library = RoomLibraryRepository(db.items(), clock)
-    private val browser = RoomLibraryBrowser(db.items())
+    private val browser = RoomLibraryBrowser(db)
     private val links = RoomShortLinkRepository(db.items(), clock)
 
     @After
@@ -82,7 +81,7 @@ class RoomShortLinkRepositoryTest {
                     service = ShortenerId.SPOO_ME,
                     longUrl = "https://www.example.org/lemon",
                 )
-            browser.recent().first() shouldContainExactly listOf(saved)
+            browser.items(Place.All, limit = 50).first() shouldContainExactly listOf(saved)
             db.items().get(saved.id)?.alias shouldBe "x7Kq2a"
         }
 
@@ -92,11 +91,7 @@ class RoomShortLinkRepositoryTest {
         runTest {
             val saved = links.save(made())
 
-            db
-                .items()
-                .search(requireNotNull(FtsQuery.of("lemon")), 10)
-                .first()
-                .map { it.id } shouldContainExactly listOf(saved.id)
+            browser.search("lemon", limit = 10).first() shouldContainExactly listOf(saved)
         }
 
     @Test
@@ -110,7 +105,7 @@ class RoomShortLinkRepositoryTest {
 
             again.id shouldBe first.id
             again.createdAt shouldBe first.createdAt
-            browser.recent().first().map { it.content } shouldContainExactly
+            browser.items(Place.All, limit = 50).first().map { it.content } shouldContainExactly
                 listOf("https://spoo.me/x7Kq2a", "https://spoo.me/other")
         }
 
@@ -140,7 +135,7 @@ class RoomShortLinkRepositoryTest {
 
             links.find(ShortenerId.SPOO_ME, "https://spoo.me/x7Kq2a").shouldBeNull()
             links.save(made())
-            browser.recent().first().size shouldBe 2
+            browser.items(Place.All, limit = 50).first().size shouldBe 2
         }
 
     @Test
@@ -152,7 +147,7 @@ class RoomShortLinkRepositoryTest {
             library.historySize().first() shouldBe 0
             library.clearHistory() shouldBe 0
             library.applyRetention(HistoryRetention.DAYS_30) shouldBe 0
-            browser.recent().first().size shouldBe 1
+            browser.items(Place.All, limit = 50).first().size shouldBe 1
         }
 
     @Test
@@ -185,7 +180,7 @@ class RoomShortLinkRepositoryTest {
                 ),
             )
 
-            val item = browser.recent().first().single()
+            val item = browser.items(Place.All, limit = 50).first().single()
             item.service.shouldBeNull()
             item.longUrl shouldBe "https://example.org/"
         }

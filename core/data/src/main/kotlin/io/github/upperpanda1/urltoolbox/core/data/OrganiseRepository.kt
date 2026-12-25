@@ -2,8 +2,10 @@ package io.github.upperpanda1.urltoolbox.core.data
 
 import android.database.SQLException
 import androidx.room3.withWriteTransaction
+import io.github.upperpanda1.urltoolbox.core.database.FolderDao
 import io.github.upperpanda1.urltoolbox.core.database.FolderEntity
 import io.github.upperpanda1.urltoolbox.core.database.LibraryDatabase
+import io.github.upperpanda1.urltoolbox.core.database.LibraryItemDao
 import io.github.upperpanda1.urltoolbox.core.database.OrganisedItem
 import io.github.upperpanda1.urltoolbox.core.database.TagEntity
 import io.github.upperpanda1.urltoolbox.core.model.Folder
@@ -104,18 +106,7 @@ class RoomOrganiseRepository(
     private val folderDao = db.folders()
     private val tagDao = db.tags()
 
-    override val folders: Flow<List<FolderInfo>> =
-        folderDao.counts().map { counts ->
-            val collator = Collator.getInstance()
-            val byName = counts.sortedWith(compareBy(collator) { it.folder.name })
-            byName.filter { it.folder.parentId == null }.flatMap { top ->
-                val parent = Folder(top.folder.id, top.folder.name)
-                listOf(FolderInfo(parent, top.items, top.folders)) +
-                    byName.filter { it.folder.parentId == parent.id }.map {
-                        FolderInfo(Folder(it.folder.id, it.folder.name, parent), it.items, it.folders)
-                    }
-            }
-        }
+    override val folders: Flow<List<FolderInfo>> = folderDao.infos()
 
     override val unsorted: Flow<Int> = folderDao.countUnsorted()
 
@@ -134,7 +125,7 @@ class RoomOrganiseRepository(
         name: String,
         parentId: Long?,
     ): NameResult =
-        naming(name) { clean ->
+        db.naming(name) { clean ->
             val all = folderDao.all()
             when {
                 parentId != null && all.none { it.id == parentId && it.parentId == null } -> NameResult.Gone
@@ -150,7 +141,7 @@ class RoomOrganiseRepository(
         id: Long,
         name: String,
     ): NameResult =
-        naming(name) { clean ->
+        db.naming(name) { clean ->
             val all = folderDao.all()
             val folder = all.firstOrNull { it.id == id } ?: return@naming NameResult.Gone
             if (all.any { it.id != id && it.parentId == folder.parentId && sameName(it.name, clean) }) {
@@ -161,13 +152,13 @@ class RoomOrganiseRepository(
             }
         }
 
-    override suspend fun deleteFolder(id: Long): Boolean = stored { folderDao.delete(id) } != null
+    override suspend fun deleteFolder(id: Long): Boolean = db.stored { folderDao.delete(id) } != null
 
     override suspend fun renameTag(
         id: Long,
         name: String,
     ): NameResult =
-        naming(name) { clean ->
+        db.naming(name) { clean ->
             val all = tagDao.all()
             when {
                 all.none { it.id == id } -> NameResult.Gone
@@ -179,23 +170,23 @@ class RoomOrganiseRepository(
             }
         }
 
-    override suspend fun deleteTag(id: Long): Boolean = stored { tagDao.delete(id) } != null
+    override suspend fun deleteTag(id: Long): Boolean = db.stored { tagDao.delete(id) } != null
 
     override suspend fun setLabel(
         id: Long,
         title: String,
         color: LabelColor?,
-    ): Boolean = stored { items.setLabel(id, cleanName(title).ifEmpty { null }, color?.name) } != null
+    ): Boolean = db.stored { items.setLabel(id, cleanName(title).ifEmpty { null }, color?.name) } != null
 
     override suspend fun move(
         ids: Set<Long>,
         folderId: Long?,
     ): Undo? =
-        stored {
+        db.stored {
             val before = ids.mapNotNull { items.get(it) }.associate { it.id to it.folderId }
-            val target = folderId?.ifStillThere()
+            val target = items.existing(folderId)
             before.keys.forEach { items.setFolder(it, target) }
-            Undo { stored { before.forEach { (id, folder) -> items.setFolder(id, folder?.ifStillThere()) } } }
+            Undo { db.stored { before.forEach { (id, folder) -> items.setFolder(id, items.existing(folder)) } } }
         }
 
     override suspend fun changeTags(
@@ -203,7 +194,7 @@ class RoomOrganiseRepository(
         add: List<String>,
         remove: Set<Long>,
     ): Undo? =
-        stored {
+        db.stored {
             val known = tagDao.all()
             val made = mutableListOf<Long>()
             val added =
@@ -216,10 +207,10 @@ class RoomOrganiseRepository(
                 (remove - added.toSet()).forEach { items.unlink(id, it) }
                 added.forEach { items.link(id, it) }
             }
-            Undo { stored { putTagsBack(before, added.toSet(), remove, made) } }
+            Undo { db.stored { putTagsBack(before, added.toSet(), remove, made) } }
         }
 
-    /** Only what was changed goes back, so a tag given since stays. Tags made for this go when nothing else has them. */
+    /** Only what was changed goes back; a tag given since stays. Tags made for this go when nothing else has them. */
     private suspend fun putTagsBack(
         before: Map<Long, Set<Long>>,
         added: Set<Long>,
@@ -232,36 +223,50 @@ class RoomOrganiseRepository(
         }
         made.forEach { tagDao.deleteIfUnused(it) }
     }
-
-    private suspend fun Long.ifStillThere(): Long? = takeIf { items.countFolders(it) > 0 }
-
-    private suspend fun naming(
-        name: String,
-        change: suspend (String) -> NameResult,
-    ): NameResult {
-        val clean = cleanName(name).ifEmpty { return NameResult.Empty }
-        return stored { change(clean) } ?: NameResult.Failed
-    }
-
-    /** All of [change] or nothing; null when the phone can't store it. */
-    private suspend fun <T : Any> stored(change: suspend () -> T): T? =
-        try {
-            db.withWriteTransaction { change() }
-        } catch (_: SQLException) {
-            null
-        }
 }
 
-/** @param folders all of them, because the database's answer lacks the name of the folder a folder is in. */
-internal fun OrganisedItem.toSavedItem(folders: List<FolderInfo>): SavedItem =
+/** Null for a folder that was deleted meanwhile. */
+private suspend fun LibraryItemDao.existing(folderId: Long?): Long? = folderId?.takeIf { countFolders(it) > 0 }
+
+private suspend fun LibraryDatabase.naming(
+    name: String,
+    change: suspend (String) -> NameResult,
+): NameResult {
+    val clean = cleanName(name).ifEmpty { return NameResult.Empty }
+    return stored { change(clean) } ?: NameResult.Failed
+}
+
+/** All of [change] or nothing; null when the phone can't store it. */
+private suspend fun <T : Any> LibraryDatabase.stored(change: suspend () -> T): T? =
+    try {
+        withWriteTransaction { change() }
+    } catch (_: SQLException) {
+        null
+    }
+
+/** Folders by name, as a dictionary has them, each followed by the folders in it. */
+internal fun FolderDao.infos(): Flow<List<FolderInfo>> =
+    counts().map { counts ->
+        val byName = counts.sortedWith(compareBy(Collator.getInstance()) { it.folder.name })
+        byName.filter { it.folder.parentId == null }.flatMap { top ->
+            val parent = top.folder.toFolder()
+            listOf(FolderInfo(parent, top.items, top.folders)) +
+                byName.filter { it.folder.parentId == parent.id }.map {
+                    FolderInfo(it.folder.toFolder(parent), it.items, it.folders)
+                }
+        }
+    }
+
+/** @param all every folder, because the database's answer lacks the name of the folder a folder is in. */
+internal fun OrganisedItem.toSavedItem(all: List<FolderInfo>): SavedItem =
     item.toSavedItem().copy(
         folder =
             folder?.let { stored ->
-                folders.firstOrNull { it.folder.id == stored.id }?.folder ?: stored.toFolder()
+                all.map { it.folder }.firstOrNull { it.id == stored.id } ?: stored.toFolder()
             },
         tags = tags.map { it.toTag() }.sortedWith(compareBy(Collator.getInstance()) { it.name }),
     )
 
-private fun FolderEntity.toFolder() = Folder(id, name)
+private fun FolderEntity.toFolder(parent: Folder? = null) = Folder(id, name, parent)
 
 private fun TagEntity.toTag() = Tag(id, name)

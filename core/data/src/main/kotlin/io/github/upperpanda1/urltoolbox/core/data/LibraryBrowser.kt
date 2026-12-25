@@ -1,8 +1,13 @@
 package io.github.upperpanda1.urltoolbox.core.data
 
-import io.github.upperpanda1.urltoolbox.core.database.LibraryItemDao
+import io.github.upperpanda1.urltoolbox.core.database.FtsQuery
+import io.github.upperpanda1.urltoolbox.core.database.LibraryDatabase
+import io.github.upperpanda1.urltoolbox.core.database.LikePattern
+import io.github.upperpanda1.urltoolbox.core.database.OrganisedItem
+import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
 /** Takes back what was just done. Holds what that needs, so the database's own types stay in this module. */
@@ -10,27 +15,89 @@ fun interface Undo {
     suspend fun undo()
 }
 
-/** What the Library tab shows and deletes. Apart from [LibraryRepository], whose users never look through the list. */
+/** A part of the library to look at. */
+sealed interface Place {
+    data object All : Place
+
+    /** Not what is in the folders inside it. */
+    data class InFolder(
+        val id: Long,
+    ) : Place
+
+    /** What is in no folder. */
+    data object Unsorted : Place
+
+    data class WithTag(
+        val id: Long,
+    ) : Place
+}
+
+/**
+ * What the Library tab shows and deletes. Apart from [LibraryRepository], whose users never look through the list.
+ * Lists have the most recently scanned item first, and follow every change.
+ */
 interface LibraryBrowser {
-    /** Items of every kind, the most recently scanned first, updated after every change. */
-    fun recent(limit: Int = RECENT_LIMIT): Flow<List<SavedItem>>
+    /** The kinds of item there are. */
+    val kinds: Flow<Set<ItemKind>>
+
+    /** @param kind null for every kind. */
+    fun items(
+        place: Place,
+        kind: ItemKind? = null,
+        limit: Int,
+    ): Flow<List<SavedItem>>
+
+    /**
+     * Items that hold every word of [typed] by its beginning, or have a folder or tag whose name begins with it. That
+     * includes a Wi-Fi network found by its password: the screen leaves those out.
+     */
+    fun search(
+        typed: String,
+        kind: ItemKind? = null,
+        limit: Int,
+    ): Flow<List<SavedItem>>
 
     /** Deletes the items that are still there; null when none is. */
     suspend fun delete(ids: Set<Long>): Undo?
-
-    companion object {
-        const val RECENT_LIMIT = 50
-    }
 }
 
 class RoomLibraryBrowser(
-    private val items: LibraryItemDao,
+    db: LibraryDatabase,
 ) : LibraryBrowser {
-    override fun recent(limit: Int): Flow<List<SavedItem>> =
-        items.newest(limit).map { rows -> rows.map { it.toSavedItem() } }
+    private val items = db.items()
+    private val folders = db.folders().infos()
+
+    override val kinds: Flow<Set<ItemKind>> =
+        items.kinds().map { names -> ItemKind.entries.filter { it.name in names }.toSet() }
+
+    override fun items(
+        place: Place,
+        kind: ItemKind?,
+        limit: Int,
+    ): Flow<List<SavedItem>> =
+        items
+            .newest(
+                limit,
+                kind?.name,
+                folderId = (place as? Place.InFolder)?.id,
+                unsorted = place == Place.Unsorted,
+                tagId = (place as? Place.WithTag)?.id,
+            ).withFolders()
+
+    override fun search(
+        typed: String,
+        kind: ItemKind?,
+        limit: Int,
+    ): Flow<List<SavedItem>> =
+        items
+            .search(FtsQuery.of(typed) ?: FtsQuery.NOTHING, LikePattern.prefixOf(typed), limit, kind?.name)
+            .withFolders()
 
     override suspend fun delete(ids: Set<Long>): Undo? {
         val taken = items.take(ids)
         return if (taken.isEmpty()) null else Undo { items.putBack(taken) }
     }
+
+    private fun Flow<List<OrganisedItem>>.withFolders(): Flow<List<SavedItem>> =
+        combine(folders) { found, folders -> found.map { it.toSavedItem(folders) } }
 }

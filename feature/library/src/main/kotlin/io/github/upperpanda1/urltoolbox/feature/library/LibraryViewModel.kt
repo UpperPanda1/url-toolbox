@@ -1,39 +1,38 @@
 package io.github.upperpanda1.urltoolbox.feature.library
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.upperpanda1.urltoolbox.core.data.CodeReading
-import io.github.upperpanda1.urltoolbox.core.data.DefaultDispatcher
 import io.github.upperpanda1.urltoolbox.core.data.LibraryBrowser
+import io.github.upperpanda1.urltoolbox.core.data.NameResult
+import io.github.upperpanda1.urltoolbox.core.data.OrganiseRepository
 import io.github.upperpanda1.urltoolbox.core.data.Place
-import io.github.upperpanda1.urltoolbox.core.data.ReadCode
 import io.github.upperpanda1.urltoolbox.core.data.Undo
-import io.github.upperpanda1.urltoolbox.core.model.ItemKind
+import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
+import io.github.upperpanda1.urltoolbox.core.model.FolderInfo
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
-import io.github.upperpanda1.urltoolbox.core.ui.code.MadeCode
-import kotlinx.coroutines.CoroutineDispatcher
+import io.github.upperpanda1.urltoolbox.core.model.TagInfo
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.time.Clock
-import java.time.ZoneId
 import javax.inject.Inject
 
 /**
- * Everything saved, newest first. The database is only watched while the tab is on screen, which also names the days
- * anew each time: a list left open overnight must not call yesterday today.
+ * Everything saved, newest first, whole or by folder or tag. The database is only watched while the tab is on screen,
+ * which also names the days anew each time: a list left open overnight must not call yesterday today.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -41,60 +40,110 @@ class LibraryViewModel
     @Inject
     constructor(
         private val library: LibraryBrowser,
-        private val read: ReadCode,
-        private val clock: Clock,
-        @param:DefaultDispatcher private val dispatcher: CoroutineDispatcher,
+        private val organise: OrganiseRepository,
+        settings: SettingsRepository,
+        private val openSaved: OpenSavedItem,
+        private val inDays: ItemsInDays,
+        private val savedState: SavedStateHandle,
     ) : ViewModel() {
+        private val look = MutableStateFlow(savedState.savedLook())
         private val limit = MutableStateFlow(PAGE)
         private val open = MutableStateFlow<OpenItem?>(null)
-        private val deleted = MutableStateFlow<Deleted?>(null)
+        private val offer = MutableStateFlow<Offer?>(null)
         private var opening: Job? = null
 
         /** How many items the list holds, to tell whether there may be more. */
         @Volatile
         private var loaded = 0
 
-        private val days =
-            limit
-                .flatMapLatest { library.items(Place.All, limit = it) }
-                .onEach { loaded = it.size }
-                .map { historyDays(it, clock.instant(), ZoneId.systemDefault()) }
-                .flowOn(dispatcher)
+        private val listing: Flow<Listing> =
+            combine(look, limit, ::Pair)
+                .flatMapLatest { (look, limit) ->
+                    if (look.listsItems) {
+                        val items = library.items(look.place, limit = limit).onEach { loaded = it.size }
+                        inDays(items).map { Listing(look, it) }
+                    } else {
+                        flowOf(Listing(look, null))
+                    }
+                }
+
+        private val shelves: Flow<Shelves> =
+            combine(
+                organise.folders,
+                organise.unsorted,
+                organise.tags,
+                library.kinds.map { it.isNotEmpty() }.distinctUntilChanged(),
+                settings.historyRetention,
+            ) { folders, unsorted, tags, anything, retention ->
+                Shelves(folders, unsorted, tags, anything, retention.days)
+            }
 
         val uiState: StateFlow<LibraryUiState> =
-            combine(days, open, deleted) { days, open, deleted -> LibraryUiState(days, open, deleted?.id) }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), LibraryUiState())
+            combine(look, listing, shelves, open, offer) { look, listing, shelves, open, offer ->
+                val opened = shelves.opened(look.place)
+                LibraryUiState(
+                    ready = true,
+                    nothingYet = !shelves.anything && shelves.folders.isEmpty() && shelves.tags.isEmpty(),
+                    word = look.word,
+                    opened = opened,
+                    // Never the items of another place, not even until this one's are there.
+                    days = listing.days.takeIf { listing.look == look && (look.place == Place.All || opened != null) },
+                    folders = shelves.folders,
+                    unsorted = shelves.unsorted,
+                    tags = shelves.tags,
+                    keepDays = shelves.keepDays,
+                    open = open,
+                    message = offer?.message,
+                )
+            }.stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                LibraryUiState(word = look.value.word),
+            )
 
         fun onEvent(event: LibraryEvent) {
             when (event) {
+                is LibraryEvent.WordChosen -> lookAt(Look(event.word))
+                is LibraryEvent.PlaceOpened -> lookAt(look.value.copy(place = event.place))
+                LibraryEvent.PlaceLeft -> lookAt(look.value.copy(place = outOf(uiState.value.opened)))
+                is LibraryEvent.NewFolder ->
+                    change { organise.createFolder(event.name, event.parentId) !is NameResult.Failed }
+                is LibraryEvent.Rename -> uiState.value.opened?.let { change { organise.rename(it, event.name) } }
+                LibraryEvent.DeletePlace -> uiState.value.opened?.let(::deletePlace)
                 is LibraryEvent.Open -> show(event.item)
                 LibraryEvent.SheetClosed -> close()
                 is LibraryEvent.Delete -> delete(event.id)
-                LibraryEvent.UndoDelete -> undo()
-                LibraryEvent.DeleteSettled -> deleted.value = null
+                LibraryEvent.Undo -> undo()
+                LibraryEvent.MessageGone -> offer.value = null
                 LibraryEvent.MoreNeeded -> limit.update { if (loaded >= it) it + PAGE else it }
             }
         }
 
-        /**
-         * Checked again with today's rules, and not counted as a scan. For a short link the person made, that is the
-         * link it goes to: about the short link itself there is nothing to find out.
-         */
-        private fun show(item: SavedItem) {
-            opening?.cancel()
-            opening =
-                viewModelScope.launch {
-                    val reading = read(item.longUrl ?: item.content, item.format)
-                    open.value = OpenItem(item, reading, madeCode(item, reading))
-                }
+        private fun lookAt(next: Look) {
+            limit.value = PAGE
+            look.value = next
+            savedState.save(next)
         }
 
-        private suspend fun madeCode(
-            item: SavedItem,
-            reading: CodeReading,
-        ): MadeCode? {
-            if (item.kind != ItemKind.GENERATED) return null
-            return withContext(dispatcher) { MadeCode.of(item.content, reading.payload, reading.inspection) }
+        /** Out of it first, so that nobody sees a folder that is gone. */
+        private fun deletePlace(place: OpenPlace) {
+            lookAt(look.value.copy(place = outOf(place)))
+            change { organise.delete(place) }
+        }
+
+        private fun change(store: suspend () -> Boolean) {
+            viewModelScope.launch { if (!store()) say(Happened.NotSaved) }
+        }
+
+        /** Replaces what was said before, and the offer to undo it. */
+        private fun say(
+            what: Happened,
+            undo: Undo? = null,
+        ) = offer.update { Offer(LibraryMessage((it?.message?.number ?: 0) + 1, what), undo) }
+
+        private fun show(item: SavedItem) {
+            opening?.cancel()
+            opening = viewModelScope.launch { open.value = openSaved(item) }
         }
 
         private fun close() {
@@ -104,22 +153,68 @@ class LibraryViewModel
 
         private fun delete(id: Long) {
             close()
-            viewModelScope.launch { library.delete(setOf(id))?.let { deleted.value = Deleted(id, it) } }
+            viewModelScope.launch { library.delete(setOf(id))?.let { say(Happened.Deleted(1), it) } }
         }
 
         private fun undo() {
-            val last = deleted.value ?: return
-            deleted.value = null
-            viewModelScope.launch { last.undo.undo() }
+            val last = offer.value ?: return
+            offer.value = null
+            viewModelScope.launch { last.undo?.undo() }
         }
 
-        private class Deleted(
-            val id: Long,
-            val undo: Undo,
+        /** The items found when looking at [look]. */
+        private class Listing(
+            val look: Look,
+            val days: List<HistoryDay>?,
+        )
+
+        /** What there is to choose from. */
+        private class Shelves(
+            val folders: List<FolderInfo>,
+            val unsorted: Int,
+            val tags: List<TagInfo>,
+            val anything: Boolean,
+            val keepDays: Int?,
+        ) {
+            /** Null for a folder or tag that is gone. */
+            fun opened(place: Place): OpenPlace? =
+                when (place) {
+                    Place.All -> null
+                    Place.Unsorted -> OpenPlace.Unsorted
+                    is Place.InFolder ->
+                        folders.firstOrNull { it.folder.id == place.id }?.let { OpenPlace.OfFolder(it.folder) }
+                    is Place.WithTag -> tags.firstOrNull { it.tag.id == place.id }?.let { OpenPlace.OfTag(it.tag) }
+                }
+        }
+
+        private class Offer(
+            val message: LibraryMessage,
+            val undo: Undo?,
         )
 
         private companion object {
             const val PAGE = 100
             const val STOP_TIMEOUT_MS = 5_000L
         }
+    }
+
+/** Where Back leads from an open folder or tag. */
+private fun outOf(place: OpenPlace?): Place =
+    (place as? OpenPlace.OfFolder)?.folder?.parent?.let { Place.InFolder(it.id) } ?: Place.All
+
+private suspend fun OrganiseRepository.rename(
+    place: OpenPlace,
+    name: String,
+): Boolean =
+    when (place) {
+        is OpenPlace.OfFolder -> renameFolder(place.folder.id, name) !is NameResult.Failed
+        is OpenPlace.OfTag -> renameTag(place.tag.id, name) !is NameResult.Failed
+        OpenPlace.Unsorted -> true
+    }
+
+private suspend fun OrganiseRepository.delete(place: OpenPlace): Boolean =
+    when (place) {
+        is OpenPlace.OfFolder -> deleteFolder(place.folder.id)
+        is OpenPlace.OfTag -> deleteTag(place.tag.id)
+        OpenPlace.Unsorted -> true
     }

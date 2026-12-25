@@ -1,4 +1,4 @@
-// The Library tab: a list of everything saved, by day. Folders, tags and search join it in M3.
+// The Library tab: everything saved, by day, folder or tag, and the card that puts it there.
 plugins {
     alias(libs.plugins.urltoolbox.android.library)
     alias(libs.plugins.urltoolbox.android.compose)
@@ -12,12 +12,12 @@ android {
 dependencies {
     implementation(projects.core.data)
     implementation(projects.core.ui)
+    implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
     testImplementation(projects.core.testing)
-    testImplementation(libs.androidx.activity.compose)
     testImplementation(libs.turbine)
     testImplementation(libs.okhttp)
 }

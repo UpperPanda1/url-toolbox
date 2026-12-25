@@ -69,8 +69,8 @@ class SavePictureTest {
         val item = madeCode(text, ContentType.TEXT)
         var state by mutableStateOf(
             LibraryUiState(
-                emptyList(),
-                OpenItem(item, CodeReading(payload, null), MadeCode.of(text, payload, null)),
+                ready = true,
+                open = OpenItem(item, CodeReading(payload, null), MadeCode.of(text, payload, null)),
             ),
         )
         val places = Places()

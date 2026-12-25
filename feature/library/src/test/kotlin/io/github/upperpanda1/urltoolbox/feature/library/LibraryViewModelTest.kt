@@ -2,7 +2,6 @@ package io.github.upperpanda1.urltoolbox.feature.library
 
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
-import io.github.upperpanda1.urltoolbox.core.data.ReadCode
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -33,12 +32,7 @@ class LibraryViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun viewModel(library: FakeLibrary) =
-        LibraryViewModel(
-            library,
-            ReadCode({ error("no link in these tests") }, dispatcher),
-            Clock.fixed(now, ZoneOffset.UTC),
-            dispatcher,
-        )
+        LibraryParts(library, clock = Clock.fixed(now, ZoneOffset.UTC)).viewModel(dispatcher)
 
     private suspend fun ReceiveTurbine<LibraryUiState>.awaitUntil(
         matches: (LibraryUiState) -> Boolean,
@@ -54,8 +48,8 @@ class LibraryViewModelTest {
     fun anEmptyLibrary_isOnlyClaimedOnceItWasLookedAt() =
         runTest(dispatcher) {
             viewModel(FakeLibrary(emptyList())).uiState.test {
-                awaitItem().days shouldBe null
-                awaitItem().days shouldBe emptyList()
+                awaitItem().ready shouldBe false
+                awaitItem().let { it.ready to it.nothingYet } shouldBe (true to true)
             }
         }
 
@@ -68,12 +62,12 @@ class LibraryViewModelTest {
                 awaitUntil { it.contents == listOf("a", "b") }
 
                 vm.onEvent(LibraryEvent.Delete(item("a").id))
-                val deleted = awaitUntil { it.deleted != null && it.contents == listOf("b") }
-                deleted.deleted shouldBe item("a").id
+                val deleted = awaitUntil { it.message != null && it.contents == listOf("b") }
+                deleted.message?.what shouldBe Happened.Deleted(1)
 
-                vm.onEvent(LibraryEvent.UndoDelete)
-                vm.onEvent(LibraryEvent.UndoDelete)
-                awaitUntil { it.deleted == null && it.contents == listOf("a", "b") }
+                vm.onEvent(LibraryEvent.Undo)
+                vm.onEvent(LibraryEvent.Undo)
+                awaitUntil { it.message == null && it.contents == listOf("a", "b") }
             }
             library.stored.value.size shouldBe 2
         }
@@ -89,7 +83,7 @@ class LibraryViewModelTest {
                 open.reading.payload.shouldBeInstanceOf<Payload.Wifi>()
 
                 vm.onEvent(LibraryEvent.Delete(wifi.id))
-                awaitUntil { it.open == null && it.days?.isEmpty() == true }
+                awaitUntil { it.open == null && it.nothingYet }
                 cancelAndIgnoreRemainingEvents()
             }
         }

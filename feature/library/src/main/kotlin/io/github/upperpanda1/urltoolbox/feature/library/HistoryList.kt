@@ -5,7 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -22,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
@@ -41,21 +40,17 @@ import java.util.Date
 import io.github.upperpanda1.urltoolbox.core.ui.R as UiR
 
 /** The saved items under their days, each to tap or to swipe away. */
-@Composable
-internal fun Days(
+internal fun LazyListScope.days(
     days: List<HistoryDay>,
     onEvent: (LibraryEvent) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    LazyColumn(modifier.fillMaxSize().testTag("library_list")) {
-        days.forEach { day ->
-            item(key = day.date.toString(), contentType = "day") { DayTitle(day, Modifier.animateItem()) }
-            items(day.rows, key = { it.item.id }, contentType = { "row" }) { row ->
-                HistoryItem(row, onEvent, Modifier.animateItem())
-            }
+    days.forEach { day ->
+        item(key = day.date.toString(), contentType = "day") { DayTitle(day, Modifier.animateItem()) }
+        items(day.rows, key = { it.item.id }, contentType = { "row" }) { row ->
+            HistoryItem(row, onEvent, Modifier.animateItem())
         }
-        item(key = "end") { LaunchedEffect(days) { onEvent(LibraryEvent.MoreNeeded) } }
     }
+    item(key = "end") { LaunchedEffect(days) { onEvent(LibraryEvent.MoreNeeded) } }
 }
 
 @Composable

@@ -1,21 +1,51 @@
 package io.github.upperpanda1.urltoolbox.feature.library
 
 import io.github.upperpanda1.urltoolbox.core.data.CodeReading
+import io.github.upperpanda1.urltoolbox.core.data.Place
+import io.github.upperpanda1.urltoolbox.core.model.Folder
+import io.github.upperpanda1.urltoolbox.core.model.FolderInfo
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
+import io.github.upperpanda1.urltoolbox.core.model.Tag
+import io.github.upperpanda1.urltoolbox.core.model.TagInfo
 import io.github.upperpanda1.urltoolbox.core.ui.code.MadeCode
 
 /**
- * What the Library tab shows (ui-build-plan.md §5.5).
+ * What the Library tab shows (ui-build-plan.md §5.5, §9).
  *
- * @property days null until the first look into the database, so an empty library isn't claimed too soon.
+ * @property ready false until the first look into the database, so an empty library isn't claimed too soon.
+ * @property nothingYet nothing was ever saved or sorted, so there is nothing to choose from either.
+ * @property opened the folder or tag on show, or null.
+ * @property days the items of what is on show; null while they aren't known, or when folders or tags are listed.
+ * @property unsorted how many items are in no folder.
+ * @property keepDays after how many days old scans are deleted; null for never.
  * @property open the item whose sheet shows.
- * @property deleted the item that was just deleted and can still come back.
  */
 data class LibraryUiState(
+    val ready: Boolean = false,
+    val nothingYet: Boolean = false,
+    val word: LibraryWord = LibraryWord.ALL,
+    val opened: OpenPlace? = null,
     val days: List<HistoryDay>? = null,
+    val folders: List<FolderInfo> = emptyList(),
+    val unsorted: Int = 0,
+    val tags: List<TagInfo> = emptyList(),
+    val keepDays: Int? = null,
     val open: OpenItem? = null,
-    val deleted: Long? = null,
+    val message: LibraryMessage? = null,
 )
+
+sealed interface OpenPlace {
+    data class OfFolder(
+        val folder: Folder,
+    ) : OpenPlace
+
+    /** What is in no folder. */
+    data object Unsorted : OpenPlace
+
+    data class OfTag(
+        val tag: Tag,
+    ) : OpenPlace
+}
 
 /** @property made the code itself, for one the person made. */
 data class OpenItem(
@@ -24,7 +54,52 @@ data class OpenItem(
     val made: MadeCode? = null,
 )
 
+/**
+ * Something to say at the bottom of the screen.
+ *
+ * @property number tells one message from the next, which may say the same.
+ */
+data class LibraryMessage(
+    val number: Int,
+    val what: Happened,
+)
+
+sealed interface Happened {
+    /** This can be undone. */
+    data class Deleted(
+        val count: Int,
+    ) : Happened
+
+    /** The phone couldn't store a change. */
+    data object NotSaved : Happened
+}
+
 sealed interface LibraryEvent {
+    data class WordChosen(
+        val word: LibraryWord,
+    ) : LibraryEvent
+
+    data class PlaceOpened(
+        val place: Place,
+    ) : LibraryEvent
+
+    /** Out of the open folder or tag; out of a folder in a folder to that one. */
+    data object PlaceLeft : LibraryEvent
+
+    /** @property parentId the folder it goes in, or null. */
+    data class NewFolder(
+        val name: String,
+        val parentId: Long?,
+    ) : LibraryEvent
+
+    /** Renames the open folder or tag. */
+    data class Rename(
+        val name: String,
+    ) : LibraryEvent
+
+    /** Deletes the open folder or tag, not what is in it. */
+    data object DeletePlace : LibraryEvent
+
     data class Open(
         val item: SavedItem,
     ) : LibraryEvent
@@ -35,10 +110,10 @@ sealed interface LibraryEvent {
         val id: Long,
     ) : LibraryEvent
 
-    data object UndoDelete : LibraryEvent
+    data object Undo : LibraryEvent
 
-    /** The offer to undo has gone. */
-    data object DeleteSettled : LibraryEvent
+    /** The message has gone, and with it the offer to undo. */
+    data object MessageGone : LibraryEvent
 
     /** The end of the list came into view. */
     data object MoreNeeded : LibraryEvent

@@ -14,7 +14,6 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.test.core.app.ApplicationProvider
-import io.github.upperpanda1.urltoolbox.core.data.ReadCode
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.LabelColor
@@ -22,7 +21,6 @@ import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.kotest.matchers.shouldBe
-import kotlinx.coroutines.Dispatchers
 import okhttp3.OkHttp
 import org.junit.Before
 import org.junit.Rule
@@ -51,8 +49,7 @@ class LibraryScreenTest {
 
     private fun show(library: FakeLibrary) {
         val engine by lazy { UrlEngineFactory.create() }
-        val vm =
-            LibraryViewModel(library, ReadCode({ engine }, Dispatchers.Default), Clock.systemUTC(), Dispatchers.Default)
+        val vm = LibraryParts(library, inspector = { engine }).viewModel()
         compose.setContent {
             UrlToolboxTheme(dynamicColor = false) {
                 val state by vm.uiState.collectAsState()

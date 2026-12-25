@@ -1,5 +1,6 @@
 package io.github.upperpanda1.urltoolbox.feature.library
 
+import io.github.upperpanda1.urltoolbox.core.data.DefaultDispatcher
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
@@ -8,9 +9,15 @@ import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser
 import io.github.upperpanda1.urltoolbox.core.ui.result.rowTitle
 import io.github.upperpanda1.urltoolbox.core.ui.revealHidden
 import io.github.upperpanda1.urltoolbox.core.url.webHostOf
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import javax.inject.Inject
 
 /**
  * @property title null when the item has nothing that names it, and its kind stands in.
@@ -34,6 +41,17 @@ data class HistoryDay(
 )
 
 enum class DayName { Today, Yesterday, Date }
+
+/** Lists of items as days, named by the reader's clock whenever a list arrives. */
+class ItemsInDays
+    @Inject
+    constructor(
+        private val clock: Clock,
+        @param:DefaultDispatcher private val dispatcher: CoroutineDispatcher,
+    ) {
+        operator fun invoke(items: Flow<List<SavedItem>>): Flow<List<HistoryDay>> =
+            items.map { historyDays(it, clock.instant(), ZoneId.systemDefault()) }.flowOn(dispatcher)
+    }
 
 /** Splits items, newest first, into the days they were last scanned on, as the calendar in [zone] has them. */
 fun historyDays(

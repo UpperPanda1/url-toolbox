@@ -58,7 +58,7 @@ class LibraryScreenshotTest {
         dark: Boolean,
     ) = UrlToolboxTheme(darkTheme = dark, dynamicColor = false) {
         LibraryScreen(
-            LibraryUiState(historyDays(items, now, ZoneOffset.UTC)),
+            LibraryUiState(ready = true, nothingYet = items.isEmpty(), days = historyDays(items, now, ZoneOffset.UTC)),
             {},
             {},
             {},

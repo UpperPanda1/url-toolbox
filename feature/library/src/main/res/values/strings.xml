@@ -15,6 +15,39 @@
     <string name="library_made_at">Made %1$s, %2$s</string>
     <string name="library_short_link_stays">Deleting it here doesn\'t turn the link off.</string>
     <string name="library_scanned_at">Scanned %1$s, %2$s</string>
+    <!-- Folders and tags as places (ui-build-plan.md §9.3, §9.7) -->
+    <string name="library_all">All</string>
+    <string name="library_folders">Folders</string>
+    <string name="library_tag">Tag</string>
+    <string name="library_unsorted">Not in a folder</string>
+    <string name="library_rename">Rename</string>
+    <string name="library_no_items">No items</string>
+    <plurals name="library_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <plurals name="library_folders_in_it">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
+    <string name="library_nothing_in_here">Nothing in here yet.</string>
+    <string name="library_no_folders_title">No folders yet</string>
+    <string name="library_no_folders_hint">Keep things that belong together in one place.</string>
+    <string name="library_no_tags_title">No tags yet</string>
+    <string name="library_no_tags_hint">Open something you saved and tag it under Organise.</string>
+    <string name="library_delete_folder">Delete this folder?</string>
+    <string name="library_delete_folder_text">What is in \u201C%1$s\u201D stays in the Library, without a folder.</string>
+    <string name="library_delete_folder_deep">The folders in \u201C%1$s\u201D go, too. What is in them all stays in the Library, without a folder.</string>
+    <string name="library_delete_tag">Delete this tag?</string>
+    <string name="library_delete_tag_text">What is tagged \u201C%1$s\u201D stays in the Library, without the tag.</string>
+    <plurals name="library_folder_kept">
+        <item quantity="one">You keep scans for %1$d day, so older ones that only a folder kept are deleted the next time you open the app.</item>
+        <item quantity="other">You keep scans for %1$d days, so older ones that only a folder kept are deleted the next time you open the app.</item>
+    </plurals>
+    <plurals name="library_tag_kept">
+        <item quantity="one">You keep scans for %1$d day, so older ones that only this tag kept are deleted the next time you open the app.</item>
+        <item quantity="other">You keep scans for %1$d days, so older ones that only this tag kept are deleted the next time you open the app.</item>
+    </plurals>
     <!-- Organise: label, folder and tags of what is saved (ui-build-plan.md §9.3, §9.4) -->
     <string name="organise_title">Organise</string>
     <string name="organise_label">Label</string>

@@ -1,27 +1,23 @@
 package io.github.upperpanda1.urltoolbox.feature.library.organise
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
-import com.github.takahirom.roborazzi.captureScreenRoboImage
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
-import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.Folder
 import io.github.upperpanda1.urltoolbox.core.model.FolderInfo
 import io.github.upperpanda1.urltoolbox.core.model.LabelColor
 import io.github.upperpanda1.urltoolbox.core.model.Tag
 import io.github.upperpanda1.urltoolbox.core.model.TagInfo
+import io.github.upperpanda1.urltoolbox.feature.library.Shot
 import io.github.upperpanda1.urltoolbox.feature.library.item
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -33,32 +29,11 @@ class OrganiseScreenshotTest(
     private val name: String,
     private val shot: Shot,
 ) {
-    class Shot(
-        val dark: Boolean = false,
-        val wallpaper: Boolean = false,
-        val fontScale: Float = 1f,
-        val size: String? = null,
-        val content: @Composable () -> Unit,
-    )
-
     @get:Rule
     val compose = createComposeRule()
 
-    @OptIn(ExperimentalRoborazziApi::class)
     @Test
-    fun picture() {
-        shot.size?.let { RuntimeEnvironment.setQualifiers("+$it") }
-        RuntimeEnvironment.setFontScale(shot.fontScale)
-        compose.setContent {
-            UrlToolboxTheme(darkTheme = shot.dark, dynamicColor = shot.wallpaper) {
-                Surface(Modifier.fillMaxSize()) {
-                    Column(Modifier.padding(Spacing.l)) { shot.content() }
-                }
-            }
-        }
-        compose.waitForIdle()
-        captureScreenRoboImage("src/test/screenshots/organise_$name.png")
-    }
+    fun picture() = shot.take(compose, "organise_$name")
 
     companion object {
         private val work = Folder(1, "Work")
@@ -122,16 +97,21 @@ class OrganiseScreenshotTest(
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun shots(): List<Array<Any>> =
-            listOf("cards" to cards, "label" to label, "folder" to folder, "tags" to tagging, "taken" to taken)
-                .flatMap { (name, content) ->
-                    listOf(
-                        "${name}_light" to Shot(content = content),
-                        "${name}_dark" to Shot(dark = true, content = content),
-                    )
-                }.plus(
+            Shot
+                .lightAndDark(
+                    "cards" to Shot(content = cards),
+                    "label" to Shot(content = label),
+                    "folder" to Shot(content = folder),
+                    "tags" to Shot(content = tagging),
+                    "taken" to Shot(content = taken),
+                ).plus(
                     listOf(
                         "cards_wallpaper_dark" to Shot(dark = true, wallpaper = true, content = cards),
-                        "cards_fontScale2" to Shot(fontScale = 2f, content = { card(OrganiseState(full), true) }),
+                        "cards_fontScale2" to
+                            Shot(
+                                fontScale = 2f,
+                                content = { Column(Modifier.padding(Spacing.l)) { card(OrganiseState(full), true) } },
+                            ),
                         "label_fontScale2" to Shot(fontScale = 2f, content = label),
                         "tags_small" to Shot(size = "w360dp-h560dp", content = tagging),
                         "label_landscape" to Shot(size = "w800dp-h360dp-land", content = label),

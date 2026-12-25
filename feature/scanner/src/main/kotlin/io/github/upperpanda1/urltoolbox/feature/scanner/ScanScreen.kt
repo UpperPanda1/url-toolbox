@@ -55,6 +55,8 @@ class ScanActions(
 /**
  * The Scan tab (ui-build-plan.md §5.3). The camera is a slot, so everything else can be tested without one. It is only
  * in the composition while it is needed: a result on show, another tab or Settings takes it out, and it stops.
+ *
+ * @param organise the card for label, folder and tags of the saved item with this id.
  */
 @Composable
 fun ScanScreen(
@@ -64,6 +66,7 @@ fun ScanScreen(
     navigation: ResultNavigation,
     onEvent: (ScanEvent) -> Unit,
     modifier: Modifier = Modifier,
+    organise: @Composable (Long) -> Unit = {},
     camera: @Composable () -> Unit,
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -82,7 +85,7 @@ fun ScanScreen(
             if (state.readingPicture) Reading()
         }
     }
-    state.sheet?.let { ScanSheets(it, navigation, onEvent) }
+    state.sheet?.let { ScanSheets(it, navigation, organise, onEvent) }
 }
 
 @Composable

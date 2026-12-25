@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.github.upperpanda1.urltoolbox.feature.check.CheckRoute
 import io.github.upperpanda1.urltoolbox.feature.library.LibraryRoute
+import io.github.upperpanda1.urltoolbox.feature.library.organise.OrganiseCard
 import io.github.upperpanda1.urltoolbox.feature.scanner.ScanRoute
 import io.github.upperpanda1.urltoolbox.feature.settings.LicencesScreen
 import io.github.upperpanda1.urltoolbox.feature.settings.SettingsRoute
@@ -22,7 +23,10 @@ class ShellLinks(
 
 /** The screens the shell shows; tests put stand-ins here, so they need neither Hilt nor a camera. */
 class ShellScreens(
-    val scan: @Composable (ShellLinks) -> Unit = { ScanRoute(it.openSettings, it.result) },
+    val scan: @Composable (ShellLinks) -> Unit = { links ->
+        // Saved items are the Library's; its card is lent to a scan's result.
+        ScanRoute(links.openSettings, links.result, organise = { OrganiseCard(it) })
+    },
     val check: @Composable (
         ShellLinks,
     ) -> Unit = { CheckRoute(it.openSettings, it.result.openLink, it.result.shorten, it.result.makeCode) },

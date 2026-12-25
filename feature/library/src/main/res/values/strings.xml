@@ -15,4 +15,28 @@
     <string name="library_made_at">Made %1$s, %2$s</string>
     <string name="library_short_link_stays">Deleting it here doesn\'t turn the link off.</string>
     <string name="library_scanned_at">Scanned %1$s, %2$s</string>
+    <!-- Organise: label, folder and tags of what is saved (ui-build-plan.md §9.3, §9.4) -->
+    <string name="organise_title">Organise</string>
+    <string name="organise_label">Label</string>
+    <string name="organise_folder">Folder</string>
+    <string name="organise_tags">Tags</string>
+    <string name="organise_none">None</string>
+    <string name="organise_change">change</string>
+    <!-- A folder in a folder: "Work › Events" -->
+    <string name="organise_path">%1$s \u203A %2$s</string>
+    <plurals name="organise_goes_after">
+        <item quantity="one">Deleted after %1$d day, unless you organise it.</item>
+        <item quantity="other">Deleted after %1$d days, unless you organise it.</item>
+    </plurals>
+    <string name="organise_failed">Couldn\'t save it. The phone may be full.</string>
+    <string name="organise_name">Name</string>
+    <string name="organise_no_colour">No colour</string>
+    <string name="organise_no_folder">No folder</string>
+    <string name="organise_new_folder">New folder</string>
+    <string name="organise_add_tag">Add a tag</string>
+    <string name="organise_folder_taken">There is already a folder with that name.</string>
+    <string name="organise_tag_taken">There is already a tag with that name.</string>
+    <string name="organise_done">Done</string>
+    <string name="organise_save">Save</string>
+    <string name="organise_cancel">Cancel</string>
 </resources>

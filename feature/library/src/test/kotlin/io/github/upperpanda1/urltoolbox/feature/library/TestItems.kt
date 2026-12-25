@@ -71,6 +71,11 @@ class FakeLibrary(
     val limits = mutableListOf<Int>()
     val searches = mutableListOf<String>()
 
+    fun change(
+        which: (SavedItem) -> Boolean,
+        how: (SavedItem) -> SavedItem,
+    ) = stored.update { all -> all.map { if (which(it)) how(it) else it } }
+
     override val kinds: Flow<Set<ItemKind>> = stored.map { all -> all.map { it.kind }.toSet() }
 
     override fun items(

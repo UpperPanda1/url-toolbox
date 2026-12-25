@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.ScreenSize
@@ -25,6 +26,7 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlTextStyle
  * @param hint a line under the name.
  * @param edge the space at both ends, inside what reacts to a tap.
  * @param exact the name is an address, set in the font of links.
+ * @param swatch the colour the name stands for, as a small square at the end.
  */
 @Composable
 fun RadioRow(
@@ -33,6 +35,7 @@ fun RadioRow(
     hint: String? = null,
     exact: Boolean = false,
     edge: Dp = Spacing.m,
+    swatch: Color? = null,
     onSelect: () -> Unit,
 ) {
     Row(
@@ -45,7 +48,7 @@ fun RadioRow(
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
         RadioButton(selected, onClick = null)
-        Column {
+        Column(Modifier.weight(1f)) {
             Text(title, style = if (exact) UrlTextStyle else MaterialTheme.typography.bodyLarge)
             hint?.let {
                 Text(
@@ -55,5 +58,6 @@ fun RadioRow(
                 )
             }
         }
+        swatch?.let { Swatch(it) }
     }
 }

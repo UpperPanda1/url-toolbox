@@ -20,11 +20,16 @@ import io.github.upperpanda1.urltoolbox.core.ui.result.ResultSheet
 import io.github.upperpanda1.urltoolbox.core.ui.result.look
 import io.github.upperpanda1.urltoolbox.core.ui.result.rowTitle
 
-/** The result, or the list of codes a picture held, over the scanner. */
+/**
+ * The result, or the list of codes a picture held, over the scanner.
+ *
+ * @param organise the card for label, folder and tags of the saved item with this id.
+ */
 @Composable
 internal fun ScanSheets(
     sheet: ScanSheet,
     navigation: ResultNavigation,
+    organise: @Composable (Long) -> Unit,
     onEvent: (ScanEvent) -> Unit,
 ) {
     val close = { onEvent(ScanEvent.SheetClosed) }
@@ -35,7 +40,10 @@ internal fun ScanSheets(
             CodeSheet(close) { Column(Modifier.padding(bottom = Spacing.xl)) { CodeList(sheet.codes, onEvent) } }
         is ScanSheet.Result ->
             with(sheet.outcome.reading) {
-                ResultSheet(sheet.code.text, payload, inspection, leaving, close) { Footer(sheet, onEvent) }
+                ResultSheet(sheet.code.text, payload, inspection, leaving, close) {
+                    sheet.outcome.saved?.let { organise(it.id) }
+                    Footer(sheet, onEvent)
+                }
             }
     }
 }

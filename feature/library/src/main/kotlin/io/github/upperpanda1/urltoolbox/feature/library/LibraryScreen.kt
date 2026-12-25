@@ -39,6 +39,7 @@ import io.github.upperpanda1.urltoolbox.core.ui.result.ResultFooter
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultSheet
 import io.github.upperpanda1.urltoolbox.core.ui.result.ShortLinkSheet
+import io.github.upperpanda1.urltoolbox.feature.library.organise.OrganiseCard
 import java.util.Date
 
 /** The Library tab, wired to its ViewModel. */
@@ -51,10 +52,14 @@ fun LibraryRoute(
     viewModel: LibraryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    LibraryScreen(state, viewModel::onEvent, onOpenSettings, onScan, navigation, modifier)
+    LibraryScreen(state, viewModel::onEvent, onOpenSettings, onScan, navigation, modifier) { OrganiseCard(it) }
 }
 
-/** Everything saved, by day (ui-build-plan.md §5.5). */
+/**
+ * Everything saved, by day (ui-build-plan.md §5.5).
+ *
+ * @param organise the card for label, folder and tags of the item with this id.
+ */
 @Composable
 fun LibraryScreen(
     state: LibraryUiState,
@@ -63,6 +68,7 @@ fun LibraryScreen(
     onScan: () -> Unit,
     navigation: ResultNavigation,
     modifier: Modifier = Modifier,
+    organise: @Composable (Long) -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val pictures = rememberPictureActions(snackbar)
@@ -81,7 +87,7 @@ fun LibraryScreen(
             }
         }
     }
-    state.open?.let { OpenedItem(it, navigation, pictures, snackbar, onEvent) }
+    state.open?.let { OpenedItem(it, navigation, pictures, snackbar, onEvent) { organise(it.item.id) } }
 }
 
 /** Undo instead of a question before deleting (ui-ux.md §6). Another delete replaces the offer. */
@@ -126,6 +132,7 @@ private fun OpenedItem(
     pictures: PictureActions,
     snackbar: SnackbarHostState,
     onEvent: (LibraryEvent) -> Unit,
+    organise: @Composable () -> Unit,
 ) {
     val close = { onEvent(LibraryEvent.SheetClosed) }
     val leaving = navigation.leavingAfter(close)
@@ -141,9 +148,13 @@ private fun OpenedItem(
                 pictures,
                 snackbar,
                 close,
-            ) { Footer(open.item, whenMade, onEvent) }
+            ) {
+                organise()
+                Footer(open.item, whenMade, onEvent)
+            }
         longUrl != null && destination != null ->
             ShortLinkSheet(open.item.content, longUrl, destination, leaving, close) {
+                organise()
                 Text(
                     stringResource(R.string.library_short_link_stays),
                     style = MaterialTheme.typography.bodyMedium,
@@ -154,6 +165,7 @@ private fun OpenedItem(
         else ->
             ResultSheet(open.item.content, open.reading.payload, open.reading.inspection, leaving, close) {
                 val whenScanned = stringResource(R.string.library_scanned_at, dateOf(open.item), timeOf(open.item))
+                organise()
                 Footer(open.item, listOfNotNull(whenScanned, times(open.item)).joinToString(" \u00B7 "), onEvent)
             }
     }

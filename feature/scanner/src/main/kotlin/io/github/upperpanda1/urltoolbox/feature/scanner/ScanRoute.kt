@@ -35,11 +35,16 @@ import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.github.upperpanda1.urltoolbox.feature.scanner.camera.CameraControls
 import io.github.upperpanda1.urltoolbox.feature.scanner.camera.CameraPane
 
-/** The Scan tab, wired to its ViewModel, the camera, Android's permission question and the photo picker. */
+/**
+ * The Scan tab, wired to its ViewModel, the camera, Android's permission question and the photo picker.
+ *
+ * @param organise the card for label, folder and tags of a saved item; it belongs to the Library.
+ */
 @Composable
 fun ScanRoute(
     onOpenSettings: () -> Unit,
     navigation: ResultNavigation,
+    organise: @Composable (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ScanViewModel = hiltViewModel(),
 ) {
@@ -70,6 +75,7 @@ fun ScanRoute(
         navigation = navigation,
         onEvent = viewModel::onEvent,
         modifier = modifier,
+        organise = organise,
     ) {
         LiveCamera(state, viewModel, onFailure = { failed = true }, pickPicture)
     }

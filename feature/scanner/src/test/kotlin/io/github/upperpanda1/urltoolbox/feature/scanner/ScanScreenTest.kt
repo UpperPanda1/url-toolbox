@@ -1,6 +1,9 @@
 package io.github.upperpanda1.urltoolbox.feature.scanner
 
 import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -9,16 +12,19 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import io.github.upperpanda1.urltoolbox.core.data.CodeReading
+import io.github.upperpanda1.urltoolbox.core.data.NewScan
 import io.github.upperpanda1.urltoolbox.core.data.ScanOutcome
 import io.github.upperpanda1.urltoolbox.core.data.ScannedCode
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
+import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.ItemSource
 import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.github.upperpanda1.urltoolbox.feature.scanner.camera.CameraControls
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttp
 import org.junit.Before
 import org.junit.Rule
@@ -44,10 +50,15 @@ class ScanScreenTest {
     private fun show(
         state: ScanUiState = ScanUiState(),
         view: ScanView = ScanView.Camera,
+    ) = show(view) { state }
+
+    private fun show(
+        view: ScanView = ScanView.Camera,
+        state: () -> ScanUiState,
     ) = compose.setContent {
         UrlToolboxTheme(dynamicColor = false) {
             ScanScreen(
-                state = state,
+                state = state(),
                 view = view,
                 actions =
                     ScanActions(
@@ -65,6 +76,7 @@ class ScanScreenTest {
                         { calls += "code $it" },
                     ),
                 onEvent = { events += it },
+                organise = { Text("organise item $it") },
             ) { Text("the camera runs") }
         }
     }
@@ -160,6 +172,20 @@ class ScanScreenTest {
         compose.onNodeWithText("Not saved").assertIsDisplayed()
         tap("Save")
         events shouldBe listOf(ScanEvent.Save)
+    }
+
+    /** What isn't saved has nothing to put a label on. */
+    @Test
+    fun onlyASavedResult_canBeOrganised() {
+        var state by mutableStateOf(ScanUiState(sheet = result("hello")))
+        show { state }
+        compose.onNodeWithText("organise item", substring = true).assertDoesNotExist()
+
+        val scan = NewScan("hello", ContentType.TEXT, null, ItemSource.CAMERA, null, null)
+        val saved = runBlocking { FakeLibrary().save(scan) }
+        val result = result("hello")
+        state = ScanUiState(sheet = result.copy(outcome = result.outcome.copy(saved = saved)))
+        compose.onNodeWithText("organise item ${saved.id}").assertExists()
     }
 
     @Test

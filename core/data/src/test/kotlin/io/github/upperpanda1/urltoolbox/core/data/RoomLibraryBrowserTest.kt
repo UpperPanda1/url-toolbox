@@ -6,11 +6,11 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.upperpanda1.urltoolbox.core.database.FolderEntity
 import io.github.upperpanda1.urltoolbox.core.database.LibraryDatabase
 import io.github.upperpanda1.urltoolbox.core.database.LibraryItemEntity
-import io.github.upperpanda1.urltoolbox.core.database.LibraryItemTagEntity
 import io.github.upperpanda1.urltoolbox.core.database.TagEntity
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Test
@@ -47,14 +47,21 @@ class RoomLibraryBrowserTest {
 
     private suspend fun tag(name: String) = db.tags().insert(TagEntity(name = name))
 
-    private suspend fun tagsOf(id: Long) = db.tags().tagsOf(id).map { it.name }
+    private suspend fun tagsOf(id: Long) =
+        db
+            .items()
+            .watch(id)
+            .first()
+            ?.tags
+            .orEmpty()
+            .map { it.name }
 
     @Test
     fun undo_bringsTagsBack() =
         runTest {
             val id = db.items().insert(scan("a").copy(folderId = folder("Work"), title = "Mine", colorLabel = "BLUE"))
-            db.tags().link(LibraryItemTagEntity(id, tag("wifi")))
-            db.tags().link(LibraryItemTagEntity(id, tag("guests")))
+            db.items().link(id, tag("wifi"))
+            db.items().link(id, tag("guests"))
             val before = db.items().get(id)
 
             browser.delete(setOf(id)).shouldNotBeNull().undo()
@@ -69,7 +76,7 @@ class RoomLibraryBrowserTest {
             val work = folder("Work")
             val id = db.items().insert(scan("a").copy(folderId = work))
             val undo = browser.delete(setOf(id)).shouldNotBeNull()
-            db.folders().delete(FolderEntity(id = work, name = "Work", createdAt = 0))
+            db.folders().delete(work)
 
             undo.undo()
 
@@ -85,10 +92,10 @@ class RoomLibraryBrowserTest {
         runTest {
             val gone = tag("gone")
             val id = db.items().insert(scan("a"))
-            db.tags().link(LibraryItemTagEntity(id, gone))
-            db.tags().link(LibraryItemTagEntity(id, tag("stays")))
+            db.items().link(id, gone)
+            db.items().link(id, tag("stays"))
             val undo = browser.delete(setOf(id)).shouldNotBeNull()
-            db.tags().delete(TagEntity(id = gone, name = "gone"))
+            db.tags().delete(gone)
 
             undo.undo()
 
@@ -99,13 +106,13 @@ class RoomLibraryBrowserTest {
     fun undo_afterItWasScannedAndOrganisedAgain_keepsBoth() =
         runTest {
             val id = db.items().insert(scan("a").copy(scanCount = 2))
-            db.tags().link(LibraryItemTagEntity(id, tag("before")))
+            db.items().link(id, tag("before"))
             val undo = browser.delete(setOf(id)).shouldNotBeNull()
             val work = folder("Work")
             val since =
                 scan("a", at = 9_000)
                     .copy(folderId = work, title = "Since", colorLabel = "TEAL", note = "n", isFavorite = true)
-            db.tags().link(LibraryItemTagEntity(db.items().insert(since), tag("since")))
+            db.items().link(db.items().insert(since), tag("since"))
 
             undo.undo()
 
@@ -143,7 +150,7 @@ class RoomLibraryBrowserTest {
         runTest {
             val tag = tag("many")
             val ids = (1L..1_500L).map { db.items().insert(scan("c$it", at = it)) }.toSet()
-            ids.forEach { db.tags().link(LibraryItemTagEntity(it, tag)) }
+            ids.forEach { db.items().link(it, tag) }
 
             val undo = browser.delete(ids).shouldNotBeNull()
             db.items().count() shouldBe 0

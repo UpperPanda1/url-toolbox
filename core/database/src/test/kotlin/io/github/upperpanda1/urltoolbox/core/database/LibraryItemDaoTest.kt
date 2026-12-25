@@ -140,7 +140,7 @@ class LibraryItemDaoTest {
             items.insert(scan("titled").copy(title = "x"))
             items.insert(scan("noted").copy(note = "x"))
             items.insert(scan("coloured").copy(colorLabel = "teal"))
-            db.tags().link(LibraryItemTagEntity(items.insert(scan("tagged")), tag))
+            items.link(items.insert(scan("tagged")), tag)
 
             items.countUnkept("SCAN").first() shouldBe 1
             items.deleteUnkept("SCAN", Long.MAX_VALUE) shouldBe 1
@@ -203,7 +203,7 @@ class LibraryItemDaoTest {
             items.insert(scan("noted", at = 1).copy(note = "n"))
             items.insert(scan("labelled", at = 1).copy(colorLabel = "red"))
             val tagged = items.insert(scan("tagged", at = 1))
-            db.tags().link(LibraryItemTagEntity(tagged, tag))
+            items.link(tagged, tag)
 
             items.deleteUnkept("SCAN", before = 50) shouldBe 1
 

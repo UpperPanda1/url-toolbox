@@ -1,9 +1,11 @@
 package io.github.upperpanda1.urltoolbox.core.database
 
 import androidx.room3.Dao
-import androidx.room3.Delete
+import androidx.room3.Embedded
 import androidx.room3.Insert
+import androidx.room3.Junction
 import androidx.room3.Query
+import androidx.room3.Relation
 import androidx.room3.Transaction
 import androidx.room3.Update
 import kotlinx.coroutines.flow.Flow
@@ -23,6 +25,24 @@ interface LibraryItemDao {
 
     @Query("SELECT * FROM LibraryItem WHERE id = :id")
     suspend fun get(id: Long): LibraryItemEntity?
+
+    @Transaction
+    @Query("SELECT * FROM LibraryItem WHERE id = :id")
+    fun watch(id: Long): Flow<OrganisedItem?>
+
+    /** Neither this nor [setFolder] touches `updatedAt`: an item stays on the day it was scanned or made. */
+    @Query("UPDATE LibraryItem SET title = :title, colorLabel = :color WHERE id = :id")
+    suspend fun setLabel(
+        id: Long,
+        title: String?,
+        color: String?,
+    )
+
+    @Query("UPDATE LibraryItem SET folderId = :folderId WHERE id = :id")
+    suspend fun setFolder(
+        id: Long,
+        folderId: Long?,
+    )
 
     /** The item a new scan duplicates: same text, same kind (data-model.md §4). */
     @Query("SELECT * FROM LibraryItem WHERE kind = :kind AND content = :content ORDER BY id LIMIT 1")
@@ -142,6 +162,12 @@ interface LibraryItemDao {
         tagId: Long,
     )
 
+    @Query("DELETE FROM LibraryItemTag WHERE itemId = :itemId AND tagId = :tagId")
+    suspend fun unlink(
+        itemId: Long,
+        tagId: Long,
+    )
+
     @Query("SELECT COUNT(*) FROM Folder WHERE id = :folderId")
     suspend fun countFolders(folderId: Long): Int
 
@@ -173,6 +199,19 @@ interface LibraryItemDao {
     suspend fun count(): Int
 }
 
+/** An item with where it is kept and what it is about. */
+data class OrganisedItem(
+    @Embedded val item: LibraryItemEntity,
+    @Relation(parentColumns = ["folderId"], entityColumns = ["id"])
+    val folder: FolderEntity?,
+    @Relation(
+        parentColumns = ["id"],
+        entityColumns = ["id"],
+        associateBy = Junction(LibraryItemTagEntity::class, parentColumns = ["itemId"], entityColumns = ["tagId"]),
+    )
+    val tags: List<TagEntity>,
+)
+
 /** An item that was deleted, with what the database deleted along with it. */
 data class TakenItem(
     val item: LibraryItemEntity,
@@ -200,30 +239,3 @@ private fun LibraryItemEntity.joinedWith(since: LibraryItemEntity?): LibraryItem
             isFavorite = isFavorite || since.isFavorite,
         )
     }
-
-@Dao
-interface FolderDao {
-    @Insert
-    suspend fun insert(folder: FolderEntity): Long
-
-    @Delete
-    suspend fun delete(folder: FolderEntity)
-
-    @Query("SELECT * FROM Folder ORDER BY sortOrder, name")
-    fun all(): Flow<List<FolderEntity>>
-}
-
-@Dao
-interface TagDao {
-    @Insert
-    suspend fun insert(tag: TagEntity): Long
-
-    @Delete
-    suspend fun delete(tag: TagEntity)
-
-    @Insert
-    suspend fun link(link: LibraryItemTagEntity)
-
-    @Query("SELECT Tag.* FROM Tag JOIN LibraryItemTag ON Tag.id = LibraryItemTag.tagId WHERE itemId = :itemId")
-    suspend fun tagsOf(itemId: Long): List<TagEntity>
-}

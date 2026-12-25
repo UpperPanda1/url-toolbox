@@ -21,5 +21,6 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.turbine)
+    testImplementation(libs.kotest.property)
     testImplementation(libs.okhttp)
 }

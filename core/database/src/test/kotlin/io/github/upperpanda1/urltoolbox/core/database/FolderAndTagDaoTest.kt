@@ -30,12 +30,20 @@ class FolderAndTagDaoTest {
         parentId: Long? = null,
     ) = FolderEntity(name = name, parentId = parentId, createdAt = 0)
 
+    private suspend fun tagsOf(id: Long) =
+        items
+            .watch(id)
+            .first()
+            ?.tags
+            .orEmpty()
+            .map { it.name }
+
     @Test
     fun deletingAFolder_putsItsItemsBackInNoFolder() =
         runTest {
             val work = folders.insert(folder("Work"))
             val id = items.insert(scan("x").copy(folderId = work))
-            folders.delete(folder("Work").copy(id = work))
+            folders.delete(work)
             items.get(id)!!.folderId shouldBe null
             items.count() shouldBe 1
         }
@@ -46,8 +54,8 @@ class FolderAndTagDaoTest {
             val work = folders.insert(folder("Work"))
             val events = folders.insert(folder("Events", parentId = work))
             val id = items.insert(scan("x").copy(folderId = events))
-            folders.delete(folder("Work").copy(id = work))
-            folders.all().first().shouldBeEmpty()
+            folders.delete(work)
+            folders.all().shouldBeEmpty()
             items.get(id)!!.folderId shouldBe null
         }
 
@@ -66,7 +74,7 @@ class FolderAndTagDaoTest {
             val home = folders.insert(folder("Home"))
             folders.insert(folder("Events", parentId = work))
             folders.insert(folder("Events", parentId = home))
-            folders.all().first() shouldHaveSize 4
+            folders.all() shouldHaveSize 4
         }
 
     @Test
@@ -74,7 +82,7 @@ class FolderAndTagDaoTest {
         runTest {
             folders.insert(folder("Work"))
             folders.insert(folder("work"))
-            folders.all().first() shouldHaveSize 2
+            folders.all() shouldHaveSize 2
         }
 
     @Test
@@ -90,10 +98,10 @@ class FolderAndTagDaoTest {
             val wifi = tags.insert(TagEntity(name = "wifi"))
             val work = tags.insert(TagEntity(name = "work"))
             val id = items.insert(scan("x"))
-            tags.link(LibraryItemTagEntity(id, wifi))
-            tags.link(LibraryItemTagEntity(id, work))
-            tags.delete(TagEntity(id = wifi, name = "wifi"))
-            tags.tagsOf(id).map { it.name } shouldContainExactly listOf("work")
+            items.link(id, wifi)
+            items.link(id, work)
+            tags.delete(wifi)
+            tagsOf(id) shouldContainExactly listOf("work")
             items.count() shouldBe 1
         }
 
@@ -102,9 +110,9 @@ class FolderAndTagDaoTest {
         runTest {
             val wifi = tags.insert(TagEntity(name = "wifi"))
             val id = items.insert(scan("x"))
-            tags.link(LibraryItemTagEntity(id, wifi))
+            items.link(id, wifi)
             items.delete(id) shouldBe 1
-            tags.tagsOf(id).shouldBeEmpty()
+            tagsOf(id).shouldBeEmpty()
             tags.insert(TagEntity(name = "other")) // the tag itself stays: its name is still taken
             shouldThrowAny { tags.insert(TagEntity(name = "wifi")) }
         }
@@ -113,6 +121,6 @@ class FolderAndTagDaoTest {
     fun linkingToAMissingItem_isRefused() =
         runTest {
             val wifi = tags.insert(TagEntity(name = "wifi"))
-            shouldThrowAny { tags.link(LibraryItemTagEntity(99, wifi)) }.message shouldContain "FOREIGN KEY"
+            shouldThrowAny { items.link(99, wifi) }.message shouldContain "FOREIGN KEY"
         }
 }

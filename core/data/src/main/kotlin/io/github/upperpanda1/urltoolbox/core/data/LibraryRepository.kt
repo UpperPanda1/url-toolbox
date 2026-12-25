@@ -7,6 +7,7 @@ import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.ItemSource
+import io.github.upperpanda1.urltoolbox.core.model.LabelColor
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
@@ -94,6 +95,8 @@ internal fun LibraryItemEntity.toSavedItem() =
         service = provider?.let { name -> ShortenerId.entries.firstOrNull { it.name == name } },
         longUrl = longUrl,
         look = if (kind == ItemKind.GENERATED.name) lookOf(styleJson) else null,
+        title = title,
+        labelColor = colorLabel?.let { name -> LabelColor.entries.firstOrNull { it.name == name } },
     )
 
 private inline fun <reified E : Enum<E>> enumOr(

@@ -11,7 +11,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,10 +53,17 @@ fun LibraryScreen(
     val snackbar = remember { SnackbarHostState() }
     val pictures = rememberPictureActions(snackbar)
     Messages(state.message, snackbar, onEvent)
-    BackHandler(enabled = state.opened != null) { onEvent(LibraryEvent.PlaceLeft) }
+    val selecting = state.selected.isNotEmpty()
+    val focus = LocalFocusManager.current
+    // The keyboard of the search would cover the keys.
+    LaunchedEffect(selecting) { if (selecting) focus.clearFocus() }
+    BackHandler(enabled = selecting || state.opened != null) {
+        onEvent(if (selecting) LibraryEvent.SelectionEnded else LibraryEvent.PlaceLeft)
+    }
     Scaffold(
         modifier = modifier.testTag("screen_Library"),
-        topBar = { Bar(state.opened, onOpenSettings, onLeave = { onEvent(LibraryEvent.PlaceLeft) }) },
+        topBar = { Bar(state, onOpenSettings, onEvent) },
+        bottomBar = { if (selecting) SelectionBar(state, onEvent) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding -> LibraryContent(state, onEvent, onScan, padding) }
     state.open?.let { OpenedItem(it, navigation, pictures, snackbar, onEvent) { organise(it.item.id) } }
@@ -63,13 +72,22 @@ fun LibraryScreen(
 /** What people type is never set in the pixel font of this bar, so it says "Folder" and not which. */
 @Composable
 private fun Bar(
-    opened: OpenPlace?,
+    state: LibraryUiState,
     onOpenSettings: () -> Unit,
-    onLeave: () -> Unit,
-) = when (opened) {
-    null -> ScreenBar(stringResource(R.string.library_title), onOpenSettings = onOpenSettings)
-    is OpenPlace.OfTag -> ScreenBar(stringResource(R.string.library_tag), onBack = onLeave)
-    else -> ScreenBar(stringResource(R.string.organise_folder), onBack = onLeave)
+    onEvent: (LibraryEvent) -> Unit,
+) {
+    val leave = { onEvent(LibraryEvent.PlaceLeft) }
+    val count = state.selected.size
+    when {
+        count > 0 ->
+            ScreenBar(
+                pluralStringResource(R.plurals.library_selected, count, count),
+                onClose = { onEvent(LibraryEvent.SelectionEnded) },
+            )
+        state.opened == null -> ScreenBar(stringResource(R.string.library_title), onOpenSettings = onOpenSettings)
+        state.opened is OpenPlace.OfTag -> ScreenBar(stringResource(R.string.library_tag), onBack = leave)
+        else -> ScreenBar(stringResource(R.string.organise_folder), onBack = leave)
+    }
 }
 
 /** Undo instead of a question before deleting (ui-ux.md §6). Another message replaces the offer. */
@@ -92,6 +110,20 @@ private val Happened.canBeUndone: Boolean get() = this != Happened.NotSaved
 @Composable
 private fun Happened.text(): String =
     when (this) {
-        is Happened.Deleted -> stringResource(R.string.library_deleted)
+        is Happened.Deleted ->
+            if (count ==
+                1
+            ) {
+                stringResource(R.string.library_deleted)
+            } else {
+                stringResource(R.string.library_deleted_some, count)
+            }
+        is Happened.Moved ->
+            if (folder == null) {
+                pluralStringResource(R.plurals.library_taken_out, count, count)
+            } else {
+                stringResource(R.string.library_moved, count, folder)
+            }
+        Happened.TagsChanged -> stringResource(R.string.library_tags_changed)
         Happened.NotSaved -> stringResource(R.string.organise_failed)
     }

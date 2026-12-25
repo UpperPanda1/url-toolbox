@@ -22,6 +22,7 @@ import io.github.upperpanda1.urltoolbox.core.ui.code.MadeCode
  * @property kind the only kind on show, or null for all of the [kinds] there are.
  * @property unsorted how many items are in no folder.
  * @property keepDays after how many days old scans are deleted; null for never.
+ * @property selected the ids of the items being selected; empty while nothing is.
  * @property open the item whose sheet shows.
  */
 data class LibraryUiState(
@@ -38,9 +39,19 @@ data class LibraryUiState(
     val unsorted: Int = 0,
     val tags: List<TagInfo> = emptyList(),
     val keepDays: Int? = null,
+    val selected: Set<Long> = emptySet(),
     val open: OpenItem? = null,
     val message: LibraryMessage? = null,
-)
+) {
+    /** The items being selected, as they are now. */
+    val selectedItems: List<SavedItem>
+        get() =
+            days
+                .orEmpty()
+                .flatMap { it.rows }
+                .map { it.item }
+                .filter { it.id in selected }
+}
 
 sealed interface OpenPlace {
     data class OfFolder(
@@ -73,12 +84,19 @@ data class LibraryMessage(
 )
 
 sealed interface Happened {
-    /** This can be undone. */
     data class Deleted(
         val count: Int,
     ) : Happened
 
-    /** The phone couldn't store a change. */
+    /** @property folder where to; null for out of the folders they were in. */
+    data class Moved(
+        val count: Int,
+        val folder: String?,
+    ) : Happened
+
+    data object TagsChanged : Happened
+
+    /** The phone couldn't store a change. All others can be undone. */
     data object NotSaved : Happened
 }
 
@@ -127,6 +145,29 @@ sealed interface LibraryEvent {
         val id: Long,
     ) : LibraryEvent
 
+    /** Selects an item, or not any more. The first one starts selecting, the last one ends it. */
+    data class Toggled(
+        val id: Long,
+    ) : SelectionEvent
+
+    data object SelectionEnded : SelectionEvent
+
+    data object DeleteSelected : SelectionEvent
+
+    /** @property folderId null for no folder. */
+    data class MoveSelected(
+        val folderId: Long?,
+    ) : SelectionEvent
+
+    data class MoveSelectedToNew(
+        val name: String,
+    ) : SelectionEvent
+
+    data class TagSelected(
+        val add: List<String>,
+        val remove: Set<Long>,
+    ) : SelectionEvent
+
     data object Undo : LibraryEvent
 
     /** The message has gone, and with it the offer to undo. */
@@ -135,3 +176,6 @@ sealed interface LibraryEvent {
     /** The end of the list came into view. */
     data object MoreNeeded : LibraryEvent
 }
+
+/** What is done with several items at once (ui-build-plan.md §9.3). */
+sealed interface SelectionEvent : LibraryEvent

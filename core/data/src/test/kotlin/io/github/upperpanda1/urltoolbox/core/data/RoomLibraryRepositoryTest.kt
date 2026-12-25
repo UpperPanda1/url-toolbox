@@ -14,6 +14,7 @@ import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -209,7 +210,7 @@ class RoomLibraryRepositoryTest {
             db.items().update(db.items().get(saved.id)!!.copy(title = "Mine", isFavorite = true))
             val before = db.items().get(saved.id)
 
-            val undo = browser.delete(setOf(saved.id))!!
+            val undo = browser.delete(setOf(saved.id)).shouldBeInstanceOf<DeleteResult.Done>().undo
             browser.items(Place.All, limit = 50).first() shouldBe emptyList()
             undo.undo()
 
@@ -221,7 +222,7 @@ class RoomLibraryRepositoryTest {
         runTest {
             val first = repository.save(link("https://a.example"))
             db.items().update(db.items().get(first.id)!!.copy(title = "Mine", scanCount = 4))
-            val undo = browser.delete(setOf(first.id))!!
+            val undo = browser.delete(setOf(first.id)).shouldBeInstanceOf<DeleteResult.Done>().undo
             now = now.plusSeconds(5)
             repository.save(link("https://a.example").copy(verdict = Verdict.CAUTION))
 
@@ -248,7 +249,7 @@ class RoomLibraryRepositoryTest {
     @Test
     fun delete_anItemThatIsGone_hasNothingToUndo() =
         runTest {
-            browser.delete(setOf(42)) shouldBe null
+            browser.delete(setOf(42)) shouldBe DeleteResult.NothingThere
         }
 
     @Test

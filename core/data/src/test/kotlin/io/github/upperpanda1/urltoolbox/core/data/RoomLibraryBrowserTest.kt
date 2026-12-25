@@ -1,6 +1,8 @@
 package io.github.upperpanda1.urltoolbox.core.data
 
 import androidx.room3.Room
+import androidx.room3.executeSQL
+import androidx.room3.useWriterConnection
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import io.github.upperpanda1.urltoolbox.core.database.FolderEntity
@@ -14,6 +16,7 @@ import io.github.upperpanda1.urltoolbox.core.model.Tag
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -68,7 +71,11 @@ class RoomLibraryBrowserTest {
             db.items().link(id, tag("guests"))
             val before = db.items().get(id)
 
-            browser.delete(setOf(id)).shouldNotBeNull().undo()
+            browser
+                .delete(setOf(id))
+                .shouldBeInstanceOf<DeleteResult.Done>()
+                .undo
+                .undo()
 
             db.items().get(id) shouldBe before
             tagsOf(id) shouldContainExactlyInAnyOrder listOf("wifi", "guests")
@@ -79,7 +86,7 @@ class RoomLibraryBrowserTest {
         runTest {
             val work = folder("Work")
             val id = db.items().insert(scan("a").copy(folderId = work))
-            val undo = browser.delete(setOf(id)).shouldNotBeNull()
+            val undo = browser.delete(setOf(id)).shouldBeInstanceOf<DeleteResult.Done>().undo
             db.folders().delete(work)
 
             undo.undo()
@@ -98,7 +105,7 @@ class RoomLibraryBrowserTest {
             val id = db.items().insert(scan("a"))
             db.items().link(id, gone)
             db.items().link(id, tag("stays"))
-            val undo = browser.delete(setOf(id)).shouldNotBeNull()
+            val undo = browser.delete(setOf(id)).shouldBeInstanceOf<DeleteResult.Done>().undo
             db.tags().delete(gone)
 
             undo.undo()
@@ -111,7 +118,7 @@ class RoomLibraryBrowserTest {
         runTest {
             val id = db.items().insert(scan("a").copy(scanCount = 2))
             db.items().link(id, tag("before"))
-            val undo = browser.delete(setOf(id)).shouldNotBeNull()
+            val undo = browser.delete(setOf(id)).shouldBeInstanceOf<DeleteResult.Done>().undo
             val work = folder("Work")
             val since =
                 scan("a", at = 9_000)
@@ -138,7 +145,7 @@ class RoomLibraryBrowserTest {
         runTest {
             val home = folder("Home")
             val id = db.items().insert(scan("a").copy(folderId = home, title = "Before", colorLabel = "PINK"))
-            val undo = browser.delete(setOf(id)).shouldNotBeNull()
+            val undo = browser.delete(setOf(id)).shouldBeInstanceOf<DeleteResult.Done>().undo
             db.items().insert(scan("a").copy(folderId = folder("Work"), title = "Since", colorLabel = "TEAL"))
 
             undo.undo()
@@ -156,7 +163,7 @@ class RoomLibraryBrowserTest {
             val ids = (1L..1_500L).map { db.items().insert(scan("c$it", at = it)) }.toSet()
             ids.forEach { db.items().link(it, tag) }
 
-            val undo = browser.delete(ids).shouldNotBeNull()
+            val undo = browser.delete(ids).shouldBeInstanceOf<DeleteResult.Done>().undo
             db.items().count() shouldBe 0
             undo.undo()
 
@@ -169,10 +176,39 @@ class RoomLibraryBrowserTest {
         runTest {
             val id = db.items().insert(scan("a"))
 
-            browser.delete(setOf(id, 99)).shouldNotBeNull().undo()
+            browser
+                .delete(setOf(id, 99))
+                .shouldBeInstanceOf<DeleteResult.Done>()
+                .undo
+                .undo()
 
             db.items().count() shouldBe 1
-            browser.delete(setOf(98, 99)) shouldBe null
+            browser.delete(setOf(98, 99)) shouldBe DeleteResult.NothingThere
+        }
+
+    private suspend fun execute(sql: String) = db.useWriterConnection { it.executeSQL(sql) }
+
+    private suspend fun failOn(write: String) =
+        execute("CREATE TRIGGER full BEFORE $write BEGIN SELECT RAISE(ABORT, 'full'); END")
+
+    /** Neither stops the app, and an item is never half gone. */
+    @Test
+    fun aFullPhone_keepsEverything_andUndoCanBeTriedAgain() =
+        runTest {
+            val ids = listOf("a", "b").map { db.items().insert(scan(it)) }.toSet()
+            failOn("DELETE ON LibraryItem WHEN OLD.id = ${ids.last()}")
+            browser.delete(ids) shouldBe DeleteResult.Failed
+            db.items().count() shouldBe 2
+            execute("DROP TRIGGER full")
+
+            val undo = browser.delete(ids).shouldBeInstanceOf<DeleteResult.Done>().undo
+            failOn("INSERT ON LibraryItem WHEN NEW.content = 'b'")
+            undo.undo() shouldBe false
+            db.items().count() shouldBe 0
+            execute("DROP TRIGGER full")
+
+            undo.undo() shouldBe true
+            db.items().count() shouldBe 2
         }
 
     @Test

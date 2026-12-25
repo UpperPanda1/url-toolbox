@@ -42,13 +42,17 @@ import io.github.upperpanda1.urltoolbox.core.ui.R as UiR
 
 /** The saved items under their days, each to tap or to swipe away. */
 internal fun LazyListScope.days(
-    days: List<HistoryDay>,
+    state: LibraryUiState,
     onEvent: (LibraryEvent) -> Unit,
 ) {
+    val days = state.days.orEmpty()
+    // A row that was swiped away and couldn't be deleted comes back.
+    val attempt = state.message?.takeIf { it.what == Happened.NotSaved }?.number
     days.forEach { day ->
         item(key = day.date.toString(), contentType = "day") { DayTitle(day, Modifier.animateItem()) }
         items(day.rows, key = { it.item.id }, contentType = { "row" }) { row ->
-            HistoryItem(row, onEvent, Modifier.animateItem())
+            val selected = if (state.selected.isEmpty()) null else row.item.id in state.selected
+            HistoryItem(row, selected, attempt, onEvent, Modifier.animateItem())
         }
     }
     item(key = "end") { LaunchedEffect(days) { onEvent(LibraryEvent.MoreNeeded) } }
@@ -80,13 +84,15 @@ private fun DayTitle(
 @Composable
 private fun HistoryItem(
     row: HistoryRow,
+    selected: Boolean?,
+    attempt: Int?,
     onEvent: (LibraryEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val item = row.item
     val threshold = SwipeToDismissBoxDefaults.positionalThreshold
     // Not saveable on purpose: the list would remember "swiped away" and show an undone row as gone.
-    val swipe = remember { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, threshold) }
+    val swipe = remember(attempt) { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, threshold) }
     val delete = stringResource(R.string.library_delete)
     val kind =
         stringResource(if (item.kind == ItemKind.SHORT_LINK) UiR.string.short_link else item.contentType.look().name)
@@ -100,12 +106,15 @@ private fun HistoryItem(
         backgroundContent = { DeleteBehind(swipe.dismissDirection == SwipeToDismissBoxValue.StartToEnd) },
         onDismiss = { onEvent(LibraryEvent.Delete(item.id)) },
         modifier = modifier,
+        gesturesEnabled = selected == null,
     ) {
         CodeRow(
             type = item.contentType,
             title = row.title ?: kind,
             details = details.joinToString(" \u00B7 "),
-            onClick = { onEvent(LibraryEvent.Open(item)) },
+            onClick = { onEvent(if (selected == null) LibraryEvent.Open(item) else LibraryEvent.Toggled(item.id)) },
+            selected = selected,
+            onSelect = { onEvent(LibraryEvent.Toggled(item.id)) },
             verdict = item.verdict,
             label = item.labelColor,
             named = row.named,

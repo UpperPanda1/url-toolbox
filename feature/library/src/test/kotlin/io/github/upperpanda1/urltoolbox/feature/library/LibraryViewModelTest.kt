@@ -117,7 +117,10 @@ class LibraryViewModelTest {
             val vm = viewModel(library)
             vm.uiState.test {
                 awaitUntil { it.contents.size == 2 }
-                for (typed in listOf("l", "le", "lem")) vm.onEvent(LibraryEvent.Typed(typed))
+                for (typed in listOf("l", "le", "lem")) {
+                    vm.onEvent(LibraryEvent.Typed(typed))
+                    testScheduler.advanceTimeBy(100)
+                }
                 awaitUntil { it.contents == listOf("lemon") && it.answers == "lem" }
                 library.searches shouldBe listOf("lem")
 

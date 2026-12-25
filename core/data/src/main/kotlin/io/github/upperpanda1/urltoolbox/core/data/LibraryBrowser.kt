@@ -12,7 +12,23 @@ import kotlinx.coroutines.flow.map
 
 /** Takes back what was just done. Holds what that needs, so the database's own types stay in this module. */
 fun interface Undo {
-    suspend fun undo()
+    /** False when the phone couldn't store it; then nothing has changed. */
+    suspend fun undo(): Boolean
+}
+
+/** What came of deleting items. */
+sealed interface DeleteResult {
+    /** @property count how many there were to delete. */
+    data class Done(
+        val count: Int,
+        val undo: Undo,
+    ) : DeleteResult
+
+    /** They were gone already, as after a double tap. */
+    data object NothingThere : DeleteResult
+
+    /** The phone couldn't store it. Nothing was deleted. */
+    data object Failed : DeleteResult
 }
 
 /** A part of the library to look at. */
@@ -57,12 +73,11 @@ interface LibraryBrowser {
         limit: Int,
     ): Flow<List<SavedItem>>
 
-    /** Deletes the items that are still there; null when none is. */
-    suspend fun delete(ids: Set<Long>): Undo?
+    suspend fun delete(ids: Set<Long>): DeleteResult
 }
 
 class RoomLibraryBrowser(
-    db: LibraryDatabase,
+    private val db: LibraryDatabase,
 ) : LibraryBrowser {
     private val items = db.items()
     private val folders = db.folders().infos()
@@ -93,9 +108,10 @@ class RoomLibraryBrowser(
             .search(FtsQuery.of(typed) ?: FtsQuery.NOTHING, LikePattern.prefixOf(typed), limit, kind?.name)
             .withFolders()
 
-    override suspend fun delete(ids: Set<Long>): Undo? {
-        val taken = items.take(ids)
-        return if (taken.isEmpty()) null else Undo { items.putBack(taken) }
+    override suspend fun delete(ids: Set<Long>): DeleteResult {
+        val taken = db.stored { items.take(ids) } ?: return DeleteResult.Failed
+        if (taken.isEmpty()) return DeleteResult.NothingThere
+        return DeleteResult.Done(taken.size) { db.stored { items.putBack(taken) } != null }
     }
 
     private fun Flow<List<OrganisedItem>>.withFolders(): Flow<List<SavedItem>> =

@@ -1,8 +1,8 @@
 package io.github.upperpanda1.urltoolbox.feature.library
 
+import io.github.upperpanda1.urltoolbox.core.data.DeleteResult
 import io.github.upperpanda1.urltoolbox.core.data.LibraryBrowser
 import io.github.upperpanda1.urltoolbox.core.data.Place
-import io.github.upperpanda1.urltoolbox.core.data.Undo
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
@@ -114,9 +114,16 @@ class FakeLibrary(
         matches: (SavedItem) -> Boolean,
     ) = stored.map { all -> all.filter(matches).sortedByDescending { it.updatedAt }.take(limit) }
 
-    override suspend fun delete(ids: Set<Long>): Undo? {
-        val taken = stored.value.filter { it.id in ids }.ifEmpty { return null }
+    /** Nothing can be deleted or put back, as on a full phone. */
+    var full = false
+
+    override suspend fun delete(ids: Set<Long>): DeleteResult {
+        if (full) return DeleteResult.Failed
+        val taken = stored.value.filter { it.id in ids }.ifEmpty { return DeleteResult.NothingThere }
         stored.update { it - taken.toSet() }
-        return Undo { stored.update { it + taken } }
+        return DeleteResult.Done(taken.size) {
+            if (!full) stored.update { it + taken }
+            !full
+        }
     }
 }

@@ -146,6 +146,9 @@ class FakeOrganise(
         if (full) return null
         val before = library.stored.value.filter { it.id in ids }
         change()
-        return Undo { library.change({ it.id in ids }) { item -> before.first { it.id == item.id } } }
+        return Undo {
+            library.change({ it.id in ids }) { item -> before.first { it.id == item.id } }
+            true
+        }
     }
 }

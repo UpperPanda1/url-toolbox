@@ -85,7 +85,7 @@ private fun LazyListScope.all(
     if (state.kinds.size > 1) item(key = "kind") { KindCard(state.kind, state.kinds, onEvent) }
     val days = state.days ?: return
     when {
-        days.isNotEmpty() -> days(days, onEvent)
+        days.isNotEmpty() -> days(state, onEvent)
         state.answers.isBlank() -> item(key = "nothing") { NothingSaved(onScan) }
         else ->
             item(key = "nothing") {
@@ -117,7 +117,7 @@ private fun LazyListScope.inPlace(
             )
         }
     } else {
-        days(days, onEvent)
+        days(state, onEvent)
     }
 }
 

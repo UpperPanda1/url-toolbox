@@ -109,6 +109,13 @@ class PlacesScreenshotTest(
                             taps = listOf("Show"),
                             content = screen(base.copy(kind = ItemKind.SCAN, kinds = ItemKind.entries.toSet())),
                         ),
+                    "selecting" to
+                        Shot(
+                            content =
+                                screen(
+                                    base.copy(selected = setOf(items[0].id), kinds = ItemKind.entries.toSet()),
+                                ),
+                        ),
                     "folders" to Shot(content = screen(base.copy(word = LibraryWord.FOLDERS))),
                     "tags" to Shot(content = screen(base.copy(word = LibraryWord.TAGS))),
                     "folder" to Shot(content = screen(inFolder)),
@@ -132,6 +139,14 @@ class PlacesScreenshotTest(
                                 content = screen(base.copy(word = LibraryWord.FOLDERS)),
                             ),
                         "folder_fontScale2" to Shot(fontScale = 2f, size = "w360dp-h800dp", content = screen(inFolder)),
+                        "selecting_fontScale2" to
+                            Shot(
+                                fontScale = 2f,
+                                size = "w360dp-h640dp",
+                                content = screen(base.copy(selected = items.map { it.id }.toSet())),
+                            ),
+                        "selecting_tablet" to
+                            Shot(size = "w840dp-h700dp", content = screen(base.copy(selected = setOf(items[1].id)))),
                         "folder_tablet" to Shot(size = "w840dp-h700dp", content = screen(inFolder)),
                     ),
                 ).map { (name, shot) -> arrayOf(name, shot) }

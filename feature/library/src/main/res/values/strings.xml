@@ -28,6 +28,19 @@
     <string name="library_scans">Scans</string>
     <string name="library_made_codes">QR codes</string>
     <string name="library_short_links">Short links</string>
+    <!-- Several items at once (ui-build-plan.md §9.3, §9.7) -->
+    <plurals name="library_selected">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="library_deleted_some">%1$d deleted</string>
+    <!-- "3 moved to Work" -->
+    <string name="library_moved">%1$d moved to %2$s</string>
+    <plurals name="library_taken_out">
+        <item quantity="one">%1$d taken out of its folder</item>
+        <item quantity="other">%1$d taken out of their folder</item>
+    </plurals>
+    <string name="library_tags_changed">Tags changed</string>
     <!-- Folders and tags as places (ui-build-plan.md §9.3, §9.7) -->
     <string name="library_all">All</string>
     <string name="library_folders">Folders</string>

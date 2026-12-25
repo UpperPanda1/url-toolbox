@@ -1,7 +1,5 @@
 package io.github.upperpanda1.urltoolbox.core.data
 
-import android.database.SQLException
-import androidx.room3.withWriteTransaction
 import io.github.upperpanda1.urltoolbox.core.database.FolderDao
 import io.github.upperpanda1.urltoolbox.core.database.FolderEntity
 import io.github.upperpanda1.urltoolbox.core.database.LibraryDatabase
@@ -186,7 +184,13 @@ class RoomOrganiseRepository(
             val before = ids.mapNotNull { items.get(it) }.associate { it.id to it.folderId }
             val target = items.existing(folderId)
             before.keys.forEach { items.setFolder(it, target) }
-            Undo { db.stored { before.forEach { (id, folder) -> items.setFolder(id, items.existing(folder)) } } }
+            Undo {
+                db.stored {
+                    before.forEach { (id, folder) ->
+                        items.setFolder(id, items.existing(folder))
+                    }
+                } != null
+            }
         }
 
     override suspend fun changeTags(
@@ -207,7 +211,7 @@ class RoomOrganiseRepository(
                 (remove - added.toSet()).forEach { items.unlink(id, it) }
                 added.forEach { items.link(id, it) }
             }
-            Undo { db.stored { putTagsBack(before, added.toSet(), remove, made) } }
+            Undo { db.stored { putTagsBack(before, added.toSet(), remove, made) } != null }
         }
 
     /** Only what was changed goes back; a tag given since stays. Tags made for this go when nothing else has them. */
@@ -235,14 +239,6 @@ private suspend fun LibraryDatabase.naming(
     val clean = cleanName(name).ifEmpty { return NameResult.Empty }
     return stored { change(clean) } ?: NameResult.Failed
 }
-
-/** All of [change] or nothing; null when the phone can't store it. */
-private suspend fun <T : Any> LibraryDatabase.stored(change: suspend () -> T): T? =
-    try {
-        withWriteTransaction { change() }
-    } catch (_: SQLException) {
-        null
-    }
 
 /** Folders by name, as a dictionary has them, each followed by the folders in it. */
 internal fun FolderDao.infos(): Flow<List<FolderInfo>> =

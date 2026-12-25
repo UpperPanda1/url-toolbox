@@ -42,6 +42,8 @@ class WhyFoundTest {
         why(wifi.copy(content = "WIFI:T:nopass;S:Cafe;P:lemon;;"), "lemon") shouldBe null
         why(wifi.copy(content = "WIFI:P:a\\;lemon;S:Cafe;T:WPA;;"), "lemon") shouldBe null
         why(wifi.copy(content = "WIFI:S:Cafe;T:WPA;P:\"lemon\";;"), "lemon") shouldBe null
+        // Found by its kind, although the password has the same word: the password is no reason to show.
+        why(wifi.copy(content = "WIFI:S:Cafe;T:WPA;P:wifi 123;;"), "wifi") shouldBe WhyFound.Unclear
         // A password that begins like the name of its kind of security.
         why(wifi.copy(content = "WIFI:S:Cafe;T:WPA;P:wpa2secret;;"), "wpa2") shouldBe null
     }

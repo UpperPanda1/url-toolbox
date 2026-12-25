@@ -14,8 +14,8 @@ import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
-import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -156,7 +156,7 @@ class RoomShortLinkRepositoryTest {
             val saved = links.save(made())
             val row = db.items().get(saved.id)
 
-            val undo = browser.delete(setOf(saved.id)).shouldNotBeNull()
+            val undo = browser.delete(setOf(saved.id)).shouldBeInstanceOf<DeleteResult.Done>().undo
             links.find(ShortenerId.SPOO_ME, "https://www.example.org/lemon").shouldBeNull()
             undo.undo()
 

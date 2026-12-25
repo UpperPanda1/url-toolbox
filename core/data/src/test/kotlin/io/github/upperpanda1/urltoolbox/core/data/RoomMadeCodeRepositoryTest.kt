@@ -20,6 +20,7 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -133,7 +134,7 @@ class RoomMadeCodeRepositoryTest {
         runTest {
             val saved = save(look = QrLook.TILES)
 
-            val undo = browser.delete(setOf(saved.id)).shouldNotBeNull()
+            val undo = browser.delete(setOf(saved.id)).shouldBeInstanceOf<DeleteResult.Done>().undo
             browser.items(Place.All, limit = 50).first().shouldBeEmpty()
             undo.undo()
 
@@ -145,7 +146,7 @@ class RoomMadeCodeRepositoryTest {
     fun undo_afterSavingItAgain_keepsTheNewerLook() =
         runTest {
             val saved = save(look = QrLook.CLASSIC)
-            val undo = browser.delete(setOf(saved.id)).shouldNotBeNull()
+            val undo = browser.delete(setOf(saved.id)).shouldBeInstanceOf<DeleteResult.Done>().undo
             save(look = QrLook.CANDY)
 
             undo.undo()

@@ -22,23 +22,37 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.WindowInsetsRulers
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import io.github.upperpanda1.urltoolbox.core.designsystem.icon.PixelIcons
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.ScreenSize
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 
-/** A screen's title in the pixel font, with the gear on a tab and Back on a screen above one. */
+/**
+ * A screen's title in the pixel font, with the gear on a tab and Back on a screen above one.
+ *
+ * @param onClose for a title that stands in for a while, as "3 selected": a cross ends that, and changes are read out.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScreenBar(
     title: String,
     onOpenSettings: (() -> Unit)? = null,
     onBack: (() -> Unit)? = null,
+    onClose: (() -> Unit)? = null,
 ) {
     TopAppBar(
-        title = { Text(title, style = MaterialTheme.typography.headlineSmall) },
+        title = {
+            val live = if (onClose == null) Modifier else Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+            Text(title, live, style = MaterialTheme.typography.headlineSmall)
+        },
         navigationIcon = {
             onBack?.let {
                 IconButton(onClick = it) { Icon(PixelIcons.Back, stringResource(R.string.screen_back)) }
+            }
+            onClose?.let {
+                IconButton(onClick = it) { Icon(PixelIcons.Close, stringResource(R.string.code_close)) }
             }
         },
         actions = {

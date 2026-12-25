@@ -8,7 +8,6 @@ import io.github.upperpanda1.urltoolbox.core.data.LibraryBrowser
 import io.github.upperpanda1.urltoolbox.core.data.NameResult
 import io.github.upperpanda1.urltoolbox.core.data.OrganiseRepository
 import io.github.upperpanda1.urltoolbox.core.data.Place
-import io.github.upperpanda1.urltoolbox.core.data.Undo
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
 import io.github.upperpanda1.urltoolbox.core.model.FolderInfo
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
@@ -43,16 +42,17 @@ class LibraryViewModel
     @Inject
     constructor(
         private val library: LibraryBrowser,
-        private val organise: OrganiseRepository,
+        organise: OrganiseRepository,
         settings: SettingsRepository,
         private val openSaved: OpenSavedItem,
         private val inDays: ItemsInDays,
         private val savedState: SavedStateHandle,
     ) : ViewModel() {
+        private val changes = LibraryChanges(library, organise, viewModelScope)
         private val look = MutableStateFlow(savedState.savedLook())
         private val limit = MutableStateFlow(PAGE)
+        private val selected = MutableStateFlow<Set<Long>>(emptySet())
         private val open = MutableStateFlow<OpenItem?>(null)
-        private val offer = MutableStateFlow<Offer?>(null)
         private var opening: Job? = null
 
         /** How many items the list holds, to tell whether there may be more. */
@@ -83,24 +83,19 @@ class LibraryViewModel
                 organise.tags,
                 library.kinds,
                 settings.historyRetention,
-            ) { folders, unsorted, tags, kinds, retention ->
-                Shelves(folders, unsorted, tags, kinds, retention.days)
-            }
+            ) { folders, unsorted, tags, kinds, retention -> Shelves(folders, unsorted, tags, kinds, retention.days) }
 
-        val uiState: StateFlow<LibraryUiState> =
-            combine(looking, listing, shelves, open, offer) { look, listing, shelves, open, offer ->
+        private val list: Flow<LibraryUiState> =
+            combine(looking, listing, shelves) { look, listing, shelves ->
                 val opened = shelves.opened(look.place)
+                // Never the items of another place, not even until this one's are there.
+                val known = listing.look.isLike(look) && (look.place == Place.All || opened != null)
                 LibraryUiState(
                     ready = true,
                     nothingYet = shelves.kinds.isEmpty() && shelves.folders.isEmpty() && shelves.tags.isEmpty(),
                     word = look.word,
                     opened = opened,
-                    // Never the items of another place, not even until this one's are there.
-                    days =
-                        listing.days.takeIf {
-                            listing.look.isLike(look) &&
-                                (look.place == Place.All || opened != null)
-                        },
+                    days = listing.days.takeIf { known },
                     typed = look.typed,
                     answers = listing.look.search,
                     kind = look.kind,
@@ -109,9 +104,12 @@ class LibraryViewModel
                     unsorted = shelves.unsorted,
                     tags = shelves.tags,
                     keepDays = shelves.keepDays,
-                    open = open,
-                    message = offer?.message,
                 )
+            }
+
+        val uiState: StateFlow<LibraryUiState> =
+            combine(list, selected, open, changes.message) { list, selected, open, message ->
+                list.copy(selected = list.stillThere(selected), open = open, message = message)
             }.stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
@@ -119,26 +117,56 @@ class LibraryViewModel
             )
 
         fun onEvent(event: LibraryEvent) {
+            val state = uiState.value
             when (event) {
                 is LibraryEvent.WordChosen -> lookAt(look.value.copy(word = event.word, place = Place.All))
                 is LibraryEvent.Typed -> lookAt(look.value.copy(typed = event.text))
                 is LibraryEvent.KindChosen -> lookAt(look.value.copy(kind = event.kind))
                 is LibraryEvent.PlaceOpened -> lookAt(look.value.copy(place = event.place))
-                LibraryEvent.PlaceLeft -> lookAt(look.value.copy(place = outOf(uiState.value.opened)))
+                LibraryEvent.PlaceLeft -> lookAt(look.value.copy(place = outOf(state.opened)))
                 is LibraryEvent.NewFolder ->
-                    change { organise.createFolder(event.name, event.parentId) !is NameResult.Failed }
-                is LibraryEvent.Rename -> uiState.value.opened?.let { change { organise.rename(it, event.name) } }
-                LibraryEvent.DeletePlace -> uiState.value.opened?.let(::deletePlace)
+                    changes.change {
+                        createFolder(event.name, event.parentId) !=
+                            NameResult.Failed
+                    }
+                is LibraryEvent.Rename -> state.opened?.let { changes.change { rename(it, event.name) } }
+                LibraryEvent.DeletePlace -> state.opened?.let(::deletePlace)
                 is LibraryEvent.Open -> show(event.item)
                 LibraryEvent.SheetClosed -> close()
-                is LibraryEvent.Delete -> delete(event.id)
-                LibraryEvent.Undo -> undo()
-                LibraryEvent.MessageGone -> offer.value = null
+                is LibraryEvent.Delete -> {
+                    close()
+                    changes.delete(setOf(event.id))
+                }
+                is SelectionEvent -> onSelection(event, state)
+                LibraryEvent.Undo -> changes.undo()
+                LibraryEvent.MessageGone -> changes.forget()
                 LibraryEvent.MoreNeeded -> limit.update { if (loaded >= it) it + PAGE else it }
             }
         }
 
+        /** Whatever is done with the selected items ends the selection. */
+        private fun onSelection(
+            event: SelectionEvent,
+            state: LibraryUiState,
+        ) {
+            val ids = state.selected
+            if (event is LibraryEvent.Toggled) {
+                selected.update { now -> if (event.id in now) now - event.id else now + event.id }
+                return
+            }
+            selected.value = emptySet()
+            if (ids.isEmpty()) return
+            when (event) {
+                is LibraryEvent.Toggled, LibraryEvent.SelectionEnded -> Unit
+                LibraryEvent.DeleteSelected -> changes.delete(ids)
+                is LibraryEvent.MoveSelected -> changes.move(ids, event.folderId, state.nameOf(event.folderId))
+                is LibraryEvent.MoveSelectedToNew -> changes.moveToNew(ids, event.name)
+                is LibraryEvent.TagSelected -> changes.tag(ids, event)
+            }
+        }
+
         private fun lookAt(next: Look) {
+            selected.value = emptySet()
             limit.value = PAGE
             look.value = next
             savedState.save(next)
@@ -147,18 +175,8 @@ class LibraryViewModel
         /** Out of it first, so that nobody sees a folder that is gone. */
         private fun deletePlace(place: OpenPlace) {
             lookAt(look.value.copy(place = outOf(place)))
-            change { organise.delete(place) }
+            changes.change { delete(place) }
         }
-
-        private fun change(store: suspend () -> Boolean) {
-            viewModelScope.launch { if (!store()) say(Happened.NotSaved) }
-        }
-
-        /** Replaces what was said before, and the offer to undo it. */
-        private fun say(
-            what: Happened,
-            undo: Undo? = null,
-        ) = offer.update { Offer(LibraryMessage((it?.message?.number ?: 0) + 1, what), undo) }
 
         private fun show(item: SavedItem) {
             opening?.cancel()
@@ -168,17 +186,6 @@ class LibraryViewModel
         private fun close() {
             opening?.cancel()
             open.value = null
-        }
-
-        private fun delete(id: Long) {
-            close()
-            viewModelScope.launch { library.delete(setOf(id))?.let { say(Happened.Deleted(1), it) } }
-        }
-
-        private fun undo() {
-            val last = offer.value ?: return
-            offer.value = null
-            viewModelScope.launch { last.undo?.undo() }
         }
 
         /** The items found when looking at [look]. */
@@ -206,11 +213,6 @@ class LibraryViewModel
                 }
         }
 
-        private class Offer(
-            val message: LibraryMessage,
-            val undo: Undo?,
-        )
-
         private companion object {
             const val PAGE = 100
             const val STOP_TIMEOUT_MS = 5_000L
@@ -232,19 +234,9 @@ private fun LibraryBrowser.at(
 private fun outOf(place: OpenPlace?): Place =
     (place as? OpenPlace.OfFolder)?.folder?.parent?.let { Place.InFolder(it.id) } ?: Place.All
 
-private suspend fun OrganiseRepository.rename(
-    place: OpenPlace,
-    name: String,
-): Boolean =
-    when (place) {
-        is OpenPlace.OfFolder -> renameFolder(place.folder.id, name) !is NameResult.Failed
-        is OpenPlace.OfTag -> renameTag(place.tag.id, name) !is NameResult.Failed
-        OpenPlace.Unsorted -> true
-    }
+/** Without the items that were deleted or moved away meanwhile. */
+private fun LibraryUiState.stillThere(selected: Set<Long>): Set<Long> =
+    if (selected.isEmpty()) selected else copy(selected = selected).selectedItems.map { it.id }.toSet()
 
-private suspend fun OrganiseRepository.delete(place: OpenPlace): Boolean =
-    when (place) {
-        is OpenPlace.OfFolder -> deleteFolder(place.folder.id)
-        is OpenPlace.OfTag -> deleteTag(place.tag.id)
-        OpenPlace.Unsorted -> true
-    }
+private fun LibraryUiState.nameOf(folderId: Long?): String? =
+    folders.map { it.folder }.firstOrNull { it.id == folderId }?.name

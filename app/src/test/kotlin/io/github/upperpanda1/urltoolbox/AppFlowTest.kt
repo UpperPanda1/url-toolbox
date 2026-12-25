@@ -6,15 +6,25 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.view.WindowManager
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import okhttp3.OkHttp
@@ -56,8 +66,10 @@ class AppFlowTest {
         scenario = ActivityScenario.launch(MainActivity::class.java)
     }
 
-    private fun waitFor(text: String) =
-        compose.waitUntil(10_000) { runCatching { compose.onNodeWithText(text).assertExists() }.isSuccess }
+    private fun waitFor(
+        text: String,
+        substring: Boolean = false,
+    ) = compose.waitUntil(10_000) { runCatching { compose.onNodeWithText(text, substring).assertExists() }.isSuccess }
 
     @Test
     fun firstStart_explainsTheCamera_andNeverAsksByItself() {
@@ -263,6 +275,104 @@ class AppFlowTest {
             compose.onNodeWithText("lemon", substring = true).assertDoesNotExist()
             check(internet.contacted.isEmpty()) { "contacted ${internet.contacted}" }
         }
+    }
+
+    /**
+     * Label, folder and tag from the card to the database and back: found by each of them, deleted, and whole again
+     * after Undo. It starts with a code made here, because the reader of scanned ones can't run in this test.
+     */
+    @Test
+    fun organise_findDeleteUndo_offline() {
+        launch()
+        waitFor("Allow camera")
+        MadeUpInternet().use { internet ->
+            pasteIn("Make", "WIFI:S:Pixel-5G;T:WPA;P:lemon-tart;;")
+            compose.waitUntil(10_000) {
+                runCatching { compose.onNodeWithText("Save to Library").assertExists() }.isSuccess
+            }
+            compose.onNodeWithText("Save to Library").performScrollTo().performClick()
+            waitFor("Saved to Library")
+            compose.onNodeWithTag("nav_Library").performClick()
+            waitFor("QR code", substring = true)
+            compose.onNodeWithText("QR code", substring = true).performClick()
+            organiseAsOffice()
+
+            // The name leads, what the code is stays below it, and it is in its folder and under its tag.
+            waitFor("Office")
+            tap("Folders")
+            tap("Work")
+            waitFor("Office")
+            compose.onNodeWithContentDescription("Back").performClick()
+            tap("Tags")
+            tap("guests")
+            waitFor("Office")
+            tap("Rename")
+            compose.onNode(hasSetTextAction()).performTextReplacement("visitors")
+            tap("Save")
+            waitFor("visitors")
+            compose.onNodeWithContentDescription("Back").performClick()
+            tap("All")
+
+            search("visit")
+            waitFor("Tag: visitors", substring = true)
+            search("lemon")
+            waitFor("Nothing found")
+            search("office")
+            waitFor("Office")
+
+            compose.onNodeWithText("Office").performTouchInput { longClick() }
+            waitFor("1 selected")
+            compose.onNodeWithText("Delete").performClick()
+            waitFor("Nothing found")
+            tap("Undo")
+            waitFor("Office")
+            search("work")
+            waitFor("Folder: Work", substring = true)
+            search("visitors")
+            waitFor("Tag: visitors", substring = true)
+            check(internet.contacted.isEmpty()) { "contacted ${internet.contacted}" }
+        }
+    }
+
+    private fun organiseAsOffice() {
+        waitFor("Organise")
+        compose.onNodeWithContentDescription("Show Organise").performScrollTo().performClick()
+        inCard("Label").performScrollTo().performClick()
+        compose.onNodeWithText("Name").performTextInput("Office")
+        tap("Blue")
+        tap("Done")
+        waitForInSheet("Office")
+        inCard("Folder").performScrollTo().performClick()
+        tap("New folder")
+        compose.onNodeWithText("Name").performTextInput("Work")
+        tap("Save")
+        waitForInSheet("Work")
+        inCard("Tags").performScrollTo().performClick()
+        compose.onNodeWithText("Add a tag").performTextInput("guests")
+        tap("Done")
+        waitForInSheet("guests")
+        // The sheet is a window of its own, which the activity's Back doesn't reach.
+        compose
+            .onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss))
+            .performSemanticsAction(SemanticsActions.Dismiss)
+        compose.waitUntil(10_000) {
+            runCatching { compose.onNodeWithTag("code_sheet").assertDoesNotExist() }.isSuccess
+        }
+    }
+
+    /** The list under the sheet has words like these, too. */
+    private fun inCard(text: String) = compose.onNode(hasText(text) and hasAnyAncestor(hasTestTag("organise_card")))
+
+    private fun waitForInSheet(text: String) =
+        compose.waitUntil(10_000) {
+            runCatching { inCard(text).assertExists() }.isSuccess
+        }
+
+    private fun search(text: String) = compose.onNodeWithTag("library_search").performTextReplacement(text)
+
+    private fun tap(text: String) {
+        waitFor(text)
+        compose.onNodeWithText(text).performClick()
     }
 
     /** A text waits in one half while the other one is on show, and in another tab. */

@@ -19,5 +19,6 @@ dependencies {
 
     testImplementation(projects.core.testing)
     testImplementation(libs.turbine)
+    testImplementation(libs.kotest.property)
     testImplementation(libs.okhttp)
 }

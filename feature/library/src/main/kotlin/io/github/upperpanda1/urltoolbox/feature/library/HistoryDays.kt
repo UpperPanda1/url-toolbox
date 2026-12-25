@@ -25,6 +25,7 @@ import javax.inject.Inject
  * @property says what the title would be without that name. It is never left out: a link called "My bank" still shows
  *   its site.
  * @property goesTo for a short link the person made, the site it leads to.
+ * @property why for a search, what about it was found.
  */
 data class HistoryRow(
     val item: SavedItem,
@@ -32,6 +33,7 @@ data class HistoryRow(
     val named: Boolean = false,
     val says: String? = null,
     val goesTo: String? = null,
+    val why: WhyFound = WhyFound.Shown,
 )
 
 data class HistoryDay(
@@ -49,19 +51,29 @@ class ItemsInDays
         private val clock: Clock,
         @param:DefaultDispatcher private val dispatcher: CoroutineDispatcher,
     ) {
-        operator fun invoke(items: Flow<List<SavedItem>>): Flow<List<HistoryDay>> =
-            items.map { historyDays(it, clock.instant(), ZoneId.systemDefault()) }.flowOn(dispatcher)
+        operator fun invoke(
+            items: Flow<List<SavedItem>>,
+            typed: String = "",
+        ): Flow<List<HistoryDay>> =
+            items.map { historyDays(it, clock.instant(), ZoneId.systemDefault(), typed) }.flowOn(dispatcher)
     }
 
-/** Splits items, newest first, into the days they were last scanned on, as the calendar in [zone] has them. */
+/**
+ * Splits items, newest first, into the days they were last scanned on, as the calendar in [zone] has them.
+ *
+ * @param typed what was searched for, if anything. What only a password holds is left out.
+ */
 fun historyDays(
     items: List<SavedItem>,
     now: Instant,
     zone: ZoneId,
+    typed: String = "",
 ): List<HistoryDay> {
     val today = now.atZone(zone).toLocalDate()
     return items
-        .groupBy { Instant.ofEpochMilli(it.updatedAt).atZone(zone).toLocalDate() }
+        .map { it.asRow(typed) }
+        .filter { it.why != WhyFound.OnlySecret }
+        .groupBy { Instant.ofEpochMilli(it.item.updatedAt).atZone(zone).toLocalDate() }
         .map { (date, onThatDay) ->
             val name =
                 when (date) {
@@ -69,21 +81,26 @@ fun historyDays(
                     today.minusDays(1) -> DayName.Yesterday
                     else -> DayName.Date
                 }
-            HistoryDay(date, name, onThatDay.map { it.asRow() })
+            HistoryDay(date, name, onThatDay)
         }
 }
 
-private fun SavedItem.asRow(): HistoryRow {
+private fun SavedItem.asRow(typed: String): HistoryRow {
+    val payload = PayloadParser.parse(content, format ?: BarcodeFormat.QR_CODE)
     val ownShortLink = kind == ItemKind.SHORT_LINK
     // A short link whole, because all of them are on the same few sites.
-    val says = if (ownShortLink) revealHidden(content.substringAfter("://")) else title(this)
+    val says = if (ownShortLink) revealHidden(content.substringAfter("://")) else siteOr { payload.rowTitle() }
     val goesTo = if (ownShortLink) longUrl?.let(::webHostOf) else null
-    val name = title?.let(::revealHidden) ?: return HistoryRow(this, says, goesTo = goesTo)
-    return HistoryRow(this, name, named = true, says, goesTo)
+    val name = title?.let(::revealHidden)
+    val why =
+        if (typed.isBlank()) WhyFound.Shown else whyFound(this, payload, listOfNotNull(name, says, goesTo), typed)
+    return if (name == null) {
+        HistoryRow(this, says, goesTo = goesTo, why = why)
+    } else {
+        HistoryRow(this, name, named = true, says, goesTo, why)
+    }
 }
 
 /** The site a link really leads to, once unwrapped; for other codes what names them, never a password. */
-private fun title(item: SavedItem): String? {
-    val site = if (item.contentType == ContentType.URL) item.cleanedUrl?.let(::webHostOf) else null
-    return site ?: PayloadParser.parse(item.content, item.format ?: BarcodeFormat.QR_CODE).rowTitle()
-}
+private fun SavedItem.siteOr(other: () -> String?): String? =
+    (if (contentType == ContentType.URL) cleanedUrl?.let(::webHostOf) else null) ?: other()

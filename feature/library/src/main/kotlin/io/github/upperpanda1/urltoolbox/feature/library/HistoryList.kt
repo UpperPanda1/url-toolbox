@@ -34,6 +34,7 @@ import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.ui.result.CodeRow
 import io.github.upperpanda1.urltoolbox.core.ui.result.look
+import io.github.upperpanda1.urltoolbox.core.ui.revealHidden
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Date
@@ -93,7 +94,7 @@ private fun HistoryItem(
     val goesTo = row.goesTo?.let { stringResource(R.string.library_goes_to, it) }
     // Under a name, where a link goes comes first: the end of a long line is cut off.
     val what = if (row.named) listOf(goesTo, row.says, made, kind) else listOf(made, kind, goesTo)
-    val details = (what + timeOf(item) + times(item)).filterNotNull()
+    val details = (listOf(row.why.text()) + what + timeOf(item) + times(item)).filterNotNull()
     SwipeToDismissBox(
         state = swipe,
         backgroundContent = { DeleteBehind(swipe.dismissDirection == SwipeToDismissBoxValue.StartToEnd) },
@@ -122,6 +123,16 @@ private fun HistoryItem(
         )
     }
 }
+
+/** What was found, when the row doesn't show that by itself. */
+@Composable
+private fun WhyFound.text(): String? =
+    when (this) {
+        is WhyFound.Text -> revealHidden(text)
+        is WhyFound.InTag -> stringResource(R.string.library_in_tag, name)
+        is WhyFound.InFolder -> stringResource(R.string.library_in_folder, name)
+        WhyFound.Shown, WhyFound.Unclear, WhyFound.OnlySecret -> null
+    }
 
 /** What shows behind a row while it is swiped, on the side that opens. */
 @Composable

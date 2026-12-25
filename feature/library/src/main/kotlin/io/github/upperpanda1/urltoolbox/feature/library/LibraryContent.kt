@@ -71,12 +71,31 @@ private fun LazyListScope.shelf(
     onScan: () -> Unit,
     place: PlaceActions,
 ) = when (state.word) {
-    LibraryWord.ALL ->
-        state.days?.let { days ->
-            if (days.isEmpty()) item(key = "nothing") { NothingSaved(onScan) } else days(days, onEvent)
-        }
+    LibraryWord.ALL -> all(state, onEvent, onScan)
     LibraryWord.FOLDERS -> folders(state, onEvent, place)
     LibraryWord.TAGS -> tags(state, onEvent)
+}
+
+private fun LazyListScope.all(
+    state: LibraryUiState,
+    onEvent: (LibraryEvent) -> Unit,
+    onScan: () -> Unit,
+) {
+    if (state.kinds.isNotEmpty()) item(key = "search") { SearchField(state.typed, onEvent) }
+    if (state.kinds.size > 1) item(key = "kind") { KindCard(state.kind, state.kinds, onEvent) }
+    val days = state.days ?: return
+    when {
+        days.isNotEmpty() -> days(days, onEvent)
+        state.answers.isBlank() -> item(key = "nothing") { NothingSaved(onScan) }
+        else ->
+            item(key = "nothing") {
+                LinkyMessage(
+                    stringResource(R.string.library_not_found_title),
+                    stringResource(R.string.library_not_found_hint),
+                    Modifier.padding(Spacing.l),
+                )
+            }
+    }
 }
 
 /** The folders in the open folder, then its items. */

@@ -4,6 +4,7 @@ import io.github.upperpanda1.urltoolbox.core.data.CodeReading
 import io.github.upperpanda1.urltoolbox.core.data.Place
 import io.github.upperpanda1.urltoolbox.core.model.Folder
 import io.github.upperpanda1.urltoolbox.core.model.FolderInfo
+import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.model.Tag
 import io.github.upperpanda1.urltoolbox.core.model.TagInfo
@@ -16,6 +17,9 @@ import io.github.upperpanda1.urltoolbox.core.ui.code.MadeCode
  * @property nothingYet nothing was ever saved or sorted, so there is nothing to choose from either.
  * @property opened the folder or tag on show, or null.
  * @property days the items of what is on show; null while they aren't known, or when folders or tags are listed.
+ * @property typed what is being searched for.
+ * @property answers what [days] were searched for, which can be a letter behind [typed].
+ * @property kind the only kind on show, or null for all of the [kinds] there are.
  * @property unsorted how many items are in no folder.
  * @property keepDays after how many days old scans are deleted; null for never.
  * @property open the item whose sheet shows.
@@ -26,6 +30,10 @@ data class LibraryUiState(
     val word: LibraryWord = LibraryWord.ALL,
     val opened: OpenPlace? = null,
     val days: List<HistoryDay>? = null,
+    val typed: String = "",
+    val answers: String = "",
+    val kind: ItemKind? = null,
+    val kinds: Set<ItemKind> = emptySet(),
     val folders: List<FolderInfo> = emptyList(),
     val unsorted: Int = 0,
     val tags: List<TagInfo> = emptyList(),
@@ -77,6 +85,15 @@ sealed interface Happened {
 sealed interface LibraryEvent {
     data class WordChosen(
         val word: LibraryWord,
+    ) : LibraryEvent
+
+    data class Typed(
+        val text: String,
+    ) : LibraryEvent
+
+    /** @property kind null for everything. */
+    data class KindChosen(
+        val kind: ItemKind?,
     ) : LibraryEvent
 
     data class PlaceOpened(

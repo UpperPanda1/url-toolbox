@@ -7,9 +7,12 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
@@ -17,6 +20,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.LabelColor
+import io.github.upperpanda1.urltoolbox.core.model.Tag
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
@@ -281,5 +285,47 @@ class LibraryScreenTest {
 
         calls shouldBe listOf("code ${wifi.content}")
         waitGone("Make QR code")
+    }
+
+    @Test
+    fun search_followsTheTyping_saysWhy_andTheCrossEmptiesIt() {
+        val recipe =
+            item("https://www.example.org/spring/lemon", ContentType.URL, now, "https://www.example.org/spring/lemon")
+        val tagged = item("Table 12", at = now).copy(tags = listOf(Tag(1, "lemonade")))
+        show(FakeLibrary(listOf(recipe, tagged, link, wifi.copy(content = "WIFI:S:Home;T:WPA;P:lemon;;"))))
+        waitFor("Home")
+
+        compose.onNodeWithTag("library_search").performTextInput("lemon")
+        waitGone("Home")
+        waitGone("bit.ly")
+        compose.onNodeWithText("/spring/lemon \u00B7 Link", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Tag: lemonade \u00B7 Text", substring = true).assertIsDisplayed()
+
+        compose.onNodeWithTag("library_search").performTextInput("x")
+        waitFor("Nothing found")
+        compose.onNodeWithText("Search looks for the beginning of words.").assertIsDisplayed()
+
+        compose.onNodeWithContentDescription("Clear").performClick()
+        waitFor("Home")
+        compose.onNodeWithTag("library_search").performImeAction()
+    }
+
+    /** Whoever only scans has one kind, and never sees the card. */
+    @Test
+    fun kind_isOfferedOnlyWhenThereIsAChoice() {
+        val library = FakeLibrary(listOf(wifi, link))
+        show(library)
+        waitFor("Cafe")
+        compose.onNodeWithText("Kind: Everything").assertDoesNotExist()
+
+        library.stored.value += shortLink(at = now)
+        waitFor("Kind: Everything")
+        compose.onNodeWithContentDescription("Show Kind: Everything").performClick()
+        compose.onNodeWithText("QR codes").assertDoesNotExist()
+        compose.onNodeWithText("Short links").performClick()
+
+        waitGone("Cafe")
+        compose.onNodeWithText("Kind: Short links").assertIsDisplayed()
+        compose.onNodeWithText("spoo.me/x7Kq2a").assertIsDisplayed()
     }
 }

@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.Folder
 import io.github.upperpanda1.urltoolbox.core.model.FolderInfo
+import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.LabelColor
 import io.github.upperpanda1.urltoolbox.core.model.Tag
 import io.github.upperpanda1.urltoolbox.core.model.TagInfo
@@ -72,6 +73,23 @@ class PlacesScreenshotTest(
                 unsorted = 34,
                 tags = tags,
                 days = historyDays(items, now, ZoneOffset.UTC),
+                kinds = setOf(ItemKind.SCAN),
+            )
+        private val found =
+            listOf(
+                item("https://www.example.org/spring-recipes/lemon", ContentType.URL, now.minusSeconds(2_000)),
+                item(
+                    "Table 12, order at the bar",
+                    at = now.minusSeconds(3_000),
+                ).copy(tags = listOf(Tag(9, "lemonade"))),
+                item("MECARD:N:Lima,Ana;ORG:Lemon Bakery;;", ContentType.CONTACT, now.minusSeconds(90_000)),
+            )
+        private val searching =
+            base.copy(
+                typed = "lemon",
+                answers = "lemon",
+                kinds = ItemKind.entries.toSet(),
+                days = historyDays(found, now, ZoneOffset.UTC, "lemon"),
             )
         private val inFolder = base.copy(word = LibraryWord.FOLDERS, opened = OpenPlace.OfFolder(work))
 
@@ -84,6 +102,13 @@ class PlacesScreenshotTest(
             Shot
                 .lightAndDark(
                     "all" to Shot(content = screen(base)),
+                    "search" to Shot(content = screen(searching)),
+                    "not_found" to Shot(content = screen(searching.copy(days = emptyList()))),
+                    "kind_open" to
+                        Shot(
+                            taps = listOf("Show"),
+                            content = screen(base.copy(kind = ItemKind.SCAN, kinds = ItemKind.entries.toSet())),
+                        ),
                     "folders" to Shot(content = screen(base.copy(word = LibraryWord.FOLDERS))),
                     "tags" to Shot(content = screen(base.copy(word = LibraryWord.TAGS))),
                     "folder" to Shot(content = screen(inFolder)),

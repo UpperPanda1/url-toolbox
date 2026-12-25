@@ -11,15 +11,18 @@ import io.github.upperpanda1.urltoolbox.core.data.Place
 import io.github.upperpanda1.urltoolbox.core.data.Undo
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
 import io.github.upperpanda1.urltoolbox.core.model.FolderInfo
+import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.model.TagInfo
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -34,7 +37,7 @@ import javax.inject.Inject
  * Everything saved, newest first, whole or by folder or tag. The database is only watched while the tab is on screen,
  * which also names the days anew each time: a list left open overnight must not call yesterday today.
  */
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel
 class LibraryViewModel
     @Inject
@@ -56,12 +59,18 @@ class LibraryViewModel
         @Volatile
         private var loaded = 0
 
+        /** The kind that was chosen may be gone: its last item was deleted. Then it is everything again. */
+        private val looking: Flow<Look> =
+            combine(look, library.kinds) { look, kinds -> if (look.kind in kinds) look else look.copy(kind = null) }
+                .distinctUntilChanged()
+
+        /** Asks when typing pauses, but shows everything at once when the field is emptied. */
         private val listing: Flow<Listing> =
-            combine(look, limit, ::Pair)
+            combine(looking.debounce { if (it.search.isBlank()) 0L else TYPING_MS }, limit, ::Pair)
                 .flatMapLatest { (look, limit) ->
                     if (look.listsItems) {
-                        val items = library.items(look.place, limit = limit).onEach { loaded = it.size }
-                        inDays(items).map { Listing(look, it) }
+                        val items = library.at(look, limit).onEach { loaded = it.size }
+                        inDays(items, look.search).map { Listing(look, it) }
                     } else {
                         flowOf(Listing(look, null))
                     }
@@ -72,22 +81,30 @@ class LibraryViewModel
                 organise.folders,
                 organise.unsorted,
                 organise.tags,
-                library.kinds.map { it.isNotEmpty() }.distinctUntilChanged(),
+                library.kinds,
                 settings.historyRetention,
-            ) { folders, unsorted, tags, anything, retention ->
-                Shelves(folders, unsorted, tags, anything, retention.days)
+            ) { folders, unsorted, tags, kinds, retention ->
+                Shelves(folders, unsorted, tags, kinds, retention.days)
             }
 
         val uiState: StateFlow<LibraryUiState> =
-            combine(look, listing, shelves, open, offer) { look, listing, shelves, open, offer ->
+            combine(looking, listing, shelves, open, offer) { look, listing, shelves, open, offer ->
                 val opened = shelves.opened(look.place)
                 LibraryUiState(
                     ready = true,
-                    nothingYet = !shelves.anything && shelves.folders.isEmpty() && shelves.tags.isEmpty(),
+                    nothingYet = shelves.kinds.isEmpty() && shelves.folders.isEmpty() && shelves.tags.isEmpty(),
                     word = look.word,
                     opened = opened,
                     // Never the items of another place, not even until this one's are there.
-                    days = listing.days.takeIf { listing.look == look && (look.place == Place.All || opened != null) },
+                    days =
+                        listing.days.takeIf {
+                            listing.look.isLike(look) &&
+                                (look.place == Place.All || opened != null)
+                        },
+                    typed = look.typed,
+                    answers = listing.look.search,
+                    kind = look.kind,
+                    kinds = shelves.kinds,
                     folders = shelves.folders,
                     unsorted = shelves.unsorted,
                     tags = shelves.tags,
@@ -98,12 +115,14 @@ class LibraryViewModel
             }.stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-                LibraryUiState(word = look.value.word),
+                with(look.value) { LibraryUiState(word = word, typed = typed) },
             )
 
         fun onEvent(event: LibraryEvent) {
             when (event) {
-                is LibraryEvent.WordChosen -> lookAt(Look(event.word))
+                is LibraryEvent.WordChosen -> lookAt(look.value.copy(word = event.word, place = Place.All))
+                is LibraryEvent.Typed -> lookAt(look.value.copy(typed = event.text))
+                is LibraryEvent.KindChosen -> lookAt(look.value.copy(kind = event.kind))
                 is LibraryEvent.PlaceOpened -> lookAt(look.value.copy(place = event.place))
                 LibraryEvent.PlaceLeft -> lookAt(look.value.copy(place = outOf(uiState.value.opened)))
                 is LibraryEvent.NewFolder ->
@@ -173,7 +192,7 @@ class LibraryViewModel
             val folders: List<FolderInfo>,
             val unsorted: Int,
             val tags: List<TagInfo>,
-            val anything: Boolean,
+            val kinds: Set<ItemKind>,
             val keepDays: Int?,
         ) {
             /** Null for a folder or tag that is gone. */
@@ -195,7 +214,18 @@ class LibraryViewModel
         private companion object {
             const val PAGE = 100
             const val STOP_TIMEOUT_MS = 5_000L
+            const val TYPING_MS = 150L
         }
+    }
+
+private fun LibraryBrowser.at(
+    look: Look,
+    limit: Int,
+): Flow<List<SavedItem>> =
+    when {
+        look.place != Place.All -> items(look.place, limit = limit)
+        look.search.isBlank() -> items(Place.All, look.kind, limit)
+        else -> search(look.search, look.kind, limit)
     }
 
 /** Where Back leads from an open folder or tag. */

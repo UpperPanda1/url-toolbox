@@ -972,9 +972,11 @@ A colour is never the only sign of anything the app knows. Its name is in Organi
 | Deleted, one or several | "Deleted" / "3 deleted" · Undo |
 | Moved, several | "3 moved to Work" / "3 taken out of their folder" · Undo |
 | Tagged, several | "Tags changed" · Undo |
+| The same, while old scans are deleted and some lost the last thing that kept them | One more sentence: "Scans that nothing else keeps are deleted after 30 days." |
 | Folder or tag deleted while open | Back to the list of folders or tags |
 | What is selected goes or the list changes | Selection ends with a new search, kind, word or folder; items that are gone leave it |
 | Scan not saved | No Organise until Save was tapped |
+| Undo couldn't be stored | "Couldn't save it. The phone may be full." with Undo again |
 | Couldn't be stored (phone full) | "Couldn't save it. The phone may be full.": a snackbar in the Library, a line in the Organise card. Nothing half done; a row that was swiped away comes back |
 | Android ended the app | Word, folder, search text and kind are back; a selection and a half-filled dialog aren't |
 

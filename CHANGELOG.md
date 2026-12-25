@@ -3,6 +3,48 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-25 — M3a: folders, tags, labels and search in the Library
+
+**Request:** proceed with the planned step: check that the plan is sound, build it step by step, verify the work and the UI/UX logic, get a second, independent review, update the docs, then commit and push (owner, 2026-12-25).
+[Plan and what came of it](docs/superpowers/plans/2026-12-24-m3a-library.md) · [screens](docs/design/ui-build-plan.md) §9 · [mock](docs/design/mockups/library.png) ·
+[review of the code](docs/reviews/2026-12-24-plan-review-m3a-m8.md#code-review-of-m3a-2026-12-25).
+
+**What changed**
+
+1. **Organise**, one folded line on every saved result, also right after a scan: a **label** (a name, one of five colours, or both), a **folder**, **tags**. A link with a name of yours still shows its real site below it.
+2. **Library** has three words, **All, Folders, Tags**. A folder can hold folders, one level deep. New folder, Rename and Delete are where the folder is; Back leads out step by step.
+3. **Search** follows the typing, in every alphabet, and says why something was found: the rest of a link, a line of the card, a tag, a folder. It never finds or shows a Wi-Fi password.
+4. **Kind** narrows the list to scans, QR codes or short links, once there is more than one of them.
+5. **Several at once:** hold a row, tap more, then Folder, Tags or Delete. Each can be undone.
+6. **Nothing goes without a word:** while "Keep scans" is 30 or 90 days, the app says so before a folder or tag is deleted, when scans lose the last thing that kept them, and on the card of a scan that nothing keeps.
+7. **Undo** brings back tags, folder and label, also when a folder is gone or the code was scanned again in between.
+8. **An older fault fixed:** on a full phone, deleting or undoing stopped the app. Now it says so, and Undo can be tried again.
+
+**How it was verified:**
+- Gate on the last code commit: **1,318 Gradle tests, 0 failures** (`core/url` 287, `feature/library` 150, `core/ui` 142, `core/payload` 105, `feature/generator` 103, `core/data` 85, `feature/scanner` 71, `app` 70, `core/designsystem` 59,
+  `core/network` 53, `feature/shortener` 50, `feature/check` 50, `core/database` 35, `feature/settings` 15, `core/qr` 14, `core/barcode` 12, `core/datastore` 11, `core/model` 6), 45 script tests, no lint issues, coverage above 90 % where required.
+- Release APK arm64 3,856,028 bytes (was 3,750,856), universal 6,685,332. `check_apk.py` OK: no new permission, no new library.
+- **Emulators, Android 8 and 17:** search, folders, tags and Undo for 1,200 items on the phones' own database engine. The database's layout is unchanged, so saved scans need no conversion.
+- **The whole app:** a code made, named, coloured, put in a new folder and tagged; found by each of them and not by its password; deleted, Undo, everything back; no host contacted. It starts with a made code, because the reader of scanned ones can't run in that test.
+- **Screenshots:** 48 new, 9 re-recorded, all opened: light, dark, wallpaper colours, double font size, small phone, landscape, tablet. Keys are 40 dp. Found and fixed that way: the destination of a named short link was cut off; names out of line in big fonts.
+- **Mutation checks:** 66 deliberate breakages, all caught in the end. Four got through at first and led to better tests; one of them showed that a search for "wifi" could have given a password as the reason.
+- **Independent review** by a fresh, read-only reviewer: nine findings, none high; eight fixed, one settled in the screen plan. The most important: "работа" didn't find the tag "Работа"; old scans taken out of their folder went without a word; after Android ended the app a dialog could have opened by
+  itself with what was ticked for another item.
+
+**Not verified:** nothing ran on a phone. Smooth scrolling, the keyboard in the dialogs, how the five colours look on a real screen, and TalkBack are on the list below. The card on a scan's result was tested with a stand-in; the real one is there on your phone (step 2). The colours were measured, not seen, by people
+who see red and green alike.
+
+**What to test on your phone:**
+1. Install over the old build: are all your saved items still there?
+2. Scan something, open Organise, give it a label with a colour, a new folder and two tags. Quick enough to do while standing there?
+3. Library, Folders, your folder: it is there. Back leads out step by step.
+4. Search for a word of the label, of a link, of a tag, and in Bengali. Then for your Wi-Fi password: nothing.
+5. Hold a row, tap two more, Folder, choose one, Undo. The same with Tags and Delete.
+6. Do you see the five colours apart, by day and in dark mode?
+7. Scroll through a long list: smooth?
+8. With the keyboard open: can you reach everything in the label and tag dialogs?
+9. With TalkBack: select two rows and move them.
+
 ## 2026-12-24 — Folders, tags, labels and search planned (M3a), and M3a to M8 reviewed
 
 **Request:** critically analyse the roadmap and the next steps, plan step by step how to proceed and what to build, align the docs and handoff, and keep the look consistent: pixel art but sleek, buttons and pills not too big; no gate now, it comes

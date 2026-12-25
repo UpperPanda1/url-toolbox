@@ -31,9 +31,25 @@ screenshots. Author and reviewer of the plan are the same. Result: [M3a plan](..
 
 M7 is unchanged.
 
+## Code review of M3a, 2026-12-25
+
+A fresh, read-only reviewer read the code after the last task. Nine findings, none high, no crash in ordinary use and no password on show. Each was checked against the code before acting; every fix in the code has a test.
+
+| # | Sev | Finding | What was done |
+|---|---|---|---|
+| Y1 | Med | Search finds "Работа" or "Über" only when typed with the same capitals: SQL compares ASCII only | Names are compared in Kotlin, without capitals and accents |
+| Y2 | Med | Several old scans taken out of their folder, or untagged, go at the next start without a word | The message says so |
+| Y3 | Low | A failed Undo throws its offer away | Offered again |
+| Y4 | Low | The last item deleted while searching: "Nothing found" stays, without a field to clear it | "Nothing saved yet" |
+| Y5 | Low | A huge paste into Search could stop the app | 200 letters at most, in names, too |
+| Y6 | Low | TalkBack reads the label's colour before the title, the screen plan said after | The plan was changed: the tile comes first on screen, too |
+| Y7 | Low | "Couldn't save it" is still on the card when it is opened again | Starts afresh |
+| Y8 | Low | A Wi-Fi password written `P :…` can be found | The code's own parser decides |
+| Y9 | Low | After Android ended the app, a dialog may open by itself on the next selection | True, and worse on the Organise card: with what was ticked for another item. Both fixed |
+
 ## Not verified
 
-No app code was written and the gate wasn't run, as asked. The measurements ran on Robolectric's SQLite; an Android 8 phone has an older one, so the plan repeats them on the emulators. Colours were measured, not shown to anyone. Nothing ran on a phone.
+When the plan was reviewed no app code existed. The measurements ran on Robolectric's SQLite; an Android 8 phone has an older one, so the emulators repeat them (done with M3a). Colours were measured, not shown to anyone. Nothing ran on a phone.
 
 Sources: [SQLite FTS3 and FTS4](https://www.sqlite.org/fts3.html) · [SQLite limits](https://www.sqlite.org/limits.html) · [SQLite AUTOINCREMENT](https://www.sqlite.org/autoinc.html) ·
 [Tap and press](https://developer.android.com/develop/ui/compose/touch-input/pointer-input/tap-and-press) · [Predictive back](https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture) ·

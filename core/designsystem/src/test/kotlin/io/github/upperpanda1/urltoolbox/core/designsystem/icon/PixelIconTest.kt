@@ -103,6 +103,9 @@ class PixelIconTest {
                 "VerdictCaution",
                 "VerdictDanger",
                 "Delete",
+                "Folder",
+                "Tag",
+                "Tick",
             )
     }
 

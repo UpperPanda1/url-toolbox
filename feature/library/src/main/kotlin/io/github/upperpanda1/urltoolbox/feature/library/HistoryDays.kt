@@ -14,11 +14,16 @@ import java.time.ZoneId
 
 /**
  * @property title null when the item has nothing that names it, and its kind stands in.
+ * @property named the title is the name the person gave it.
+ * @property says what the title would be without that name. It is never left out: a link called "My bank" still shows
+ *   its site.
  * @property goesTo for a short link the person made, the site it leads to.
  */
 data class HistoryRow(
     val item: SavedItem,
     val title: String?,
+    val named: Boolean = false,
+    val says: String? = null,
     val goesTo: String? = null,
 )
 
@@ -50,13 +55,14 @@ fun historyDays(
         }
 }
 
-private fun SavedItem.asRow(): HistoryRow =
-    if (kind == ItemKind.SHORT_LINK) {
-        // Whole, because all of them are on the same few sites.
-        HistoryRow(this, revealHidden(content.substringAfter("://")), goesTo = longUrl?.let(::webHostOf))
-    } else {
-        HistoryRow(this, title(this))
-    }
+private fun SavedItem.asRow(): HistoryRow {
+    val ownShortLink = kind == ItemKind.SHORT_LINK
+    // A short link whole, because all of them are on the same few sites.
+    val says = if (ownShortLink) revealHidden(content.substringAfter("://")) else title(this)
+    val goesTo = if (ownShortLink) longUrl?.let(::webHostOf) else null
+    val name = title?.let(::revealHidden) ?: return HistoryRow(this, says, goesTo = goesTo)
+    return HistoryRow(this, name, named = true, says, goesTo)
+}
 
 /** The site a link really leads to, once unwrapped; for other codes what names them, never a password. */
 private fun title(item: SavedItem): String? {

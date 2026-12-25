@@ -96,6 +96,9 @@ private fun HistoryItem(
         stringResource(if (item.kind == ItemKind.SHORT_LINK) UiR.string.short_link else item.contentType.look().name)
     val made = if (item.kind == ItemKind.GENERATED) stringResource(UiR.string.made_code) else null
     val goesTo = row.goesTo?.let { stringResource(R.string.library_goes_to, it) }
+    // Under a name, where a link goes comes first: the end of a long line is cut off.
+    val what = if (row.named) listOf(goesTo, row.says, made, kind) else listOf(made, kind, goesTo)
+    val details = (what + timeOf(item) + times(item)).filterNotNull()
     SwipeToDismissBox(
         state = swipe,
         backgroundContent = { DeleteBehind(swipe.dismissDirection == SwipeToDismissBoxValue.StartToEnd) },
@@ -105,9 +108,11 @@ private fun HistoryItem(
         CodeRow(
             type = item.contentType,
             title = row.title ?: kind,
-            details = listOfNotNull(made, kind, goesTo, timeOf(item), times(item)).joinToString(" \u00B7 "),
+            details = details.joinToString(" \u00B7 "),
             onClick = { onEvent(LibraryEvent.Open(item)) },
             verdict = item.verdict,
+            label = item.labelColor,
+            named = row.named,
             modifier =
                 Modifier.background(MaterialTheme.colorScheme.surface).semantics {
                     // Swiping rows is taken by TalkBack itself.

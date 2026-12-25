@@ -177,4 +177,13 @@
     <!-- Links: hand over to the Check screen -->
     <string name="result_link_inside">Link in this text</string>
     <string name="result_see_in_check">See in Check</string>
+    <!-- Label colours (ui-build-plan.md §9.5) -->
+    <string name="label_pink">Pink</string>
+    <string name="label_purple">Purple</string>
+    <string name="label_blue">Blue</string>
+    <string name="label_teal">Teal</string>
+    <string name="label_brown">Brown</string>
+    <!-- Read out for a coloured tile: "Blue label" -->
+    <string name="label_description">%1$s label</string>
+    <string name="row_select">Select</string>
 </resources>

@@ -7,6 +7,7 @@ import com.github.takahirom.roborazzi.fontScale
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
+import io.github.upperpanda1.urltoolbox.core.model.LabelColor
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
@@ -64,6 +65,23 @@ class LibraryScreenshotTest {
             ResultNavigation({ true }, {}, {}, {}),
         )
     }
+
+    /** Every colour, one of them on a link that needs care, and a colour without a name. */
+    private val labelled =
+        listOf("Lunch menu", "Office Wi-Fi", "Demo code", "My notes, short", "Home", null)
+            .zip(LabelColor.entries + LabelColor.PINK)
+            .mapIndexed { index, (name, color) -> items[index].copy(title = name, labelColor = color) }
+
+    private fun captureLabels(
+        name: String,
+        dark: Boolean,
+    ) = captureRoboImage("src/test/screenshots/library_$name.png") { Screen(labelled, dark) }
+
+    @Test
+    fun labels_light() = captureLabels("labels_light", dark = false)
+
+    @Test
+    fun labels_dark() = captureLabels("labels_dark", dark = true)
 
     private fun capture(
         name: String,

@@ -17,6 +17,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.upperpanda1.urltoolbox.core.data.ReadCode
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
+import io.github.upperpanda1.urltoolbox.core.model.LabelColor
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
@@ -91,6 +92,21 @@ class LibraryScreenTest {
         compose.onNodeWithText("Wi-Fi", substring = true).assertIsDisplayed()
         compose.onNodeWithText("3\u00D7", substring = true).assertIsDisplayed()
         compose.onNodeWithText("secret-word", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun aLabel_isTheTitle_andTheSiteAndTheColourAreStillSaid() {
+        show(
+            FakeLibrary(
+                listOf(link.copy(title = "My bank", labelColor = LabelColor.BLUE), shortLink().copy(title = "Menu")),
+            ),
+        )
+        waitFor("My bank")
+
+        compose.onNodeWithText("bit.ly \u00B7 Link", substring = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Blue label", substring = true).assertExists()
+        // Where a short link goes is the last thing to be cut off.
+        compose.onNodeWithText("to www.example.org \u00B7 spoo.me/x7Kq2a", substring = true).assertIsDisplayed()
     }
 
     @Test

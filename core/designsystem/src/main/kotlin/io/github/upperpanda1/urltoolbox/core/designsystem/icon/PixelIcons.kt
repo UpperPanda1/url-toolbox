@@ -269,7 +269,97 @@ object PixelIcons {
             ),
         )
 
-    /** Every icon: the navigation ones in order, then Settings, Back, Close, the verdict glyphs and Delete. */
+    /** A folder with its flap. */
+    val Folder: ImageVector =
+        pixelIcon(
+            "Folder",
+            listOf(
+                "................",
+                "................",
+                ".######.........",
+                ".#....##........",
+                ".#.....########.",
+                ".#............#.",
+                ".##############.",
+                ".#............#.",
+                ".#............#.",
+                ".#............#.",
+                ".#............#.",
+                ".#............#.",
+                ".#............#.",
+                ".##############.",
+                "................",
+                "................",
+            ),
+        )
+
+    /** A luggage tag with its hole. */
+    val Tag: ImageVector =
+        pixelIcon(
+            "Tag",
+            listOf(
+                "................",
+                "................",
+                ".########.......",
+                ".#......##......",
+                ".#.......##.....",
+                ".#..##....##....",
+                ".#..##.....##...",
+                ".#..........##..",
+                ".#..........##..",
+                ".#.........##...",
+                ".#........##....",
+                ".#.......##.....",
+                ".#......##......",
+                ".########.......",
+                "................",
+                "................",
+            ),
+        )
+
+    /** What is selected. Not [Check], which is the magnifier. */
+    val Tick: ImageVector =
+        pixelIcon(
+            "Tick",
+            listOf(
+                "................",
+                "................",
+                "..............#.",
+                ".............###",
+                "............###.",
+                "...........###..",
+                "..........###...",
+                ".#.......###....",
+                "###.....###.....",
+                ".###...###......",
+                "..###.###.......",
+                "...#####........",
+                "....###.........",
+                ".....#..........",
+                "................",
+                "................",
+            ),
+        )
+
+    /**
+     * Every icon: the navigation ones in order, then Settings, Back, Close, the verdict glyphs, Delete and those of the
+     * Library.
+     */
     val all: List<ImageVector> =
-        listOf(Scan, Check, Make, Library, Settings, Back, Close, VerdictInfo, VerdictCaution, VerdictDanger, Delete)
+        listOf(
+            Scan,
+            Check,
+            Make,
+            Library,
+            Settings,
+            Back,
+            Close,
+            VerdictInfo,
+            VerdictCaution,
+            VerdictDanger,
+            Delete,
+            Folder,
+            Tag,
+            Tick,
+        )
 }

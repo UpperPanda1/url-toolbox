@@ -2,6 +2,7 @@ package io.github.upperpanda1.urltoolbox.feature.library
 
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
+import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.kotest.matchers.shouldBe
 import org.junit.Test
 import java.time.Instant
@@ -51,6 +52,30 @@ class HistoryDaysTest {
         ) shouldBe "example.org"
         // Cyrillic letters that look like apple.com are shown as they are written.
         title("https://\u0430\u0440\u0440\u04CF\u0435.com/", ContentType.URL) shouldBe "xn--80ak6aa92e.com"
+    }
+
+    private fun row(item: SavedItem) = historyDays(listOf(item), now, vienna).single().rows.single()
+
+    /** Whatever a link is called, where it goes stays in sight (ui-build-plan.md §9.3). */
+    @Test
+    fun aLabelledLink_stillShowsItsSite() {
+        val bank = item("https://bank.example.net/login", ContentType.URL, now, "https://bank.example.net/login")
+
+        row(bank).let { listOf(it.title, it.named, it.says) } shouldBe listOf("bank.example.net", false, null)
+        row(bank.copy(title = "My bank")).let { listOf(it.title, it.named, it.says) } shouldBe
+            listOf("My bank", true, "bank.example.net")
+    }
+
+    @Test
+    fun aLabelledShortLink_showsItself_andWhereItGoes() {
+        val row = row(shortLink(at = now).copy(title = "Menu"))
+
+        listOf(row.title, row.says, row.goesTo) shouldBe listOf("Menu", "spoo.me/x7Kq2a", "www.example.org")
+    }
+
+    @Test
+    fun aLabel_showsHiddenCharacters() {
+        row(item("x", at = now).copy(title = "a\u202Eb")).title shouldBe "aU+202Eb"
     }
 
     @Test

@@ -7,8 +7,6 @@ import io.github.upperpanda1.urltoolbox.core.data.NameResult
 import io.github.upperpanda1.urltoolbox.core.data.OrganiseRepository
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
 import io.github.upperpanda1.urltoolbox.core.model.FolderInfo
-import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
-import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.LabelColor
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.model.TagInfo
@@ -84,14 +82,24 @@ class OrganiseViewModel
                             settings.historyRetention,
                             failed,
                         ) { item, folders, tags, retention, failed ->
-                            item?.let { OrganiseState(it, folders, tags, it.goesAfter(retention), failed) }
+                            item?.let {
+                                OrganiseState(
+                                    it,
+                                    folders,
+                                    tags,
+                                    retention.days.takeIf { _ ->
+                                        !it.isKept
+                                    },
+                                    failed,
+                                )
+                            }
                         }
                     }
                 }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
         /** Until the item is read, the state is still that of the one before: compare its id. */
         fun show(itemId: Long) {
-            if (shown.value != itemId) failed.value = false
+            failed.value = false
             shown.value = itemId
         }
 
@@ -119,9 +127,3 @@ internal suspend fun OrganiseRepository.moveToNew(
     ids: Set<Long>,
     name: String,
 ) = (createFolder(name) as? NameResult.Done)?.let { move(ids, it.id) }
-
-/** The rule of `LibraryItemDao.deleteUnkept`, for one item. */
-private fun SavedItem.goesAfter(retention: HistoryRetention): Int? {
-    val kept = title != null || labelColor != null || folder != null || tags.isNotEmpty()
-    return if (kind == ItemKind.SCAN && !kept) retention.days else null
-}

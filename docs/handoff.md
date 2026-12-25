@@ -1,8 +1,8 @@
 # Handoff: start here
 
-**Updated:** 2026-12-24 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
-open one only when the owner asks) · **State:** M0 to M2b, M5a, M4a and M4b done; next are the owner's
-first phone run (next-steps.md step 6b, with a short list) and **M3a, folders, tags, labels and search**, planned and ready to build.
+**Updated:** 2026-12-25 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
+open one only when the owner asks) · **State:** M0 to M2b, M5a, M4a, M4b and M3a done; next are the owner's
+first phone run (next-steps.md step 6b, with a short list) and **M5b, keys and SmartLnks**, which needs its plan first.
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
 is, which files to read in which order, how we research, plan, build, test and verify, and what we
@@ -12,7 +12,7 @@ Current numbers (tests, coverage, APK size) live only in [CHANGELOG.md](../CHANG
 ## 1. Prompt for a new session
 
 Paste this as the first message of a new session, with its last line replaced by the task. The next task,
-building M3a, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching.
+planning M5b, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching.
 
 ```text
 You are continuing URL Toolbox, a FOSS Android app for F-Droid (Kotlin, Jetpack Compose, Material You,
@@ -63,14 +63,16 @@ claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
 Task: <the task>
 ```
 
-**The next task (M3a), ready to paste as the last line:**
+**The next task (M5b), ready to paste as the last line:**
 
 ```text
-Task: Build M3a, folders, tags, labels and search in the Library, as planned: docs/superpowers/plans/2026-12-24-m3a-library.md (nine tasks), docs/design/ui-build-plan.md §9 (every word and state), docs/design/mockups/library.png.
-0. My phone notes (the short list in docs/next-steps.md) and what I say about the mock, if any, come first: <paste them here, or "none yet">.
-1. Tasks 1 to 3 are in the database, without a screen. Start with the tests that fail today: Undo loses tags, stops when the folder is gone, and loses a label given in between. The schema doesn't change: my phone may hold saved scans.
-2. Tasks 4 to 8 are the screens, one commit each, test first. After Task 6 what my brief names works: push and read CI. No new kind of control, keys 40 dp, names people type never in the pixel font.
-3. Task 9 as the definition of done says: gate, mutation checks, AppFlowTest, emulators, a fresh review, docs, and a CHANGELOG entry with my phone-test list. Export and import are M3b, later.
+Task: Plan M5b, keys and SmartLnks (docs/roadmap.md, M5b; ADR-0006; decisions log Q17, Q18), then build what doesn't need my phone.
+0. My phone notes (the short list in docs/next-steps.md), if any, come first: <paste them here, or "none yet">.
+1. Check the services' pages again: T.LY and TinyURL with a key, spoo.me with a key and on one's own server. Say what changed since 02-shortener-services.md.
+2. Plan the key store first (Android Keystore, never in a backup, a log, an export or a screenshot), because VirusTotal (M6) needs it, too. Then the Services page: its section in ui-build-plan.md, a mock, the plan with its facts table.
+   No new kind of control, keys 40 dp. Show me the mock before you build the screen.
+3. SmartLnks needs a build I can try on my phone first (Q17). Prepare that build as its own small step; until I report, the hand-off is the default.
+4. Never ask me for a key. Keyed services are tested with answers built from their documentation; the live test is mine.
 ```
 
 ## 2. The project in one page
@@ -103,7 +105,7 @@ scraping within limits (allowed since 2026-12-23, ADR-0006; T.LY stays bring-you
 | M5a Shortener without keys | Done | `:feature:shortener` (Make tab), `:core:network/shorten` (four services), `ShortenLink` in `:core:data`, "Shorten" on every link's result, short links in the Library, Back to the tab a link came from; built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m5a-shortener.md), [review of M5a–M8](reviews/2026-12-23-plan-review-m5a-m8.md)). The live services are untried |
 | M4a QR maker | Done | `:core:qr` (encoder, three measured looks), `:feature:generator` (QR half of Make), sharing and saving the picture, "Make QR code" on every result, made codes in the Library; built 2026-12-24 ([plan, As built](superpowers/plans/2026-12-24-m4a-qr-maker.md)) |
 | M4b Forms for QR codes | Done | Kind card and five forms in `:feature:generator` (`CodeForms`, `CodeFormInput`), read back by ZXing in `:core:payload`'s `OtherReadersTest`; built 2026-12-24 ([plan, As built](superpowers/plans/2026-12-24-m4b-qr-forms.md)) |
-| M3a Folders, tags, labels, search | Planned to the last word and test, nothing built | [plan](superpowers/plans/2026-12-24-m3a-library.md), [ui-build-plan.md §9](design/ui-build-plan.md), [mock](design/mockups/library.png), [review](reviews/2026-12-24-plan-review-m3a-m8.md) |
+| M3a Folders, tags, labels, search | Done | Card Organise on every saved result, folders and tags as places, search that says why, several items at once; `LibraryBrowser` and `OrganiseRepository` in `:core:data`; built 2026-12-25 ([plan, As built](superpowers/plans/2026-12-24-m3a-library.md), [review of M3a–M8](reviews/2026-12-24-plan-review-m3a-m8.md)) |
 | M5b, M6, M3b, M7, M8 | Next, in this order | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
 
 **Settled by the owner:** the library never goes into Android's cloud backup (Q13), the look (Q15), the
@@ -171,7 +173,8 @@ core/payload/             Pure Kotlin: scanned text into typed payloads (Wi-Fi, 
 core/barcode/             zxing-cpp decoder behind BarcodeDecoder; androidTest decodes sample pictures
 core/database/            Room 3 schema v1 (items, folders, tags, FTS4 search), DAOs, exported schemas/
 core/data/                Library repository, ReadCode (parse, check offline), ProcessScannedCode (and save),
-                          ShortenLink (reuse, ask, save)
+                          ShortenLink (reuse, ask, save), LibraryBrowser (lists, search, delete), OrganiseRepository
+                          (folders, tags, labels)
 core/network/             OkHttp transport for the tracer: guarded DNS, proxy handling, hop fetcher
   shorten/                One small class per shortening service, behind one client that sends once
 core/model/               Pure Kotlin data: findings, verdicts, UrlInspection, barcode formats, library models
@@ -185,7 +188,7 @@ core/testing/             Shared fixtures: corpus/phishing_like.tsv (made up), p
                           never opened) and benign.tsv
 feature/check/            The Check screen: UI state, view model, sections
 feature/scanner/          The Scan tab. camera/ holds everything that knows CameraX, and the rules for what is read
-feature/library/          The Library tab: everything saved, by day
+feature/library/          The Library tab: everything saved, by day, folder or tag; organise/ is the card and its dialogs
 feature/settings/         Settings and Licences
 feature/shortener/        The Make tab: short links
 feature/generator/        The Make tab: QR codes (:app joins the two halves, ui/MakeTab.kt)
@@ -202,7 +205,7 @@ docs/                     Research, design, ADRs, plans, reviews, this handoff
 
 Modules are created when a milestone first needs them ([ADR-0008](adr/0008-modularization.md)): M2a
 added `:core:payload` (pure JVM), `:core:barcode`, `:core:database` and `:core:data`; M2b
-added `:feature:scanner`, `:feature:library` (a plain list until M3a) and `:feature:settings`; M5a added `:feature:shortener`; M4a added `:core:qr` (pure JVM) and `:feature:generator`.
+added `:feature:scanner`, `:feature:library` (a plain list until M3a, 2026-12-25) and `:feature:settings`; M5a added `:feature:shortener`; M4a added `:core:qr` (pure JVM) and `:feature:generator`.
 
 ## 5. Researching a feature in online documentation
 
@@ -408,6 +411,10 @@ find a direction before building it.
 | A setting is changed and something is done with it in the same moment, and the old value is used | It goes by way of DataStore. Wait for the write before reading it (`MakeCodeViewModel.save`) |
 | A file window's answer never arrives after Android ended the app | The launcher was in a sheet that didn't come back. Register it in the screen (`LibraryScreen`) |
 | Text handed to a screen shows raw for a moment | The state combined the new input with the old result. Emit neither until they belong together, above all when the text can hold a password |
+| A change to an interface breaks stand-ins in tests that never use it | Split the interface by who needs it (`LibraryRepository` for scanner and Settings, `LibraryBrowser` for the Library) |
+| A mutation "survives" and looks harmless | Look again before calling it equivalent: in M3a one showed that a Wi-Fi password could have been given as the reason for a search hit |
+| A Compose test finds a word twice under a sheet | The screen below is still there. Look inside the sheet: `hasAnyAncestor(hasTestTag(…))`. The activity's Back doesn't reach a sheet or dialog either; use the `Dismiss` action |
+| Typed names look wrong or lack letters in a heading | The pixel font has no Bengali or Arabic. Titles of bars and dialogs are in it, so what people type goes into the text below |
 | A round-trip test passes and other apps still misread the code | Our writer and our reader can be wrong in the same way. Let another reader judge: ZXing's `ResultParser` (`OtherReadersTest`) |
 | A test finds a hidden password on screen | `onNodeWithText` also matches `InputText`, the text before it is turned into dots, which only tests and autofill see. Look at `EditableText` |
 | A field at the bottom of a screen lies under the keyboard | Put the content in `ScreenColumn`, which ends where the keyboard begins. In a test, dispatch the insets to the view `android.R.id.content` (`ScreenColumnTest`); `DeviceConfigurationOverride.WindowInsets` doesn't reach Compose's rulers |

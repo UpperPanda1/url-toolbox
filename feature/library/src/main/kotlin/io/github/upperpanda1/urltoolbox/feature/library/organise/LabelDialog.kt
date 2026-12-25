@@ -43,7 +43,7 @@ internal fun LabelDialog(
     ) {
         OutlinedTextField(
             typed,
-            onValueChange = { typed = it },
+            onValueChange = { typed = it.take(MAX_TYPED) },
             modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.s),
             label = { Text(stringResource(R.string.organise_name)) },
             singleLine = true,

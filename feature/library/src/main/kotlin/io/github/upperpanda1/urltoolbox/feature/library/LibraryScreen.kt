@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.upperpanda1.urltoolbox.core.ui.ScreenBar
 import io.github.upperpanda1.urltoolbox.core.ui.picture.rememberPictureActions
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
+import io.github.upperpanda1.urltoolbox.feature.library.organise.InThisRun
 import io.github.upperpanda1.urltoolbox.feature.library.organise.OrganiseCard
 
 /** The Library tab, wired to its ViewModel. */
@@ -63,7 +64,7 @@ fun LibraryScreen(
     Scaffold(
         modifier = modifier.testTag("screen_Library"),
         topBar = { Bar(state, onOpenSettings, onEvent) },
-        bottomBar = { if (selecting) SelectionBar(state, onEvent) },
+        bottomBar = { if (selecting) InThisRun("selection") { SelectionBar(state, onEvent) } },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding -> LibraryContent(state, onEvent, onScan, padding) }
     state.open?.let { OpenedItem(it, navigation, pictures, snackbar, onEvent) { organise(it.item.id) } }
@@ -98,14 +99,12 @@ private fun Messages(
     onEvent: (LibraryEvent) -> Unit,
 ) {
     val text = message?.what?.text() ?: return
-    val undo = stringResource(R.string.library_undo).takeIf { message.what.canBeUndone }
+    val undo = stringResource(R.string.library_undo).takeIf { message.undoable }
     LaunchedEffect(message.number) {
         val answer = snackbar.showSnackbar(text, actionLabel = undo, duration = SnackbarDuration.Long)
         onEvent(if (answer == SnackbarResult.ActionPerformed) LibraryEvent.Undo else LibraryEvent.MessageGone)
     }
 }
-
-private val Happened.canBeUndone: Boolean get() = this != Happened.NotSaved
 
 @Composable
 private fun Happened.text(): String =
@@ -120,10 +119,15 @@ private fun Happened.text(): String =
             }
         is Happened.Moved ->
             if (folder == null) {
-                pluralStringResource(R.plurals.library_taken_out, count, count)
+                pluralStringResource(R.plurals.library_taken_out, count, count) + goes(goAfterDays)
             } else {
                 stringResource(R.string.library_moved, count, folder)
             }
-        Happened.TagsChanged -> stringResource(R.string.library_tags_changed)
+        is Happened.TagsChanged -> stringResource(R.string.library_tags_changed) + goes(goAfterDays)
         Happened.NotSaved -> stringResource(R.string.organise_failed)
     }
+
+/** Another sentence, when some scans are only ordinary history now. */
+@Composable
+private fun goes(afterDays: Int?): String =
+    afterDays?.let { ". " + pluralStringResource(R.plurals.library_not_kept, it, it) }.orEmpty()

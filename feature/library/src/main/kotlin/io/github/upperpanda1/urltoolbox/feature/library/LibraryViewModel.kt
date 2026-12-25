@@ -13,6 +13,7 @@ import io.github.upperpanda1.urltoolbox.core.model.FolderInfo
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.model.TagInfo
+import io.github.upperpanda1.urltoolbox.feature.library.organise.isKept
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
@@ -159,9 +160,29 @@ class LibraryViewModel
             when (event) {
                 is LibraryEvent.Toggled, LibraryEvent.SelectionEnded -> Unit
                 LibraryEvent.DeleteSelected -> changes.delete(ids)
-                is LibraryEvent.MoveSelected -> changes.move(ids, event.folderId, state.nameOf(event.folderId))
+                is LibraryEvent.MoveSelected -> {
+                    val goes = if (event.folderId == null) state.daysLeftOnce { it.copy(folder = null) } else null
+                    changes.move(ids, event.folderId, state.nameOf(event.folderId), goes)
+                }
                 is LibraryEvent.MoveSelectedToNew -> changes.moveToNew(ids, event.name)
-                is LibraryEvent.TagSelected -> changes.tag(ids, event)
+                is LibraryEvent.TagSelected -> {
+                    val stays = event.add.isNotEmpty()
+                    val goes =
+                        if (stays) {
+                            null
+                        } else {
+                            state.daysLeftOnce {
+                                it.copy(
+                                    tags =
+                                        it.tags.filter { tag ->
+                                            tag.id !in
+                                                event.remove
+                                        },
+                                )
+                            }
+                        }
+                    changes.tag(ids, event, goes)
+                }
             }
         }
 
@@ -240,3 +261,7 @@ private fun LibraryUiState.stillThere(selected: Set<Long>): Set<Long> =
 
 private fun LibraryUiState.nameOf(folderId: Long?): String? =
     folders.map { it.folder }.firstOrNull { it.id == folderId }?.name
+
+/** After how many days selected scans go that are kept now and wouldn't be after [change]; null when there are none. */
+private fun LibraryUiState.daysLeftOnce(change: (SavedItem) -> SavedItem): Int? =
+    keepDays?.takeIf { selectedItems.any { it.isKept && !change(it).isKept } }

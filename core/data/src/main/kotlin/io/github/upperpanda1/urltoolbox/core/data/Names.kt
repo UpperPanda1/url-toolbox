@@ -32,6 +32,19 @@ fun sameName(
     b: String,
 ): Boolean = a.equals(b, ignoreCase = true)
 
+/** A text without capitals and accents, for comparing what is typed with what is stored in any alphabet. */
+fun foldForSearch(text: String): String =
+    Normalizer.normalize(text, Normalizer.Form.NFD).replace(ACCENTS, "").lowercase()
+
+/** Whether a search for [typed] finds what is called [name]: by its beginning. */
+fun nameBegins(
+    name: String,
+    typed: String,
+): Boolean {
+    val beginning = foldForSearch(typed.trim())
+    return beginning.isNotEmpty() && foldForSearch(name).startsWith(beginning)
+}
+
 /** Never in the middle of what is one letter to the eye, such as an emoji of several parts. */
 private fun String.cut(): String {
     if (codePointCount(0, length) <= MAX_NAME) return this
@@ -43,6 +56,7 @@ private fun String.cut(): String {
 
 /** Written out, because Java and Android don't agree on what `\s` covers. */
 private val SPACES = Regex("[\\t-\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000]+")
+private val ACCENTS = Regex("\\p{Mn}+")
 private val COMMAS = Regex("[,\\u060C\\u3001\\uFF0C]")
 
 /** Control characters other than tabs and line breaks, and marks that turn or hide text. */

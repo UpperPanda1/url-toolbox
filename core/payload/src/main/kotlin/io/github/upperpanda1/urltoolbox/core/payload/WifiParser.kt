@@ -1,5 +1,8 @@
 package io.github.upperpanda1.urltoolbox.core.payload
 
+/** What a Wi-Fi code says apart from its password, for looking through it. */
+fun wifiCodeWithoutPassword(code: String): String = WifiParser.withoutPassword(code)
+
 /**
  * `WIFI:T:WPA;S:name;P:password;H:true;;` (ZXing wiki; AOSP Settings writes `S`, `T`, `P`, `H` in that
  * order). Fields in any order; `S` is required; a value in unescaped double quotes is unquoted.
@@ -22,6 +25,8 @@ internal object WifiParser {
         val hidden = fields.first("H").equals("true", ignoreCase = true)
         return Payload.Wifi(ssid, password, security, hidden)
     }
+
+    fun withoutPassword(code: String): String = "WIFI:" + KeyedFields.read(code.substringAfter(':')).textWithout("P")
 
     private fun security(type: String?): WifiSecurity {
         val t = type?.trim()?.uppercase().orEmpty()

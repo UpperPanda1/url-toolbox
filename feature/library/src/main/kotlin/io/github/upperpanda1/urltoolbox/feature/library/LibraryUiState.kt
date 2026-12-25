@@ -77,10 +77,12 @@ data class OpenItem(
  * Something to say at the bottom of the screen.
  *
  * @property number tells one message from the next, which may say the same.
+ * @property undoable whether Undo is offered.
  */
 data class LibraryMessage(
     val number: Int,
     val what: Happened,
+    val undoable: Boolean = false,
 )
 
 sealed interface Happened {
@@ -88,15 +90,21 @@ sealed interface Happened {
         val count: Int,
     ) : Happened
 
-    /** @property folder where to; null for out of the folders they were in. */
+    /**
+     * @property folder where to; null for out of the folders they were in.
+     * @property goAfterDays when scans are deleted that nothing keeps any more, if there are such now.
+     */
     data class Moved(
         val count: Int,
         val folder: String?,
+        val goAfterDays: Int? = null,
     ) : Happened
 
-    data object TagsChanged : Happened
+    data class TagsChanged(
+        val goAfterDays: Int? = null,
+    ) : Happened
 
-    /** The phone couldn't store a change. All others can be undone. */
+    /** The phone couldn't store a change. */
     data object NotSaved : Happened
 }
 

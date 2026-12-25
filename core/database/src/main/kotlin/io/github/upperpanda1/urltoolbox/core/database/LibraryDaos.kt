@@ -140,24 +140,23 @@ interface LibraryItemDao {
     ): Flow<List<OrganisedItem>>
 
     /**
-     * Items that hold the words of [match], or whose folder or one of whose tags has a name like [name]. MATCH can't
+     * Items that hold the words of [match], have one of the [tagIds] or are in one of the [folderIds]. MATCH can't
      * stand next to OR, so it is in a query of its own.
      *
      * @param match an FTS4 query; build it with [FtsQuery.of], never from raw input.
-     * @param name made by [LikePattern.prefixOf].
      */
     @Transaction
     @Query(
         "SELECT * FROM LibraryItem WHERE (:kind IS NULL OR kind = :kind) " +
             "AND (id IN (SELECT rowid FROM LibraryItemFts WHERE LibraryItemFts MATCH :match) " +
-            "OR id IN (SELECT itemId FROM LibraryItemTag JOIN Tag ON Tag.id = tagId " +
-            "WHERE Tag.name LIKE :name ESCAPE '\\') " +
-            "OR folderId IN (SELECT id FROM Folder WHERE name LIKE :name ESCAPE '\\')) " +
+            "OR id IN (SELECT itemId FROM LibraryItemTag WHERE tagId IN (:tagIds)) " +
+            "OR folderId IN (:folderIds)) " +
             "ORDER BY updatedAt DESC, id DESC LIMIT :limit",
     )
     fun search(
         match: String,
-        name: String,
+        tagIds: List<Long>,
+        folderIds: List<Long>,
         limit: Int,
         kind: String? = null,
     ): Flow<List<OrganisedItem>>

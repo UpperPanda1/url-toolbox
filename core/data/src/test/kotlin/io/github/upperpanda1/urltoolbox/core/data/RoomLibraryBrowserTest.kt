@@ -5,6 +5,7 @@ import androidx.room3.executeSQL
 import androidx.room3.useWriterConnection
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
+import app.cash.turbine.test
 import io.github.upperpanda1.urltoolbox.core.database.FolderEntity
 import io.github.upperpanda1.urltoolbox.core.database.LibraryDatabase
 import io.github.upperpanda1.urltoolbox.core.database.LibraryItemEntity
@@ -260,5 +261,38 @@ class RoomLibraryBrowserTest {
                 before = ids
             }
             before.toSet().size shouldBe 1_000
+        }
+
+    /** SQLite's own comparison knows the capitals of ASCII only. */
+    @Test
+    fun search_findsTagsAndFoldersByName_inEveryAlphabet() =
+        runTest {
+            val tagged = db.items().insert(scan("tagged"))
+            listOf("Работа", "Étude", "100%", "🎉 party").forEach { db.items().link(tagged, tag(it)) }
+            db.items().insert(scan("in a folder").copy(folderId = folder("Über uns")))
+            db.items().link(db.items().insert(scan("other")), tag("100 things"))
+
+            suspend fun found(typed: String) = browser.search(typed, limit = 9).first().map { it.content }
+            for (typed in listOf("работ", "ÉTU", "etude", "e\u0301tude", "100%", "🎉")) {
+                found(typed) shouldBe listOf("tagged")
+            }
+            for (typed in listOf("über", "UBER U", " über ")) found(typed) shouldBe listOf("in a folder")
+            for (typed in listOf("uns", "%", "_", "\u0301")) found(typed) shouldBe emptyList()
+        }
+
+    @Test
+    fun search_seesATagThatIsRenamedMeanwhile() =
+        runTest {
+            val a = db.items().insert(scan("a"))
+            val id = tag("old")
+            db.items().link(a, id)
+            browser.search("new", limit = 9).test {
+                awaitItem() shouldBe emptyList()
+                db.tags().rename(id, "New")
+                var found = awaitItem()
+                while (found.isEmpty()) found = awaitItem()
+                found.single().id shouldBe a
+                cancelAndIgnoreRemainingEvents()
+            }
         }
 }

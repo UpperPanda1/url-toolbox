@@ -39,11 +39,14 @@ class PlatformSearchTest {
             updatedAt = 1,
         )
 
-    private suspend fun found(typed: String) =
-        items
-            .search(FtsQuery.of(typed) ?: FtsQuery.NOTHING, LikePattern.prefixOf(typed), limit = 10)
-            .first()
-            .map { it.item.content }
+    private suspend fun found(
+        typed: String,
+        tagIds: List<Long> = emptyList(),
+        folderIds: List<Long> = emptyList(),
+    ) = items
+        .search(FtsQuery.of(typed) ?: FtsQuery.NOTHING, tagIds, folderIds, limit = 10)
+        .first()
+        .map { it.item.content }
 
     @Test
     fun schemaCreates_andSearchFoldsCaseAndAccents() =
@@ -64,14 +67,17 @@ class PlatformSearchTest {
         }
 
     @Test
-    fun tagsAndFolders_areFoundByTheirNames_andComeWithTheItem() =
+    fun tagsAndFolders_areFoundBesideTheWords_andComeWithTheItem() =
         runBlocking<Unit> {
             val work = db.folders().insert(FolderEntity(name = "Work", createdAt = 1))
             val id = items.insert(scan("a").copy(folderId = work))
-            items.link(id, db.tags().insert(TagEntity(name = "100% 🎉")))
+            val party = db.tags().insert(TagEntity(name = "100% 🎉"))
+            items.link(id, party)
             items.insert(scan("b"))
 
-            for (typed in listOf("wor", "100%", "100% 🎉")) assertEquals(typed, listOf("a"), found(typed))
+            assertEquals(listOf("a"), found("🎉", tagIds = listOf(party)))
+            assertEquals(listOf("a"), found("x", folderIds = listOf(work, 99)))
+            assertEquals(listOf("b", "a"), found("b", tagIds = listOf(party)))
             assertEquals(emptyList<String>(), found("%"))
             val item = items.newest(limit = 1, folderId = work).first().single()
             assertEquals("Work", item.folder?.name)

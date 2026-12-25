@@ -41,6 +41,11 @@
         <item quantity="other">%1$d taken out of their folder</item>
     </plurals>
     <string name="library_tags_changed">Tags changed</string>
+    <!-- After "3 taken out of their folder" or "Tags changed", with a full stop between -->
+    <plurals name="library_not_kept">
+        <item quantity="one">Scans that nothing else keeps are deleted after %1$d day.</item>
+        <item quantity="other">Scans that nothing else keeps are deleted after %1$d days.</item>
+    </plurals>
     <!-- Folders and tags as places (ui-build-plan.md §9.3, §9.7) -->
     <string name="library_all">All</string>
     <string name="library_folders">Folders</string>

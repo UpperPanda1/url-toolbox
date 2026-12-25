@@ -2,12 +2,14 @@ package io.github.upperpanda1.urltoolbox.core.data
 
 import io.github.upperpanda1.urltoolbox.core.database.FtsQuery
 import io.github.upperpanda1.urltoolbox.core.database.LibraryDatabase
-import io.github.upperpanda1.urltoolbox.core.database.LikePattern
 import io.github.upperpanda1.urltoolbox.core.database.OrganisedItem
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
 /** Takes back what was just done. Holds what that needs, so the database's own types stay in this module. */
@@ -76,6 +78,8 @@ interface LibraryBrowser {
     suspend fun delete(ids: Set<Long>): DeleteResult
 }
 
+/** Names are compared here and not in SQL, where only the capitals of ASCII count as equal. */
+@OptIn(ExperimentalCoroutinesApi::class)
 class RoomLibraryBrowser(
     private val db: LibraryDatabase,
 ) : LibraryBrowser {
@@ -104,9 +108,15 @@ class RoomLibraryBrowser(
         kind: ItemKind?,
         limit: Int,
     ): Flow<List<SavedItem>> =
-        items
-            .search(FtsQuery.of(typed) ?: FtsQuery.NOTHING, LikePattern.prefixOf(typed), limit, kind?.name)
-            .withFolders()
+        combine(
+            db.tags().watch().map { all -> all.filter { nameBegins(it.name, typed) }.map { it.id } },
+            folders.map { all -> all.map { it.folder }.filter { nameBegins(it.name, typed) }.map { it.id } },
+            ::Pair,
+        ).distinctUntilChanged()
+            .flatMapLatest { (tags, folders) ->
+                val words = FtsQuery.of(typed) ?: FtsQuery.NOTHING
+                items.search(words, tags.take(MAX_NAMES), folders.take(MAX_NAMES), limit, kind?.name)
+            }.withFolders()
 
     override suspend fun delete(ids: Set<Long>): DeleteResult {
         val taken = db.stored { items.take(ids) } ?: return DeleteResult.Failed
@@ -116,4 +126,9 @@ class RoomLibraryBrowser(
 
     private fun Flow<List<OrganisedItem>>.withFolders(): Flow<List<SavedItem>> =
         combine(folders) { found, folders -> found.map { it.toSavedItem(folders) } }
+
+    private companion object {
+        /** Before SQLite 3.32 a statement takes at most 999 values. */
+        const val MAX_NAMES = 400
+    }
 }

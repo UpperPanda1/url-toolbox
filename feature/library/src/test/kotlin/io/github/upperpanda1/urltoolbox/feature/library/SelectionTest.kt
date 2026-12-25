@@ -27,6 +27,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.Folder
+import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
 import io.github.upperpanda1.urltoolbox.core.model.Tag
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.kotest.matchers.shouldBe
@@ -61,8 +62,10 @@ class SelectionTest {
         )
     private val organise = FakeOrganise(library, listOf(work, home), listOf(wifi, Tag(2, "guests")))
 
+    private val settings = settingsInMemory()
+
     private fun show() {
-        val vm = LibraryParts(library, organise).viewModel()
+        val vm = LibraryParts(library, organise, settings).viewModel()
         compose.setContent {
             UrlToolboxTheme(dynamicColor = false) {
                 val state by vm.uiState.collectAsState()
@@ -214,7 +217,8 @@ class SelectionTest {
     @Test
     fun aSearch_orAnotherWord_endsIt() {
         show()
-        hold("one")
+        // The search finds it, so it isn't only gone from the list.
+        hold("two")
         waitFor("1 selected")
         compose.onNodeWithTag("library_search").performTextInput("t")
         waitUntil { gone("1 selected") }
@@ -277,5 +281,47 @@ class SelectionTest {
         library.full = true
         tap("Undo")
         waitFor("Couldn't save it. The phone may be full.")
+
+        // The offer stands: with some room made, they come back after all.
+        library.full = false
+        tap("Undo")
+        waitFor("one")
+    }
+
+    /** Out of its last folder, an old scan is ordinary history again (data-model.md §5). */
+    @Test
+    fun whatNothingKeepsAnyMore_isSaid_onlyWhileOldScansGo() {
+        runBlocking { settings.setHistoryRetention(HistoryRetention.DAYS_30) }
+        show()
+        hold("three")
+        waitFor("1 selected")
+        key("Folder")
+        inDialog("No folder").performClick()
+        waitFor("1 taken out of its folder. Scans that nothing else keeps are deleted after 30 days.")
+
+        // "one" is still kept by its tag.
+        hold("one")
+        waitFor("1 selected")
+        key("Folder")
+        inDialog("No folder").performClick()
+        waitUntil { compose.onNodeWithText("1 taken out of its folder").assertExists() }
+
+        hold("one")
+        waitFor("1 selected")
+        key("Tags")
+        inDialog("wifi").performClick()
+        inDialog("Done").performClick()
+        waitFor("Tags changed. Scans that nothing else keeps are deleted after 30 days.")
+    }
+
+    @Test
+    fun anotherTag_orAFolder_keepsThem() {
+        runBlocking { settings.setHistoryRetention(HistoryRetention.DAYS_30) }
+        show()
+        hold("one")
+        waitFor("1 selected")
+        key("Folder")
+        inDialog("Home").performClick()
+        waitUntil { compose.onNodeWithText("1 moved to Home").assertExists() }
     }
 }

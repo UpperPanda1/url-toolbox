@@ -86,7 +86,8 @@ private fun LazyListScope.all(
     val days = state.days ?: return
     when {
         days.isNotEmpty() -> days(state, onEvent)
-        state.answers.isBlank() -> item(key = "nothing") { NothingSaved(onScan) }
+        // Without items there is no search field either, whatever was typed in it.
+        state.answers.isBlank() || state.kinds.isEmpty() -> item(key = "nothing") { NothingSaved(onScan) }
         else ->
             item(key = "nothing") {
                 LinkyMessage(

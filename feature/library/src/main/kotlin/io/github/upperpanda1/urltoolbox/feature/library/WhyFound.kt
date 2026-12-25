@@ -1,11 +1,13 @@
 package io.github.upperpanda1.urltoolbox.feature.library
 
+import io.github.upperpanda1.urltoolbox.core.data.foldForSearch
+import io.github.upperpanda1.urltoolbox.core.data.nameBegins
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
+import io.github.upperpanda1.urltoolbox.core.payload.wifiCodeWithoutPassword
 import io.github.upperpanda1.urltoolbox.core.ui.result.RowValue
 import io.github.upperpanda1.urltoolbox.core.ui.result.payloadView
-import java.text.Normalizer
 
 /** Why a search found an item (ui-build-plan.md §9.6). */
 sealed interface WhyFound {
@@ -43,9 +45,8 @@ internal fun whyFound(
     typed: String,
 ): WhyFound {
     val words = typed.split(Regex("\\s+")).map(::pieces).filter { it.isNotEmpty() }
-    val name = typed.trim()
-    val tag = item.tags.firstOrNull { name.isNotEmpty() && it.name.begins(name) }
-    val folder = item.folder?.takeIf { name.isNotEmpty() && it.name.begins(name) }
+    val tag = item.tags.firstOrNull { nameBegins(it.name, typed) }
+    val folder = item.folder?.takeIf { nameBegins(it.name, typed) }
     val unseen = words.filterNot { word -> shown.any { pieces(it).hold(word) } }
     return when {
         words.isNotEmpty() && unseen.isEmpty() -> WhyFound.Shown
@@ -63,7 +64,7 @@ internal fun whyFound(
 /** False when only a Wi-Fi password holds one of the [words]. */
 private fun SavedItem.saysOpenly(words: List<List<String>>): Boolean {
     if (contentType != ContentType.WIFI) return true
-    val open = pieces(content.replace(WIFI_PASSWORD, ";"))
+    val open = pieces(wifiCodeWithoutPassword(content))
     return words.all { open.hold(it) }
 }
 
@@ -99,13 +100,7 @@ private fun String.from(word: List<String>): String {
 }
 
 /** A text as the search index takes it apart: at anything not a letter or digit, without capitals and accents. */
-private fun pieces(text: String): List<String> =
-    Normalizer
-        .normalize(text, Normalizer.Form.NFD)
-        .replace(ACCENTS, "")
-        .lowercase()
-        .split(NOT_IN_WORDS)
-        .filter { it.isNotEmpty() }
+private fun pieces(text: String): List<String> = foldForSearch(text).split(NOT_IN_WORDS).filter { it.isNotEmpty() }
 
 /** Whether the pieces of [word] stand next to each other here; the last one may go on. */
 private fun List<String>.hold(word: List<String>): Boolean =
@@ -116,12 +111,6 @@ private fun List<String>.hold(word: List<String>): Boolean =
         }
     }
 
-private fun String.begins(typed: String) =
-    startsWith(Normalizer.normalize(typed, Normalizer.Form.NFC), ignoreCase = true)
-
-private val ACCENTS = Regex("\\p{Mn}+")
 private val NOT_IN_WORDS = Regex("[^\\p{L}\\p{N}]+")
 
-/** The field of a Wi-Fi code that holds the password, in which `\` keeps a `;` from ending it. */
-private val WIFI_PASSWORD = Regex("(?i)(?<=[:;])\\s*P:(?:\\\\.|[^;\\\\])*;?")
 private const val FAR = 24

@@ -204,7 +204,7 @@ a one-line disclosure: "Your link will be sent to is.gd."
 
 ### 5.6 Library
 
-Planned for M3a as [ui-build-plan.md §9](ui-build-plan.md) describes ([mock](mockups/library.png)); that section wins over this sketch, whose chips break §3.6. Until it is built: one list by day, with delete and Undo (§5.5 there).
+Built in M3a as [ui-build-plan.md §9](ui-build-plan.md) describes ([mock](mockups/library.png)); that section wins over this sketch, whose chips break §3.6.
 
 Search field on top; filter chips (All, Scans, Made, Short links, Favourites, verdict, colour);
 folder row; item list with colour label stripe, title or content, small type icon, tag chips.

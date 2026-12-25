@@ -76,7 +76,7 @@ data class LibraryItemFts(
 /**
  * Where items live. One level of nesting (Q3); deleting a parent deletes its subfolders, and their items
  * go back to no folder. The unique index covers names under a named parent; SQLite treats two null
- * parents as different, so the repository refuses a duplicate root name (M3).
+ * parents as different, so the repository refuses a duplicate root name.
  */
 @Entity(
     tableName = "Folder",

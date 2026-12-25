@@ -52,7 +52,7 @@ internal fun NameDialog(
     ) {
         OutlinedTextField(
             typed,
-            onValueChange = { typed = it },
+            onValueChange = { typed = if (it.text.length > MAX_TYPED) it.copy(text = it.text.take(MAX_TYPED)) else it },
             modifier = Modifier.fillMaxWidth().focusRequester(focus),
             label = { Text(stringResource(R.string.organise_name)) },
             supportingText = { if (check == NameCheck.Taken) Text(taken) },

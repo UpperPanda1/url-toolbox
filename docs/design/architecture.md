@@ -78,8 +78,8 @@ M0 creates `build-logic`, `:app` and `:core:designsystem`; M1a adds `:core:model
 `:core:testing`; each later milestone adds its own modules: M1b adds `:core:network`, `:core:ui`,
 `:core:datastore` and `:feature:check`; M2a adds `:core:payload`, `:core:barcode`, `:core:database` and
 `:core:data` (the scan repository and `ProcessScannedCode`, built 2026-12-22); M2b adds `:feature:scanner` and
-`:feature:library`, which starts as the plain newest-first list of saved scans and grows into the full
-library in M3a, and `:feature:settings` with its first rows (built 2026-12-23); M5a adds `:feature:shortener`
+`:feature:library`, which starts as the plain newest-first list of saved scans and grew into the full
+library in M3a (2026-12-25), and `:feature:settings` with its first rows (built 2026-12-23); M5a adds `:feature:shortener`
 (built 2026-12-23).
 
 `:core:payload` exists because the scanner reads payloads and the QR maker (M4) writes the same ones:
@@ -159,6 +159,18 @@ Make tab, or "Make QR code" on a result (a link as its card shows it, any other 
    → QrEncoder (:core:qr): squares, level M, UTF-8 when it isn't plain ASCII
    → QrPainter (:core:qr): pixels, a whole number for each square; the screen, the shared PNG and the tests use the same ones
    → Share (cache file through PictureProvider), Save picture (Android's file window), Full screen, Save to Library (GENERATED item)
+```
+
+No step contacts a server.
+
+### 4.5 Organise and find (M3a)
+
+```
+Organise card (:feature:library; :app lends it to the scanner's result) → OrganiseViewModel ┐
+Library tab: All, Folders, Tags, search, several at once → LibraryViewModel, LibraryChanges ┤
+   → OrganiseRepository (:core:data): names, moving, tagging, each in one transaction, with an Undo
+   → LibraryBrowser (:core:data): items of a folder, tag or kind; search; delete with an Undo
+        → FTS4 and names of tags and folders in SQL → WhyFound (:feature:library): the reason, and no hit by a password only
 ```
 
 No step contacts a server.

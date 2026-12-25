@@ -12,6 +12,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import io.github.upperpanda1.urltoolbox.feature.library.R
 
+/** More than any name or search has. A whole page pasted by mistake would be too much for saved state. */
+internal const val MAX_TYPED = 200
+
 /**
  * Material's dialog with content that scrolls. Nothing is changed before the button at the end; Cancel, Back or a tap
  * outside drops it.

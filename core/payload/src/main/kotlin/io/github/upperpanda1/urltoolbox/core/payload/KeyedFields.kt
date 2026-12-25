@@ -21,6 +21,10 @@ internal class KeyedFields private constructor(
 
     fun all(key: String): List<Field> = fields.filter { it.first == key.uppercase() }.map { it.second }
 
+    /** Everything but the fields called [key], as text again. */
+    fun textWithout(key: String): String =
+        fields.filter { it.first != key.uppercase() }.joinToString(";") { "${it.first}:${it.second.value}" }
+
     fun first(key: String): String? = all(key).firstOrNull()?.value
 
     /** The value with unescaped surrounding quotes removed. */

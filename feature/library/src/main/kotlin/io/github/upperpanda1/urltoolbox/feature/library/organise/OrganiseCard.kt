@@ -50,7 +50,7 @@ fun OrganiseCard(
     LaunchedEffect(itemId) { viewModel.show(itemId) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     // The item before this one may still be there for a moment.
-    state?.takeIf { it.item.id == itemId }?.let { OrganiseContent(it, viewModel::onEvent) }
+    state?.takeIf { it.item.id == itemId }?.let { InThisRun(itemId) { OrganiseContent(it, viewModel::onEvent) } }
 }
 
 private enum class OpenDialog { Label, Folder, Tags }
@@ -61,8 +61,8 @@ internal fun OrganiseContent(
     onEvent: (OrganiseEvent) -> Unit,
     startExpanded: Boolean = false,
 ) {
-    var expanded by rememberSaveable(state.item.id) { mutableStateOf(startExpanded) }
-    var dialog by rememberSaveable(state.item.id) { mutableStateOf<OpenDialog?>(null) }
+    var expanded by rememberSaveable { mutableStateOf(startExpanded) }
+    var dialog by rememberSaveable { mutableStateOf<OpenDialog?>(null) }
     val item = state.item
     val label = item.label()
     val folder = item.folder?.path()

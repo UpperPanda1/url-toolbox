@@ -42,6 +42,9 @@ class WhyFoundTest {
         why(wifi.copy(content = "WIFI:T:nopass;S:Cafe;P:lemon;;"), "lemon") shouldBe null
         why(wifi.copy(content = "WIFI:P:a\\;lemon;S:Cafe;T:WPA;;"), "lemon") shouldBe null
         why(wifi.copy(content = "WIFI:S:Cafe;T:WPA;P:\"lemon\";;"), "lemon") shouldBe null
+        // Keys written in odd ways that readers still take for the password.
+        why(wifi.copy(content = "WIFI:S:Cafe;T:WPA;P :lemon;;"), "lemon") shouldBe null
+        why(wifi.copy(content = "WIFI:S:Cafe;T:WPA;\\P:lemon;;"), "lemon") shouldBe null
         // Found by its kind, although the password has the same word: the password is no reason to show.
         why(wifi.copy(content = "WIFI:S:Cafe;T:WPA;P:wifi 123;;"), "wifi") shouldBe WhyFound.Unclear
         // A password that begins like the name of its kind of security.
@@ -104,7 +107,18 @@ class WhyFoundTest {
     fun noReason_everHoldsAPassword() =
         runBlocking<Unit> {
             val parts =
-                listOf("S:Cafe", "T:WPA", "P:Zitrone7", "H:true", "p:Zitrone7", "P:\"Zitrone7\"", "I:me", "X:\\;P")
+                listOf(
+                    "S:Cafe",
+                    "T:WPA",
+                    "P:Zitrone7",
+                    "H:true",
+                    "p:Zitrone7",
+                    "P :Zitrone7",
+                    "\\P:Zitrone7",
+                    "P:\"Zitrone7\"",
+                    "I:me",
+                    "X:\\;P",
+                )
             checkAll(
                 500,
                 Arb.list(Arb.element(parts), 1..6),
@@ -114,7 +128,7 @@ class WhyFoundTest {
                 val code = (fields + "S:Cafe").shuffled(Random(fields.size)).joinToString(";", "WIFI:", ";;")
                 val found = why(item(code, ContentType.WIFI), typed)
                 (found.toString().contains("Zitrone", ignoreCase = true)) shouldBe false
-                if (typed != "cafe" && fields.none { it.startsWith("X") }) found shouldBe null
+                if (typed != "cafe") found shouldBe null
             }
         }
 }

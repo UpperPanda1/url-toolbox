@@ -27,6 +27,7 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.ui.FoldCard
 import io.github.upperpanda1.urltoolbox.core.ui.RadioRow
+import io.github.upperpanda1.urltoolbox.feature.library.organise.MAX_TYPED
 import io.github.upperpanda1.urltoolbox.core.ui.R as UiR
 
 /** The field keeps what is typed itself: an answer that comes late must not move the cursor. */
@@ -39,8 +40,8 @@ internal fun SearchField(
     val focus = LocalFocusManager.current
 
     fun type(text: String) {
-        typed = text
-        onEvent(LibraryEvent.Typed(text))
+        typed = text.take(MAX_TYPED)
+        onEvent(LibraryEvent.Typed(typed))
     }
     OutlinedTextField(
         typed,

@@ -37,7 +37,7 @@ internal fun TagsDialog(
     ) {
         OutlinedTextField(
             draft.typed,
-            onValueChange = { draft = draft.typing(it) },
+            onValueChange = { draft = draft.typing(it.take(MAX_TYPED)) },
             modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.s),
             label = { Text(stringResource(R.string.organise_add_tag)) },
             singleLine = true,

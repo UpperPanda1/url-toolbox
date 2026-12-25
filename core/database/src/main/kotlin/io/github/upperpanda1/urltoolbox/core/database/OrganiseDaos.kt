@@ -55,6 +55,9 @@ interface TagDao {
     @Query("SELECT * FROM Tag")
     suspend fun all(): List<TagEntity>
 
+    @Query("SELECT * FROM Tag")
+    fun watch(): Flow<List<TagEntity>>
+
     @Query("UPDATE Tag SET name = :name WHERE id = :id")
     suspend fun rename(
         id: Long,

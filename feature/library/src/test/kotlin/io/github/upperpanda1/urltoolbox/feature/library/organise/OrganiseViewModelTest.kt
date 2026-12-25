@@ -120,8 +120,8 @@ class OrganiseViewModelTest {
 
                 vm.onEvent(OrganiseEvent.Move(1))
                 until { it?.failed == true }
-                organise.full = false
-                vm.onEvent(OrganiseEvent.Move(1))
+                // The same card opened again starts afresh.
+                vm.show(b.id)
                 until { it?.failed == false }
                 cancelAndIgnoreRemainingEvents()
             }

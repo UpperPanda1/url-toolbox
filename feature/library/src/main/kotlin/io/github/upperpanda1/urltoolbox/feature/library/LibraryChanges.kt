@@ -39,12 +39,16 @@ internal class LibraryChanges(
         }
     }
 
-    /** @param folder where to, or null for no folder; [name] is what it is called. */
+    /**
+     * @param folder where to, or null for no folder; [name] is what it is called.
+     * @param goAfterDays see [Happened.Moved].
+     */
     fun move(
         ids: Set<Long>,
         folder: Long?,
         name: String?,
-    ) = undoable(Happened.Moved(ids.size, name)) { organise.move(ids, folder) }
+        goAfterDays: Int?,
+    ) = undoable(Happened.Moved(ids.size, name, goAfterDays)) { organise.move(ids, folder) }
 
     fun moveToNew(
         ids: Set<Long>,
@@ -54,9 +58,10 @@ internal class LibraryChanges(
     fun tag(
         ids: Set<Long>,
         change: LibraryEvent.TagSelected,
+        goAfterDays: Int?,
     ) {
         if (change.add.isEmpty() && change.remove.isEmpty()) return
-        undoable(Happened.TagsChanged) { organise.changeTags(ids, change.add, change.remove) }
+        undoable(Happened.TagsChanged(goAfterDays)) { organise.changeTags(ids, change.add, change.remove) }
     }
 
     /** A change that can't be taken back. [store] is false when the phone couldn't store it. */
@@ -64,10 +69,11 @@ internal class LibraryChanges(
         scope.launch { if (!organise.store()) say(Happened.NotSaved) }
     }
 
+    /** When it fails the offer stands: there may be room later. */
     fun undo() {
         val undo = offer.value?.undo ?: return
         offer.value = null
-        scope.launch { if (!undo.undo()) say(Happened.NotSaved) }
+        scope.launch { if (!undo.undo()) say(Happened.NotSaved, undo) }
     }
 
     fun forget() {
@@ -87,7 +93,7 @@ internal class LibraryChanges(
         undo: Undo? = null,
     ) {
         numbered += 1
-        offer.update { Offer(LibraryMessage(numbered, what), undo) }
+        offer.update { Offer(LibraryMessage(numbered, what, undoable = undo != null), undo) }
     }
 
     private var numbered = 0

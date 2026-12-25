@@ -1,6 +1,6 @@
 # Data model and storage
 
-**Date:** 2026-12-19, updated 2026-12-24 · **Status:** Accepted (owner, 2026-12-19); schema v1 built in M2a · **Modules:** `:core:database`, `:core:data`, `:core:datastore`
+**Date:** 2026-12-19, updated 2026-12-24 · **Status:** Accepted (owner, 2026-12-19); schema v1 built in M2a, all of it in use since M3a · **Modules:** `:core:database`, `:core:data`, `:core:datastore`
 
 ## 1. What we store
 
@@ -89,7 +89,7 @@ terms (`FtsQuery`): `"gru*"` matches word starts, while `"gru"*` does not act as
 [measured], and quoting makes operators in the input plain text.
 FTS4 is chosen over FTS5 because Room 3's `@Fts5` needs an SQLite build with FTS5, and we use the
 platform SQLite (via `AndroidSQLiteDriver`) to avoid shipping ~1 MB native `sqlite-bundled` per ABI.
-**Planned for M3a** ([ui-build-plan.md §9.6](ui-build-plan.md), [plan](../superpowers/plans/2026-12-24-m3a-library.md) F5 to F8): the pieces of a word are searched as a phrase, because `unicode61` splits at Bengali vowel signs and
+**Since M3a** ([ui-build-plan.md §9.6](ui-build-plan.md), [plan](../superpowers/plans/2026-12-24-m3a-library.md) F5 to F8): the pieces of a word are searched as a phrase, because `unicode61` splits at Bengali vowel signs and
 at dots, and loose pieces find too much; tags and folders are found by the beginning of their name; a Wi-Fi code that matches only by its password isn't shown. Search combines with the kind. Folders and tags are places to open, not
 filters; there is no filter by colour, favourite, verdict or date.
 
@@ -113,10 +113,9 @@ cleaned link, verdict, source, since rules may have changed) and keep what the p
   the same service is found by `provider` and `longUrl` and given back without asking (M5a), unless an ending was wanted.
 - Codes made here (M4a) are saved on request, never expire, and "Clear history" leaves them alone; the same text saved again updates its look.
 - Deleting one item offers Undo. If the same code was scanned again in between, undoing makes one item of both, with both
-  counts. Not yet safe for tags and folders, which nothing in the app can give today: tag links are deleted with an item and not restored, and an item whose
-  folder was deleted meanwhile can't be put back (the database refuses it) [measured 2026-12-24]. M3a fixes both first,
-  and a third: a label given to the code after it was scanned again would be lost.
-- **Deleting a folder or tag can make old scans expire:** they are no longer kept, so with "Keep scans" at 30 or 90 days the next start of the app deletes the older ones [measured 2026-12-24]. M3a says so in the question before deleting.
+  counts. Tags come back with it, a folder or tag that is gone meanwhile is left out, and of two labels the one that is put
+  back wins (M3a).
+- **Deleting a folder or tag can make old scans expire:** they are no longer kept, so with "Keep scans" at 30 or 90 days the next start of the app deletes the older ones [measured 2026-12-24]. The question before deleting says so, and so does the Organise card of a scan with nothing set (M3a).
 - **Backup: the library never goes into Android's cloud backup** (owner, 2026-12-22, decisions log
   Q13; it can hold Wi-Fi passwords). Databases are in Android's Auto Backup unless excluded
   [verified: developer.android.com Auto Backup], so M2a adds `<exclude domain="database" path="." />`
@@ -149,6 +148,6 @@ and a migration test for every version step (required before each release).
 Schema v1 (all of §2, folders and tags included) was created in **M2a** (exported to
 `core/database/schemas/…/1.json`), with the scan repository
 (save, duplicate counting, retention on open), because scans are saved automatically (Q8) and the
-scanner ships in M2b. M3a adds folders, tags, labels and search on top, without a change to the schema. Building the whole v1 schema at once means
+scanner ships in M2b. M3a added folders, tags, labels and search on top, without a change to the schema. Building the whole v1 schema at once means
 the owner's saved scans need no migration when folders and tags arrive; from the first build installed
 on a phone, every schema change is a migration with a test (plan review 2026-12-22 N1).

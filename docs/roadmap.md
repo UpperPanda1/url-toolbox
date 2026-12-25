@@ -1,8 +1,8 @@
 # Roadmap
 
-**Date:** 2026-12-19, updated 2026-12-24 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a built the same day; M4 split, M4a and M4b built, M3 split and planned, and M3b moved behind M6 on 2026-12-24 (reviews: [M4](reviews/2026-12-24-plan-review-m4-m8.md), [M3](reviews/2026-12-24-plan-review-m3-m8.md), [M3a](reviews/2026-12-24-plan-review-m3a-m8.md))
+**Date:** 2026-12-19, updated 2026-12-24 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a built the same day; M4 split, M4a and M4b built, M3 split and M3b moved behind M6 on 2026-12-24; M3a built 2026-12-25 (reviews: [M4](reviews/2026-12-24-plan-review-m4-m8.md), [M3](reviews/2026-12-24-plan-review-m3-m8.md), [M3a](reviews/2026-12-24-plan-review-m3a-m8.md))
 
-**Build order: M1c (done) → M2b (done) → M5a (done) → M4a (done) → M4b (done) → M3a (planned) → M5b → M6 → M3b → M7 → M8.** The numbers are names, kept so links in older
+**Build order: M1c (done) → M2b (done) → M5a (done) → M4a (done) → M4b (done) → M3a (done) → M5b → M6 → M3b → M7 → M8.** The numbers are names, kept so links in older
 documents still work; they no longer give the order ([review, 2026-12-23](reviews/2026-12-23-app-and-plan-review.md) P1–P5).
 
 Milestones are ordered by dependency and risk, not by the numbering in the owner's brief. The URL
@@ -167,6 +167,7 @@ Split on 2026-12-24 ([review](reviews/2026-12-24-plan-review-m3-m8.md) U1): the 
 - **M3b:** JSON and CSV export and import through Android's file window; "Clear library". An export holds Wi-Fi passwords in plain text: say so before writing the file (S13).
 - **M3a exit:** schema v1 unchanged (a migration test harness comes with the first change to it), and an update over the owner's saved scans on the phone list; a test with 1,000 items, and smooth scrolling on the phone list (nothing here can
   measure it); nothing a person added is lost by delete and Undo, nor without being told when a folder or tag is deleted, shown by tests.
+- **M3a status:** built 2026-12-25; exit criteria met on the JVM and the emulators, the phone parts are on the owner's list.
 - **M3b exit:** export→import round-trip test.
 
 ## M4a · QR maker  ·  M4b · Forms

@@ -1,7 +1,7 @@
 # Next steps
 
-**Date:** 2026-12-19, updated 2026-12-24 · **Status:** M0 to M2b, M5a, M4a and M4b done (see [CHANGELOG](../CHANGELOG.md));
-next are **your first phone run** (step 6b, with a short list) and **M3a, folders, tags, labels and search**, planned and ready to build. A new session starts with the
+**Date:** 2026-12-19, updated 2026-12-25 · **Status:** M0 to M2b, M5a, M4a, M4b and M3a done (see [CHANGELOG](../CHANGELOG.md));
+next are **your first phone run** (step 6b, with a short list) and **M5b, keys and SmartLnks**, which needs its plan first. A new session starts with the
 [handoff](handoff.md).
 
 The plan has been reviewed eight times. [2026-12-23](reviews/2026-12-23-app-and-plan-review.md) reviewed the app itself and
@@ -11,9 +11,9 @@ changed the order; [M5a to M8](reviews/2026-12-23-plan-review-m5a-m8.md), later 
 ## Critical path
 
 ```
-done ─▶ M3a folders, tags, labels, search ─▶ M5b keys, SmartLnks ─▶ M6 VirusTotal
-                                                                       │
-                    M8 release ◀─ M7 integrations ◀─ M3b export, import
+done ─▶ M5b keys, SmartLnks ─▶ M6 VirusTotal ─▶ M3b export, import
+                                                       │
+                    M8 release ◀─ M7 integrations ◀────┘
 ```
 
 | Step | Why here |
@@ -21,7 +21,7 @@ done ─▶ M3a folders, tags, labels, search ─▶ M5b keys, SmartLnks ─▶ 
 | M5a | ✓ Built 2026-12-23 |
 | M4a | ✓ Built 2026-12-24. Finishes the Make tab: a QR code from a link or any text, as your brief asks |
 | M4b | ✓ Built 2026-12-24. Forms for Wi-Fi, contacts and the like: your choice (Q19) |
-| M3a | Folders, tags, labels and search, designed once all three kinds of item exist. Until then the Library tab is one list |
+| M3a | ✓ Built 2026-12-25. Folders, tags, labels and search, on a scan's result, too |
 | M5b | Encrypted keys and the Services page, then SmartLnks, which needs a phone test first |
 | M6 | VirusTotal needs your own key, so it needs M5b's key store |
 | M3b | Export and import. After M5b and M6 since 2026-12-24: your brief names those, not this, and both can add to what a file holds. Cost: until then a library can't be moved off a phone with Android 8 to 11 |
@@ -39,13 +39,13 @@ CHANGELOG.
 | M2b | Camera screen without a device | ✓ built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m2b-scanner-screen.md)); live scanning, light, focus and the 150 ms budget are on your phone-test list |
 | M4a | Encoder, looks, UI plan | ✓ built 2026-12-24 ([plan, As built](superpowers/plans/2026-12-24-m4a-qr-maker.md)); ◐ how real phones read the looks, and the brightness in Full screen, are for your phone |
 | M4b | Formats, UI plan | ✓ built 2026-12-24 ([plan, As built](superpowers/plans/2026-12-24-m4b-qr-forms.md)); ◐ how iPhones read a text message code is for a phone |
-| M3a | Database, UI plan | ✓ the schema of M2a is enough; ✓ queries and the new Undo tried out with this project's Room; ✓ screen plan, [mock](design/mockups/library.png), [plan](superpowers/plans/2026-12-24-m3a-library.md); ○ the same on Android 8's own SQLite (emulator, Task 3) |
+| M3a | Database, UI plan | ✓ the schema of M2a is enough; ✓ queries and the new Undo tried out with this project's Room; ✓ built 2026-12-25 ([plan, As built](superpowers/plans/2026-12-24-m3a-library.md)), also tested on Android 8's own SQLite; ◐ smooth scrolling and the five colours are for your phone |
 | M5a | Services' contracts, UI plan | ✓ spoo.me, is.gd, v.gd and TinyURL's notice read 2026-12-23; ✓ built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m5a-shortener.md)); ◐ the live services can only be tried on your phone |
 | M5b | Shortener contracts | ✓ spoo.me and is.gd re-read 2026-12-23; T.LY from its docs on 2026-12-19 (the site refused reading on 2026-12-23); ○ SmartLnks in-app page needs a phone test; TinyURL [verified] from its OpenAPI 2.4.2 spec. Live smoke tests: owner's machine, tokens in environment variables |
 | M6 | VirusTotal submit/poll endpoint details | ◐ lookup endpoint verified; read the submit and analysis pages when M6 starts |
 | M8 | Release key, F-Droid submission | ✓ repository public; ○ owner creates the release keystore and adds it as GitHub secrets; owner (or Claude, preparing the files) opens the `fdroiddata` merge request |
 
-Nothing here blocks M3a: each open choice has a default that work follows until the owner answers.
+Nothing here blocks the plan of M5b: each open choice has a default that work follows until the owner answers.
 
 ## Immediate steps
 
@@ -58,7 +58,7 @@ Nothing here blocks M3a: each open choice has a default that work follows until 
 | 5 | ✓ Review of the app and the plan ([review](reviews/2026-12-23-app-and-plan-review.md), 2026-12-23) | Claude | Docs match the new plan |
 | 6 | Answer Q16 (order), Q17 (SmartLnks), Q18 (what M5a leaves for later) and Q20 (favourites) in the [decisions log](open-questions.md). Q14 (APK shape) can wait for M8 | You | Answers in the decisions log; defaults apply meanwhile (Q15, the look, was approved 2026-12-23) |
 | 6a | ✓ M1c built 2026-12-23: verdict and link-finding fixes, tab state, the app's own look (CHANGELOG) | Claude | Done |
-| 6b | **Next: first phone run.** Six milestones of screens have never been on a phone. In GitHub, open the newest green CI run, download `phone-…` (one zip of about 19 MB, kept 14 days; you need to be signed in) and install the `app-arm64-v8a-debug.apk` in it. If the phone refuses it as not made for it, take `debug/app-universal-debug.apk` from the big `apks-…` download. Newer builds from this branch install over it and keep your saved items; if Android says the app conflicts with the installed one, uninstall that first. Then do the [short list](#the-short-phone-list) below; the full lists stay in the [CHANGELOG](../CHANGELOG.md) | You | What you saw, in a message |
+| 6b | **Next: first phone run.** Seven milestones of screens have never been on a phone. In GitHub, open the newest green CI run, download `phone-…` (one zip of about 19 MB, kept 14 days; you need to be signed in) and install the `app-arm64-v8a-debug.apk` in it. If the phone refuses it as not made for it, take `debug/app-universal-debug.apk` from the big `apks-…` download. Newer builds from this branch install over it and keep your saved items; if Android says the app conflicts with the installed one, uninstall that first. Then do the [short list](#the-short-phone-list) below; the full lists stay in the [CHANGELOG](../CHANGELOG.md) | You | What you saw, in a message |
 | 6c | ✓ M2b built 2026-12-23: scanner, results for every kind of code, Library list, Settings (CHANGELOG) | Claude | Done |
 | 6d | ✓ M5a planned 2026-12-23: services read again, UI section with a mock, implementation plan, review of M5a–M8 ([review](reviews/2026-12-23-plan-review-m5a-m8.md)) | Claude | Done |
 | 6e | ✓ M5a built 2026-12-23: Make tab with four services, "Shorten" on every link's result, short links in the Library (CHANGELOG) | Claude | Done |
@@ -66,7 +66,8 @@ Nothing here blocks M3a: each open choice has a default that work follows until 
 | 6g | ✓ M4a built 2026-12-24: QR codes in the Make tab, "Make QR code" on every result, made codes in the Library (CHANGELOG) | Claude | Done |
 | 6h | ✓ M4b planned and built 2026-12-24: forms for Wi-Fi, contact, email, phone and text message; plan of M3 to M8 reviewed (CHANGELOG) | Claude | Done |
 | 6i | ✓ M3a planned 2026-12-24: queries and Undo tried out, UI section with a mock, implementation plan, review of M3a–M8 ([review](reviews/2026-12-24-plan-review-m3a-m8.md)) | Claude | Done |
-| 6j | **Next: build M3a** ([plan](superpowers/plans/2026-12-24-m3a-library.md), nine tasks). Your phone notes come before its screens (Task 4 on); Tasks 1 to 3, in the database, don't depend on them. The decoder settings and the reading rate follow from what you see on your phone | Claude | M3a exit criteria met |
+| 6j | ✓ M3a built 2026-12-25: labels, folders, tags, search, several items at once (CHANGELOG) | Claude | Done |
+| 6k | **Next: plan M5b** ([roadmap](roadmap.md)): the encrypted key store first, then the Services page. SmartLnks starts with a test on your phone (Q17), so your phone run decides how far M5b gets. The decoder settings and the reading rate follow from what you see on your phone | Claude | Plan and mock |
 | 7 | **Owner to decide:** check each of the about 386 "official" domains from M1a in `lists/brands.json` against the brand's own site and add a source note (the list was written from knowledge in M1a, not from a published source; a wrong entry silences a warning, a missing one causes a false one, as `telegra.ph` did). The ones added in M1c have a source (libraries.md). Wikidata's "official website" property would be a citable source, but wikidata.org is blocked from the sandbox, so a script for it would run on your machine | You, then Claude | Each domain confirmed or listed as unconfirmed |
 | 8 | **Open question for M6:** which known-bad lists the optional blocklist download offers. Check each list's terms first: OpenPhish's forbid passing its data on. The feed test (url-safety-engine.md §7) shows why this matters: most phishing on new https sites passes the offline checks | You, then Claude | Lists and their terms recorded in the M6 plan |
 | 8a | Can start any time after your first phone run, needs no code: make the release key and keep a copy in a safe place, and ask Claude to prepare the request to F-Droid. Its review takes its own time (M8) | You, then Claude | Key stored as GitHub secrets |
@@ -77,7 +78,7 @@ guesses.
 
 ## The short phone list
 
-Fifteen steps out of the long lists in the CHANGELOG: the ones whose answer could change what is built next. Install as step 6b says; have a second screen with a QR code ready.
+Seventeen steps out of the long lists in the CHANGELOG: the ones whose answer could change what is built next. Install as step 6b says; have a second screen with a QR code ready.
 
 1. Open the app, tap Allow camera, scan a QR code, a tiny one, and the barcode on a product. Is it quick?
 2. In the camera's top left corner is a number. Tell me the usual one and the highest.
@@ -94,6 +95,8 @@ Fifteen steps out of the long lists in the CHANGELOG: the ones whose answer coul
 13. Make, QR code: type a link and scan the code with another phone's camera app. Each of the three looks once.
 14. Share a code to a chat app: is the preview there, and does the received picture scan?
 15. Make, Kind, Wi-Fi: fill in your own network, and let another phone join with the code. An iPhone, too, if there is one.
+16. Scan something, open Organise on the result: give it a name with a colour, a new folder and a tag. Quick enough while standing there? Then find it in the Library by each of them.
+17. Library: hold a row, tap two more, Folder, Undo. Do you see the five label colours apart?
 
 ## Gates between milestones
 

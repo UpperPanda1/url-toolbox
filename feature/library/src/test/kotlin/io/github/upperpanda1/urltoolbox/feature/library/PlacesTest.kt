@@ -325,4 +325,34 @@ class PlacesTest {
         compose.onNodeWithText("Folder 145").assertIsDisplayed()
         gone("Folder 100")
     }
+
+    /** The search field goes with the last item, so "Nothing found" would stay with nothing to clear it. */
+    @Test
+    fun theLastItemDeletedWhileSearching_leavesAnEmptyLibrary() {
+        val one = FakeLibrary(listOf(item("only one", at = now)))
+        show(one, FakeOrganise(one, listOf(work)))
+        waitFor("only one")
+        compose.onNodeWithTag("library_search").performTextInput("only")
+        waitFor("only one")
+        runBlocking {
+            one.delete(
+                setOf(
+                    one.stored.value
+                        .single()
+                        .id,
+                ),
+            )
+        }
+
+        waitFor("Nothing saved yet")
+    }
+
+    @Test
+    fun aHugePaste_isCutToWhatASearchCanBe() {
+        show()
+        waitFor("loose note")
+        compose.onNodeWithTag("library_search").performTextInput("x".repeat(100_000))
+        waitFor("Nothing found")
+        library.searches.last().length shouldBe 200
+    }
 }

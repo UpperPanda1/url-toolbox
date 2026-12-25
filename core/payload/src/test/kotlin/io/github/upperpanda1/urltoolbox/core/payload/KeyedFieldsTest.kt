@@ -76,4 +76,21 @@ class KeyedFieldsTest {
         val text = (1..500).joinToString("") { "TEL:$it;" }
         KeyedFields.read(text).all("TEL").size shouldBe KeyedFields.MAX_FIELDS
     }
+
+    /** Written however a reader still takes it for the password: any capitals, spaces, a needless backslash, twice. */
+    @Test
+    fun aWifiCode_withoutItsPassword() {
+        for (field in listOf(
+            "P:lemon",
+            "p:lemon",
+            " P :lemon",
+            "\\P:lemon",
+            "P:\"lemon\"",
+            "P:a\\;lemon",
+            "P:x;P:lemon",
+        )) {
+            wifiCodeWithoutPassword("WIFI:S:Cafe;$field;T:WPA;;") shouldBe "WIFI:S:Cafe;T:WPA"
+        }
+        wifiCodeWithoutPassword("wifi:S:P\\:x;;") shouldBe "WIFI:S:P:x"
+    }
 }

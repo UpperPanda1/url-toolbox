@@ -26,7 +26,7 @@ class LibraryItemDaoTest {
         typed: String,
         kind: String? = null,
     ) = items
-        .search(FtsQuery.of(typed) ?: FtsQuery.NOTHING, LikePattern.prefixOf(typed), LIMIT, kind)
+        .search(FtsQuery.of(typed) ?: FtsQuery.NOTHING, emptyList(), emptyList(), LIMIT, kind)
         .first()
         .map { it.item.content }
 
@@ -194,22 +194,19 @@ class LibraryItemDaoTest {
         }
 
     @Test
-    fun search_findsByTheBeginningOfATagsOrFoldersName() =
+    fun search_takesTagsAndFoldersBesideTheWords() =
         runTest {
             val work = db.folders().insert(FolderEntity(name = "Work", createdAt = 0))
-            db.folders().insert(FolderEntity(name = "Events", parentId = work, createdAt = 0)).let {
-                items.insert(scan("in events").copy(folderId = it))
-            }
-            items.insert(scan("in work").copy(folderId = work))
-            val tagged = items.insert(scan("tagged"))
-            listOf("100%", "🎉 party").forEach { items.link(tagged, db.tags().insert(TagEntity(name = it))) }
-            items.link(items.insert(scan("other")), db.tags().insert(TagEntity(name = "100 things")))
+            val wifi = db.tags().insert(TagEntity(name = "wifi"))
+            items.insert(scan("in work", at = 3).copy(folderId = work))
+            items.link(items.insert(scan("tagged", at = 2)), wifi)
+            items.insert(scan("lemon", at = 1))
+            items.insert(scan("other"))
 
-            contents("wor") shouldContainExactly listOf("in work")
-            contents("ork").shouldBeEmpty()
-            contents("100%") shouldContainExactly listOf("tagged")
-            contents("🎉") shouldContainExactly listOf("tagged")
-            contents("_").shouldBeEmpty()
+            suspend fun found(match: String) =
+                items.search(match, listOf(wifi), listOf(work), LIMIT).first().map { it.item.content }
+            found(FtsQuery.of("lemon")!!) shouldContainExactly listOf("in work", "tagged", "lemon")
+            found(FtsQuery.NOTHING) shouldContainExactly listOf("in work", "tagged")
         }
 
     @Test
@@ -220,9 +217,10 @@ class LibraryItemDaoTest {
             contents("lemon").size shouldBe 2
             contents("lemon", kind = "SCAN").size shouldBe 1
 
-            items.search(FtsQuery.of("conf")!!, "conf%", LIMIT).test {
+            val tag = db.tags().insert(TagEntity(name = "Conference"))
+            items.search(FtsQuery.NOTHING, listOf(tag), emptyList(), LIMIT).test {
                 awaitItem().shouldBeEmpty()
-                items.link(scanned, db.tags().insert(TagEntity(name = "Conference")))
+                items.link(scanned, tag)
                 var found = awaitItem()
                 while (found.isEmpty()) found = awaitItem()
                 found.single().tags.map { it.name } shouldBe listOf("Conference")

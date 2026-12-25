@@ -115,13 +115,13 @@ private fun Happened.text(): String =
             ) {
                 stringResource(R.string.library_deleted)
             } else {
-                stringResource(R.string.library_deleted_some, count)
+                pluralStringResource(R.plurals.library_deleted_some, count, count)
             }
         is Happened.Moved ->
             if (folder == null) {
                 pluralStringResource(R.plurals.library_taken_out, count, count) + goes(goAfterDays)
             } else {
-                stringResource(R.string.library_moved, count, folder)
+                pluralStringResource(R.plurals.library_moved, count, count, folder)
             }
         is Happened.TagsChanged -> stringResource(R.string.library_tags_changed) + goes(goAfterDays)
         Happened.NotSaved -> stringResource(R.string.organise_failed)

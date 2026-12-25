@@ -33,9 +33,15 @@
         <item quantity="one">%1$d selected</item>
         <item quantity="other">%1$d selected</item>
     </plurals>
-    <string name="library_deleted_some">%1$d deleted</string>
+    <plurals name="library_deleted_some">
+        <item quantity="one">%1$d deleted</item>
+        <item quantity="other">%1$d deleted</item>
+    </plurals>
     <!-- "3 moved to Work" -->
-    <string name="library_moved">%1$d moved to %2$s</string>
+    <plurals name="library_moved">
+        <item quantity="one">%1$d moved to %2$s</item>
+        <item quantity="other">%1$d moved to %2$s</item>
+    </plurals>
     <plurals name="library_taken_out">
         <item quantity="one">%1$d taken out of its folder</item>
         <item quantity="other">%1$d taken out of their folder</item>

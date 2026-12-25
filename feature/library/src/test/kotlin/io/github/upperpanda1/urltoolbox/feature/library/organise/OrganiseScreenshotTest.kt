@@ -82,9 +82,8 @@ class OrganiseScreenshotTest(
         private val cards =
             @Composable {
                 Column(
-                    verticalArrangement =
-                        androidx.compose.foundation.layout.Arrangement
-                            .spacedBy(Spacing.l),
+                    Modifier.padding(Spacing.l),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.l),
                 ) {
                     card(OrganiseState(bare), false)
                     card(OrganiseState(bare, goesAfterDays = 30), false)

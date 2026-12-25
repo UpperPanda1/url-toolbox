@@ -28,7 +28,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.Dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.ScreenSize
@@ -118,7 +118,7 @@ private fun Choice(
             name,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.widthIn(min = with(LocalDensity.current) { NAME_WIDTH.toDp() }),
+            modifier = Modifier.widthIn(min = nameWidth()),
         )
         swatch?.let { Swatch(it) }
         Text(
@@ -168,5 +168,15 @@ private fun Dialog(
     }
 }
 
-/** Room for the longest of the three names at any font size, so that the values stand in line. */
-private val NAME_WIDTH = 56.sp
+/**
+ * Room for the longest of the three names, so that the values stand in line. Measured in letters: Android enlarges big
+ * sizes less than small ones, so a width of its own wouldn't keep up with the text.
+ */
+@Composable
+private fun nameWidth(): Dp =
+    with(LocalDensity.current) {
+        MaterialTheme.typography.bodyMedium.fontSize
+            .toDp()
+    } * NAME_LETTERS
+
+private const val NAME_LETTERS = 4

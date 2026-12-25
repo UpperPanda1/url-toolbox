@@ -323,7 +323,7 @@ class AppFlowTest {
             compose.onNodeWithText("Office").performTouchInput { longClick() }
             waitFor("1 selected")
             compose.onNodeWithText("Delete").performClick()
-            waitFor("Nothing found")
+            waitFor("Nothing saved yet")
             tap("Undo")
             waitFor("Office")
             search("work")

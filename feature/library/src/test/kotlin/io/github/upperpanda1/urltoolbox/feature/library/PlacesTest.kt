@@ -332,8 +332,13 @@ class PlacesTest {
         val one = FakeLibrary(listOf(item("only one", at = now)))
         show(one, FakeOrganise(one, listOf(work)))
         waitFor("only one")
-        compose.onNodeWithTag("library_search").performTextInput("only")
-        waitFor("only one")
+        compose.onNodeWithTag("library_search").performTextInput("onl")
+        // Looking at the screen is what lets its clock run on to the end of the pause in typing.
+        compose.waitUntil(5_000) {
+            compose.onNodeWithText("only one").assertExists()
+            one.searches.isNotEmpty()
+        }
+        compose.waitForIdle()
         runBlocking {
             one.delete(
                 setOf(
@@ -345,6 +350,8 @@ class PlacesTest {
         }
 
         waitFor("Nothing saved yet")
+        compose.waitForIdle()
+        gone("Nothing found")
     }
 
     @Test

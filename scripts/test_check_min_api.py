@@ -1,6 +1,7 @@
 """Tests for check_min_api.py (run: python3 -m unittest discover -s scripts -p 'test_*.py')."""
 import struct
 import sys
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -80,6 +81,15 @@ class CheckMinApiTest(unittest.TestCase):
 
     def test_what_the_build_replaces_for_older_versions_is_left_alone(self):
         self.assertEqual([], found(classes=("java/lang/runtime/SwitchBootstraps",)))
+
+    def test_the_list_is_the_one_the_app_is_built_with_whatever_else_is_installed(self):
+        with tempfile.TemporaryDirectory() as sdk:
+            for name in ("android-9", "android-36", "android-37.2", "android-37.2-ext99", "android-38"):
+                (Path(sdk) / "platforms" / name / "data").mkdir(parents=True)
+                (Path(sdk) / "platforms" / name / "data" / "api-versions.xml").touch()
+            config = "const val COMPILE_MAJOR = 37\nconst val COMPILE_MINOR = 2\n"
+            self.assertEqual("android-37.2", check_min_api.api_list(Path(sdk), config).parts[-3])
+            self.assertIsNone(check_min_api.api_list(Path(sdk), config.replace("2", "5")))
 
     def test_something_else_than_a_class_file_is_refused(self):
         with self.assertRaises(ValueError):

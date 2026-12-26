@@ -117,16 +117,17 @@ def too_new(class_file: bytes, versions: ApiVersions, oldest: int) -> list[str]:
 
 def main(argv: list[str]) -> int:
     root = Path(argv[1] if len(argv) > 1 else ".").resolve()
-    oldest = int(re.search(r"MIN = (\d+)", (root / SDK_CONFIG).read_text()).group(1))
+    config = (root / SDK_CONFIG).read_text()
+    oldest = _setting(config, "MIN")
     modules = [
         f.parent for f in sorted(root.glob("core/*/build.gradle.kts"))
         if JVM_PLUGIN in f.read_text() and f.parent.name != TESTS_ONLY
     ]
-    lists = sorted(_sdk(root).glob("platforms/*/data/api-versions.xml"))
-    if not modules or not lists:
-        print("FAIL: found no pure-Kotlin module, or no api-versions.xml in the SDK")
+    known = api_list(_sdk(root), config)
+    if not modules or not known:
+        print("FAIL: found no pure-Kotlin module, or no api-versions.xml of the Android version the app is built with")
         return 1
-    versions = ApiVersions(ET.parse(lists[-1]).getroot())
+    versions = ApiVersions(ET.parse(known).getroot())
     checked, problems = 0, []
     for module in modules:
         files = sorted((module / "build/classes/kotlin/main").rglob("*.class"))
@@ -139,8 +140,21 @@ def main(argv: list[str]) -> int:
         print(f"FAIL: {problem}")
     if problems:
         return 1
-    print(f"OK: {checked} classes of {len(modules)} pure-Kotlin modules use nothing newer than API {oldest}")
+    print(f"OK: {checked} classes of {len(modules)} pure-Kotlin modules use nothing newer than API {oldest} "
+          f"(by the list of {known.parts[-3]})")
     return 0
+
+
+def api_list(sdk: Path, config: str) -> Path | None:
+    """The API list of the platform the app is compiled with. Others may be installed, and their lists
+    differ: one on GitHub's machine lacks StringBuilder.setLength, which Android always had."""
+    version = f"android-{_setting(config, 'COMPILE_MAJOR')}.{_setting(config, 'COMPILE_MINOR')}"
+    known = sdk / "platforms" / version / "data" / "api-versions.xml"
+    return known if known.exists() else None
+
+
+def _setting(config: str, name: str) -> int:
+    return int(re.search(rf"\b{name} = (\d+)", config).group(1))
 
 
 def _sdk(root: Path) -> Path:

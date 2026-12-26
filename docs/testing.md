@@ -37,7 +37,7 @@ Then read the evidence, not the exit text:
 | Coverage | `koverVerify` (≥ 90 % lines in `:core:url` and `:core:network`, and in `:core:payload` from M2a; reports in each module's `build/reports/kover`, e.g. `./gradlew :core:url:koverXmlReport`). |
 | Screenshots | Changed golden images reviewed by looking at them (see §3, layer 4). |
 | APK size | Size of the arm64 split and universal APK in the CI summary; compare with the previous entry in CHANGELOG.md. |
-| Oldest Android | `check_min_api.py`: no Java or Android API newer than minSdk in the pure-Kotlin modules. Lint's own check doesn't look at them, and on a JDK the tests can't tell. |
+| Oldest Android | `check_min_api.py`: no Java or Android API newer than minSdk in the pure-Kotlin modules, by the list of the platform the app is compiled with. Lint's own check doesn't look at them, and on a JDK the tests can't tell. |
 | F-Droid checks | `check_apk.py` (no dependency-info block, permission allow-list) and the reproducibility job. |
 
 ## 2. Sandbox setup

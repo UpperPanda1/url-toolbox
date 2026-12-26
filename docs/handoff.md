@@ -423,6 +423,7 @@ find a direction before building it.
 | Every test is green and the app would still stop on Android 8 to 12 | The pure-Kotlin modules are compiled and tested against JDK 21, and Lint's NewApi check doesn't look at them. `scripts/check_min_api.py` does; `LinkEngineDeviceTest` runs the engine on the Android 8 emulator |
 | An `Error` (`NoSuchMethodError`) gets past every safety net | Ours catch exceptions, on purpose. Only running the code on the old version shows it |
 | A test for a broken TLS connection passes, and once in a while times out | A server without TLS answers or waits depending on random bytes in the greeting. Use `MockResponse.failHandshake()` |
+| A check passes here and fails in CI, or the other way round | GitHub's machine has more Android platforms installed than ours. Name the one that is meant, never "the last one" |
 | A page's HTML read with a regular expression misses what a browser sees | Attributes twice, quotes in odd places, an empty first tag. `HtmlTags` follows the HTML standard's rules; add cases there |
 | A settings file is replaced after damage and a choice for privacy is lost with it | Fall back to the careful value (scans not kept), not to the default |
 | `workflow_dispatch` can't be used on this branch | GitHub runs it only for workflows on the default branch. Until the branch is merged, a pushed commit whose message holds `[all images]` runs every emulator image |

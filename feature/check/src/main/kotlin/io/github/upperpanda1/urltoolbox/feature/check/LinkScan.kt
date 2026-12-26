@@ -136,17 +136,22 @@ class LinkScan
 
         /**
          * VirusTotal doesn't say whether the minute's or the day's questions are used up. A key that is refused again
-         * after a minute's rest has none left today; whether that is still so tomorrow, only tomorrow tells.
+         * has none left today: before a second question there was always a minute's rest. Whether that is still so
+         * tomorrow, only tomorrow tells.
          */
         private fun restAfter(busy: ScanAnswer.Busy): ScanRest {
             val now = clock.instant()
-            val midnight = now.dayStart() + Duration.ofDays(1)
-            val first = usedUpAt?.takeIf { it >= now.dayStart() }
-            if (!busy.usedUp || first == null || now < first + MINUTE) {
-                if (busy.usedUp) usedUpAt = now
-                return ScanRest(now + MINUTE, today = false)
+            val today = now.dayStart()
+            val again = busy.usedUp && usedUpAt?.let { it >= today } == true
+            if (busy.usedUp) usedUpAt = now
+            return if (again) {
+                ScanRest(
+                    today + Duration.ofDays(1),
+                    today = true,
+                )
+            } else {
+                ScanRest(now + MINUTE, today = false)
             }
-            return ScanRest(midnight, today = true)
         }
 
         private fun Instant.dayStart(): Instant = truncatedTo(ChronoUnit.DAYS)

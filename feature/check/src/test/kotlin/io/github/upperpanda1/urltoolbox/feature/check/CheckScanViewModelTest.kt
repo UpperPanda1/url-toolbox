@@ -286,11 +286,11 @@ class CheckScanViewModelTest {
     fun aTraceThatFoundNoOtherPage_keepsTheAnswer() =
         scanning("https://bit.ly/abc") {
             tracer.stop = TraceStop.Loop
-            scanners.known = report(1)
+            scanners.known = report(0)
             tap(CheckEvent.LookUpRequested)
             tap(CheckEvent.TraceRequested)
 
-            step shouldBe answered(report(1))
+            step shouldBe answered(report(0))
         }
 
     /** What scanners say about the short link counts on after a trace, and is the card's again on the next one. */

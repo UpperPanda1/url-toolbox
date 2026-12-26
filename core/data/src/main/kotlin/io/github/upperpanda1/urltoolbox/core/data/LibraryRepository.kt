@@ -1,5 +1,6 @@
 package io.github.upperpanda1.urltoolbox.core.data
 
+import android.database.SQLException
 import io.github.upperpanda1.urltoolbox.core.database.LibraryItemDao
 import io.github.upperpanda1.urltoolbox.core.database.LibraryItemEntity
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
@@ -36,8 +37,11 @@ interface LibraryRepository {
     /** How many scans [clearHistory] would delete. */
     fun historySize(): Flow<Int>
 
-    /** Deletes every scan that the person hasn't kept (data-model.md §5); returns how many went. */
-    suspend fun clearHistory(): Int
+    /**
+     * Deletes every scan that the person hasn't kept (data-model.md §5); returns how many went, or null when the
+     * phone couldn't.
+     */
+    suspend fun clearHistory(): Int?
 
     /** Deletes scans older than [retention] that the person hasn't kept; returns how many went. */
     suspend fun applyRetention(retention: HistoryRetention): Int
@@ -69,7 +73,13 @@ class RoomLibraryRepository(
 
     override fun historySize(): Flow<Int> = items.countUnkept(ItemKind.SCAN.name)
 
-    override suspend fun clearHistory(): Int = items.deleteUnkept(ItemKind.SCAN.name, before = Long.MAX_VALUE)
+    override suspend fun clearHistory(): Int? =
+        try {
+            items.deleteUnkept(ItemKind.SCAN.name, before = Long.MAX_VALUE)
+        } catch (_: SQLException) {
+            // Deleting needs room for a moment, too, and a full phone has none.
+            null
+        }
 
     override suspend fun applyRetention(retention: HistoryRetention): Int {
         val days = retention.days ?: return 0

@@ -1,9 +1,11 @@
 package io.github.upperpanda1.urltoolbox.core.data
 
+import android.database.SQLException
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import io.github.upperpanda1.urltoolbox.core.database.LibraryDatabase
+import io.github.upperpanda1.urltoolbox.core.database.LibraryItemDao
 import io.github.upperpanda1.urltoolbox.core.database.LibraryItemEntity
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
@@ -250,6 +252,19 @@ class RoomLibraryRepositoryTest {
     fun delete_anItemThatIsGone_hasNothingToUndo() =
         runTest {
             browser.delete(setOf(42)) shouldBe DeleteResult.NothingThere
+        }
+
+    @Test
+    fun clearHistory_onAFullPhone_isNull_insteadOfACrash() =
+        runTest {
+            val full =
+                object : LibraryItemDao by db.items() {
+                    override suspend fun deleteUnkept(
+                        kind: String,
+                        before: Long,
+                    ) = throw SQLException("disk full")
+                }
+            RoomLibraryRepository(full, clock).clearHistory() shouldBe null
         }
 
     @Test

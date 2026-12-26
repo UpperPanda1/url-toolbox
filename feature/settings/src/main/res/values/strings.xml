@@ -19,6 +19,7 @@
     <string name="settings_clear_text">You can\'t undo this.</string>
     <string name="settings_clear_confirm">Delete</string>
     <string name="settings_clear_cancel">Cancel</string>
+    <string name="settings_clear_failed">Couldn\'t delete them. The phone may be full.</string>
     <string name="settings_look">Look</string>
     <string name="settings_dynamic_color">Use my wallpaper\'s colours</string>
     <string name="settings_dynamic_color_hint">When off, URL Toolbox is pink.</string>

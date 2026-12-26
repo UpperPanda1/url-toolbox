@@ -60,11 +60,12 @@ class SettingsScreenTest {
         )
     }
     private val scans = MutableStateFlow(12)
+    private var full = false
     private val library =
         object : LibraryRepository {
             override fun historySize(): Flow<Int> = scans
 
-            override suspend fun clearHistory() = scans.value.also { scans.value = 0 }
+            override suspend fun clearHistory() = if (full) null else scans.value.also { scans.value = 0 }
 
             override suspend fun save(scan: NewScan): SavedItem = error("not here")
 
@@ -135,6 +136,25 @@ class SettingsScreenTest {
         eventually(0, scans)
         compose.onNodeWithText("There are no scans to clear.").assertExists()
         compose.onNodeWithText("Clear history").assertDoesNotExist()
+    }
+
+    @Test
+    fun clearHistory_onAFullPhone_saysSo_untilItWorks() {
+        full = true
+        show()
+        val clear = {
+            compose.onNodeWithText("Clear history").performScrollTo().performClick()
+            compose.onNodeWithText("Delete").performClick()
+        }
+
+        clear()
+        compose.onNodeWithText("Couldn't delete them. The phone may be full.").assertExists()
+        scans.value shouldBe 12
+
+        full = false
+        clear()
+        compose.onNodeWithText("Couldn't delete them. The phone may be full.").assertDoesNotExist()
+        scans.value shouldBe 0
     }
 
     @Test

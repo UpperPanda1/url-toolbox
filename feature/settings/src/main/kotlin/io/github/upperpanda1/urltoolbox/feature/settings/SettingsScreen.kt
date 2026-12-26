@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
+import io.github.upperpanda1.urltoolbox.core.ui.NoteRow
 import io.github.upperpanda1.urltoolbox.core.ui.RadioRow
 import io.github.upperpanda1.urltoolbox.core.ui.SwitchRow
 
@@ -100,6 +101,9 @@ private fun Scans(
         }
     }
     ClearHistory(state.clearable) { onEvent(SettingsEvent.ClearHistory) }
+    if (state.clearFailed) {
+        NoteRow(stringResource(R.string.settings_clear_failed), text = null, Modifier.padding(Spacing.m))
+    }
 }
 
 @StringRes

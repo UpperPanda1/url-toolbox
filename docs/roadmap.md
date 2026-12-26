@@ -1,8 +1,8 @@
 # Roadmap
 
-**Date:** 2026-12-19, updated 2026-12-24 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a built the same day; M4 split, M4a and M4b built, M3 split and M3b moved behind M6 on 2026-12-24; M3a built 2026-12-25 (reviews: [M4](reviews/2026-12-24-plan-review-m4-m8.md), [M3](reviews/2026-12-24-plan-review-m3-m8.md), [M3a](reviews/2026-12-24-plan-review-m3a-m8.md))
+**Date:** 2026-12-19, updated 2026-12-26 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a built the same day; M4 split, M4a and M4b built, M3 split and M3b moved behind M6 on 2026-12-24; M3a built 2026-12-25 (reviews: [M4](reviews/2026-12-24-plan-review-m4-m8.md), [M3](reviews/2026-12-24-plan-review-m3-m8.md), [M3a](reviews/2026-12-24-plan-review-m3a-m8.md))
 
-**Build order: M1c (done) → M2b (done) → M5a (done) → M4a (done) → M4b (done) → M3a (done) → M5b (done) → M6 → M5c → M3b → M7 → M8.** The numbers are names, kept so links in older
+**Build order: M1c (done) → M2b (done) → M5a (done) → M4a (done) → M4b (done) → M3a (done) → M5b (done) → M6 → M3b → M8, release 1.0.** After it, each only if the owner wants it: M5c, M7, M9. The numbers are names, kept so links in older
 documents still work; they no longer give the order ([review, 2026-12-23](reviews/2026-12-23-app-and-plan-review.md) P1–P5).
 
 Milestones are ordered by dependency and risk, not by the numbering in the owner's brief. The URL
@@ -21,15 +21,16 @@ changelog), and the owner's phone-test list (the development sandbox has no devi
 | M2a | Scan engine + storage | Native-library spike, payload parsers, zxing-cpp adapter and CI emulator job, Room schema v1 and saved scans, backup rules | M1b |
 | M2b | Scanner screen | CameraX scanner, image import, typed result sheets, auto-clean/analyse, auto-save, plain history list with delete, first Settings screen | M1c, M2a |
 | M3a | Library: organise | Label, folder and tags on every saved result, folders and tags as places in the Library, search, several items at once, on the M2a schema | M2b; best after M4a and M5a |
-| M3b | Library: take it along | Export, import, clear the library | M3a; best after M5b and M6, which can add to what a file holds |
+| M3b | Library: take it along | Export, import, clear the library | M3a; after M6, and after the first phone run |
 | M4a | QR maker | A code from a link or any text as you type, three measured looks, share, save as PNG, full screen, "Make QR code" on results, save to library | M2a (schema), M5a (Make tab, hand-over) |
 | M4b | Forms for QR codes | Wi-Fi, contact, email, phone, text message (decisions log Q19) | M4a, M2a (payload builders) |
 | M5a | Shortener without keys | spoo.me, is.gd, v.gd, keyless TinyURL, custom ending, "Shorten" on every link's result, results saved | M1c, M2a (schema), M2b (Library list, sheet) |
 | M5b | Keys, T.LY and SmartLnks | Page Keys in Settings, keys encrypted on the phone, T.LY and TinyURL and spoo.me with a key, SmartLnks as a hand-off ([plan](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md)) | M5a |
-| M5c | Own spoo.me server | A server of one's own for spoo.me; small, on the page Keys (split off M5b 2026-12-26, decisions log Q18) | M5b |
-| M6 | Reputation & rules | VirusTotal BYOK, opt-in rule updates, optional hosts lists | M1, M5b (the encrypted key store) |
-| M7 | Integrations | QS tiles, launcher shortcuts, "Open with" polish, multi-URL text | M1–M6 |
-| M8 | Release 1.0 | Accessibility & performance pass, localisation scaffold, reproducible build, F-Droid submission | all |
+| M5c | Own spoo.me server | A server of one's own for spoo.me; small, on the page Keys. After 1.0, if wanted (decisions log Q18) | M5b |
+| M6 | VirusTotal | Look a link up with the person's own free key, and have it scanned ([plan](superpowers/plans/2026-12-26-m6-virustotal.md)) | M1, M5b (the encrypted key store) |
+| M7 | Integrations | QS tiles, launcher shortcuts, "Open with" polish, multi-URL text. After 1.0, if wanted (Q16) | M1–M6 |
+| M8 | Release 1.0 | Accessibility & performance pass, localisation scaffold, newest cleaning rules, reproducible build, F-Droid submission | M6, M3b, a phone run |
+| M9 | Rule updates | Opt-in updates of the cleaning rules between releases, split off M6 on 2026-12-26. After 1.0, if wanted (Q21) | M8 |
 
 Order changed by the owner on 2026-12-20 (decisions log Q11): VirusTotal is part of the owner's
 feature 4, so it now comes before the integrations, which are extras from the competitive analysis.
@@ -41,7 +42,7 @@ N1, N3): scans are saved automatically (Q8), so the database comes with the scan
 [M1b](superpowers/plans/2026-12-20-m1b-check-screen-tracer.md), [M2a](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md),
 [M1c](superpowers/plans/2026-12-23-m1c-trust-identity.md), [M2b](superpowers/plans/2026-12-23-m2b-scanner-screen.md); see [next-steps.md](next-steps.md).
 **Public beta (v0.5):** + M5a, M4a, M4b, M3a.
-**1.0 on F-Droid:** + M6, M5c, M3b, M7, M8.
+**1.0 on F-Droid:** + M6, M3b, M8. Then M5c, M7 and M9, if wanted ([review](reviews/2026-12-26-plan-review-m6-m8.md) N2, N7).
 
 ## M0 · Foundation
 
@@ -161,7 +162,7 @@ Built first so the scanner screen stands on reviewed, tested parts, the way M1a 
 Split on 2026-12-24 ([review](reviews/2026-12-24-plan-review-m3-m8.md) U1): the brief names folders, labels and tags; export and import are ours, though they are the only way to move a library on Android 8 to 11 (Q13).
 
 - Planned 2026-12-24 ([UI plan](design/ui-build-plan.md) §9, [mock](design/mockups/library.png), [plan](superpowers/plans/2026-12-24-m3a-library.md), [review](reviews/2026-12-24-plan-review-m3a-m8.md)). The M2a schema is enough: nothing in it changes.
-- **M3b comes after M6** (2026-12-24, review X1): the brief names keys, SmartLnks and VirusTotal, not export, and both can add fields to what a file holds.
+- **M3b comes after M6** (2026-12-24, review X1): the brief names keys, SmartLnks and VirusTotal, not export. M6 adds nothing to what a file holds, as its results aren't stored. M3b stays before 1.0, because without it a lost phone takes the library with it ([review](reviews/2026-12-26-plan-review-m6-m8.md) N8).
 - **M3a, first, without a screen:** Undo that brings an item's tags back, works when its folder is gone and keeps a label given in between (review U2, U3, W2); names, moving, tagging; the queries for the list and search.
 - **M3a, screens:** the card **Organise** on every saved result, also right after a scan: label (name and colour), folder (one nesting level), tags. In the Library the words **All, Folders, Tags**; search that says why it found something
   and never finds a password (S12); a Kind card; several items at once with move, tag, delete and Undo. No chips, no filter by colour. Favourites are left out unless the owner wants them (Q20).
@@ -205,21 +206,22 @@ right after M4a (Q19).
   with the person's own key, encrypted on the phone and never shown again; a page Keys in Settings; no new kind of control.
 - **M5b, SmartLnks:** copy the link, open smartlnks.com in the person's browser, paste the short link back, saved like any other. It needs no phone test first.
   An in-app page only with SmartLnks' written permission or if the owner asks for it ([review](reviews/2026-12-26-fixes-and-m5b-review.md) P1, Q17).
-- **M5c:** one's own spoo.me server. Its docs don't say where its interface is or whether plain HTTP works, so it starts with a look at its source.
+- **M5c** (after 1.0, if wanted): one's own spoo.me server. Its docs don't say where its interface is or whether plain HTTP works, so it starts with a look at its source.
 - **After 1.0, if the owner wants them:** expiry date, password and click limit (Q18). The brief names none.
 - **M5b status:** built 2026-12-26 ([plan, As built](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md)). The live services, with real keys, are on the owner's list.
 - TinyURL contract confirmed from its OpenAPI 2.4.2 spec (Bearer token, error codes). Live smoke tests are opt-in scripts the owner runs with tokens in environment variables; tokens never go into the repo, CI or chat.
 - No client-side limiter: one request per tap. A service that says "too many requests" rests until the time it names.
 - **M5b exit:** recorded-response tests for every provider + one live smoke test each (manual, documented).
 
-## M6 · Reputation & rules
+## M6 · VirusTotal
 
-- VirusTotal: key entry, lookup by URL id, optional submit, quota display, limiter.
-- Opt-in rule updates with hash verification and rollback. The M6 plan chooses between WorkManager
-  (unmetered, battery not low) and a check when the app opens (weekly at most, unmetered) plus an
-  "Update now" button, which needs no background component or new library; the second is
-  recommended (N15).
-- Optional hosts/blocklist labels (user picks list URLs, opt-in download).
+- Planned 2026-12-26 ([screens](design/ui-build-plan.md) §11, [mock](design/mockups/virustotal.png), [plan](superpowers/plans/2026-12-26-m6-virustotal.md), [review](reviews/2026-12-26-plan-review-m6-m8.md)).
+- A folding card on Check below "Where it goes", and a fourth card on the page Keys. Looking up and having a link scanned are two taps.
+- **Before every look-up** the card says that VirusTotal keeps the link and others can see it: also a link that is only looked up may be added to its data.
+- Two or more scanners: Danger. One: Careful (Q22). None: the verdict stays as it was.
+- No limiter and no quota display: one question per tap; when a limit is hit, the card says which and until when.
+- **Exit:** a recorded answer for every row of the plan's table; no request before a tap, shown by a test of the whole app; the key in no file and no other request. A real key and real answers are for the owner, because VirusTotal can't be reached from the sandbox.
+- **Moved out on 2026-12-26:** rule updates (M9) and blocklists (Q21). The brief names neither.
 
 ## M7 · Integrations
 
@@ -231,6 +233,7 @@ right after M4a (Q19).
 
 ## M8 · Release 1.0
 
+- The newest ClearURLs rules, with their new SHA-256 and the corpus run again: they changed about 7 times in 14 months.
 - Accessibility audit (TalkBack, font scale 200 %, contrast), adaptive layouts on tablet/foldable.
 - Performance: start-up trace, APK size check against budget; decide on Baseline Profile only if it keeps
   the build reproducible.
@@ -240,12 +243,19 @@ right after M4a (Q19).
 - F-Droid: final fastlane metadata, screenshots, `fdroiddata` merge request with build recipe,
   anti-feature disclosure as advised by reviewers.
 
+## M9 · Rule updates (after 1.0, if wanted)
+
+- Opt-in, hash-verified, with a way back to the bundled rules. A check when the app opens (weekly at most, unmetered) plus "Update now" is
+  recommended over WorkManager: no background component, no new library (N15).
+- Until then every release brings the newest rules (M8).
+
 ## Risks
 
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
 | Shortener APIs change or add CAPTCHA/keys | Med | Med | Provider abstraction, fixtures, quick provider disable via settings; spoo.me self-hosting |
 | Android loses the key that protects the saved keys | Low | Low | Said on the page Keys; the key is added again; nothing is sent without it |
+| Someone looks a private link up on VirusTotal, where others can see it | Med | High | Said on the card before every look-up; never automatic; `#…`, name and password cut off (M6) |
 | F-Droid labels app NonFreeNet | Med | Low | Disclose honestly; FOSS default provider; offline core |
 | Native zxing-cpp breaks reproducible builds | Low–Med | Med | M2a spike builds twice with the library and keeps its already-stripped `.so` unstripped by AGP; ZXing-Java fallback flavour |
 | Lookalike false positives annoy users | Med | Med | Conservative thresholds, clear wording, "Not suspicious? Tell us" via issue link, curated lists |

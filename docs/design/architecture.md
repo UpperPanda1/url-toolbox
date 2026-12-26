@@ -8,7 +8,7 @@
 |---|---|
 | F-Droid, FOSS-only | AndroidX + Kotlin + FOSS libs only; no GMS/ML Kit; reproducible build. |
 | Lightweight | Target release APK ≤ 8 MB per ABI split; cold start < 500 ms on a mid-range device; no background services. |
-| Battery efficient | Camera bound to screen lifecycle; analysis throttled; no polling; no background work except, if the M6 plan picks it, opt-in rule updates on unmetered and battery not low (roadmap M6). |
+| Battery efficient | Camera bound to screen lifecycle; analysis throttled; no polling; no background work except, if the M9 plan picks it, opt-in rule updates on unmetered and battery not low (roadmap M6). |
 | Offline-first | Scan, generate, clean, inspect-offline and library work with no network. |
 | Testable core | URL logic in a pure-Kotlin JVM module with exhaustive unit tests. |
 | Clean code | Layered architecture, unidirectional data flow, small focused modules, dependency inversion at boundaries. |

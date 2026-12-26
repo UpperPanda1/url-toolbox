@@ -38,7 +38,7 @@ The owner agreed to point 1 on 2026-12-26 (Q17); point 4 is Claude's default (Q1
    written permission, you may not create frames around our Webpages that alter in any way the visual presentation or appearance of our Website" (read 2026-12-26).
 2. **A request that should carry a key never goes without it.** TinyURL and spoo.me would answer all the same, with another kind of link than the screen promised.
 3. **With a key,** requests go to `api.tinyurl.com` and `api.t.ly`. The button names the service, tinyurl.com or t.ly, whose servers they are.
-4. **Own spoo.me server:** M5c. Expiry, password, click limit: after 1.0, if wanted.
+4. **Own spoo.me server:** M5c, after 1.0, if wanted. Expiry, password, click limit: after 1.0, if wanted.
 
 ## Context
 The owner asked to integrate spoo.me, T.LY, is.gd, SmartLnks and TinyURL by analysing their sites

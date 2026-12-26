@@ -35,7 +35,7 @@ check). Every library below is FOSS and available from a repository F-Droid acce
 | Serialization | kotlinx-serialization-json | 1.13.0 | Apache-2.0 | Reflection-free JSON for APIs, rules, export |
 | Database | Room 3 (`androidx.room3`) | 3.0.3 | Apache-2.0 | KSP-only, coroutine-first, `SQLiteDriver`; see [ADR-0004](../adr/0004-storage-room3.md) In use from M2a with the `androidx.room3` Gradle plugin (schema export) and `androidx.sqlite:sqlite-framework` 2.7.1 (`AndroidSQLiteDriver`, the platform SQLite). FTS4 with `unicode61` runs on Robolectric's SQLite 3.50.6 [measured 2026-12-22]; adds no native library |
 | Settings | DataStore Preferences | 1.3.0 | Apache-2.0 | Async key/value |
-| Background (opt-in only) | WorkManager | 2.12.0 | Apache-2.0 | Rule-list updates on unmetered + battery-not-low, **if** the M6 plan chooses it over a check when the app opens (roadmap M6) |
+| Background (opt-in only) | WorkManager | 2.12.0 | Apache-2.0 | Rule-list updates on unmetered + battery-not-low, **if** the M9 plan chooses it over a check when the app opens (roadmap M6) |
 | HTTP | OkHttp | 5.5.1 | Apache-2.0 | Manual redirect control, guarded DNS, bundled Public Suffix List; see [ADR-0003](../adr/0003-networking-okhttp.md) |
 | Camera | CameraX (core, camera2, lifecycle, `camera-compose`) | 1.7.0 | Apache-2.0 | Lifecycle-aware preview and `ImageAnalysis`. `camera-compose` rather than `camera-view`: tap to focus and pinch to zoom are built in, and `camera-view` would bring `camera-video`, `appcompat` and `fragment` [measured: POMs]. It brings Guava (Apache-2.0), which R8 removes almost whole |
 | Annotations | `javax.inject` | 1 | Apache-2.0 | `@DefaultDispatcher` in `:core:data`; already in the APK through Hilt |
@@ -71,7 +71,7 @@ check). Every library below is FOSS and available from a repository F-Droid acce
 | Mocks (sparingly; prefer fakes) | MockK | 1.14.13 |
 | HTTP fixtures | OkHttp `mockwebserver3` | 5.5.1 (in use from M1b: the tracer's fetcher tests) |
 | Test TLS certificates | OkHttp `okhttp-tls` | 5.5.1 (Apache-2.0; a self-signed certificate for the TLS-failure test) |
-| Android unit tests | Robolectric | 4.18.1 (runs API 37 **[measured]**) |
+| Android unit tests | Robolectric | 4.18.1 (runs API 37 **[measured]**). `robolectric.defaultFrameDelayMs=1`, or screenshots are blank now and then (handoff.md §8). 4.19-beta-1 moves its clock only when a frame is finished: with 4.19, take the setting away and see whether `FrameTimeTest` stays green |
 | Screenshot tests | Roborazzi (+ `roborazzi-compose`, Gradle plugin) | 1.82.0 (Apache-2.0; rendered a Compose screen on Robolectric in the sandbox **[measured]**) |
 | Compose UI tests | ui-test-junit4 | via BOM |
 | Instrumented | androidx.test.ext:junit | 1.3.0 |

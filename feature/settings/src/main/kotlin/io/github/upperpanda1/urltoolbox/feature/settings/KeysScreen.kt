@@ -213,4 +213,11 @@ private fun KeyOwner.look(): KeyLook =
             )
         KeyOwner.SPOO_ME ->
             KeyLook("spoo.me", R.string.keys_spoo_me, R.string.keys_where_spoo_me, "https://spoo.me/dashboard")
+        KeyOwner.VIRUSTOTAL ->
+            KeyLook(
+                "virustotal.com",
+                R.string.keys_virustotal,
+                R.string.keys_where_virustotal,
+                "https://www.virustotal.com/gui/my-apikey",
+            )
     }

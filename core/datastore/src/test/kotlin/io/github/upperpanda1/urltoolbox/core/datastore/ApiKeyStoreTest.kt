@@ -223,6 +223,6 @@ class ApiKeyStoreTest {
     @Test
     fun ownersKeepTheirNames() {
         // They are the names in the file of everyone who has a key.
-        KeyOwner.entries.map { it.name } shouldBe listOf("T_LY", "TINYURL", "SPOO_ME")
+        KeyOwner.entries.map { it.name } shouldBe listOf("T_LY", "TINYURL", "SPOO_ME", "VIRUSTOTAL")
     }
 }

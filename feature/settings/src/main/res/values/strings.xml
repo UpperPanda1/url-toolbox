@@ -25,7 +25,7 @@
     <string name="settings_dynamic_color_hint">When off, URL Toolbox is pink.</string>
     <string name="settings_services">Services</string>
     <string name="settings_keys">Keys</string>
-    <string name="settings_keys_hint">Your own keys for t.ly, tinyurl.com and spoo.me</string>
+    <string name="settings_keys_hint">Your own keys for shortening links and for VirusTotal</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Version</string>
     <string name="settings_licences">Licences</string>
@@ -44,6 +44,7 @@
     <string name="keys_t_ly">Needed for t.ly, which charges for its keys.</string>
     <string name="keys_tinyurl">Free. Without one, tinyurl.com shows a countdown page first and picks the ending.</string>
     <string name="keys_spoo_me">Not needed. With one, your short links are in your spoo.me account, where you can delete them.</string>
+    <string name="keys_virustotal">Free, for private use only. With one, Check can ask VirusTotal about a link.</string>
     <string name="keys_add">Add key</string>
     <string name="keys_add_for">Add key for %1$s</string>
     <string name="keys_get">Get a key</string>
@@ -60,6 +61,7 @@
     <string name="keys_where_t_ly">On t.ly it is under Settings, API.</string>
     <string name="keys_where_tinyurl">On tinyurl.com it is under Settings, API.</string>
     <string name="keys_where_spoo_me">On spoo.me it is under Settings, API Keys. It starts with spoo_.</string>
+    <string name="keys_where_virustotal">On virustotal.com it is in the menu under your name, API key.</string>
     <string name="keys_not_a_key">That doesn\'t look like a key.</string>
     <string name="keys_save">Save</string>
     <string name="keys_save_failed">Couldn\'t save the key. Try again.</string>

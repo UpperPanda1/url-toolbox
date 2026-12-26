@@ -27,4 +27,4 @@ class ApiKey private constructor(
 }
 
 /** Whose key it is. Stored by name: never rename an entry. */
-enum class KeyOwner { T_LY, TINYURL, SPOO_ME }
+enum class KeyOwner { T_LY, TINYURL, SPOO_ME, VIRUSTOTAL }

@@ -111,6 +111,23 @@ class KeysScreenTest {
     private val key = ApiKey.of("made-up-key-1")!!
 
     @Test
+    fun virusTotal_saysWhatItIsFor_andWhereItsKeyIs() {
+        show()
+        waitFor("Free, for private use only. With one, Check can ask VirusTotal about a link.")
+        tap("Get a key from virustotal.com")
+        opened shouldBe listOf("https://www.virustotal.com/gui/my-apikey")
+
+        tap("Add key for virustotal.com")
+        waitFor("On virustotal.com it is in the menu under your name, API key.")
+        type("made-up-key-1")
+        inDialog("Save").performClick()
+        gone("Key for virustotal.com")
+
+        stored(KeyOwner.VIRUSTOTAL) shouldBe StoredKey.Readable(key)
+        stored(T_LY) shouldBe StoredKey.None
+    }
+
+    @Test
     fun add_replace_remove() {
         show()
         tap("Add key for t.ly")

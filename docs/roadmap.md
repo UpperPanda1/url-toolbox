@@ -1,8 +1,8 @@
 # Roadmap
 
-**Date:** 2026-12-19, updated 2026-12-26 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a built the same day; M4 split, M4a and M4b built, M3 split and M3b moved behind M6 on 2026-12-24; M3a built 2026-12-25 (reviews: [M4](reviews/2026-12-24-plan-review-m4-m8.md), [M3](reviews/2026-12-24-plan-review-m3-m8.md), [M3a](reviews/2026-12-24-plan-review-m3a-m8.md))
+**Date:** 2026-12-19, updated 2026-12-26 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a built the same day; M4 split, M4a and M4b built, M3 split and M3b moved behind M6 on 2026-12-24; M3a built 2026-12-25; M5b and M6 built 2026-12-26 (reviews: [M4](reviews/2026-12-24-plan-review-m4-m8.md), [M3](reviews/2026-12-24-plan-review-m3-m8.md), [M3a](reviews/2026-12-24-plan-review-m3a-m8.md))
 
-**Build order: M1c (done) → M2b (done) → M5a (done) → M4a (done) → M4b (done) → M3a (done) → M5b (done) → M6 → M3b → M8, release 1.0.** After it, each only if the owner wants it: M5c, M7, M9. The numbers are names, kept so links in older
+**Build order: M1c (done) → M2b (done) → M5a (done) → M4a (done) → M4b (done) → M3a (done) → M5b (done) → M6 (done) → M3b → M8, release 1.0.** After it, each only if the owner wants it: M5c, M7, M9. The numbers are names, kept so links in older
 documents still work; they no longer give the order ([review, 2026-12-23](reviews/2026-12-23-app-and-plan-review.md) P1–P5).
 
 Milestones are ordered by dependency and risk, not by the numbering in the owner's brief. The URL
@@ -215,12 +215,12 @@ right after M4a (Q19).
 
 ## M6 · VirusTotal
 
-- Planned 2026-12-26 ([screens](design/ui-build-plan.md) §11, [mock](design/mockups/virustotal.png), [plan](superpowers/plans/2026-12-26-m6-virustotal.md), [review](reviews/2026-12-26-plan-review-m6-m8.md)).
+- **Built 2026-12-26** ([As built](superpowers/plans/2026-12-26-m6-virustotal.md#as-built-2026-12-26), [screens](design/ui-build-plan.md) §11, [mock](design/mockups/virustotal.png), [plan](superpowers/plans/2026-12-26-m6-virustotal.md), [review](reviews/2026-12-26-plan-review-m6-m8.md)).
 - A folding card on Check below "Where it goes", and a fourth card on the page Keys. Looking up and having a link scanned are two taps.
 - **Before every look-up** the card says that VirusTotal keeps the link and others can see it: also a link that is only looked up may be added to its data.
 - Two or more scanners: Danger. One: Careful (Q22). None: the verdict stays as it was.
-- No limiter and no quota display: one question per tap; when a limit is hit, the card says which and until when.
-- **Exit:** a recorded answer for every row of the plan's table; no request before a tap, shown by a test of the whole app; the key in no file and no other request. A real key and real answers are for the owner, because VirusTotal can't be reached from the sandbox.
+- No limiter and no quota display: one question per tap; when a limit is hit, the card says so and rests, a minute or until midnight UTC.
+- **Exit, met but for the real key:** a recorded answer for every row of the plan's table; no request before a tap, shown by a test of the whole app; the key in no file and no other request. A real key and real answers are for the owner, because VirusTotal can't be reached from the sandbox.
 - **Moved out on 2026-12-26:** rule updates (M9) and blocklists (Q21). The brief names neither.
 
 ## M7 · Integrations

@@ -66,8 +66,8 @@ Dependency rules (enforced by convention plugins and reviewed in PRs):
 - `core:url`, `core:payload`, `core:qr` and `core:model` have **no Android dependency** → fast JVM tests, reusable.
 - Anything two features show the same way lives in `:core:ui`: the link card with its buttons and reasons, and the
   `result` package (a card for every kind of code, what its button starts, the sheet).
-- `core:network` implements interfaces that live in the pure modules (`HopFetcher` in `core:url`, `LinkShortener` in
-  `core:model`); features never see an OkHttp type, and `:app` joins the two.
+- `core:network` implements interfaces that live in the pure modules (`HopFetcher` in `core:url`, `LinkShortener` and
+  `LinkScanner` in `core:model`); features never see an OkHttp type, and `:app` joins the two.
 
 Why this granularity: features are independent enough to build and test in isolation; the
 pure-Kotlin URL core is the riskiest logic and deserves its own test-first module. We avoid

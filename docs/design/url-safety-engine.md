@@ -263,7 +263,8 @@ VirusTotal lookup on the final URL as described in
 `malicious ≥ 2` → DANGER; `malicious = 1` or `suspicious ≥ 1` → CAUTION; otherwise no finding. Nothing it says ever
 improves a verdict. It raises the verdict by itself and doesn't join §6's rule of two families, so one scanner's false alarm
 can't turn an honest `http://` page into a danger. Changed 2026-12-26 from `malicious ≥ 1`: scanners often disagree
-([M6 plan](../superpowers/plans/2026-12-26-m6-virustotal.md) F7, decisions log Q22). Not built yet.
+([M6 plan](../superpowers/plans/2026-12-26-m6-virustotal.md) F7, decisions log Q22). A flagged short link keeps its finding
+after a trace to a harmless page. Built 2026-12-26: `ReportFinding.kt`.
 
 ## 6. Verdict scoring
 

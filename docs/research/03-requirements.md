@@ -104,7 +104,7 @@ Source: [Public vs Premium API](https://docs.virustotal.com/reference/public-vs-
   scanned and added to the VirusTotal dataset", and personal or confidential links must not be used
   ([Scan URL](https://docs.virustotal.com/reference/scan-url)). So the app says it before every lookup.
 - If no report exists, "Have it scanned" (`POST /api/v3/urls`, then ask for the analysis) is an explicit second tap.
-- No client-side limiter: one request per tap, at most one every 20 seconds while a scan runs. HTTP 429 is explained; the day starts again at 00:00 UTC.
+- No client-side limiter: one request per tap, at most one every 20 seconds while a scan runs. HTTP 429 is explained; the day starts again at 00:00 UTC. Built 2026-12-26 (M6).
 - Facts, errors and sources: [M6 plan](../superpowers/plans/2026-12-26-m6-virustotal.md).
 
 ## 5. Licensing

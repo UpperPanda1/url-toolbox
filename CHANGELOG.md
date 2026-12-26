@@ -3,6 +3,42 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-26 — M6: what VirusTotal knows about a link
+
+**Request:** build VirusTotal as in the mock: check that the plan is sound, build and verify it step by step, check the UI/UX logic, get a second, independent review, update the docs, then commit and push (owner, 2026-12-26).
+[Plan and what came of it](docs/superpowers/plans/2026-12-26-m6-virustotal.md) · [screens](docs/design/ui-build-plan.md) §11 · [mock](docs/design/mockups/virustotal.png).
+
+**What changed**
+
+1. **Check has a card "VirusTotal"** below "Where it goes". Without a key it is one folded line that leads to the keys. With your own free key it asks dozens of scanners about the link, after a tap and only then.
+2. **Two or more scanners that call a link harmful make it "Danger",** one "Careful", and "Why" says so. None changes nothing: new phishing pages are often not known yet, and the card says that, too.
+3. **No report yet?** "Have it scanned" sends the link in and waits up to two minutes. Cancel stops the waiting.
+4. **The warning comes before the tap:** VirusTotal keeps the link and others can see it. What follows `#`, and a name and password in a link, never leave the phone.
+5. **After a trace** the question is about the page it found. If scanners flagged the short link itself, that still counts, even when the page behind it looks harmless.
+6. **Settings, Keys** has a fourth card, for virustotal.com. Too many questions, or a key that isn't accepted, are explained where the button is.
+7. **All five features of your brief are built.**
+
+**How it was verified:**
+- The plan was checked against the code and VirusTotal's list of errors first; eight points were made more exact before building.
+- Gate on the last code commit: **1,541 Gradle tests, 0 failures** (was 1,439; `core/url` 304, `core/ui` 156, `feature/library` 150, `core/payload` 110, `core/data` 108, `feature/check` 104, `feature/generator` 103, `core/network` 91, `feature/scanner` 75, `app` 75, `feature/shortener` 67, `core/designsystem` 60,
+  `feature/settings` 41, `core/database` 35, `core/datastore` 26, `core/qr` 14, `core/barcode` 12, `core/model` 10), 64 script tests, no lint issues, coverage above 90 % where required.
+- Release APK arm64 3,948,564 bytes (was 3,912,580), universal 6,777,868 (was 6,741,884). `check_apk.py` and `check_min_api.py` OK: no new permission, no new library, no change to the database.
+- **The whole app:** a key added from Check, found in no file of the app; nobody contacted before the tap; one question to `www.virustotal.com` with that key and to no one else; Danger and its reason; then a tracking part put back, and the card empty again.
+- **Screenshots:** 45 new, 19 re-recorded because Keys has a fourth card, looked at: every state light and dark, wallpaper colours, double font size, small phone, tablet, Android 8. The buttons measured on them are 40 dp, the same as "Trace redirects"; no control is of a new kind.
+- **Mutation checks:** 58 deliberate breakages. 56 were caught at once; for one a test was missing and is there now, and one showed a needless check, which is gone.
+- **Second review** by a fresh, read-only reviewer: no hole in privacy or security, four medium and six smaller findings. Another one read only the fixes and found four more, one medium. All are fixed, each with a test. The most useful: a short link that scanners flag would have become "No warnings found" after a trace to a harmless page, and a scan could go on out of sight while the button did nothing.
+- A test that failed now and then on a busy machine was found on the way, made to fail on purpose and fixed. The fault was in the test, not in the app.
+
+**Not verified:** nothing ran on a phone, and **no real answer of VirusTotal was ever seen**, because its site can't be reached from here: everything is built from its documentation. Open are whether "See the report" opens the right page, how long a scan takes, which limit VirusTotal names when four questions a minute are used up, and whether TalkBack reads the result out by itself.
+
+**What to test on your phone:**
+1. Settings, Keys: "Get a key" at virustotal.com opens their site. Make a free account there, copy the key, add it.
+2. Check `https://www.wikipedia.org/`: the card VirusTotal is open now. Tap "Look up on virustotal.com". A line like "None of 90 scanners flags it" and a date appear, and the verdict stays.
+3. Tap "See the report": their page about the same link opens, with the same numbers.
+4. Check a page hardly anyone knows, your own for example: "VirusTotal has no report on this link." Tap "Have it scanned" and note how long it takes, or whether it says "isn't ready yet".
+5. Look links up quickly, five in a row: at the fifth the card says "Too many questions at once", and a minute later the button is back.
+6. Paste a short link: the card says to trace it first. Trace it, then look it up.
+
 ## 2026-12-26 — Blank screenshots in CI explained, the Trace button 40 dp, M6 planned
 
 **Request:** find out why the last CI run failed and prove it; analyse the next steps critically, plan them step by step and align the docs and the handoff; keep the look consistent: pixel art but sleek, buttons and pills not too big; the gate only

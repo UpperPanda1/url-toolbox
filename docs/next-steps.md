@@ -1,7 +1,7 @@
 # Next steps
 
-**Date:** 2026-12-19, updated 2026-12-26 · **Status:** M0 to M2b, M5a, M4a, M4b, M3a and M5b done (see [CHANGELOG](../CHANGELOG.md));
-next are **your first phone run** (step 6b, with a short list) and **M6, VirusTotal**, which is planned with a mock and waits for your word (step 6n). A new session starts with the
+**Date:** 2026-12-19, updated 2026-12-26 · **Status:** M0 to M2b, M5a, M4a, M4b, M3a, M5b and M6 done (see [CHANGELOG](../CHANGELOG.md));
+next is **your first phone run** (step 6b, with a short list); export and import and the release wait for it. A new session starts with the
 [handoff](handoff.md).
 
 The plan has been reviewed ten times. [2026-12-23](reviews/2026-12-23-app-and-plan-review.md) reviewed the app itself and
@@ -11,9 +11,7 @@ changed the order; [M5a to M8](reviews/2026-12-23-plan-review-m5a-m8.md), later 
 ## Critical path
 
 ```
-done ─▶ M6 VirusTotal ───────┐
-                             ├─▶ M3b export, import ─▶ M8 release 1.0 ─▶ if you want them: M5c, M7, M9
-your first phone run ────────┘
+done ─▶ your first phone run ─▶ M3b export, import ─▶ M8 release 1.0 ─▶ if you want them: M5c, M7, M9
 ```
 
 | Step | Why here |
@@ -23,8 +21,8 @@ your first phone run ────────┘
 | M4b | ✓ Built 2026-12-24. Forms for Wi-Fi, contacts and the like: your choice (Q19) |
 | M3a | ✓ Built 2026-12-25. Folders, tags, labels and search, on a scan's result, too |
 | M5b | ✓ Built 2026-12-26. Keys kept encrypted, T.LY, TinyURL without its countdown page, SmartLnks by way of its website |
-| Phone run | Eight milestones have never been on a phone. M6 doesn't need it, because it touches only Check and Keys; **M3b and M8 don't start before it** |
-| M6 | The last part of your brief that is missing. VirusTotal needs your own key, so it needs M5b's key store |
+| M6 | ✓ Built 2026-12-26. The last part of your brief: what VirusTotal knows about a link, with your own key |
+| Phone run | Nine milestones have never been on a phone. **M3b and M8 don't start before it** |
 | M3b | Export and import. Not in your brief, but without it a lost or broken phone takes the whole library with it, so it comes before 1.0. Cost: until then a library can't be moved off a phone with Android 8 to 11 |
 | M8 | As before, plus the newest cleaning rules in every release |
 | M5c, M7, M9 | Your own spoo.me server; tiles and shortcuts; rule updates between releases. Not in your brief, so after 1.0 and only if you want them (Q16, Q18, Q21) |
@@ -44,10 +42,10 @@ CHANGELOG.
 | M3a | Database, UI plan | ✓ the schema of M2a is enough; ✓ queries and the new Undo tried out with this project's Room; ✓ built 2026-12-25 ([plan, As built](superpowers/plans/2026-12-24-m3a-library.md)), also tested on Android 8's own SQLite; ◐ smooth scrolling and the five colours are for your phone |
 | M5a | Services' contracts, UI plan | ✓ spoo.me, is.gd, v.gd and TinyURL's notice read 2026-12-23; ✓ built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m5a-shortener.md)); ◐ the live services can only be tried on your phone |
 | M5b | Shortener contracts | ✓ spoo.me and is.gd re-read 2026-12-23; T.LY from its docs on 2026-12-19 (the site refused reading on 2026-12-23 and 2026-12-26); SmartLnks as a hand-off needs none; TinyURL [verified] from its OpenAPI 2.4.2 spec. Live smoke tests: owner's machine, tokens in environment variables |
-| M6 | VirusTotal's interface, UI plan | ✓ looking up, sending in, waiting, errors and limits read 2026-12-26 ([plan](superpowers/plans/2026-12-26-m6-virustotal.md)); ✓ mock from the app's own parts; ◐ no real answer seen, its host is blocked in the sandbox |
+| M6 | VirusTotal's interface, UI plan | ✓ looking up, sending in, waiting, errors and limits read 2026-12-26 ([plan](superpowers/plans/2026-12-26-m6-virustotal.md)); ✓ built 2026-12-26 ([As built](superpowers/plans/2026-12-26-m6-virustotal.md#as-built-2026-12-26)); ◐ no real answer seen, its host is blocked in the sandbox: for your phone |
 | M8 | Release key, F-Droid submission | ✓ repository public; ○ owner creates the release keystore and adds it as GitHub secrets; owner (or Claude, preparing the files) opens the `fdroiddata` merge request |
 
-Nothing here blocks M6 except your word on its mock: each open choice has a default that work follows until you answer.
+Nothing here is in the way but the phone run: each open choice has a default that work follows until you answer.
 
 ## Immediate steps
 
@@ -60,7 +58,7 @@ Nothing here blocks M6 except your word on its mock: each open choice has a defa
 | 5 | ✓ Review of the app and the plan ([review](reviews/2026-12-23-app-and-plan-review.md), 2026-12-23) | Claude | Docs match the new plan |
 | 6 | Answer Q16 (order), Q18 (own server, expiry, password), Q20 (favourites), Q21 (rule updates, blocklists) and Q22 (VirusTotal's verdict) in the [decisions log](open-questions.md). Q14 (APK shape) can wait for M8 | You | Answers in the decisions log; defaults apply meanwhile (Q15, the look, was approved 2026-12-23) |
 | 6a | ✓ M1c built 2026-12-23: verdict and link-finding fixes, tab state, the app's own look (CHANGELOG) | Claude | Done |
-| 6b | **Next: first phone run.** Eight milestones have never been on a phone. In GitHub, open the newest green CI run, download `phone-…` (one zip of about 19 MB, kept 14 days; you need to be signed in) and install the `app-arm64-v8a-debug.apk` in it. If the phone refuses it as not made for it, take `debug/app-universal-debug.apk` from the big `apks-…` download. Newer builds from this branch install over it and keep your saved items; if Android says the app conflicts with the installed one, uninstall that first. Then do the [short list](#the-short-phone-list) below, the first five steps if there is little time; the full lists stay in the [CHANGELOG](../CHANGELOG.md) | You | What you saw, in a message |
+| 6b | **Next: first phone run.** Nine milestones have never been on a phone. In GitHub, open the newest green CI run, download `phone-…` (one zip of about 19 MB, kept 14 days; you need to be signed in) and install the `app-arm64-v8a-debug.apk` in it. If the phone refuses it as not made for it, take `debug/app-universal-debug.apk` from the big `apks-…` download. Newer builds from this branch install over it and keep your saved items; if Android says the app conflicts with the installed one, uninstall that first. Then do the [short list](#the-short-phone-list) below, the first five steps if there is little time; the full lists stay in the [CHANGELOG](../CHANGELOG.md) | You | What you saw, in a message |
 | 6c | ✓ M2b built 2026-12-23: scanner, results for every kind of code, Library list, Settings (CHANGELOG) | Claude | Done |
 | 6d | ✓ M5a planned 2026-12-23: services read again, UI section with a mock, implementation plan, review of M5a–M8 ([review](reviews/2026-12-23-plan-review-m5a-m8.md)) | Claude | Done |
 | 6e | ✓ M5a built 2026-12-23: Make tab with four services, "Shorten" on every link's result, short links in the Library (CHANGELOG) | Claude | Done |
@@ -73,7 +71,8 @@ Nothing here blocks M6 except your word on its mock: each open choice has a defa
 | 6k | ✓ The app review's fixes checked, four more findings fixed; M5b planned with a mock 2026-12-26 ([review](reviews/2026-12-26-fixes-and-m5b-review.md)) | Claude | Done |
 | 6l | ✓ The mock agreed to, M5b built 2026-12-26 ([plan, As built](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md)) | You, Claude | Done |
 | 6m | ✓ M6 planned 2026-12-26: VirusTotal's pages read, screens with a [mock](design/mockups/virustotal.png), implementation plan, review of M6 to 1.0 ([review](reviews/2026-12-26-plan-review-m6-m8.md)). The failing screenshot in CI explained and fixed; the Trace key is 40 dp for every link | Claude | Done |
-| 6n | **Next: look at the [mock](design/mockups/virustotal.png) of M6** and say yes or what to change. Q21 (rule updates, blocklists) and Q22 (one scanner or two) in the [decisions log](open-questions.md) have defaults. Then M6 is built, seven steps | You, then Claude | Your word; then M6 as in its plan |
+| 6n | ✓ The mock agreed to, M6 built 2026-12-26, reviewed by a second reviewer and fixed ([As built](superpowers/plans/2026-12-26-m6-virustotal.md#as-built-2026-12-26)) | You, Claude | Done |
+| 6o | After the phone run: fix what it finds, then plan M3b, export and import, with a mock | Claude, then you | Your notes; your word on the mock |
 | 7 | **Owner to decide:** check each of the about 386 "official" domains from M1a in `lists/brands.json` against the brand's own site and add a source note (the list was written from knowledge in M1a, not from a published source; a wrong entry silences a warning, a missing one causes a false one, as `telegra.ph` did). The ones added in M1c have a source (libraries.md). Wikidata's "official website" property would be a citable source, but wikidata.org is blocked from the sandbox, so a script for it would run on your machine | You, then Claude | Each domain confirmed or listed as unconfirmed |
 | 8 | ✓ Settled as a default 2026-12-26: no blocklists. The free one is about 11 MB and changes every 2 hours, OpenPhish forbids passing its data on, and VirusTotal answers for the link you ask about ([review](reviews/2026-12-26-plan-review-m6-m8.md) N4, Q21) | You can turn it back | Decisions log |
 | 8a | Can start any time after your first phone run, needs no code: make the release key and keep a copy in a safe place, and ask Claude to prepare the request to F-Droid. Its review takes its own time (M8) | You, then Claude | Key stored as GitHub secrets |
@@ -84,7 +83,7 @@ guesses.
 
 ## The short phone list
 
-Twenty-one steps out of the long lists in the CHANGELOG: the ones whose answer could change what is built next. Install as step 6b says; have a second screen with a QR code ready.
+Twenty-two steps out of the long lists in the CHANGELOG: the ones whose answer could change what is built next. Install as step 6b says; have a second screen with a QR code ready.
 
 1. Open the app, tap Allow camera, scan a QR code, a tiny one, and the barcode on a product. Is it quick?
 2. In the camera's top left corner is a number. Tell me the usual one and the highest.
@@ -107,6 +106,7 @@ Twenty-one steps out of the long lists in the CHANGELOG: the ones whose answer c
 19. Trace links to a few ordinary sites you know, a newspaper and a shop. Each ends at the site, not with "redirects with a script".
 20. Settings, Keys: add a free TinyURL key, then shorten a link with tinyurl.com. The short link opens without the countdown page. With a T.LY key, the same there.
 21. Make, smartlnks.com: does their page take your link, and is the short link in the Library after you paste it back?
+22. Settings, Keys: add a free VirusTotal key (Get a key leads to the page; you need an account there). In Check, look up `https://www.wikipedia.org/`, then have a page of your own scanned. Does the count match VirusTotal's own page behind "See the report", and how long does the scan take?
 
 ## Gates between milestones
 

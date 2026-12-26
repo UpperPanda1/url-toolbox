@@ -1094,7 +1094,7 @@ Screenshots, light and dark: Settings with the card; Keys without, with and with
 - **TalkBack** hears whose key a button is about ("Add key for t.ly"). The field isn't announced as hidden beyond what Android does for passwords.
 - **Get a key** for t.ly opens their documentation, which says where the key is; the address of the page itself isn't known, because t.ly can't be read from here.
 
-## 11. M6: VirusTotal (planned 2026-12-26, not built)
+## 11. M6: VirusTotal (built 2026-12-26)
 
 Look: [mock](mockups/virustotal.png), made from the app's own parts ([how](mockups/virustotal.kt.txt)). Facts and tasks:
 [M6 plan](../superpowers/plans/2026-12-26-m6-virustotal.md). Why it looks like this: [review](../reviews/2026-12-26-plan-review-m6-m8.md).
@@ -1110,7 +1110,7 @@ those who don't want it.
 2. **With a key** the card is open: what VirusTotal does with the link, then **Look up on virustotal.com**. One tap, one question.
 3. **There is a report:** how many scanners flag the link, and when it was scanned. If any does, the verdict card and "Why" say so, too.
 4. **There is none:** the card says so and offers **Have it scanned**, a second tap of its own.
-5. **After a trace** the question is about the page the trace found, as with Open, Copy and Share.
+5. **After a trace** the question is about the page the trace found, as with Open, Copy and Share. What scanners flagged about the link as found still counts: a page can look harmless to a tracer and not to a person.
 
 ### 11.3 Built from what is there
 
@@ -1137,19 +1137,20 @@ Rejected: a third word beside "Shorten" and "Make QR code" (it has a result of i
 | Ready | The first line; small: "VirusTotal keeps the link and others can see it. Don't ask about links meant only for you, like a password reset."; tonal **Look up on virustotal.com** |
 | Ready, short link not traced | Instead of the first line: "This is a short link. Trace it first to ask about the page behind it." The key stays |
 | Asking | "Asking virustotal.com…", **Cancel** |
-| Flagged by two or more | "7 of 80 scanners flag it."; small: "Scanned December 24, 2026"; See the report, Scan again. Verdict **Danger**; reason "Scanners flag this link", "7 of 80 scanners on VirusTotal call it harmful." |
-| Flagged by one, or only "suspicious" | The same line with its number. Verdict at least **Careful**; reason "One scanner flags this link" or "Scanners find this link suspicious", "A single scanner is sometimes wrong." or "3 of 80 scanners on VirusTotal aren't sure about it." |
+| Called harmful by two or more | "7 of 80 scanners flag it."; small: "Scanned December 24, 2026"; See the report, Scan again. Verdict **Danger**; reason "Scanners flag this link", "7 of 80 scanners on VirusTotal flag it." |
+| Flagged by one, or only "suspicious" | The same line with its number. Verdict at least **Careful**; reason "One scanner flags this link", "1 of 80 scanners on VirusTotal flags it. A single one is sometimes wrong.", or "Some scanners doubt this link", "3 of 80 scanners on VirusTotal flag it, but no more than one calls it harmful." |
+| The short link was flagged, then traced to another page | The card is about that page and empty. Verdict as the scanners said; reason "Scanners flag the link you checked", "7 of 80 scanners on VirusTotal flag the one on bit.ly."; for one: "One scanner flags the link you checked" |
 | Flagged by none | "None of 80 scanners flags it. New phishing pages are often not known yet."; the date; See the report, Scan again. **The verdict stays as it was** and no reason is added |
 | No report | "VirusTotal has no report on this link.", "A scan visits the page and can take a few minutes.", tonal **Have it scanned** |
-| Being scanned | "virustotal.com is scanning…", **Cancel**, which stops asking, not the scan |
+| Being scanned | "virustotal.com is scanning…", **Cancel**, which stops asking, not the scan. A report from before keeps its verdict and its reason meanwhile |
 | Not ready after two minutes | "The scan isn't ready yet. Look again later.", tonal **Look up on virustotal.com** |
-| More than 4 in a minute | In the button's place until a minute is over: note "Too many questions at once", "A free key allows 4 a minute." |
+| More than 4 in a minute | In the button's place until a minute is over: note "Too many questions at once", "A free key allows 4 a minute." A report or "no report" stays above it |
 | 500 a day used up | In the button's place until then: note "Today's questions are used up", "A free key allows 500 a day. It starts again at 6:00 AM." (midnight UTC in the phone's own time and clock) |
-| Key refused | Note "VirusTotal didn't accept your key", "It may be mistyped or deleted."; the button; Change key |
-| Key can't be read | Note "The key for virustotal.com can't be read any more"; tonal **Add key**. Nothing was sent |
+| Key refused | Above the button: note "VirusTotal didn't accept your key", "It may be mistyped or deleted."; below it Change key |
+| Key can't be read | Note "The key for virustotal.com can't be read any more", "Nothing was sent. Add the key again."; tonal **Add key** |
 | Link refused | Note "VirusTotal can't check this link" |
-| Offline, no answer in time, not working | The sentences of the shortener: "You're offline.", "virustotal.com took too long to answer. Try again.", "virustotal.com isn't working right now. Try again later." |
-| Home network, `mailto:` and the like | No card, as Where it goes |
+| Offline, no answer in time, not working | The sentences of the shortener: "We couldn't reach virustotal.com. Check your connection.", "virustotal.com took too long to answer. Try again.", "virustotal.com isn't working right now. Try again later." |
+| Home network, also when only a trace found that out; `mailto:` and the like | No card |
 
 The numbers count scanners that gave an answer; those that timed out are left out. "Flag" is "malicious" and "suspicious" together.
 
@@ -1157,9 +1158,10 @@ The numbers count scanners that gave an answer; those that timed out are left ou
 
 ### 11.5 Behaviour
 
-- Editing the link, Put back, choosing another link, or a trace that finds another page stops the question and empties the card. A result never stands beside a link it isn't about.
+- Editing the link, Put back, choosing another link, or a trace that finds another page stops the question and empties the card. A result never stands beside a link it isn't about. Cancel brings back the last answer about the link. Traced again, each link still has its own.
 - A result isn't saved: it gets old, and the date on it is VirusTotal's, not today's.
-- What is folded stays folded while the screen is open. Adding a key opens the card.
+- What is folded stays folded while the screen is open. Adding a key opens the card; a new or replaced key ends a rest and an open question.
+- Used up for the day: VirusTotal doesn't say which limit was hit, so it is assumed when a question is refused again on the same day after a full minute's rest.
 - A scan's result sheet and the Library don't get the card; "See in Check" leads to it.
 
 ### 11.6 Accessibility and motion
@@ -1168,7 +1170,7 @@ The state line is a live region, so TalkBack says the result; focus stays on the
 
 ### 11.7 Checks
 
-Screenshots, light and dark: every row of 11.4 that has a picture of its own (No key folded and open, Ready, short link, Asking, two or more, one, none, No report, Being scanned, day used up, key refused), page Keys with four cards. Plus blue wallpaper colours, Android 8, font scale 2.0, 360 dp wide, tablet. Each opened.
+Screenshots, light and dark, `check_scan_*.png`: every row of 11.4 that has a picture of its own, page Keys with four cards. Plus blue wallpaper colours, Android 8, font scale 2.0, 360 dp wide, tablet. Each opened.
 On each, the keys measured: 40 dp.
 
 ## 12. Later screens

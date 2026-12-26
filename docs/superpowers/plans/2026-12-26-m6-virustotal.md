@@ -10,7 +10,7 @@ database change.** One new host, only after a tap: `www.virustotal.com`.
 
 **UI plan (the spec for every word and state):** [ui-build-plan.md §11](../../design/ui-build-plan.md) · [mock](../../design/mockups/virustotal.png) · [review that led here](../../reviews/2026-12-26-plan-review-m6-m8.md).
 
-**Status:** the owner agreed to the mock on 2026-12-26. *Before building* corrects the tasks where they differ, and *As built* says what came out differently.
+**Status: built 2026-12-26.** The owner agreed to the mock the same day. *Before building* corrected the tasks where they differ, and [*As built*](#as-built-2026-12-26) says what came out differently; the code wins over the tasks below.
 
 ## Global constraints
 
@@ -100,7 +100,7 @@ database change.** One new host, only after a tap: `www.virustotal.com`.
 internal fun jsonObject(body: String, maxDepth: Int = 32): JsonObject?   // null: not an object, or nested deeper
 ```
 
-- [ ] Failing first: an object with 200 small objects side by side is read. Then: 33 levels give null, 32 are read; 100,000 opening brackets give null and don't stop the app; 1,000 brackets inside one text are read; the shorteners' tests stay green.
+- [x] Failing first: an object with 200 small objects side by side is read. Then: 33 levels give null, 32 are read; 100,000 opening brackets give null and don't stop the app; 1,000 brackets inside one text are read; the shorteners' tests stay green.
 - **Mutations:** count instead of depth; escaped quotation marks ignored.
 
 ### Task 2: ask and read (`:core:model`, `:core:network`)
@@ -141,10 +141,10 @@ class VirusTotal(client: OkHttpClient, base: HttpUrl = "https://www.virustotal.c
 
 An id is only used when it is made of `A–Z a–z 0–9 _ - =` and at most 200 long; `page` only from a `data.id` of 64 hex digits. Counts below zero or not a number make it `ServiceDown`; a date in the future becomes none.
 
-- [ ] Recorded answers from the documentation for each row, among them a report with 95 scanners written out (F9). Requests compared whole: address, header, body, and `x-apikey` nowhere else.
-- [ ] Base64: links with letters outside ASCII, with `?` and `>` (which give `_` and `-`), lengths that would need no, one and two `=`.
-- [ ] A redirect isn't followed. 1 MB of answer is read, not more.
-- [ ] Property test: whatever text comes back, `lookUp` never throws.
+- [x] Recorded answers from the documentation for each row, among them a report with 95 scanners written out (F9). Requests compared whole: address, header, body, and `x-apikey` nowhere else.
+- [x] Base64: links with letters outside ASCII, with `?` and `>` (which give `_` and `-`), lengths that would need no, one and two `=`.
+- [x] A redirect isn't followed. 1 MB of answer is read, not more.
+- [x] Property test: whatever text comes back, `lookUp` never throws.
 - **Mutations:** `timeout` counted as a scanner; the ordinary base64 alphabet; 404 page as `NoReport`; key in the address.
 
 ### Task 3: the key, the link, the wait (`:core:data`)
@@ -166,38 +166,73 @@ internal fun String.asAsked(): String                          // without #… a
 
 With 20 seconds between them it is never more than 4 questions in any minute, the look-up before it included (0, sent in at 5, then 25, 45, 65 s). A `Busy` or `Unreachable` while waiting isn't the end: the next question comes as planned.
 
-- [ ] Tests with a counting scanner and test time: focus 2; no key or an unreadable one asks nobody; cancelling the flow stops the questions; never more than 4 in any 60 seconds, checked over the whole two minutes; `NotReady` after 6.
-- [ ] `Busy(today)`: the second `QuotaExceededError` after more than a minute is the day's; at midnight UTC it starts anew.
+- [x] Tests with a counting scanner and test time: focus 2; no key or an unreadable one asks nobody; cancelling the flow stops the questions; never more than 4 in any 60 seconds, checked over the whole two minutes; `NotReady` after 6.
+- [x] `Busy(today)`: the second `QuotaExceededError` after more than a minute is the day's; at midnight UTC it starts anew.
 - **Mutations:** interval 10 s; the unread key as none; `asAsked` without the password part.
 
 ### Task 4: what a report means (`:core:ui`, `:core:model`)
 
 `present(inspection, assessment, report: LinkReport? = null)`: with `harmful ≥ 2` a `DANGER` finding, else with `flagged ≥ 1` a `CAUTION` one, else nothing; the verdict is the higher of the two. Evidence "7/80", split for the words of §11.4.
 
-- [ ] Table test: every verdict against none, one suspicious, one harmful, two harmful. None of them ever lowers it; "Can't tell yet" with a clean report stays; a private address stays Careful.
-- [ ] A link with plain HTTP and one harmful vote is Careful, not Danger.
-- [ ] `open` is Open anyway as soon as the verdict is Careful or worse.
+- [x] Table test: every verdict against none, one suspicious, one harmful, two harmful. None of them ever lowers it; "Can't tell yet" with a clean report stays; a private address stays Careful.
+- [x] A link with plain HTTP and one harmful vote is Careful, not Danger.
+- [x] `open` is Open anyway as soon as the verdict is Careful or worse.
 - **Mutations:** `≥ 2` to `≥ 1`; `max` to the report's own; zero of 80 as a reason.
 
 ### Task 5: the card (`:feature:check`)
 
 `LinkScan(ask, apiKeys)` holds `ScanUi(link, step, hasKey)`; the view model gives it the link after every check and trace, and shows a step only when its link is the one on the card. Events: `LookUp`, `HaveScanned`, `ScanCancelled`.
 
-- [ ] **Checklist for this position**, from the reference `TraceSection`: `FoldCard`, title "VirusTotal"; content `Column` with `Spacing.s` and `end = Spacing.s`; tonal `PixelButton`; Cancel outlined; text `bodyMedium`, quiet text `bodySmall` in `onSurfaceVariant`; words `QuietAction` in a `FlowRow` with `Spacing.xl`. **Not to copy:** the first-time dialog, the 12 dp squares, the proxy note.
-- [ ] Compose tests for every row of §11.4 and for focus 1, 3 and 5; a double tap asks once; Add key opens Keys and Back returns with the link; the card opens when a key was added.
-- [ ] Screenshots of §11.7, opened, keys measured. `CheckScreenshotTest`'s existing pictures change by one folded line only.
+- [x] **Checklist for this position**, from the reference `TraceSection`: `FoldCard`, title "VirusTotal"; content `Column` with `Spacing.s` and `end = Spacing.s`; tonal `PixelButton`; Cancel outlined; text `bodyMedium`, quiet text `bodySmall` in `onSurfaceVariant`; words `QuietAction` in a `FlowRow` with `Spacing.xl`. **Not to copy:** the first-time dialog, the 12 dp squares, the proxy note.
+- [x] Compose tests for every row of §11.4 and for focus 1, 3 and 5; a double tap asks once; Add key opens Keys and Back returns with the link; the card opens when a key was added.
+- [x] Screenshots of §11.7, opened, keys measured. `CheckScreenshotTest`'s existing pictures change by one folded line only.
 
 ### Task 6: page Keys (`:feature:settings`, `:app`)
 
-- [ ] `KeyOwner.VIRUSTOTAL` with its `KeyLook`; "Get a key" opens `https://www.virustotal.com/gui/my-apikey`. Screenshots with four cards; the row in Settings.
-- [ ] `ShortenerId` never uses that owner: a test over all entries.
+- [x] `KeyOwner.VIRUSTOTAL` with its `KeyLook`; "Get a key" opens `https://www.virustotal.com/gui/my-apikey`. Screenshots with four cards; the row in Settings.
+- [x] `ShortenerId` never uses that owner: a test over all entries.
 
 ### Task 7: the end of the milestone
 
-- [ ] `AppFlowTest`: add a key from Check, look a link up against a made-up server, see Danger and the reason, trace, see the card empty; the key in no file and in no request but that one.
-- [ ] Gate, emulators, a fresh read-only review, findings checked and fixed.
-- [ ] CHANGELOG with phone list; roadmap, handoff, next-steps, architecture §3, url-safety-engine §5, licences unchanged, store text checked.
+- [x] `AppFlowTest`: add a key from Check, look a link up against a made-up server, see Danger and the reason, trace, see the card empty; the key in no file and in no request but that one.
+- [x] Gate, emulators, a fresh read-only review, findings checked and fixed.
+- [x] CHANGELOG with phone list; roadmap, handoff, next-steps, architecture §3, url-safety-engine §5, licences unchanged, store text checked.
 
 **What only the owner can check:** a real key and real answers (F11), whether the page of a report opens (F12), how long a scan takes, which of the two limits VirusTotal names (F5).
 
 **Size:** about the network half of M5b. Seven commits, one session.
+
+## As built, 2026-12-26
+
+All seven tasks, and three commits with what two reviews and the mutation checks found.
+
+**Different from the tasks above:**
+
+| Plan | Built | Why |
+|---|---|---|
+| `Busy(today)` | `Busy(usedUp)`; `LinkScan` works out whether it is the day | The answer doesn't say which limit it was (*Before building* 1) |
+| `asAsked()` in `:core:data` | `VirusTotal` cuts `#…`, name and password itself | *Before building* 2 |
+| 400 is always `LinkRefused` | 400 `NotAvailableYet` is `ServiceDown` | It says nothing against the link [verified: reference/errors] |
+| A look at the clock in `AskScanners` | In `LinkScan`, as in the shortener's `ServiceChoice` | The rest belongs to the key, not to one question |
+| "You're offline." | "We couldn't reach virustotal.com. Check your connection.", the shortener's sentence | The app can't tell "offline" from "their server is unreachable" |
+| `CheckViewModel` as it was | The engine's part moved to `OfflineCheck` | The view model was at the limit for its size |
+| The test of the whole app empties the card by a trace | By "Put back"; the traces are tested in the view model | The made-up internet answers every server alike, so it can't play a short link and VirusTotal at once |
+| Nothing said | **Scan again keeps the report of before,** and its verdict, until there is a new one | Otherwise a danger would turn green for up to two minutes |
+| Nothing said | Cancel, and a rest, bring back the last answer about the link | Otherwise "Have it scanned" would cost another look-up first |
+| "The card is empty after a trace" | Each link of a check keeps its answer: traced again, the card shows the one about the link it stands for | Otherwise a second trace would forget a danger |
+| The Check pictures of before change by a folded line | They stay as they are; the card has pictures of its own | There the keys haven't been read yet, so no card |
+
+**What the independent review found** (a fresh, read-only reviewer; no hole in privacy or security; every finding was traced in the code before it was fixed, and has a test):
+
+1. **Traced again during a scan** (a page that answers 403 can be): the scan went on out of sight, and the key did nothing for up to two minutes. Now a trace that leads the card to another link stops the question.
+2. **The end of the day was guessed wrongly on the next day:** the first refusal after midnight UTC closed the card for that day, too. Now only a refusal on the same day counts, and any answer in between proves that there were questions left.
+3. **A scan that found nothing** took away the report of before, and "Danger" with it. "Nothing found" is about the scan, not the link: now "isn't ready yet".
+4. **A flagged short link became "No warnings found" after a trace** to a harmless page. That is what a phishing link that hides from machines looks like. The card is empty after such a trace, as planned, but the scanners' word on the link as found still counts: "Scanners flag the link you checked".
+5. Smaller: the card could blink out for a moment after some time in another tab; a new key during a scan left the old one in use; another service's key ended the rest; "Have it scanned" was gone after Cancel; a link that the trace found in the home network still had the card; no test for what TalkBack is told.
+
+**A second look, at the fixes only,** by another fresh reviewer: six of ten sound as they were, and four smaller faults, two of them made by the fixes. Tracing again dropped what was known about the page behind the link; "Check your connection" came back after "Too many questions"; a link into the home network had the
+card again while it was traced once more; one scanner was called "scanners". All fixed, each with a test.
+
+**Checked how:** each task's tests before the next; 58 deliberate faults, 18 of them in the network class. Numbers, screenshots and what isn't verified: [CHANGELOG](../../../CHANGELOG.md).
+
+**Still open, for the owner's phone and key:** F5 (which code the minute's limit has), F11, F12, the form of a scan's id, whether TalkBack says a line that just appeared.

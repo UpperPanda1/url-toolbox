@@ -1,10 +1,9 @@
 # Handoff: start here
 
 **Updated:** 2026-12-26 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
-open one only when the owner asks) · **State:** M0 to M2b, M5a, M4a, M4b, M3a and M5b done, and the whole app reviewed on
-2026-12-26 ([review](reviews/2026-12-26-app-review.md), [its fixes checked](reviews/2026-12-26-fixes-and-m5b-review.md)); next are the owner's
-first phone run (next-steps.md step 6b, with a short list) and **M6, VirusTotal**, planned on 2026-12-26 with a [mock](design/mockups/virustotal.png) that waits for the owner's word
-([plan](superpowers/plans/2026-12-26-m6-virustotal.md), [review](reviews/2026-12-26-plan-review-m6-m8.md)).
+open one only when the owner asks) · **State:** M0 to M2b, M5a, M4a, M4b, M3a, M5b and M6 done, and the whole app reviewed on
+2026-12-26 ([review](reviews/2026-12-26-app-review.md), [its fixes checked](reviews/2026-12-26-fixes-and-m5b-review.md)); all five features of the brief are built. Next is the owner's
+**first phone run** (next-steps.md step 6b, with a short list); **M3b, export and import**, and M8, the release, wait for it.
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
 is, which files to read in which order, how we research, plan, build, test and verify, and what we
@@ -14,7 +13,7 @@ Current numbers (tests, coverage, APK size) live only in [CHANGELOG.md](../CHANG
 ## 1. Prompt for a new session
 
 Paste this as the first message of a new session, with its last line replaced by the task. The next task,
-building M6, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching.
+planning M3b after the phone run, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching.
 
 ```text
 You are continuing URL Toolbox, a FOSS Android app for F-Droid (Kotlin, Jetpack Compose, Material You,
@@ -65,16 +64,14 @@ claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
 Task: <the task>
 ```
 
-**The next task (M6), ready to paste as the last line:**
+**The next task (M3b), ready to paste as the last line:**
 
 ```text
-Task: Build M6, VirusTotal, as in docs/superpowers/plans/2026-12-26-m6-virustotal.md and docs/design/ui-build-plan.md §11.
-0. My phone notes (the short list in docs/next-steps.md), if any, come first: <paste them here, or "none yet">.
-1. The mock, docs/design/mockups/virustotal.png: <"yes", or what to change>. Q21 and Q22 in docs/open-questions.md: <your answers, or "as recommended">.
-2. Check the plan against the code first and correct it where they differ. Then its seven tasks, one commit each, test first.
-3. Only parts that exist, keys 40 dp. Open every new screenshot and measure the keys on it.
-4. Never ask me for a key. VirusTotal can't be reached from the sandbox: build from its documentation, and tell me what I have to try with a real key.
-5. The gate once at the end of the milestone and before the last push; in between, the tests of the modules you touched. Then a fresh read-only review, docs, CHANGELOG with a phone list.
+Task: My phone run, then M3b, export and import.
+0. My phone notes (the short list in docs/next-steps.md): <paste them here>. Fix what they show first, each with a test that fails first. Without notes don't start M3b: it waits for them.
+1. Plan M3b as docs/roadmap.md describes it: read the Android documentation again, its section in docs/design/ui-build-plan.md with a mock from the app's own parts, a plan in docs/superpowers/plans/. Check it critically against the code. Keys never go into an exported file.
+2. Show me the mock and wait for my word before you build.
+3. Q16, Q18, Q20, Q21 and Q22 in docs/open-questions.md: <your answers, or "as recommended">.
 ```
 
 ## 2. The project in one page
@@ -109,8 +106,8 @@ scraping within limits (allowed since 2026-12-23, ADR-0006; T.LY stays bring-you
 | M4b Forms for QR codes | Done | Kind card and five forms in `:feature:generator` (`CodeForms`, `CodeFormInput`), read back by ZXing in `:core:payload`'s `OtherReadersTest`; built 2026-12-24 ([plan, As built](superpowers/plans/2026-12-24-m4b-qr-forms.md)) |
 | M3a Folders, tags, labels, search | Done | Card Organise on every saved result, folders and tags as places, search that says why, several items at once; `LibraryBrowser` and `OrganiseRepository` in `:core:data`; built 2026-12-25 ([plan, As built](superpowers/plans/2026-12-24-m3a-library.md), [review of M3a–M8](reviews/2026-12-24-plan-review-m3a-m8.md)) |
 | M5b Keys, T.LY, SmartLnks | Done | `ApiKeyStore` (`:core:datastore`) and `KeystoreBox` (`:core:data`), page Keys in `:feature:settings`, T.LY and TinyURL's own interface in `:core:network/shorten`, `ServiceChoice` and the hand-off in `:feature:shortener`; built 2026-12-26 ([plan, As built](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md)). The live services are untried |
-| M6 VirusTotal | Planned | [Plan](superpowers/plans/2026-12-26-m6-virustotal.md), [screens](design/ui-build-plan.md) §11, [mock](design/mockups/virustotal.png) |
-| M3b, M8 | After it, in this order, and not before the first phone run | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
+| M6 VirusTotal | Done | `VirusTotal` in `:core:network/scan`, `AskScanners` in `:core:data`, `ReportFinding` in `:core:url`, `LinkScan` and the card in `:feature:check`, a fourth card on the page Keys; built 2026-12-26 ([plan, As built](superpowers/plans/2026-12-26-m6-virustotal.md#as-built-2026-12-26)). No real answer was ever seen |
+| M3b, M8 | Next, in this order, and not before the first phone run | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
 | M5c, M7, M9 | After 1.0, each only if the owner wants it | [roadmap.md](roadmap.md) |
 
 **Settled by the owner:** the library never goes into Android's cloud backup (Q13), the look (Q15), the
@@ -146,8 +143,8 @@ fixed, not harmonised (ui-build-plan.md §4.1).
 | Scanner, payloads, library, folders/tags | [ui-build-plan.md §5](design/ui-build-plan.md) (scanner, results, list, settings), for M3a its [plan](superpowers/plans/2026-12-24-m3a-library.md) and [ui-build-plan.md §9](design/ui-build-plan.md), [M2b plan, As built](superpowers/plans/2026-12-23-m2b-scanner-screen.md), [M2a plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md) (what the scanner gets, the table "What M2a hands to the M2b screens", deviations), [architecture.md](design/architecture.md) §4 (scan flow), [data-model.md](design/data-model.md), [plan review 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md) (why M2 is split), [ADR-0002](adr/0002-barcode-engine.md), [ADR-0004](adr/0004-storage-room3.md) | `core/payload/…/PayloadParser.kt` and `PayloadWriter.kt`, `core/barcode/…/BarcodeDecoder.kt`, `core/database/…/LibraryDaos.kt`, `core/data/…/ProcessScannedCode.kt`, `core/ui/…/FindingCopy.kt`, `app/…/di/LibraryModule.kt`, `app/…/navigation/NavKeys.kt` (where "Trace redirects" hands a scanned link to Check) |
 | Shorteners | [M5a plan](superpowers/plans/2026-12-23-m5a-shortener.md), [ui-build-plan.md §6](design/ui-build-plan.md), for keys the [M5b plan](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md) and §10, [02-shortener-services.md](research/02-shortener-services.md), [ADR-0006](adr/0006-shortener-provider-policy.md) | `core/model/…/Shortening.kt` (the contract), `core/network/…/shorten/` (a new service is one `ServiceApi`), `core/data/…/ShortenLink.kt`, `feature/shortener/`, `core/ui/…/ShortenBlock.kt` (what can't be shortened), `core/ui/…/result/ShortLinkAnswer.kt` |
 | QR maker and its forms | [M4a](superpowers/plans/2026-12-24-m4a-qr-maker.md) and [M4b](superpowers/plans/2026-12-24-m4b-qr-forms.md) plans, [ui-build-plan.md §7, §8](design/ui-build-plan.md) with §6 for the parts it shares, [ADR-0002](adr/0002-barcode-engine.md) | `feature/generator/` (`CodeForms.kt`: from fields to a payload), `feature/shortener/` (the other half of Make), `core/ui/…/result/ResultSheet.kt`, `core/payload/…/PayloadWriter.kt`, `core/data/…/ShortLinkRepository.kt`, `app/…/ui/ShellScreens.kt` |
-| Keys for services (VirusTotal gets one, too) | [M5b plan](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md), [ui-build-plan.md §10](design/ui-build-plan.md) | `core/model/…/ApiKey.kt`, `core/datastore/…/ApiKeyStore.kt`, `core/data/…/KeystoreBox.kt`, `feature/settings/…/KeysScreen.kt` (a new service is a `KeyOwner` and its `KeyLook`), `core/testing/…/MadeUpAndroidKeyStore.kt` |
-| VirusTotal, privacy, permissions | [M6 plan](superpowers/plans/2026-12-26-m6-virustotal.md), [ui-build-plan.md §11](design/ui-build-plan.md), [03-requirements.md](research/03-requirements.md) §2–4, [ADR-0007](adr/0007-privacy-and-network-policy.md) | VirusTotal isn't built yet; its patterns are `feature/check/…/TraceSection.kt`, `core/network/shorten/`, `core/data/…/ShortenLink.kt` |
+| Keys for services (VirusTotal has one, too) | [M5b plan](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md), [ui-build-plan.md §10](design/ui-build-plan.md) | `core/model/…/ApiKey.kt`, `core/datastore/…/ApiKeyStore.kt`, `core/data/…/KeystoreBox.kt`, `feature/settings/…/KeysScreen.kt` (a new service is a `KeyOwner` and its `KeyLook`), `core/testing/…/MadeUpAndroidKeyStore.kt` |
+| VirusTotal, privacy, permissions | [M6 plan](superpowers/plans/2026-12-26-m6-virustotal.md), [ui-build-plan.md §11](design/ui-build-plan.md), [03-requirements.md](research/03-requirements.md) §2–4, [ADR-0007](adr/0007-privacy-and-network-policy.md) | `core/network/…/scan/VirusTotal.kt`, `core/data/…/AskScanners.kt`, `core/url/…/ReportFinding.kt`, `feature/check/…/LinkScan.kt` (state, rests, what happens after a trace) and `ScanSection.kt`; tests with `MadeUpScanners.kt` |
 | CI, release, F-Droid | [03-requirements.md §1](research/03-requirements.md), testing.md layer 7 | `.github/workflows/`, `scripts/check_apk.py`, `scripts/repro_check.sh`, `fastlane/` |
 | What other apps do | [01-competitive-analysis.md](research/01-competitive-analysis.md) | — |
 
@@ -246,7 +243,7 @@ method that worked for M0 and M1a:
 | M4b forms (read 2026-12-24, facts in its plan) | ZXing's Barcode Contents page, RFC 2426, 6350, 3966, 5724 and 6068, AOSP's Wi-Fi and vCard readers (android.googlesource.com, `?format=TEXT` gives base64) |
 | M5 shorteners | Each provider's API page listed in [02-shortener-services.md](research/02-shortener-services.md) (spoo.me docs, is.gd API reference, TinyURL OpenAPI, T.LY docs) and their terms |
 | M5b keys (read 2026-12-26, facts in its plan) | spoo.me/docs (`llms.txt` lists the pages), TinyURL's OpenAPI file, SmartLnks' terms; Android: Keystore, KeyGenParameterSpec.Builder, Cryptography, Auto Backup, copy and paste |
-| M6 VirusTotal (read 2026-12-26, facts in its plan) | docs.virustotal.com: URLs, Scan URL, Get a URL report, URL object, Get an analysis, Errors, Public vs Premium API, consumption quotas, false positives. `virustotal.readme.io/llms.txt` lists the pages. `www.virustotal.com` itself is blocked in the sandbox |
+| M6 VirusTotal (done; read 2026-12-26, facts in its plan) | docs.virustotal.com: URLs, Scan URL, Get a URL report, URL object, Get an analysis, Errors, Public vs Premium API, consumption quotas, false positives. `virustotal.readme.io/llms.txt` lists the pages. `www.virustotal.com` itself is blocked in the sandbox |
 | M8 F-Droid | f-droid.org docs: Inclusion Policy, Anti-Features, Submitting quick start, reproducible builds |
 
 **Sandbox limits on research** (measured): unicode.org, IANA, openphish.com, wikidata.org and most shortener
@@ -440,6 +437,9 @@ find a direction before building it.
 | "AndroidKeyStore not found" in a JVM test | Robolectric has none. `MadeUpAndroidKeyStore.install()` puts a stand-in under the same name, so the app's own code and wiring run unchanged; the real one is tried on the emulators (`KeystoreBoxDeviceTest`) |
 | A dialog in a font-size screenshot stays small | `DeviceConfigurationOverride` doesn't reach dialogs. Use `RuntimeEnvironment.setFontScale` before `setContent` |
 | A flow doesn't tell that a stored value was replaced by the same one | DataStore only writes, and tells, when the bytes differ. Sealed keys always do; a stand-in that seals the same way every time doesn't |
+| "Multiple DataStores active for the same file" in a test, now and then on a busy machine | Cancelling a scope doesn't wait. `cancelAndJoin()` its job before the next store opens that file (`ApiKeyStoreTest`) |
+| A question goes on for a link the screen no longer shows, and the button does nothing | Whatever changes the link on the card has to stop it: editing, another link, and also a trace, at its start as well as at its end (`LinkScan.follow`) |
+| A good answer is thrown away by a worse one that came later | Ask of every "nothing found" what it is about: a scan without a result says nothing about the report of before (`AskScanners.result`) |
 | A finding is fixed for the example it was found with, and its neighbours stay | Look for the kind of mistake, not the case. R3 was tested with ups.com, and x.com and g.co stayed wrong |
 | A settings file is replaced after damage and a choice for privacy is lost with it | Fall back to the careful value (scans not kept), not to the default |
 | `workflow_dispatch` can't be used on this branch | GitHub runs it only for workflows on the default branch. Until the branch is merged, a pushed commit whose message holds `[all images]` runs every emulator image |

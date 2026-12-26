@@ -33,6 +33,13 @@ class SettingsScreenshotTest {
     @Test
     fun settings_dark() = capture("settings_dark", dark = true)
 
+    /** A full phone: the scans are still there, and so is the way to try again. */
+    @Test
+    fun settings_clearFailed() =
+        capture("settings_clearFailed_light", dark = false) {
+            SettingsScreen(SettingsUiState(clearable = 12, clearFailed = true), "0.0.1", {}, {}, {})
+        }
+
     @Test
     fun settings_wallpaperColours() = capture("settings_wallpaper_dark", dark = true, dynamicColor = true)
 

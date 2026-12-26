@@ -57,6 +57,7 @@ class ResultScreenshotTest {
             "phone" to "tel:+431234567",
             "sms" to "smsto:+431234567:Yes, I will come",
             "place" to "geo:48.8584,2.2945?q=Tower",
+            "address" to "geo:0,0?q=1600+Amphitheatre+Parkway,+Mountain+View",
             "event" to
                 "BEGIN:VEVENT\nSUMMARY:Pixel party\nLOCATION:Cafe Pixel\nDTSTART:20270101T200000Z\n" +
                 "DTEND:20270101T230000Z\nEND:VEVENT",

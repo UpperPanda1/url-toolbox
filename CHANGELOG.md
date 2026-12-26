@@ -3,6 +3,42 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-26 — The review's fixes checked, trace reads pages like a browser, M5b planned
+
+**Request:** critically check the fixes made since `543edbc`, one by one; then analyse the next steps, plan them step by step, align the docs and handoff, keep the look consistent: pixel art but sleek, buttons and pills not too big; the gate
+only after the changes (owner, 2026-12-26). [What the check found](docs/reviews/2026-12-26-fixes-and-m5b-review.md) · [plan of M5b](docs/superpowers/plans/2026-12-26-m5b-keys-smartlnks.md) ·
+[mock](docs/design/mockups/services.png) · [screens](docs/design/ui-build-plan.md) §10.
+
+**The check:** 19 of the 21 fixes are right, and nothing that worked was broken. Two weren't enough, and one older fault had been missed.
+
+**What changed in the app**
+
+1. **Trace reads a page the way a browser does.** The first fix handled five tricks; 14 of 15 others still made the trace show another destination than a browser opens. Of several redirects in a page it now takes the one Chromium takes.
+2. **An ordinary page isn't called a script redirect any more** because it has a header and a script that mentions the location. Of 18 well-known sites tried, none was hit, so it was rare.
+3. **Fewer false alarms:** `plan-g-co.example.com` and `x-com-files.example.com` aren't "using the name of" Google or X.
+
+**What changed in the plan** (you can turn each back, [Q17 and Q18](docs/open-questions.md))
+
+4. **SmartLnks is a hand-off:** the app copies the link, you shorten it on their website and paste it back. Their terms forbid frames that alter how their pages look, and their page would bring trackers into the app. So **nothing in M5b waits for a phone test any more.**
+5. **M5b is what your brief names:** T.LY and SmartLnks, and TinyURL without its countdown page, with keys kept encrypted. Your own spoo.me server becomes a small step after VirusTotal; expiry date, password and click limit wait until after 1.0.
+6. **Found before building:** a TinyURL link made before you add a key would have been given back, countdown page and all; and with an unreadable key, the link would have gone out without it.
+
+**How it was verified:**
+- **Against a real browser:** 50 made-up pages and 400 random ones opened in Chromium here. On the 400, the old code disagreed 240 times, the new one 4 times, all on purpose (t.co names its target in a place browsers skip).
+- Gate on the last change to the app, and the link engine's tests again after one more test case: **1,352 Gradle tests, 0 failures** (`core/url` 301, the other modules as before), 58 script tests, no lint issues, coverage above 90 % where required. The new tests failed on the old code first.
+- Release APK arm64 3,856,472 bytes, universal 6,685,776: the same as before to the byte, because of the space around the native libraries; the new code is in it (checked). `check_apk.py` and `check_min_api.py` OK: no new permission, no new library.
+- **Mutation checks:** 38 deliberate breakages, all caught in the end. Four got through at first and led to better tests.
+- **Mock:** opened; its keys measure 40 dp, and it has no new kind of control. No screen of the app changed, and all screenshots are as they were.
+- The pages of spoo.me, TinyURL, SmartLnks and Android were read again. What the plan assumes about the key store was tried out in a throwaway copy.
+
+**Not verified:** nothing ran on a phone. Firefox wasn't compared, only Chromium. t.ly refuses automated reading, so its part of the plan rests on 2026-12-19. No second reviewer read these changes; the plan and its review have the same author. The screenshot that
+now and then differs in CI didn't do so here, and why is still open.
+
+**What to test on your phone:**
+1. Trace links to a few ordinary sites, a newspaper and a shop. Each ends at the site.
+2. Trace a few short links of your own, one of them from X (`t.co`). Each ends where your browser ends.
+3. Look at the [mock](docs/design/mockups/services.png) and say what to change before it is built.
+
 ## 2026-12-26 — The whole app reviewed, 21 findings fixed
 
 **Request:** a critical, step by step, in-depth review of the implementation and code quality, with a bug check: do all features work as intended, and is the UI/UX so far sound and complete (owner, 2026-12-26).

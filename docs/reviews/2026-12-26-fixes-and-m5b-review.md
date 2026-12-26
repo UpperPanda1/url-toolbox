@@ -10,13 +10,13 @@ navigation was noted. Suspicions were turned into throwaway tests in a separate 
 - **19 of 21 findings are fixed as described.** Nothing that worked before was broken.
 - **R6 (trace) wasn't:** "Trace follows what a browser follows" was not true yet. Rewritten.
 - **R3 (brand names) was fixed for ups.com, but not for shorter addresses.** Fixed.
-- **One older fault, missed by the review, was worse than most it found** (V1): many ordinary websites had no destination after a trace.
+- **One older fault, missed by the review** (V1): an ordinary page could end a trace without a destination.
 
 ## 1. New findings, all fixed
 
 | # | Sev | What happened | Evidence | Fix |
 |---|---|---|---|---|
-| V1 | **High** | **Trace called ordinary sites script redirects** and showed no destination: any page with a `<header>` whose script mentions `location.href =`. Very many sites have both | `ScriptRedirect` dropped everything from `<head` to `</head>`. `<header>` begins the same way, so the whole page was dropped and seemed empty [measured]. Older than the review | One reader for pages (`HtmlPage`, `HtmlTag`, `HtmlCursor`) |
+| V1 | Medium | **Trace could call an ordinary page a script redirect** and show no destination: any page with a `<header>` and a script of its own that mentions `location.href =`. Of 18 well-known sites tried, 10 have such a header and none has both in the part that is read, so it is not an everyday fault [measured] | `ScriptRedirect` dropped everything from `<head` to `</head>`. `<header>` begins the same way, so the whole page was dropped and seemed empty [measured]. Older than the review | One reader for pages (`HtmlPage`, `HtmlTag`, `HtmlCursor`) |
 | V2 | Medium | A page could still show the trace another destination than a browser opens: 14 of 15 tricks worked, such as a tag in a title or in another tag's attribute, `</script >`, a line break in `https://` | R6 fixed five such cases one by one. The code still searched for `<meta`, `<script` and `<!--` wherever they stood [measured] | The same reader goes through the page once, as a browser does |
 | V3 | Medium | Of several refreshes the trace took the first; Chromium takes the one due first, and of equal ones the last. A `Refresh` header was judged apart from the page | R6 followed the HTML standard, and its test expected that. Browsers differ from the standard here [measured]. Firefox wasn't tried | Header and page judged together, as Chromium does |
 | V4 | Medium | `plan-g-co.example.com`, `x-com-files.example.com`, `pin-it-now.example.com` were "Danger: uses the name of google.com" and so on | R3 made it whole names only, but with hyphens the shortest addresses are ordinary words [measured] | They count only beside `www` or a phishing word. With dots (`x.com.evil.top`) as before |

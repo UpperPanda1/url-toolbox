@@ -18,8 +18,8 @@ import javax.crypto.KeyGeneratorSpi
 import javax.crypto.SecretKey
 
 /**
- * A stand-in for Android's key store, which JVM tests don't have: the app's own code asks for "AndroidKeyStore" and gets
- * keys in memory. It says nothing about the real one, which `KeystoreBoxDeviceTest` tries on the emulators.
+ * A stand-in for Android's key store, which JVM tests don't have: the app's own code asks for "AndroidKeyStore" and
+ * gets keys in memory. It says nothing about the real one, which `KeystoreBoxDeviceTest` tries on the emulators.
  */
 object MadeUpAndroidKeyStore {
     private const val NAME = "AndroidKeyStore"
@@ -65,6 +65,7 @@ object MadeUpAndroidKeyStore {
         }
     }
 
+    @Suppress("TooManyFunctions") // As many as KeyStoreSpi asks for.
     class Store : KeyStoreSpi() {
         override fun engineGetKey(
             alias: String,

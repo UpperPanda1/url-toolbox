@@ -221,6 +221,7 @@ class RefreshParserTest {
             "<template></template>$tag",
             "</template>$tag",
             "<meta http-equiv='re&#102;resh' content='0;url=https://real.org/'>",
+            "<meta a/http-equiv=refresh content='0;url=https://real.org/'>",
         )) {
             withClue(html) { RefreshParser.findMetaRefresh(html, base) shouldBe "https://real.org/" }
         }

@@ -9,6 +9,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsAtLeast
@@ -120,6 +122,26 @@ class UrlToolboxShellTest {
         compose.onNodeWithTag("screen_Settings").assertIsDisplayed()
         compose.onNodeWithContentDescription("Back").performClick()
         compose.onNodeWithTag("screen_Scan").assertIsDisplayed()
+    }
+
+    @Test
+    fun keysOpenedFromMake_areStillAboveMakeAloneAfterARotation() {
+        val restoration = StateRestorationTester(compose)
+        val make: @Composable (MakeHalf, ShellLinks) -> Unit = { _, links ->
+            Button(onClick = links.openKeys, Modifier.testTag("screen_Make")) { Text("add a key") }
+        }
+        restoration.setContent {
+            UrlToolboxTheme(dynamicColor = false) { UrlToolboxShell(screens = standInScreens(make = make)) }
+        }
+        navItem("Make").performClick()
+        compose.onNodeWithText("add a key").performClick()
+        compose.onNodeWithTag("screen_Keys").assertIsDisplayed()
+
+        restoration.emulateSavedInstanceStateRestore()
+        compose.onNodeWithTag("screen_Keys").assertIsDisplayed()
+
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithTag("screen_Make").assertIsDisplayed()
     }
 
     /** Trace on a scan's result: Check shows it, and Back returns to the scanner. */

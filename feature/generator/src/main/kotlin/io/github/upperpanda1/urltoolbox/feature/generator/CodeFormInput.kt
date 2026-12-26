@@ -26,13 +26,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlTextStyle
 import io.github.upperpanda1.urltoolbox.core.ui.FoldedInput
+import io.github.upperpanda1.urltoolbox.core.ui.SecretField
 import io.github.upperpanda1.urltoolbox.core.ui.SwitchRow
-import io.github.upperpanda1.urltoolbox.core.ui.result.SmallAction
 import io.github.upperpanda1.urltoolbox.core.ui.R as UiR
 
 /**
@@ -116,54 +114,38 @@ private fun Field(
     onChange: (String) -> Unit,
 ) {
     val look = field.look()
-    val secret = field == FormField.PASSWORD
-    var shown by remember { mutableStateOf(!secret) }
-    var typing by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
+    val tagged = modifier.testTag("field_$field")
+    val next = if (last) ImeAction.Done else ImeAction.Next
+    if (field == FormField.PASSWORD) {
+        SecretField(
+            text,
+            onChange,
+            stringResource(look.label),
+            tagged,
+            imeAction = next,
+            onDone = { focus.clearFocus() },
+        ) { PasswordHint(text) }
+        return
+    }
     OutlinedTextField(
         value = text,
         onValueChange = onChange,
-        modifier =
-            modifier.fillMaxWidth().testTag("field_$field").onFocusChanged {
-                if (typing && !it.isFocused) shown = !secret
-                typing = it.isFocused
-            },
+        modifier = tagged.fillMaxWidth(),
         label = { Text(stringResource(look.label)) },
         textStyle = if (look.exact) UrlTextStyle else LocalTextStyle.current,
         singleLine = !field.lines,
         maxLines = if (field.lines) MAX_LINES else 1,
-        visualTransformation = if (shown) VisualTransformation.None else PasswordVisualTransformation(),
-        trailingIcon = if (secret) ({ ShowOrHide(shown) { shown = !shown } }) else null,
-        supportingText = if (secret) ({ PasswordHint(text) }) else null,
         keyboardOptions =
             KeyboardOptions(
                 look.capitals,
                 autoCorrectEnabled = look.capitals == KeyboardCapitalization.Sentences,
                 look.keyboard,
-                imeAction =
-                    when {
-                        field.lines -> ImeAction.Default
-                        last -> ImeAction.Done
-                        else -> ImeAction.Next
-                    },
+                imeAction = if (field.lines) ImeAction.Default else next,
             ),
         keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
     )
 }
-
-/** The word that results use beside a password. */
-@Composable
-private fun ShowOrHide(
-    shown: Boolean,
-    onClick: () -> Unit,
-) = SmallAction(
-    stringResource(if (shown) UiR.string.fold_hide else UiR.string.fold_show),
-    stringResource(
-        if (shown) UiR.string.fold_hide_section else UiR.string.fold_show_section,
-        stringResource(UiR.string.result_password),
-    ),
-    onClick,
-)
 
 /** A hint, not a barrier: WPA3 and old networks take shorter ones. */
 @Composable
@@ -193,7 +175,7 @@ private class FieldLook(
 private fun FormField.look(): FieldLook =
     when (this) {
         FormField.NETWORK -> FieldLook(UiR.string.result_network)
-        FormField.PASSWORD -> FieldLook(UiR.string.result_password, exact = true, KeyboardType.Password)
+        FormField.PASSWORD -> FieldLook(UiR.string.result_password)
         FormField.FIRST_NAME -> FieldLook(R.string.make_code_first_name, capitals = KeyboardCapitalization.Words)
         FormField.LAST_NAME -> FieldLook(R.string.make_code_last_name, capitals = KeyboardCapitalization.Words)
         FormField.PHONE, FormField.NUMBER -> FieldLook(UiR.string.result_phone, exact = true, KeyboardType.Phone)

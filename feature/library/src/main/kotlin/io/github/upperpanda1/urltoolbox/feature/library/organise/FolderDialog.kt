@@ -12,6 +12,7 @@ import androidx.compose.ui.res.stringResource
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.model.Folder
 import io.github.upperpanda1.urltoolbox.core.model.FolderInfo
+import io.github.upperpanda1.urltoolbox.core.ui.AppDialog
 import io.github.upperpanda1.urltoolbox.core.ui.RadioRow
 import io.github.upperpanda1.urltoolbox.feature.library.R
 
@@ -34,7 +35,7 @@ internal fun FolderDialog(
         NewFolderDialog(folders, parent = null, onNew, onDismiss)
         return
     }
-    OrganiseDialog(
+    AppDialog(
         stringResource(R.string.organise_folder),
         stringResource(R.string.organise_new_folder),
         onAct = { naming = true },

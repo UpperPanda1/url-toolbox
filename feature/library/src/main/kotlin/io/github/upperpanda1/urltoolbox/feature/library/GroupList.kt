@@ -40,7 +40,7 @@ internal fun LazyListScope.folders(
         return
     }
     item(key = "new folder") {
-        QuietWords { QuietAction(stringResource(R.string.organise_new_folder), place.newFolder) }
+        QuietWords { QuietAction(stringResource(R.string.organise_new_folder), onClick = place.newFolder) }
     }
     folderRows(state.folders.filter { it.folder.parent == null }, onEvent)
     if (state.unsorted > 0) {

@@ -22,3 +22,7 @@ data object SettingsKey : NavKey
 
 @Serializable
 data object LicencesKey : NavKey
+
+/** The person's own keys for services. */
+@Serializable
+data object KeysKey : NavKey

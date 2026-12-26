@@ -6,6 +6,7 @@ import io.github.upperpanda1.urltoolbox.feature.check.CheckRoute
 import io.github.upperpanda1.urltoolbox.feature.library.LibraryRoute
 import io.github.upperpanda1.urltoolbox.feature.library.organise.OrganiseCard
 import io.github.upperpanda1.urltoolbox.feature.scanner.ScanRoute
+import io.github.upperpanda1.urltoolbox.feature.settings.KeysRoute
 import io.github.upperpanda1.urltoolbox.feature.settings.LicencesScreen
 import io.github.upperpanda1.urltoolbox.feature.settings.SettingsRoute
 import io.github.upperpanda1.urltoolbox.navigation.MakeHalf
@@ -14,6 +15,7 @@ import io.github.upperpanda1.urltoolbox.navigation.MakeHalf
 class ShellLinks(
     val openSettings: () -> Unit,
     val openLicences: () -> Unit,
+    val openKeys: () -> Unit,
     val back: () -> Unit,
     val scan: () -> Unit,
     val chooseHalf: (MakeHalf) -> Unit,
@@ -32,6 +34,7 @@ class ShellScreens(
     ) -> Unit = { CheckRoute(it.openSettings, it.result.openLink, it.result.shorten, it.result.makeCode) },
     val make: @Composable (MakeHalf, ShellLinks) -> Unit = { half, links -> MakeTab(half, links) },
     val library: @Composable (ShellLinks) -> Unit = { LibraryRoute(it.openSettings, it.scan, it.result) },
-    val settings: @Composable (ShellLinks) -> Unit = { SettingsRoute(it.back, it.openLicences) },
+    val settings: @Composable (ShellLinks) -> Unit = { SettingsRoute(it.back, it.openLicences, it.openKeys) },
     val licences: @Composable (ShellLinks) -> Unit = { LicencesScreen(it.back) },
+    val keys: @Composable (ShellLinks) -> Unit = { KeysRoute(it.back, it.result.openLink) },
 )

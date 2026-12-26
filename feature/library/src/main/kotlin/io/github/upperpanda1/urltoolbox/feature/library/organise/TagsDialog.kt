@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.input.ImeAction
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
+import io.github.upperpanda1.urltoolbox.core.ui.AppDialog
 import io.github.upperpanda1.urltoolbox.core.ui.CheckRow
 import io.github.upperpanda1.urltoolbox.feature.library.R
 
@@ -29,7 +30,7 @@ internal fun TagsDialog(
     onDismiss: () -> Unit,
 ) {
     var draft by rememberSaveable(stateSaver = DraftSaver) { mutableStateOf(start) }
-    OrganiseDialog(
+    AppDialog(
         stringResource(R.string.organise_tags),
         stringResource(R.string.organise_done),
         onAct = { onDone(draft.add, draft.remove) },

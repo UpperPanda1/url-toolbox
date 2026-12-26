@@ -108,5 +108,4 @@
     <string name="organise_tag_taken">There is already a tag with that name.</string>
     <string name="organise_done">Done</string>
     <string name="organise_save">Save</string>
-    <string name="organise_cancel">Cancel</string>
 </resources>

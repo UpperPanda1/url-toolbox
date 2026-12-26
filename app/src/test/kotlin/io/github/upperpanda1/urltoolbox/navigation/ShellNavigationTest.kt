@@ -136,6 +136,19 @@ class ShellNavigationTest {
         code.handOverToMake(QR_CODE).halfBefore shouldBe null
     }
 
+    /** Back returns to where the keys were asked for: Settings, or Make with its link. */
+    @Test
+    fun openKeys_backReturnsToWhereItWasAsked() {
+        val settings = start.select(LIBRARY).openSettings()
+        settings.openKeys().backStack.takeLast(2) shouldBe listOf(SettingsKey, KeysKey)
+        settings.openKeys().back() shouldBe settings
+
+        val make = start.handOverToMake(SHORT_LINK)
+        make.openKeys().backStack shouldBe listOf(ScanKey, MakeKey, KeysKey)
+        make.openKeys().back() shouldBe make
+        settings.openLicences().openKeys().above shouldBe listOf(SettingsKey, KeysKey)
+    }
+
     @Test
     fun back_onTheStart_staysThere() {
         start.back() shouldBe start

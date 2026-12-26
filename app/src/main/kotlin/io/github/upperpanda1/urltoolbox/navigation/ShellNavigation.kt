@@ -11,7 +11,7 @@ import androidx.navigation3.runtime.NavKey
  * @property cameFrom the tab that handed something over to [tab], such as a link to check; Back returns there.
  * @property half what the Make tab shows; the choice lasts while the app is open.
  * @property halfBefore the half of Make that handed something over to the other one; Back returns there first.
- * @property above the screens opened above the tab: Settings, and Licences above that.
+ * @property above the screens opened above the tab: Settings, with Licences or Keys above it, or Keys alone.
  */
 data class ShellNavigation(
     val tab: TopLevelDestination = TopLevelDestination.SCAN,
@@ -50,6 +50,9 @@ data class ShellNavigation(
     fun openSettings() = copy(above = listOf(SettingsKey))
 
     fun openLicences() = copy(above = listOf(SettingsKey, LicencesKey))
+
+    /** From Settings, Back returns there; from anywhere else, such as Make asking for a key, to where it was. */
+    fun openKeys() = copy(above = above.filter { it == SettingsKey } + KeysKey)
 
     fun back(): ShellNavigation =
         when {

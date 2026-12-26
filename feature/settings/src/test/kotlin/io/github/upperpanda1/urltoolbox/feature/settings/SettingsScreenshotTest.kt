@@ -21,7 +21,7 @@ class SettingsScreenshotTest {
         dynamicColor: Boolean = false,
         options: RoborazziComposeOptions = RoborazziComposeOptions.Builder().build(),
         content: @Composable () -> Unit = {
-            SettingsScreen(SettingsUiState(clearable = 12), "0.0.1", {}, {}, {})
+            SettingsScreen(SettingsUiState(clearable = 12), "0.0.1", {}, {}, {}, {})
         },
     ) = captureRoboImage("src/test/screenshots/$name.png", roborazziComposeOptions = options) {
         UrlToolboxTheme(darkTheme = dark, dynamicColor = dynamicColor, content = content)
@@ -37,7 +37,7 @@ class SettingsScreenshotTest {
     @Test
     fun settings_clearFailed() =
         capture("settings_clearFailed_light", dark = false) {
-            SettingsScreen(SettingsUiState(clearable = 12, clearFailed = true), "0.0.1", {}, {}, {})
+            SettingsScreen(SettingsUiState(clearable = 12, clearFailed = true), "0.0.1", {}, {}, {}, {})
         }
 
     @Test

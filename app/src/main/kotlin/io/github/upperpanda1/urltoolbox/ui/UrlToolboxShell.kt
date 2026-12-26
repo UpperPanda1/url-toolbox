@@ -34,6 +34,7 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.component.pixelTabMark
 import io.github.upperpanda1.urltoolbox.core.ui.ToCheck
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.github.upperpanda1.urltoolbox.navigation.CheckKey
+import io.github.upperpanda1.urltoolbox.navigation.KeysKey
 import io.github.upperpanda1.urltoolbox.navigation.LibraryKey
 import io.github.upperpanda1.urltoolbox.navigation.LicencesKey
 import io.github.upperpanda1.urltoolbox.navigation.MakeHalf
@@ -122,6 +123,7 @@ private fun shellLinks(
 ) = ShellLinks(
     openSettings = { go { openSettings() } },
     openLicences = { go { openLicences() } },
+    openKeys = { go { openKeys() } },
     back = { go { back() } },
     scan = { go { select(TopLevelDestination.SCAN) } },
     chooseHalf = { go { choose(it) } },
@@ -172,6 +174,7 @@ private fun ShellNavDisplay(
                     entry<LibraryKey> { screens.library(links) }
                     entry<SettingsKey> { screens.settings(links) }
                     entry<LicencesKey> { screens.licences(links) }
+                    entry<KeysKey> { screens.keys(links) }
                 },
         )
     val entryOf = retained.zip(entries).toMap()
@@ -186,8 +189,8 @@ private fun tabColors(): NavigationSuiteItemColors =
         navigationRailItemColors = NavigationRailItemDefaults.colors(indicatorColor = Color.Transparent),
     )
 
-/** Settings, and Licences above it: the only screens that open above a tab, always in this order. */
-private val ABOVE = listOf(SettingsKey, LicencesKey)
+/** The screens that open above a tab, by the names they are saved under. */
+private val ABOVE = mapOf("settings" to SettingsKey, "licences" to LicencesKey, "keys" to KeysKey)
 
 private const val CAME_FROM = 3
 private const val HALF = 4
@@ -199,7 +202,7 @@ private val ShellNavigationSaver =
             listOf(
                 it.tab.name,
                 it.root.name,
-                it.above.size,
+                ABOVE.filterValues(it.above::contains).keys.joinToString(","),
                 it.cameFrom?.name.orEmpty(),
                 it.half.name,
                 it.halfBefore?.name.orEmpty(),
@@ -214,7 +217,8 @@ private val ShellNavigationSaver =
                 cameFrom = TopLevelDestination.entries.firstOrNull { it.name == saved.getOrNull(CAME_FROM) },
                 half = half(HALF) ?: MakeHalf.QR_CODE,
                 halfBefore = half(HALF_BEFORE),
-                above = ABOVE.take(saved[2] as Int),
+                // An earlier version saved a number.
+                above = (saved[2] as? String).orEmpty().split(',').mapNotNull(ABOVE::get),
             )
         },
     )

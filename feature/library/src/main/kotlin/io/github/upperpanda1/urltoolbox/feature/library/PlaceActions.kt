@@ -12,6 +12,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.upperpanda1.urltoolbox.feature.library.organise.NameDialog
 import io.github.upperpanda1.urltoolbox.feature.library.organise.NewFolderDialog
+import io.github.upperpanda1.urltoolbox.core.ui.R as UiR
 
 /** Opens the dialogs for folders and tags. */
 internal class PlaceActions(
@@ -107,6 +108,6 @@ private fun DeleteDialog(
         title = { Text(title) },
         text = { Text(listOfNotNull(stays, goes).joinToString("\n\n")) },
         confirmButton = { TextButton(onDelete) { Text(stringResource(R.string.library_delete)) } },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.organise_cancel)) } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(UiR.string.dialog_cancel)) } },
     )
 }

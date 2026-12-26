@@ -37,11 +37,11 @@ internal fun PlaceHeader(
     )
     if (place != OpenPlace.Unsorted) {
         QuietWords {
-            QuietAction(stringResource(R.string.library_rename), actions.rename)
+            QuietAction(stringResource(R.string.library_rename), onClick = actions.rename)
             if ((place as? OpenPlace.OfFolder)?.folder?.parent == null && place is OpenPlace.OfFolder) {
-                QuietAction(stringResource(R.string.organise_new_folder), actions.newFolder)
+                QuietAction(stringResource(R.string.organise_new_folder), onClick = actions.newFolder)
             }
-            QuietAction(stringResource(R.string.library_delete), actions.delete)
+            QuietAction(stringResource(R.string.library_delete), onClick = actions.delete)
         }
     }
 }

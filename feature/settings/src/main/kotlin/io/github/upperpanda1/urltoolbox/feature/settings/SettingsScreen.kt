@@ -37,12 +37,23 @@ import io.github.upperpanda1.urltoolbox.core.ui.SwitchRow
 fun SettingsRoute(
     onBack: () -> Unit,
     onOpenLicences: () -> Unit,
+    onOpenKeys: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    SettingsScreen(state, remember { context.versionName() }, viewModel::onEvent, onBack, onOpenLicences, modifier)
+    SettingsScreen(
+        state,
+        remember {
+            context.versionName()
+        },
+        viewModel::onEvent,
+        onBack,
+        onOpenLicences,
+        onOpenKeys,
+        modifier,
+    )
 }
 
 /** The first Settings screen (ui-build-plan.md §5.6). Later features add their own cards. */
@@ -53,6 +64,7 @@ fun SettingsScreen(
     onEvent: (SettingsEvent) -> Unit,
     onBack: () -> Unit,
     onOpenLicences: () -> Unit,
+    onOpenKeys: () -> Unit,
     modifier: Modifier = Modifier,
 ) = SettingsPage(stringResource(R.string.settings_title), "screen_Settings", onBack, modifier) {
     if (state != null) {
@@ -67,6 +79,13 @@ fun SettingsScreen(
                 ) { onEvent(SettingsEvent.DynamicColor(it)) }
             }
         }
+    }
+    SettingsCard(stringResource(R.string.settings_services)) {
+        TextRow(
+            stringResource(R.string.settings_keys),
+            stringResource(R.string.settings_keys_hint),
+            onClick = onOpenKeys,
+        )
     }
     SettingsCard(stringResource(R.string.settings_about)) {
         TextRow(stringResource(R.string.settings_version), version)
@@ -160,7 +179,14 @@ private fun TextRow(
 }
 
 @Composable
-private fun Hint(text: String) =
-    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+internal fun Hint(
+    text: String,
+    modifier: Modifier = Modifier,
+) = Text(
+    text,
+    modifier,
+    style = MaterialTheme.typography.bodyMedium,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+)
 
 private fun Context.versionName(): String = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()

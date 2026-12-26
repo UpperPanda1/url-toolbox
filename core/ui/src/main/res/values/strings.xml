@@ -21,6 +21,7 @@
     <string name="cleaned_put_back">Put back</string>
     <string name="cleaned_put_back_description">Put back %1$s</string>
     <string name="cleaned_footnote">Tracking parts are removed using ClearURLs rules.</string>
+    <string name="dialog_cancel">Cancel</string>
     <string name="fold_show">Show</string>
     <string name="fold_hide">Hide</string>
     <string name="fold_show_section">Show %1$s</string>

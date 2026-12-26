@@ -36,10 +36,12 @@ fun standInScreens(
     settings = {
         Column {
             TextButton(onClick = it.openLicences) { Text("Licences") }
+            TextButton(onClick = it.openKeys) { Text("Keys") }
             PlaceholderScreen(R.string.destination_settings, testTag = "screen_Settings", onBack = it.back)
         }
     },
     licences = { PlaceholderScreen(R.string.destination_settings, testTag = "screen_Licences", onBack = it.back) },
+    keys = { PlaceholderScreen(R.string.destination_settings, testTag = "screen_Keys", onBack = it.back) },
 )
 
 @Composable

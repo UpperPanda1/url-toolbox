@@ -20,6 +20,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
+import io.github.upperpanda1.urltoolbox.core.ui.AppDialog
 import io.github.upperpanda1.urltoolbox.feature.library.R
 
 /**
@@ -43,7 +44,7 @@ internal fun NameDialog(
     val check = checkName(typed.text, others)
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
-    OrganiseDialog(
+    AppDialog(
         title,
         stringResource(R.string.organise_save),
         onAct = { onSave(typed.text) },

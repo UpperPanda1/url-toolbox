@@ -20,6 +20,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.model.LabelColor
+import io.github.upperpanda1.urltoolbox.core.ui.AppDialog
 import io.github.upperpanda1.urltoolbox.core.ui.RadioRow
 import io.github.upperpanda1.urltoolbox.core.ui.look
 import io.github.upperpanda1.urltoolbox.feature.library.R
@@ -35,7 +36,7 @@ internal fun LabelDialog(
     var typed by rememberSaveable { mutableStateOf(title) }
     var chosen by rememberSaveable { mutableStateOf(color) }
     val focus = LocalFocusManager.current
-    OrganiseDialog(
+    AppDialog(
         stringResource(R.string.organise_label),
         stringResource(R.string.organise_done),
         onAct = { onDone(typed, chosen) },

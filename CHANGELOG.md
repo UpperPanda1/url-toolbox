@@ -3,6 +3,42 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-26 — M5b: your own keys, T.LY and SmartLnks
+
+**Request:** build M5b as in the mock, with SmartLnks opening in the browser: check that the plan is sound, build and verify it step by step, check the UI/UX logic, get a second, independent review, update the docs, then commit and push (owner, 2026-12-26).
+[Plan and what came of it](docs/superpowers/plans/2026-12-26-m5b-keys-smartlnks.md) · [screens](docs/design/ui-build-plan.md) §10 · [mock](docs/design/mockups/services.png).
+
+**What changed**
+
+1. **Settings, Keys:** add, replace or remove your own key for T.LY, TinyURL and spoo.me. It is sealed with a key that never leaves your phone, left out of every backup, never shown again, and only ever sent to its own service. The dialog can't be photographed.
+2. **T.LY** is in Make. Without a key, the way to add one is where the button would be.
+3. **TinyURL with a key** makes links without the countdown page, with an ending of your own if you like. **spoo.me with a key** puts your links in your account.
+4. **SmartLnks:** Make copies your link and opens their website; paste the short link back, and it is in the Library like any other. The app itself contacts nobody.
+5. **What the screen says is what happens:** if your key can't be read or isn't accepted, the app says so and never sends the link without it, which would make another kind of link. A link made before you added a key isn't given back in its place.
+6. **All five services of your brief are in.**
+
+**How it was verified:**
+- The plan was checked against the code first; five points were corrected before building.
+- Gate on the last code commit: **1,435 Gradle tests, 0 failures**, and one test added after it that ran with its module (`core/url` 301, `feature/library` 150, `core/ui` 147, `core/payload` 110, `feature/generator` 103, `core/data` 98, `feature/scanner` 75, `app` 74, `feature/shortener` 67, `core/network` 65,
+  `core/designsystem` 59, `feature/check` 51, `feature/settings` 40, `core/database` 35, `core/datastore` 25, `core/qr` 14, `core/barcode` 12, `core/model` 10), 64 script tests, no lint issues, coverage above 90 % where required.
+- Release APK arm64 3,911,760 bytes (was 3,856,472), universal 6,741,064 (was 6,685,776). `check_apk.py` and `check_min_api.py` OK: no new permission, no new library.
+- **The whole app:** a key added from Make, sealed by the app's own code, sent to T.LY's address only and found in no file; the link in the Library; the key removed. SmartLnks there and back with no host contacted. Android's key store has a stand-in in that test; the real one runs on the emulators.
+- **Screenshots:** 39 new, 8 re-recorded, all opened: light, dark, wallpaper colours, double font size, small phone, landscape, tablet, Android 8. Keys are 40 dp and no control is of a new kind. The Library's dialogs and the Wi-Fi form, whose parts are shared now, are the same to the pixel.
+- **Mutation checks:** 22 deliberate breakages, all caught in the end. One got through at first: no test noticed a mix-up that would have made TinyURL's and spoo.me's keys unreadable. Another made a test wait forever instead of failing. Both tests are better now.
+- **Second review** by a fresh, read-only reviewer: nothing high or medium, seven low findings, all settled, each fault with a test that failed first. The most useful: a broken key of the phone's own could never have been replaced.
+
+**Not verified:** nothing ran on a phone, and no real key was used. The three services are built from their documentation; T.LY's was last readable on 2026-12-19. Whether SmartLnks' page takes the link as described, what Recents shows, and whether a password manager offers to keep a key, are for your phone.
+
+**What to test on your phone:**
+1. Install over the old build: are your items and settings still there?
+2. Settings, Keys, tinyurl.com, Get a key: make a free one, add it. Shorten a link with tinyurl.com and open it: no countdown page.
+3. The same with an ending of your own.
+4. If you have a T.LY key: Make, t.ly, Add key. Back is Make with your link; shorten it. If the app says T.LY isn't working, run `scripts/live_shorten.py` on your computer and send me what it prints; it never prints a key.
+5. Add a wrong key (any 10 letters) and shorten: "didn't accept your key", then Change key.
+6. While the key dialog is open, look at the recent apps: the key isn't in the picture. Does your password manager offer to keep it?
+7. Make, smartlnks.com: Copy and open, shorten it there, come back, Paste, Save to Library.
+8. Restart the phone: is the key still there and does it still work?
+
 ## 2026-12-26 — The review's fixes checked, trace reads pages like a browser, M5b planned
 
 **Request:** critically check the fixes made since `543edbc`, one by one; then analyse the next steps, plan them step by step, align the docs and handoff, keep the look consistent: pixel art but sleek, buttons and pills not too big; the gate

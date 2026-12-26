@@ -36,14 +36,16 @@ class ContentPictureReader internal constructor(
         @DefaultDispatcher dispatcher: CoroutineDispatcher,
     ) : this({ context.contentResolver.openInputStream(it) }, ZxingCppDecoder(DecoderSettings.IMAGE), dispatcher)
 
+    /** The picture comes from another app, whose own mistakes arrive here as any kind of RuntimeException. */
+    @Suppress("TooGenericExceptionCaught", "SwallowedException")
     override suspend fun read(picture: Uri): List<DecodedBarcode>? =
         withContext(dispatcher) {
             try {
                 readSizes(picture)
             } catch (_: IOException) {
                 null
-            } catch (_: SecurityException) {
-                // The permission to read it was only lent, and is gone.
+            } catch (_: RuntimeException) {
+                // Also when the permission to read it, which was only lent, is gone.
                 null
             }
         }

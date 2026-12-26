@@ -146,30 +146,34 @@ internal fun rememberSnap(
     return { snap.value }
 }
 
-private class CameraPermission(
+internal class CameraPermission(
     val access: CameraAccess,
     val ask: () -> Unit,
     val openSettings: () -> Unit,
 )
 
 @Composable
-private fun rememberCameraPermission(): CameraPermission {
+internal fun rememberCameraPermission(): CameraPermission {
     val context = LocalContext.current
     val activity = LocalActivity.current
     val hasCamera = remember { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
     var granted by remember { mutableStateOf(context.mayUseCamera()) }
     var refused by rememberSaveable { mutableStateOf(false) }
+    val mayExplain = { activity?.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) == true }
+    // Kept as state: after a second no it is the only thing that changes, and the screen must follow it.
+    var canExplain by remember { mutableStateOf(mayExplain()) }
     val request =
         rememberLauncherForActivityResult(RequestPermission()) { yes ->
             granted = yes
             refused = !yes
+            canExplain = mayExplain()
         }
     // The reader may have changed it in Android's settings meanwhile.
     LifecycleResumeEffect(Unit) {
         granted = context.mayUseCamera()
+        canExplain = mayExplain()
         onPauseOrDispose {}
     }
-    val canExplain = activity?.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) == true
     return CameraPermission(
         access = cameraAccess(hasCamera, granted, refused, canExplain),
         ask = { request.launch(Manifest.permission.CAMERA) },

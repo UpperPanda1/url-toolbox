@@ -82,6 +82,8 @@ class PictureReaderTest {
             reader { null }.read(Uri.EMPTY) shouldBe null
             reader { throw FileNotFoundException() }.read(Uri.EMPTY) shouldBe null
             reader { throw SecurityException() }.read(Uri.EMPTY) shouldBe null
+            // What another app's gallery throws when it stumbles over its own file comes through as it is.
+            reader { throw IllegalStateException("their bug") }.read(Uri.EMPTY) shouldBe null
         }
 
     @Test

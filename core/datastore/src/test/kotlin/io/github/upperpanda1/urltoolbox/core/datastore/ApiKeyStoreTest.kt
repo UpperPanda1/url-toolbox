@@ -10,7 +10,7 @@ import io.kotest.matchers.string.shouldNotContain
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.produceIn
@@ -72,11 +72,12 @@ class ApiKeyStoreTest {
         file: File = this.file,
         block: suspend CoroutineScope.(ApiKeyStore) -> T,
     ): T {
-        val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+        val job = SupervisorJob()
         return try {
-            runBlocking { block(ApiKeyStore.of(box, scope) { file }) }
+            runBlocking { block(ApiKeyStore.of(box, CoroutineScope(Dispatchers.IO + job)) { file }) }
         } finally {
-            scope.cancel()
+            // Waits: the file is given back only when the last bit of work has ended, and the next store needs it.
+            runBlocking { job.cancelAndJoin() }
         }
     }
 

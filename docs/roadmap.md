@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-19, updated 2026-12-24 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a built the same day; M4 split, M4a and M4b built, M3 split and M3b moved behind M6 on 2026-12-24; M3a built 2026-12-25 (reviews: [M4](reviews/2026-12-24-plan-review-m4-m8.md), [M3](reviews/2026-12-24-plan-review-m3-m8.md), [M3a](reviews/2026-12-24-plan-review-m3a-m8.md))
 
-**Build order: M1c (done) → M2b (done) → M5a (done) → M4a (done) → M4b (done) → M3a (done) → M5b → M6 → M3b → M7 → M8.** The numbers are names, kept so links in older
+**Build order: M1c (done) → M2b (done) → M5a (done) → M4a (done) → M4b (done) → M3a (done) → M5b → M6 → M5c → M3b → M7 → M8.** The numbers are names, kept so links in older
 documents still work; they no longer give the order ([review, 2026-12-23](reviews/2026-12-23-app-and-plan-review.md) P1–P5).
 
 Milestones are ordered by dependency and risk, not by the numbering in the owner's brief. The URL
@@ -25,7 +25,8 @@ changelog), and the owner's phone-test list (the development sandbox has no devi
 | M4a | QR maker | A code from a link or any text as you type, three measured looks, share, save as PNG, full screen, "Make QR code" on results, save to library | M2a (schema), M5a (Make tab, hand-over) |
 | M4b | Forms for QR codes | Wi-Fi, contact, email, phone, text message (decisions log Q19) | M4a, M2a (payload builders) |
 | M5a | Shortener without keys | spoo.me, is.gd, v.gd, keyless TinyURL, custom ending, "Shorten" on every link's result, results saved | M1c, M2a (schema), M2b (Library list, sheet) |
-| M5b | Keys and SmartLnks | Services page with encrypted keys, TinyURL and T.LY with a key, own spoo.me server, expiry, password and click limit, SmartLnks in-app page or hand-off | M5a |
+| M5b | Keys, T.LY and SmartLnks | Page Keys in Settings, keys encrypted on the phone, T.LY and TinyURL and spoo.me with a key, SmartLnks as a hand-off ([plan](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md)) | M5a |
+| M5c | Own spoo.me server | A server of one's own for spoo.me; small, on the page Keys (split off M5b 2026-12-26, decisions log Q18) | M5b |
 | M6 | Reputation & rules | VirusTotal BYOK, opt-in rule updates, optional hosts lists | M1, M5b (the encrypted key store) |
 | M7 | Integrations | QS tiles, launcher shortcuts, "Open with" polish, multi-URL text | M1–M6 |
 | M8 | Release 1.0 | Accessibility & performance pass, localisation scaffold, reproducible build, F-Droid submission | all |
@@ -40,7 +41,7 @@ N1, N3): scans are saved automatically (Q8), so the database comes with the scan
 [M1b](superpowers/plans/2026-12-20-m1b-check-screen-tracer.md), [M2a](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md),
 [M1c](superpowers/plans/2026-12-23-m1c-trust-identity.md), [M2b](superpowers/plans/2026-12-23-m2b-scanner-screen.md); see [next-steps.md](next-steps.md).
 **Public beta (v0.5):** + M5a, M4a, M4b, M3a.
-**1.0 on F-Droid:** + M5b, M6, M3b, M7, M8.
+**1.0 on F-Droid:** + M5b, M6, M5c, M3b, M7, M8.
 
 ## M0 · Foundation
 
@@ -200,13 +201,13 @@ right after M4a (Q19).
   by a test of the whole app; the owner's phone list, which is also the only live test.
 - **M5a status:** built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m5a-shortener.md)); exit criteria met on the JVM. The
   live services are on the owner's phone list.
-- **M5b:** spoo.me, TinyURL and T.LY with the person's own key; own spoo.me server; expiry, password and click limit where a
-  service has them (moved from M5a on 2026-12-23, review R5).
-- **M5b, SmartLnks:** first a spike the owner runs on a phone: the in-app page of ADR-0006's amendment. If their
-  human check runs there and the short link can be read, it ships; if not, the hand-off: copy link → open
-  smartlnks.com in the chosen browser → "Paste short link" to save it (decisions log Q1, Q17).
+- **M5b** ([UI plan](design/ui-build-plan.md) §10, [mock](design/mockups/services.png), [plan](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md), planned 2026-12-26): T.LY, TinyURL and spoo.me
+  with the person's own key, encrypted on the phone and never shown again; a page Keys in Settings; no new kind of control.
+- **M5b, SmartLnks:** copy the link, open smartlnks.com in the person's browser, paste the short link back, saved like any other. It needs no phone test first.
+  An in-app page only with SmartLnks' written permission or if the owner asks for it ([review](reviews/2026-12-26-fixes-and-m5b-review.md) P1, Q17).
+- **M5c:** one's own spoo.me server. Its docs don't say where its interface is or whether plain HTTP works, so it starts with a look at its source.
+- **After 1.0, if the owner wants them:** expiry date, password and click limit (Q18). The brief names none.
 - TinyURL contract confirmed from its OpenAPI 2.4.2 spec (Bearer token, error codes). Live smoke tests are opt-in scripts the owner runs with tokens in environment variables; tokens never go into the repo, CI or chat.
-- **M5b:** key management screen (encrypted storage, "get a key" links, terms links).
 - No client-side limiter: one request per tap. A service that says "too many requests" rests until the time it names.
 - **M5b exit:** recorded-response tests for every provider + one live smoke test each (manual, documented).
 
@@ -243,7 +244,7 @@ right after M4a (Q19).
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
 | Shortener APIs change or add CAPTCHA/keys | Med | Med | Provider abstraction, fixtures, quick provider disable via settings; spoo.me self-hosting |
-| A scraped page changes (SmartLnks) | High | Low | One provider class, recorded pages as fixtures, a clear error, the hand-off as fallback |
+| Android loses the key that protects the saved keys | Low | Low | Said on the page Keys; the key is added again; nothing is sent without it |
 | F-Droid labels app NonFreeNet | Med | Low | Disclose honestly; FOSS default provider; offline core |
 | Native zxing-cpp breaks reproducible builds | Low–Med | Med | M2a spike builds twice with the library and keeps its already-stripped `.so` unstripped by AGP; ZXing-Java fallback flavour |
 | Lookalike false positives annoy users | Med | Med | Conservative thresholds, clear wording, "Not suspicious? Tell us" via issue link, curated lists |

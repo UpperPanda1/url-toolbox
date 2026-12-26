@@ -1,6 +1,6 @@
 # ADR-0006: Shortener provider policy — official APIs first, scraping within limits, spoo.me default
 
-**Status:** Accepted (owner, 2026-12-19); amended 2026-12-23: scraping allowed
+**Status:** Accepted (owner, 2026-12-19); amended 2026-12-23: scraping allowed; 2026-12-26: SmartLnks is a hand-off again (default, Q17 is open)
 **Date:** 2026-12-19
 **Deciders:** Project owner
 
@@ -30,6 +30,15 @@ The owner lifted the ban on scraping. This replaces points 1, 4 and 5 of the Dec
 - **TinyURL's old address** documents no custom ending, so none is offered, and says it may block proxies and VPNs.
 - **An answer counts only if it is a link on the service's own host,** and no redirect is followed, so nobody but the named server
   gets the link.
+
+## Amendment, 2026-12-26: SmartLnks as a hand-off, and what a key changes
+Claude's defaults while planning M5b; the owner can change them (Q17, Q18).
+
+1. **SmartLnks is a hand-off,** as in point 5 of the Decision, and point 4 above waits for SmartLnks' written permission or the owner's wish. Their terms: "Without prior approval and
+   written permission, you may not create frames around our Webpages that alter in any way the visual presentation or appearance of our Website" (read 2026-12-26).
+2. **A request that should carry a key never goes without it.** TinyURL and spoo.me would answer all the same, with another kind of link than the screen promised.
+3. **With a key,** requests go to `api.tinyurl.com` and `api.t.ly`. The button names the service, tinyurl.com or t.ly, whose servers they are.
+4. **Own spoo.me server:** M5c. Expiry, password, click limit: after 1.0, if wanted.
 
 ## Context
 The owner asked to integrate spoo.me, T.LY, is.gd, SmartLnks and TinyURL by analysing their sites
@@ -67,6 +76,6 @@ clients undermines it. BYOK costs the user a one-time setup only for the service
 
 ## Action Items
 1. [x] M5a: spoo.me, is.gd, v.gd, keyless TinyURL (built 2026-12-23; the live services are the owner's phone test).
-   [ ] M5b: TinyURL and T.LY with a key.
+   [ ] M5b: T.LY, TinyURL and spoo.me with a key ([plan](../superpowers/plans/2026-12-26-m5b-keys-smartlnks.md)).
 2. [x] Owner decision on SmartLnks: hand-off (decisions log Q1, 2026-12-19).
-3. [ ] M5b: SmartLnks in-app page, tested on the owner's phone first; `HandOffProvider` if it fails.
+3. [ ] M5b: SmartLnks as a hand-off (amendment of 2026-12-26).

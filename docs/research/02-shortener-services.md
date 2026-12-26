@@ -10,6 +10,10 @@
 > **Read again later that day for M5a:** spoo.me's create, rate-limit, terms and privacy pages, nine is.gd and v.gd pages, and TinyURL's
 > notice. What was new is marked *(M5a)* below; the facts table is in the [M5a plan](../superpowers/plans/2026-12-23-m5a-shortener.md).
 
+> **Read again for M5b, 2026-12-26:** spoo.me's pages on keys, limits and creating, TinyURL's spec (still 2.4.2), SmartLnks' home page, terms and privacy page. New: a spoo.me key needs the permission
+> `shorten:create`, a bad key is 401, a missing permission 403; SmartLnks' terms forbid frames that alter how their pages look; TinyURL keys can be tried with `GET /urls/available/count`, which the app doesn't do.
+> t.ly refused all three pages again (403), so it still rests on 2026-12-19. Facts table: [M5b plan](../superpowers/plans/2026-12-26-m5b-keys-smartlnks.md).
+
 The five services requested were spoo.me, T.LY, is.gd, SmartLnks and TinyURL. For each
 we read the official API docs where they exist. Where docs were thin we cross-checked
 against an open-source client that calls the service today

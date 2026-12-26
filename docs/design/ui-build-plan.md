@@ -1005,7 +1005,85 @@ The sections above say what is built; this is what changed on the way and why.
 - **A labelled short link** begins its second line with where it goes: with the short link first, the destination was cut off.
 - **A phone that is full** could stop the app when something was deleted or put back, since M2b. Now it is said.
 
-## 10. Later screens
+## 10. M5b: keys, T.LY and SmartLnks (planned 2026-12-26)
 
-Planned here, using the headings above, before each milestone starts: keys and SmartLnks (M5b), VirusTotal and rule updates (M6), export and import (M3b), tiles and shortcuts (M7), and each settings page with the feature it
+Look: [mock](mockups/services.png) ([source](mockups/services.html)). Rules: [ui-ux.md §3.6](ui-ux.md), and §6, whose screen this extends. Facts and tasks:
+[M5b plan](../superpowers/plans/2026-12-26-m5b-keys-smartlnks.md).
+
+### 10.1 Job
+
+Use the two services of the brief that don't work without an account or a website, without the Make tab getting harder for everyone who doesn't.
+
+### 10.2 The flow, step by step
+
+1. **Nothing changes** for who never adds a key: spoo.me is chosen, one tap shortens.
+2. **T.LY:** choose it in Make. Where the button would be stands "t.ly needs your own key" and **Add key**, which opens Settings, Keys. Back returns to Make, the link still there.
+3. **Add key** opens a dialog: paste, Save. Nothing is sent to try it out. The first short link shows whether it works.
+4. **TinyURL with a key** is the same row in Make. Its line changes to "With your key: no countdown page." and Custom ending appears.
+5. **SmartLnks:** the button says "Copy and open smartlnks.com". They shorten it there, come back, tap Paste, and it is in the Library like any other.
+
+### 10.3 Built from what is there
+
+Read from the code, 2026-12-26. Nothing here is a new kind of control.
+
+| Part | Taken from | Rule |
+|---|---|---|
+| Page "Keys" | `SettingsPage`, as Settings and Licences | Title with Back; one card per service, 16 dp between |
+| Way there | `SettingsCard` with a `TextRow`, as Licences | Card "Services" between Look and About: "Keys", "Your own keys for t.ly, tinyurl.com and spoo.me" |
+| Service card | `SettingsCard` | Title: the host. One or two lines. Then the actions |
+| Add key | Outlined `PixelButton`, 40 dp, as "Clear history" | The only button on a card. Never filled: adding a key isn't the point of the app |
+| Get a key, Replace key, Remove | `QuietAction` | Words, beside or instead of the button |
+| Dialog | `OrganiseDialog` (label, tags), moved to `:core:ui` as `AppDialog` | Cancel and Save. `SecureFlagPolicy.SecureOn`, so no screenshot and no picture in Recents |
+| The key's field | Wi-Fi password field of the QR forms, moved to `:core:ui` as `SecretField` | Dots, Show and Hide, no suggestions from the keyboard |
+| Problem lines | `NoteRow` | As in §6.4 |
+| Rows in Make | `RadioRow` in the Service card | Two more: t.ly, smartlnks.com |
+| Pasting the short link | `LinkInput`, as at the top of Make | Its filled Paste is the only filled key on the screen then |
+
+### 10.4 Keys
+
+Above the cards: "Keys stay on this phone, encrypted and out of every backup. Each one is only sent to its own service."
+
+| Card | Without a key |
+|---|---|
+| t.ly | "Needed for t.ly, which charges for its keys." |
+| tinyurl.com | "Free. Without one, tinyurl.com shows a countdown page first and picks the ending." |
+| spoo.me | "Not needed. With one, your short links are in your spoo.me account, where you can delete them." |
+
+| State | Shows |
+|---|---|
+| No key | The line above, **Add key**, Get a key (opens the service's page in the browser) |
+| Saved | "Key saved." Replace key, Remove. The key itself is never shown again |
+| Can't be read any more | Note "This key can't be read any more", "Add it again."; Add key, Remove |
+| Dialog | "Key for t.ly"; field "Key"; below it where to find it: t.ly "On t.ly it is under Settings, API.", tinyurl.com "On tinyurl.com it is under Settings, API.", spoo.me "On spoo.me it is under Settings, API Keys. It starts with spoo_." |
+| Dialog, not a key (spaces inside, other alphabets, under 8 or over 512 letters) | "That doesn't look like a key." There is no Save until it changes, as in the Library's dialogs. Spaces and line breaks around it, and a "Bearer" in front, are taken off |
+| Phone can't store it | "Couldn't save the key. Try again." The dialog stays, with the key in it |
+| Remove | Asks, like Clear history: "Remove the key for t.ly?" / "It still works on t.ly until you delete it there." / Remove, Cancel |
+
+### 10.5 Make
+
+| State | Shows |
+|---|---|
+| Row lines | t.ly "Needs your own key." or "With your key."; tinyurl.com with a key "With your key: no countdown page."; spoo.me with a key "With your key: your links are in your account."; smartlnks.com "You shorten it on their website." |
+| t.ly, no key | Note "t.ly needs your own key", "You can get one on their website."; tonal **Add key** in the button's place |
+| Key refused | Note "t.ly didn't accept your key", "It may be mistyped, deleted or without permission to make links."; the button; Change key. **Never sent again without the key,** which would make another kind of link than the row says |
+| Key can't be read | Note "The key for t.ly can't be read any more"; tonal **Add key**. Nothing was sent |
+| Done, with a key | "Short links are public. You can manage this one on t.ly." instead of "can't be deleted later" |
+| First-time note, with a key | Its last sentence is "You can manage it later on t.ly." |
+| SmartLnks, before | Outlined for "Careful" and "Danger" as always; else filled: "Copy and open smartlnks.com" |
+| SmartLnks, waiting | Note "Your link is copied", "Paste it on smartlnks.com and shorten it there. Then come back with the short link."; field "Short link" with Paste; Open smartlnks.com again. Still there after Android ended the app |
+| SmartLnks, what was pasted isn't it | The long link itself: "That is the long link." No link: "No link found in that text." |
+| SmartLnks, done | As every other: the card, Copy, Share, Open, "Saved to Library" |
+
+### 10.6 Accessibility and motion
+
+The field says "Key for t.ly, hidden". Problems and "Key saved." are live regions. After Save the focus returns to the card. Buttons that look alike on three cards name their service to TalkBack: "Add key for t.ly". No new motion.
+
+### 10.7 Checks
+
+Screenshots, light and dark: Settings with the card; Keys without, with and with an unreadable key; the dialog empty, filled, shown, refused; Make for every row of 10.5. Plus blue wallpaper colours, Android 8, font scale 2.0,
+360 dp wide, landscape for the dialog, tablet. Each opened. The shown key in screenshots is made up.
+
+## 11. Later screens
+
+Planned here, using the headings above, before each milestone starts: VirusTotal and rule updates (M6), export and import (M3b), tiles and shortcuts (M7), and each settings page with the feature it
 belongs to. Each plan is reviewed against ui-ux.md before code is written.

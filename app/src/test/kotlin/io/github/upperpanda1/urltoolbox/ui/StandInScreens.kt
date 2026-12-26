@@ -6,7 +6,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import io.github.upperpanda1.urltoolbox.R
 import io.github.upperpanda1.urltoolbox.core.ui.ToCheck
+import io.github.upperpanda1.urltoolbox.navigation.LicencesKey
 import io.github.upperpanda1.urltoolbox.navigation.MakeHalf
+import io.github.upperpanda1.urltoolbox.navigation.SettingsKey
 
 /** Plain screens with the same test tags as the real ones, so shell tests need neither Hilt nor a camera. */
 fun standInScreens(
@@ -33,15 +35,19 @@ fun standInScreens(
             library?.invoke(links) ?: links.scan()
         }
     },
-    settings = {
-        Column {
-            TextButton(onClick = it.openLicences) { Text("Licences") }
-            TextButton(onClick = it.openKeys) { Text("Keys") }
-            PlaceholderScreen(R.string.destination_settings, testTag = "screen_Settings", onBack = it.back)
+    above = { key, links ->
+        when (key) {
+            SettingsKey ->
+                Column {
+                    TextButton(onClick = links.openLicences) { Text("Licences") }
+                    TextButton(onClick = links.openKeys) { Text("Keys") }
+                    PlaceholderScreen(R.string.destination_settings, testTag = "screen_Settings", onBack = links.back)
+                }
+            LicencesKey ->
+                PlaceholderScreen(R.string.destination_settings, testTag = "screen_Licences", onBack = links.back)
+            else -> PlaceholderScreen(R.string.destination_settings, testTag = "screen_Keys", onBack = links.back)
         }
     },
-    licences = { PlaceholderScreen(R.string.destination_settings, testTag = "screen_Licences", onBack = it.back) },
-    keys = { PlaceholderScreen(R.string.destination_settings, testTag = "screen_Keys", onBack = it.back) },
 )
 
 @Composable

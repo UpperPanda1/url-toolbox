@@ -16,6 +16,7 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.ItemSource
+import io.github.upperpanda1.urltoolbox.core.model.KeyOwner
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
@@ -85,6 +86,11 @@ class ShortenScreenshotTest {
         return state.copy(step = ShortenStep.Done(ShortenResult.Made(link, item.takeIf { saved }, before)))
     }
 
+    private fun handedOff(
+        text: String = "",
+        returned: Returned = Returned.Nothing,
+    ) = ready(service = ShortenerId.SMARTLNKS).copy(step = ShortenStep.HandedOff(text, returned))
+
     private fun states() =
         mapOf(
             "empty" to ShortenUiState(),
@@ -107,6 +113,23 @@ class ShortenScreenshotTest {
             "down" to problem(ShortenOutcome.ServiceDown),
             "offline" to problem(ShortenOutcome.Unreachable(timedOut = false)),
             "timedOut" to problem(ShortenOutcome.Unreachable(timedOut = true)),
+            "needsKey" to ready(service = ShortenerId.T_LY),
+            "withKey" to ready(service = ShortenerId.TINYURL).copy(keys = KeyOwner.entries.toSet()),
+            "keyRefused" to problem(ShortenOutcome.KeyRefused, ShortenerId.T_LY).copy(keys = setOf(KeyOwner.T_LY)),
+            "keyUnreadable" to
+                ready(service = ShortenerId.TINYURL).copy(
+                    keys = setOf(KeyOwner.TINYURL),
+                    step = ShortenStep.Form(Problem.KeyUnreadable),
+                ),
+            "website" to ready(service = ShortenerId.SMARTLNKS),
+            "websiteCareful" to ready("http://shop.example.com:8080/cart", ShortenerId.SMARTLNKS),
+            "handedOff" to handedOff(),
+            "handedOffLong" to handedOff(LEMON, Returned.LongLink),
+            "handedOffBack" to handedOff("https://smartlnks.com/x7K", Returned.ShortLink("https://smartlnks.com/x7K")),
+            "doneWithKey" to
+                done().let { state ->
+                    state.copy(step = ShortenStep.Done((state.step as ShortenStep.Done).made.copy(withKey = true)))
+                },
             "note" to ready().copy(noteFor = ShortenerId.SPOO_ME),
             "done" to done(),
             "doneBefore" to done(before = true),
@@ -158,6 +181,15 @@ class ShortenScreenshotTest {
     fun done_fontScale2() = capture("done_fontScale2", done(), darkTheme = false, options = fontScale2)
 
     @Test
+    @Config(qualifiers = "w411dp-h1400dp-xhdpi")
+    fun handedOff_fontScale2() =
+        capture("handedOff_fontScale2", states().getValue("handedOffLong"), darkTheme = false, options = fontScale2)
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun keyRefused_smallPhone() = capture("keyRefused_smallPhone", states().getValue("keyRefused"), darkTheme = false)
+
+    @Test
     fun open_light() = captureOpen("open_light", darkTheme = false)
 
     @Test
@@ -193,6 +225,7 @@ private fun Screen(
         state,
         onEvent = {},
         onOpenSettings = {},
+        onOpenKeys = {},
         ResultNavigation({ true }, {}, {}, {}),
         // The words as :app shows them.
         header = { WordTabs(listOf("QR code", "Short link"), chosen = 1) {} },

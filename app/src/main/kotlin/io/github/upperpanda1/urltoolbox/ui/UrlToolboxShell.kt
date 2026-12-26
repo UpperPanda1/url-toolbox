@@ -121,12 +121,7 @@ private fun shellLinks(
     onShortenLink: (String) -> Unit,
     onMakeCode: (String) -> Unit,
 ) = ShellLinks(
-    openSettings = { go { openSettings() } },
-    openLicences = { go { openLicences() } },
-    openKeys = { go { openKeys() } },
-    back = { go { back() } },
-    scan = { go { select(TopLevelDestination.SCAN) } },
-    chooseHalf = { go { choose(it) } },
+    go,
     result =
         ResultNavigation(
             onOpenLink,
@@ -172,9 +167,9 @@ private fun ShellNavDisplay(
                         screens.make(navigation.half, links)
                     }
                     entry<LibraryKey> { screens.library(links) }
-                    entry<SettingsKey> { screens.settings(links) }
-                    entry<LicencesKey> { screens.licences(links) }
-                    entry<KeysKey> { screens.keys(links) }
+                    entry<SettingsKey> { screens.above(it, links) }
+                    entry<LicencesKey> { screens.above(it, links) }
+                    entry<KeysKey> { screens.above(it, links) }
                 },
         )
     val entryOf = retained.zip(entries).toMap()

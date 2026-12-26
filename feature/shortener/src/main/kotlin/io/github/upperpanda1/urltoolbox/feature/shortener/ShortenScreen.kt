@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.upperpanda1.urltoolbox.core.data.ShortenResult
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButtonStyle
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
@@ -45,13 +46,14 @@ import io.github.upperpanda1.urltoolbox.core.ui.R as UiR
 @Composable
 fun ShortenRoute(
     onOpenSettings: () -> Unit,
+    onOpenKeys: () -> Unit,
     navigation: ResultNavigation,
     header: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ShortenViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    ShortenScreen(state, viewModel::onEvent, onOpenSettings, navigation, header, modifier)
+    ShortenScreen(state, viewModel::onEvent, onOpenSettings, onOpenKeys, navigation, header, modifier)
 }
 
 /** Turns a long link into a short one (ui-build-plan.md §6). */
@@ -60,6 +62,7 @@ fun ShortenScreen(
     state: ShortenUiState,
     onEvent: (ShortenEvent) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenKeys: () -> Unit,
     navigation: ResultNavigation,
     header: @Composable () -> Unit,
     modifier: Modifier = Modifier,
@@ -92,11 +95,11 @@ fun ShortenScreen(
                     )
                 LinkToShorten.NoLink ->
                     Text(stringResource(R.string.shorten_no_link), style = MaterialTheme.typography.bodyLarge)
-                is LinkToShorten.Found -> Found(link, state, onEvent, actions, navigation)
+                is LinkToShorten.Found -> Found(link, state, onEvent, actions, navigation, onOpenKeys)
             }
         }
     }
-    state.noteFor?.let { Note(it, onEvent) }
+    state.noteFor?.let { Note(it, state.withKey, onEvent) }
 }
 
 @Composable
@@ -106,6 +109,7 @@ private fun Found(
     onEvent: (ShortenEvent) -> Unit,
     actions: LinkActions,
     navigation: ResultNavigation,
+    onOpenKeys: () -> Unit,
 ) {
     val step = state.step
     when {
@@ -115,11 +119,16 @@ private fun Found(
             val view = present(link.inspection)
             LinkWarning(view, link.link, Modifier.testTag("shorten_warning"))
             if (view.removed.isNotEmpty()) CleanedCard(view.removed) { onEvent(ShortenEvent.PutBack(it)) }
-            ServiceCard(state.service) { onEvent(ShortenEvent.ServiceChosen(it)) }
-            state.service.ending?.let { rule ->
+            ServiceCard(state.service, state.keys) { onEvent(ShortenEvent.ServiceChosen(it)) }
+            state.endingRule?.let { rule ->
                 EndingCard(state.service, rule, state.ending) { onEvent(ShortenEvent.EndingChanged(it)) }
             }
-            SendPart(state, link.link, careful = view.verdict >= Verdict.CAUTION, onEvent)
+            val careful = view.verdict >= Verdict.CAUTION
+            if (state.service.handOff) {
+                HandOffPart(state.step, state.service, link.link, careful, actions, onEvent)
+            } else {
+                SendPart(state, link.link, careful, onEvent, onOpenKeys)
+            }
         }
     }
 }
@@ -162,7 +171,7 @@ private fun Done(
         heading = if (made.before) UiR.string.short_link else R.string.shorten_done,
     )
     Text(
-        stringResource(if (made.before) R.string.shorten_done_before else R.string.shorten_done_public),
+        made.isPublic(),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -175,16 +184,28 @@ private fun Done(
     }
 }
 
+/** What can still be done about a link that anyone can open, which depends on whose it is. */
+@Composable
+private fun ShortenResult.Made.isPublic(): String =
+    when {
+        before -> stringResource(R.string.shorten_done_before)
+        withKey -> stringResource(R.string.shorten_done_key, link.service.host)
+        link.service.handOff -> stringResource(R.string.shorten_done_website)
+        else -> stringResource(R.string.shorten_done_public)
+    }
+
 /** Shown once, before anything is ever sent, as before the first trace. */
 @Composable
 private fun Note(
     service: ShortenerId,
+    withKey: Boolean,
     onEvent: (ShortenEvent) -> Unit,
 ) {
+    val text = if (withKey) R.string.shorten_note_text_key else R.string.shorten_note_text
     AlertDialog(
         onDismissRequest = { onEvent(ShortenEvent.NoteDismissed) },
         title = { Text(stringResource(R.string.shorten_note_title)) },
-        text = { Text(stringResource(R.string.shorten_note_text, service.host)) },
+        text = { Text(stringResource(text, service.host)) },
         confirmButton = {
             TextButton(onClick = { onEvent(ShortenEvent.NoteConfirmed(service)) }) {
                 Text(stringResource(R.string.shorten_note_confirm))

@@ -74,7 +74,7 @@ sealed interface KeysEvent {
     data object Dismissed : KeysEvent
 }
 
-/** The person's own keys (ui-build-plan.md §10.4). Nothing here contacts anyone, and a saved key is never shown again. */
+/** The person's own keys (ui-build-plan.md §10.4). Contacts nobody, and never shows a saved key again. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class KeysViewModel

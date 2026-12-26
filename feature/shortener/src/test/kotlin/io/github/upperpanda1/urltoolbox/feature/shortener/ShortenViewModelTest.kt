@@ -1,25 +1,13 @@
 package io.github.upperpanda1.urltoolbox.feature.shortener
 
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import androidx.lifecycle.SavedStateHandle
 import io.github.upperpanda1.urltoolbox.core.data.NewShortLink
-import io.github.upperpanda1.urltoolbox.core.data.ShortLinkRepository
-import io.github.upperpanda1.urltoolbox.core.data.ShortenLink
-import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
-import io.github.upperpanda1.urltoolbox.core.datastore.StoredKey
-import io.github.upperpanda1.urltoolbox.core.model.ContentType
-import io.github.upperpanda1.urltoolbox.core.model.ItemKind
-import io.github.upperpanda1.urltoolbox.core.model.ItemSource
-import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome
-import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId.IS_GD
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId.SPOO_ME
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId.TINYURL
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId.V_GD
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.ui.ShortenBlock
-import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
@@ -27,147 +15,20 @@ import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
-import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneId
-import java.time.ZoneOffset
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [37])
-class ShortenViewModelTest {
-    @get:Rule
-    val folder = TemporaryFolder()
-
-    private val dispatcher = StandardTestDispatcher()
-    private val engine by lazy { UrlEngineFactory.create() }
-    private val pending = PendingShortenInput()
-    private val savedState = SavedStateHandle()
-    private lateinit var settings: SettingsRepository
-
-    /** What each service was asked, and what it says; [gate] holds the answer back. */
-    private val sent = mutableListOf<Triple<ShortenerId, String, String?>>()
-    private var answer: ShortenOutcome = ShortenOutcome.Made("https://spoo.me/x7Kq2a")
-    private var gate: CompletableDeferred<Unit>? = null
-    private var storageFull = false
-
-    /** Holds back the storing of a link that was made. */
-    private var saving: CompletableDeferred<Unit>? = null
-    private val stored = mutableListOf<NewShortLink>()
-
-    private val links =
-        object : ShortLinkRepository {
-            override suspend fun save(link: NewShortLink): SavedItem {
-                saving?.await()
-                if (storageFull) throw android.database.sqlite.SQLiteFullException()
-                stored += link
-                return item(link)
-            }
-
-            override suspend fun find(
-                service: ShortenerId,
-                longUrl: String,
-            ) = stored.lastOrNull { it.service == service && it.longUrl == longUrl && it.ending == null }?.let(::item)
-        }
-
-    private fun item(link: NewShortLink) =
-        SavedItem(
-            1,
-            ItemKind.SHORT_LINK,
-            link.shortUrl,
-            ContentType.URL,
-            null,
-            link.verdict,
-            null,
-            ItemSource.SHORTENER,
-            1,
-            0,
-            0,
-            link.service,
-            link.longUrl,
-        )
-
-    @Before
-    fun setUp() {
-        Dispatchers.setMain(dispatcher)
-        initOkHttpForTests()
-    }
-
-    @After
-    fun tearDown() = Dispatchers.resetMain()
-
-    /** The phone's clock, in step with the test's. */
-    private fun TestScope.clock() =
-        object : Clock() {
-            override fun getZone(): ZoneId = ZoneOffset.UTC
-
-            override fun withZone(zone: ZoneId?) = this
-
-            override fun instant(): Instant = NOW.plusMillis(testScheduler.currentTime)
-        }
-
-    private suspend fun TestScope.viewModel(noteSeen: Boolean = true): ShortenViewModel {
-        val file = folder.root.resolve("s.preferences_pb")
-        settings =
-            SettingsRepository(PreferenceDataStoreFactory.create(scope = backgroundScope, produceFile = { file }))
-        if (noteSeen) settings.markShortenNoteSeen()
-        val shortener =
-            ShortenLink({ service, link, ending, _ ->
-                sent += Triple(service, link, ending)
-                gate?.await()
-                answer
-            }, links) { StoredKey.None }
-        val vm = ShortenViewModel(ReadLink({ engine }, dispatcher), shortener, settings, pending, clock(), savedState)
-        backgroundScope.launch { vm.uiState.collect { } }
-        settle()
-        return vm
-    }
-
-    /** Past the pause after typing, without running into what waits for a clock. */
-    private fun TestScope.settle() {
-        advanceTimeBy(DEBOUNCE_MS + 50)
-        runCurrent()
-    }
-
-    private fun TestScope.type(
-        vm: ShortenViewModel,
-        text: String = LEMON,
-    ) {
-        vm.onEvent(ShortenEvent.InputChanged(text))
-        settle()
-    }
-
-    private fun TestScope.tap(
-        vm: ShortenViewModel,
-        service: ShortenerId = vm.uiState.value.service,
-    ) {
-        vm.onEvent(ShortenEvent.Shorten(service))
-        settle()
-    }
-
-    private val ShortenViewModel.state get() = uiState.value
-    private val ShortenViewModel.problem get() = ((state.step as ShortenStep.Form).problem as Problem.Answer?)?.outcome
-    private val ShortenViewModel.made get() = (state.step as ShortenStep.Done).made
-
+class ShortenViewModelTest : ShortenViewModelHarness() {
     @Test
     fun atFirst_isEmptyWithSpooMe() = runTest(dispatcher) { viewModel().state shouldBe ShortenUiState() }
 
@@ -593,25 +454,4 @@ class ShortenViewModelTest {
             vm.state.step shouldBe ShortenStep.Form()
             vm.state.input shouldBe "https://example.net/"
         }
-
-    /** The app after Android stopped it: a new ViewModel with what was saved. */
-    private fun TestScope.restarted(): ShortenViewModel {
-        val again =
-            ShortenViewModel(
-                ReadLink({ engine }, dispatcher),
-                ShortenLink({ _, _, _, _ -> answer }, links) { StoredKey.None },
-                settings,
-                PendingShortenInput(),
-                clock(),
-                savedState,
-            )
-        backgroundScope.launch { again.uiState.collect { } }
-        settle()
-        return again
-    }
-
-    private companion object {
-        const val LEMON = "https://www.example.org/lemon"
-        val NOW: Instant = Instant.parse("2026-12-23T14:00:00Z")
-    }
 }

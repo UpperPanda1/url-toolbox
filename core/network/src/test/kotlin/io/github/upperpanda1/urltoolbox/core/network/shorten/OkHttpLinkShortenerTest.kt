@@ -143,7 +143,7 @@ class OkHttpLinkShortenerTest {
 
     @Test
     fun shorten_everyService_saysWhoItIsAndNothingElse() {
-        for (service in ShortenerId.entries) {
+        for (service in ASKED) {
             withClue(service) {
                 val headers = request(service).headers
                 headers["User-Agent"] shouldBe "URL Toolbox (Android)"
@@ -203,10 +203,17 @@ class OkHttpLinkShortenerTest {
         services.contacted.shouldBeEmpty()
     }
 
+    @Test
+    fun shorten_serviceThatIsUsedOnItsWebsite_asksNobody() {
+        shorten(ShortenerId.SMARTLNKS, key = KEY)
+
+        services.contacted.shouldBeEmpty()
+    }
+
     /** A redirect would take the key to whoever it names. */
     @Test
     fun shorten_redirectWithAKey_isNotFollowed() {
-        for (service in ShortenerId.entries.filter { it.keyOwner != null }) {
+        for (service in ASKED.filter { it.keyOwner != null }) {
             for (code in listOf(301, 302, 307, 308)) {
                 outcomeOf(service, code, "", "Location" to "https://${service.host}/other", key = KEY) shouldBe
                     ServiceDown
@@ -399,7 +406,7 @@ class OkHttpLinkShortenerTest {
                 "https://tinyurl.com/",
                 "https://tinyurl.com/abc https://evil.example",
             )
-        for (service in ShortenerId.entries) {
+        for (service in ASKED) {
             for (answer in answers) {
                 withClue("${service.host}: ${answer.take(60)}") {
                     outcomeOf(service, 200, answer) shouldBe ServiceDown
@@ -432,11 +439,11 @@ class OkHttpLinkShortenerTest {
     @Test
     fun shorten_redirect_isNotFollowed() {
         for (code in listOf(301, 302, 307, 308)) {
-            for (service in ShortenerId.entries) {
+            for (service in ASKED) {
                 outcomeOf(service, code, "", "Location" to "https://${service.host}/other") shouldBe ServiceDown
             }
         }
-        services.server.requestCount shouldBe 4 * ShortenerId.entries.size
+        services.server.requestCount shouldBe 4 * ASKED.size
     }
 
     // When nothing comes back
@@ -515,7 +522,7 @@ class OkHttpLinkShortenerTest {
     /** OkHttp itself sends a request again after "503, try again at once", which could make two short links. */
     @Test
     fun shorten_askedToRetryAtOnce_stillSendsOnce() {
-        for (service in ShortenerId.entries) {
+        for (service in ASKED) {
             val before = services.server.requestCount
             services.answer(503, "", "Retry-After" to "0")
             services.answer(503, "", "Retry-After" to "0")
@@ -540,6 +547,8 @@ class OkHttpLinkShortenerTest {
     }
 
     private companion object {
+        /** SmartLnks has nothing to ask. */
+        val ASKED = ShortenerId.entries.filterNot { it.handOff }
         val KEY = ApiKey.of("made-up-key")!!
 
         /** The specification's example, shortened, 2026-12-26. */

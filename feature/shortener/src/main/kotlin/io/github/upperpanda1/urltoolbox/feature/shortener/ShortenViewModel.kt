@@ -4,19 +4,16 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.upperpanda1.urltoolbox.core.data.NewShortLink
 import io.github.upperpanda1.urltoolbox.core.data.ShortenLink
 import io.github.upperpanda1.urltoolbox.core.data.ShortenRequest
 import io.github.upperpanda1.urltoolbox.core.data.ShortenResult
-import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
-import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -24,15 +21,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.Clock
-import java.time.Duration
-import java.time.Instant
 import javax.inject.Inject
 
 /** How long typing must pause before the link is checked, as on the Check screen. */
@@ -49,9 +41,8 @@ class ShortenViewModel
     constructor(
         private val readLink: ReadLink,
         private val shorten: ShortenLink,
-        private val settings: SettingsRepository,
+        private val services: ServiceChoice,
         private val pendingInput: PendingShortenInput,
-        private val clock: Clock,
         private val savedState: SavedStateHandle,
     ) : ViewModel() {
         /** Kept in saved state, so a link is still there after Android stopped the app. */
@@ -64,12 +55,15 @@ class ShortenViewModel
                 ),
             )
         private val ending = savedState.getStateFlow(SAVED_ENDING, "")
-        private val step = MutableStateFlow<ShortenStep>(ShortenStep.Form())
+        private val step =
+            MutableStateFlow(
+                // Waiting for a short link from a website: the browser is on show then, and Android may end this app.
+                savedState.get<String>(SAVED_RETURNED)?.let { ShortenStep.HandedOff(it) } ?: ShortenStep.Form(),
+            )
         private val noteFor = MutableStateFlow<ShortenerId?>(null)
 
-        /** The services that said "too many requests", and until when each is left alone. */
-        private val resting = MutableStateFlow(emptyMap<ShortenerId, Instant>())
         private var job: Job? = null
+        private var reading: Job? = null
 
         /** The latest check with the input it was for, so that a link checked earlier is never sent. */
         private val latest = MutableStateFlow(input.value.copy(text = "") to (LinkToShorten.Nothing as LinkToShorten))
@@ -81,6 +75,13 @@ class ShortenViewModel
                     .mapLatest { it to readLink(it.text, it.asShown, it.keep) }
                     .collect { latest.value = it }
             }
+            // Another key: what was said about the one before doesn't count any more.
+            viewModelScope.launch {
+                services.keyChanges.collect {
+                    step.update { if ((it as? ShortenStep.Form)?.problem.isAboutKey()) ShortenStep.Form() else it }
+                }
+            }
+            (step.value as? ShortenStep.HandedOff)?.let { readReturned(it.text) }
             viewModelScope.launch {
                 pendingInput.link.filterNotNull().collect { link ->
                     if (!pendingInput.take(link)) return@collect
@@ -91,19 +92,19 @@ class ShortenViewModel
             }
         }
 
-        private val choice =
-            combine(settings.shortener, ending, resting.flatMapLatest(::stillResting), ::Choice)
+        private val choice = combine(services.chosen, ending, ::Pair)
 
         val uiState: StateFlow<ShortenUiState> =
-            combine(input, latest, choice, step, noteFor) { input, latest, choice, step, noteFor ->
+            combine(input, latest, choice, step, noteFor) { input, latest, (chosen, ending), step, noteFor ->
                 ShortenUiState(
                     input = input.text,
                     link = if (input.text.isBlank()) LinkToShorten.Nothing else latest.second,
-                    service = choice.service,
-                    ending = choice.ending,
+                    service = chosen.service,
+                    ending = ending,
                     step = step,
                     noteFor = noteFor,
-                    restsUntil = choice.resting[choice.service],
+                    restsUntil = chosen.restsUntil,
+                    keys = chosen.keys,
                     handOvers = input.handOvers,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ShortenUiState())
@@ -117,26 +118,36 @@ class ShortenViewModel
                     // Choosing the chosen one again must not stop what is being sent.
                     if (event.service != uiState.value.service) {
                         toForm()
-                        viewModelScope.launch { settings.setShortener(event.service) }
+                        viewModelScope.launch { services.choose(event.service) }
                     }
                 is ShortenEvent.EndingChanged -> {
                     toForm()
                     savedState[SAVED_ENDING] = event.text.take(MAX_ENDING_CHARS)
                 }
-                is ShortenEvent.Shorten ->
+                is ShortenEvent.Shorten -> {
+                    val withKey = event.service.keyOwner in uiState.value.keys
                     unlessBusy {
-                        val noteSeen = settings.shortenNoteSeen.first()
-                        if (noteSeen) send(event.service) else noteFor.value = event.service
+                        if (services.isNoteSeen()) send(event.service, withKey) else noteFor.value = event.service
                     }
+                }
                 is ShortenEvent.NoteConfirmed -> {
                     noteFor.value = null
+                    val withKey = event.service.keyOwner in uiState.value.keys
                     unlessBusy {
-                        settings.markShortenNoteSeen()
-                        send(event.service)
+                        services.markNoteSeen()
+                        send(event.service, withKey)
                     }
                 }
                 ShortenEvent.NoteDismissed -> noteFor.value = null
                 ShortenEvent.Cancelled -> toForm()
+                ShortenEvent.HandedOff ->
+                    if (step.value !is ShortenStep.HandedOff) {
+                        toForm()
+                        step.value = ShortenStep.HandedOff()
+                        savedState[SAVED_RETURNED] = ""
+                    }
+                is ShortenEvent.ShortLinkChanged -> readReturned(event.text)
+                ShortenEvent.KeepShortLink -> unlessBusy { keepReturned() }
                 ShortenEvent.Save -> unlessBusy { saveAgain() }
                 ShortenEvent.Another -> {
                     savedState[SAVED_ENDING] = ""
@@ -160,6 +171,8 @@ class ShortenViewModel
         private fun toForm() {
             job?.cancel()
             job = null
+            reading?.cancel()
+            savedState.remove<String>(SAVED_RETURNED)
             noteFor.value = null
             step.value = ShortenStep.Form()
         }
@@ -170,19 +183,24 @@ class ShortenViewModel
             job = viewModelScope.launch { block() }
         }
 
-        private suspend fun send(service: ShortenerId) {
+        /** @param withKey whether the button that was tapped stood under "with your key". */
+        private suspend fun send(
+            service: ShortenerId,
+            withKey: Boolean,
+        ) {
             // A tap in the pause after typing waits for the check of the text as it is now.
-            val found = latest.first { it.first == input.value }.second as? LinkToShorten.Found ?: return
+            val found = linkNow() ?: return
             val wanted = ending.value
-            val until = resting.value[service]?.takeIf { it > clock.instant() }
-            if (found.block != null || holdOf(service, found.link, wanted, until) != null) return
+            val until = services.restsUntil(service)
+            if (found.block != null || holdOf(service, found.link, wanted, until, withKey) != null) return
             step.value = ShortenStep.Sending(service)
             val request =
                 ShortenRequest(
                     service,
                     found.link,
-                    wanted.takeIf { service.ending != null && it.isNotEmpty() },
+                    wanted.takeIf { service.ending(withKey) != null && it.isNotEmpty() },
                     found.inspection.verdict,
+                    withKey,
                 )
             val result = shorten(request)
             // Keeping a link that was made can't be stopped, so the reader may have moved on to another one meanwhile.
@@ -190,46 +208,42 @@ class ShortenViewModel
             step.value =
                 when (result) {
                     is ShortenResult.Made -> ShortenStep.Done(result)
-                    is ShortenResult.Failed -> ShortenStep.Form(problemOf(service, result.outcome))
+                    is ShortenResult.Failed -> ShortenStep.Form(services.problemOf(service, result.outcome))
                     ShortenResult.KeyUnreadable -> ShortenStep.Form(Problem.KeyUnreadable)
                 }
         }
 
-        /** "Too many requests" becomes a rest, which the screen shows instead of the button. */
-        private fun problemOf(
-            service: ShortenerId,
-            outcome: ShortenOutcome,
-        ): Problem? {
-            if (outcome !is ShortenOutcome.Busy) return Problem.Answer(outcome)
-            val until =
-                clock.instant().plusSeconds(
-                    outcome.retryAfterSeconds?.takeIf { it > 0 } ?: DEFAULT_REST_SECONDS,
-                )
-            resting.update { it + (service to until) }
-            return null
+        private fun readReturned(text: String) {
+            if (step.value !is ShortenStep.HandedOff) return
+            // Until it is read again, nothing can be kept: it would be the link from before the last letter.
+            step.value = ShortenStep.HandedOff(text)
+            savedState[SAVED_RETURNED] = text.takeIf { it.length <= MAX_SAVED_CHARS }.orEmpty()
+            reading?.cancel()
+            reading =
+                viewModelScope.launch {
+                    val longLink = linkNow()?.link ?: return@launch
+                    val found = readLink(text, asShown = false, keep = emptySet())
+                    step.update { (it as? ShortenStep.HandedOff)?.copy(returned = returned(found, longLink)) ?: it }
+                }
         }
+
+        private suspend fun keepReturned() {
+            val short = (step.value as? ShortenStep.HandedOff)?.returned as? Returned.ShortLink ?: return
+            val long = linkNow() ?: return
+            val link = NewShortLink(uiState.value.service, short.url, long.link, ending = null, long.inspection.verdict)
+            val done = ShortenStep.Done(ShortenResult.Made(link, shorten.save(link), before = false))
+            savedState.remove<String>(SAVED_RETURNED)
+            step.value = done
+        }
+
+        /** The link in the field once it has been checked as it is now. */
+        private suspend fun linkNow() = latest.first { it.first == input.value }.second as? LinkToShorten.Found
 
         private suspend fun saveAgain() {
             val done = step.value as? ShortenStep.Done ?: return
             val saved = shorten.save(done.made.link) ?: return
             step.value = ShortenStep.Done(done.made.copy(saved = saved))
         }
-
-        /**
-         * The services in [all] whose time isn't up. Looks at the clock now and then instead of waiting once: a wait
-         * stands still while the phone sleeps.
-         */
-        private fun stillResting(all: Map<ShortenerId, Instant>): Flow<Map<ShortenerId, Instant>> =
-            flow {
-                var left = all
-                while (true) {
-                    val now = clock.instant()
-                    left = left.filterValues { it > now }
-                    emit(left)
-                    val next = left.values.minOrNull() ?: break
-                    delay(Duration.between(now, next).toMillis().coerceAtMost(CLOCK_CHECK_MS))
-                }
-            }
 
         /**
          * @property asShown the link comes from a result and is used exactly as shown there, not cleaned again.
@@ -242,20 +256,13 @@ class ShortenViewModel
             val handOvers: Int = 0,
         )
 
-        private class Choice(
-            val service: ShortenerId,
-            val ending: String,
-            val resting: Map<ShortenerId, Instant>,
-        )
-
         private companion object {
             const val STOP_TIMEOUT_MS = 5_000L
-            const val DEFAULT_REST_SECONDS = 60L
-            const val CLOCK_CHECK_MS = 15_000L
             const val MAX_ENDING_CHARS = 64
 
             /** Saved state has little room; longer texts aren't links a service takes. */
             const val MAX_SAVED_CHARS = 10_000
+            const val SAVED_RETURNED = "returned"
             const val SAVED_INPUT = "input"
             const val SAVED_AS_SHOWN = "asShown"
             const val SAVED_KEEP = "keep"

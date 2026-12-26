@@ -19,6 +19,7 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
 import io.github.upperpanda1.urltoolbox.core.ui.NoteRow
+import io.github.upperpanda1.urltoolbox.core.ui.QuietAction
 import io.github.upperpanda1.urltoolbox.core.ui.revealHidden
 import java.time.Instant
 import java.time.temporal.ChronoUnit
@@ -36,10 +37,11 @@ internal fun SendPart(
     link: String,
     careful: Boolean,
     onEvent: (ShortenEvent) -> Unit,
+    onOpenKeys: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         val step = state.step
-        val hold = holdOf(state.service, link, state.ending, state.restsUntil)
+        val hold = holdOf(state.service, link, state.ending, state.restsUntil, state.withKey)
         when {
             step is ShortenStep.Sending -> {
                 Text(
@@ -51,17 +53,34 @@ internal fun SendPart(
                     Text(stringResource(R.string.shorten_cancel))
                 }
             }
+            hold is Hold.NeedsKey -> NeedsKey(hold.service, onOpenKeys)
             hold != null -> Note(hold.asText())
             else -> {
-                (step as? ShortenStep.Form)?.problem?.let { ProblemNote(it, state.service) }
+                val problem = (step as? ShortenStep.Form)?.problem
+                problem?.let { ProblemNote(it, state.service) }
                 val label = if (careful) R.string.shorten_send_anyway else R.string.shorten_send
                 PixelButton(
                     onClick = { onEvent(ShortenEvent.Shorten(state.service)) },
                     modifier = Modifier.testTag("shorten_send"),
                     style = if (careful) PixelButtonStyle.Outlined else PixelButtonStyle.Filled,
                 ) { Text(stringResource(label, state.service.host)) }
+                if (problem.isAboutKey()) {
+                    QuietAction(stringResource(R.string.shorten_change_key), onClick = onOpenKeys)
+                }
             }
         }
+    }
+}
+
+/** The way to a key, in the place of a button that could do nothing. */
+@Composable
+private fun NeedsKey(
+    service: ShortenerId,
+    onOpenKeys: () -> Unit,
+) {
+    Note(stringResource(R.string.shorten_key_missing, service.host), stringResource(R.string.shorten_key_missing_text))
+    PixelButton(onClick = onOpenKeys, style = PixelButtonStyle.Tonal) {
+        Text(stringResource(R.string.shorten_add_key))
     }
 }
 
@@ -76,7 +95,7 @@ private fun ProblemNote(
 }
 
 @Composable
-private fun Note(
+internal fun Note(
     title: String,
     detail: String? = null,
 ) = NoteRow(title, detail, Modifier.testTag("shorten_problem").semantics { liveRegion = LiveRegionMode.Polite })
@@ -84,6 +103,7 @@ private fun Note(
 @Composable
 private fun Hold.asText(): String =
     when (this) {
+        is Hold.NeedsKey -> stringResource(R.string.shorten_key_missing, service.host)
         is Hold.TooLong -> stringResource(R.string.shorten_too_long, service.host)
         is Hold.EndingDoesNotFit ->
             stringResource(R.string.shorten_ending_does_not_fit, service.host, rule.asText())

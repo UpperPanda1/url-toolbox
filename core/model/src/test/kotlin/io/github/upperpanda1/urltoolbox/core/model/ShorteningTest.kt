@@ -52,7 +52,14 @@ class ShorteningTest {
         ShortenerId.V_GD.ending shouldBe ShortenerId.IS_GD.ending
         ShortenerId.TINYURL.ending.shouldBeNull()
         ShortenerId.entries.associate { it.host to it.maxLink } shouldBe
-            mapOf("spoo.me" to null, "is.gd" to 5_000, "v.gd" to 5_000, "tinyurl.com" to null, "t.ly" to null)
+            mapOf(
+                "spoo.me" to null,
+                "is.gd" to 5_000,
+                "v.gd" to 5_000,
+                "tinyurl.com" to null,
+                "t.ly" to null,
+                "smartlnks.com" to null,
+            )
     }
 
     @Test

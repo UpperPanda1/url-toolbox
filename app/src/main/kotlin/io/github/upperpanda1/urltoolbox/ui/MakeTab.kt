@@ -25,7 +25,7 @@ fun MakeTab(
     rememberSaveableStateHolder().SaveableStateProvider(half) {
         when (half) {
             MakeHalf.QR_CODE -> MakeCodeRoute(links.openSettings, words)
-            MakeHalf.SHORT_LINK -> ShortenRoute(links.openSettings, links.result, words)
+            MakeHalf.SHORT_LINK -> ShortenRoute(links.openSettings, links.openKeys, links.result, words)
         }
     }
 }

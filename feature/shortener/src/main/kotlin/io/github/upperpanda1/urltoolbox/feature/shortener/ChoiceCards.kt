@@ -30,6 +30,7 @@ import androidx.compose.ui.text.withStyle
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlTextStyle
 import io.github.upperpanda1.urltoolbox.core.model.EndingRule
+import io.github.upperpanda1.urltoolbox.core.model.KeyOwner
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
 import io.github.upperpanda1.urltoolbox.core.ui.FoldCard
 import io.github.upperpanda1.urltoolbox.core.ui.RadioRow
@@ -38,10 +39,11 @@ import io.github.upperpanda1.urltoolbox.core.ui.RadioRow
 @Composable
 internal fun ServiceCard(
     chosen: ShortenerId,
+    keys: Set<KeyOwner>,
     onChoose: (ShortenerId) -> Unit,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
-    val about = stringResource(chosen.about())
+    val about = stringResource(chosen.about(chosen.keyOwner in keys))
     FoldCard(
         stringResource(R.string.shorten_service),
         expanded,
@@ -58,7 +60,7 @@ internal fun ServiceCard(
                 RadioRow(
                     service.host,
                     selected = service == chosen,
-                    hint = stringResource(service.about()),
+                    hint = stringResource(service.about(service.keyOwner in keys)),
                     exact = true,
                     edge = Spacing.none,
                 ) { onChoose(service) }
@@ -68,13 +70,14 @@ internal fun ServiceCard(
 }
 
 @StringRes
-private fun ShortenerId.about(): Int =
+private fun ShortenerId.about(withKey: Boolean): Int =
     when (this) {
-        ShortenerId.SPOO_ME -> R.string.shorten_spoo_me
+        ShortenerId.SPOO_ME -> if (withKey) R.string.shorten_spoo_me_key else R.string.shorten_spoo_me
         ShortenerId.IS_GD -> R.string.shorten_is_gd
         ShortenerId.V_GD -> R.string.shorten_v_gd
-        ShortenerId.TINYURL -> R.string.shorten_tinyurl
-        ShortenerId.T_LY -> R.string.shorten_needs_key
+        ShortenerId.TINYURL -> if (withKey) R.string.shorten_tinyurl_key else R.string.shorten_tinyurl
+        ShortenerId.T_LY -> if (withKey) R.string.shorten_with_key else R.string.shorten_needs_key
+        ShortenerId.SMARTLNKS -> R.string.shorten_on_website
     }
 
 /** An ending of the reader's own, for the services that take one. */

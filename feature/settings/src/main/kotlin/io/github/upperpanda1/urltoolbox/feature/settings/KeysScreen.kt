@@ -134,7 +134,7 @@ private fun Word(
     onClick: () -> Unit,
 ) = QuietAction(stringResource(text), stringResource(spoken, host), onClick)
 
-/** The key is kept by the view model alone: it survives turning the phone, and is never written anywhere before Save. */
+/** The view model alone keeps what is typed: it survives turning the phone, and is written nowhere before Save. */
 @Composable
 private fun AddDialog(
     dialog: KeysDialog.Add,

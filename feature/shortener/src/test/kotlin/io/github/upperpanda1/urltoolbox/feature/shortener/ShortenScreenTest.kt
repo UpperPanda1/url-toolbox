@@ -27,12 +27,14 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.upperpanda1.urltoolbox.core.data.NewShortLink
 import io.github.upperpanda1.urltoolbox.core.data.ShortLinkRepository
 import io.github.upperpanda1.urltoolbox.core.data.ShortenLink
+import io.github.upperpanda1.urltoolbox.core.datastore.ApiKeyStore
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
-import io.github.upperpanda1.urltoolbox.core.datastore.StoredKey
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
+import io.github.upperpanda1.urltoolbox.core.model.ApiKey
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.ItemSource
+import io.github.upperpanda1.urltoolbox.core.model.KeyOwner
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
@@ -41,11 +43,13 @@ import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -74,6 +78,8 @@ class ShortenScreenTest {
     private val checked = mutableListOf<ToCheck>()
     private var answer: ShortenOutcome = ShortenOutcome.Made("https://spoo.me/x7Kq2a")
     private val pending = PendingShortenInput()
+    private lateinit var keys: ApiKeyStore
+    private var keysOpened = 0
     private var gate: CompletableDeferred<Unit>? = null
     private val clipboard =
         ApplicationProvider.getApplicationContext<Context>().getSystemService(ClipboardManager::class.java)
@@ -87,26 +93,27 @@ class ShortenScreenTest {
                     folder.root.resolve("s.preferences_pb")
                 }),
             )
+        keys = ApiKeyStore.of(MadeUpBox(), storeScope) { folder.root.resolve("k.preferences_pb") }
         val engine = UrlEngineFactory.create()
         val shorten =
             ShortenLink({ service, link, ending, _ ->
                 sent += listOfNotNull(service.host, link, ending).joinToString(" ")
                 gate?.await()
                 answer
-            }, NoStorage) { StoredKey.None }
+            }, NoStorage, keys::read)
         val vm =
             ShortenViewModel(
                 ReadLink({ engine }, Dispatchers.Default),
                 shorten,
-                settings,
+                ServiceChoice(settings, keys, Clock.systemUTC()),
                 pending,
-                Clock.systemUTC(),
                 SavedStateHandle(),
             )
         compose.setContent {
             UrlToolboxTheme(dynamicColor = false) {
                 ShortenRoute(
                     onOpenSettings = {},
+                    onOpenKeys = { keysOpened++ },
                     navigation = ResultNavigation({ opened.add(it) }, {}, { checked += it }, {}),
                     header = {},
                     viewModel = vm,
@@ -142,6 +149,69 @@ class ShortenScreenTest {
     private fun pasteLemon() {
         paste("https://www.example.org/lemon")
         waitFor("Shorten \u00B7 sends to spoo.me")
+    }
+
+    private fun choose(service: String) {
+        compose.onNodeWithContentDescription("Show Service").performClick()
+        compose.onNodeWithText(service).performClick()
+        compose.onNodeWithContentDescription("Hide Service").performClick()
+    }
+
+    /** From "needs your own key" to a link in the account, with the way to the keys where it is needed. */
+    @Test
+    fun tly_asksForAKey_andThenShortens() {
+        pasteLemon()
+        choose("t.ly")
+        waitFor("t.ly needs your own key")
+        compose.onNodeWithTag("shorten_send").assertDoesNotExist()
+        compose.onNodeWithText("Add key").performClick()
+        keysOpened shouldBe 1
+
+        runBlocking { keys.save(KeyOwner.T_LY, ApiKey.of("made-up-key-1")!!) }
+        waitFor("Shorten \u00B7 sends to t.ly")
+        compose.onNodeWithText("With your key.", substring = true).assertIsDisplayed()
+        answer = ShortenOutcome.KeyRefused
+        compose.onNodeWithTag("shorten_send").performClick()
+        waitFor("Short links are public")
+        compose.onNodeWithText("You can manage it later on t.ly.", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Shorten").performClick()
+        waitFor("t.ly didn't accept your key")
+        compose.onNodeWithText("Change key").performClick()
+        keysOpened shouldBe 2
+
+        answer = ShortenOutcome.Made("https://t.ly/x7K")
+        compose.onNodeWithTag("shorten_send").performClick()
+        waitFor("Short links are public. You can manage this one on t.ly.")
+    }
+
+    /** Copy, their website, paste back, and the app itself asks nobody. */
+    @Test
+    fun smartLnks_thereAndBack() {
+        pasteLemon()
+        choose("smartlnks.com")
+        waitFor("Copy and open smartlnks.com")
+        compose.onNodeWithText("Copy and open smartlnks.com").performClick()
+
+        waitFor("Your link is copied")
+        opened shouldContainExactly listOf("https://smartlnks.com/")
+        compose.waitUntil(5_000) {
+            clipboard.primaryClip
+                ?.getItemAt(0)
+                ?.text
+                ?.toString() == "https://www.example.org/lemon"
+        }
+        // Pasted without having shortened it.
+        compose.onNodeWithText("Paste").performClick()
+        waitFor("That is the long link.")
+        compose.onNodeWithText("Save to Library").assertDoesNotExist()
+
+        paste("https://smartlnks.com/x7K")
+        waitFor("Save to Library")
+        compose.onNodeWithText("Save to Library").performClick()
+        waitFor("Shortened")
+        compose.onNodeWithText("Saved to Library").assertExists()
+        compose.onNodeWithText("Short links are public.").assertExists()
+        sent.shouldBeEmpty()
     }
 
     /** The first time ever: paste, one tap, the note, the link. */

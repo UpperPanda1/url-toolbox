@@ -2,6 +2,7 @@ package io.github.upperpanda1.urltoolbox.feature.shortener
 
 import io.github.upperpanda1.urltoolbox.core.data.ShortenResult
 import io.github.upperpanda1.urltoolbox.core.model.EndingRule
+import io.github.upperpanda1.urltoolbox.core.model.KeyOwner
 import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
 import java.time.Instant
@@ -12,6 +13,7 @@ import java.time.Instant
  * @property ending what the person typed, kept while a service without endings is chosen.
  * @property noteFor the one-time note is open, about to send to this service.
  * @property restsUntil the chosen service said "too many requests" and gets none until then.
+ * @property keys whose keys are saved.
  * @property handOvers how many links came from results. A new one folds the field, whatever state it was left in.
  */
 data class ShortenUiState(
@@ -22,8 +24,15 @@ data class ShortenUiState(
     val step: ShortenStep = ShortenStep.Form(),
     val noteFor: ShortenerId? = null,
     val restsUntil: Instant? = null,
+    val keys: Set<KeyOwner> = emptySet(),
     val handOvers: Int = 0,
-)
+) {
+    /** The request to the chosen service will carry the person's key. */
+    val withKey: Boolean get() = service.keyOwner in keys
+
+    /** Which endings the chosen service takes, as it will be asked. */
+    val endingRule: EndingRule? get() = service.ending(withKey)
+}
 
 sealed interface ShortenStep {
     /** @property problem why the last try made no link; gone as soon as anything changes. */
@@ -33,6 +42,16 @@ sealed interface ShortenStep {
 
     data class Sending(
         val service: ShortenerId,
+    ) : ShortenStep
+
+    /**
+     * The link is on the clipboard and the service's website open; this waits for the short link.
+     *
+     * @property text what was pasted or typed so far.
+     */
+    data class HandedOff(
+        val text: String = "",
+        val returned: Returned = Returned.Nothing,
     ) : ShortenStep
 
     data class Done(
@@ -50,8 +69,15 @@ sealed interface Problem {
     data object KeyUnreadable : Problem
 }
 
+internal fun Problem?.isAboutKey(): Boolean =
+    this == Problem.KeyUnreadable || this == Problem.Answer(ShortenOutcome.KeyRefused)
+
 /** What keeps a link from being sent. It takes the button's place, so a tap never does nothing. */
 sealed interface Hold {
+    data class NeedsKey(
+        val service: ShortenerId,
+    ) : Hold
+
     data class TooLong(
         val service: ShortenerId,
     ) : Hold
@@ -73,10 +99,12 @@ fun holdOf(
     link: String,
     ending: String,
     restsUntil: Instant?,
+    withKey: Boolean = false,
 ): Hold? {
-    val rule = service.ending
+    val rule = service.ending(withKey)
     val maxLink = service.maxLink
     return when {
+        service.needsKey && !withKey -> Hold.NeedsKey(service)
         maxLink != null && link.length > maxLink -> Hold.TooLong(service)
         rule != null && ending.isNotEmpty() && !rule.accepts(ending) -> Hold.EndingDoesNotFit(service, rule)
         restsUntil != null -> Hold.Resting(service, restsUntil)
@@ -115,6 +143,17 @@ sealed interface ShortenEvent {
     data object NoteDismissed : ShortenEvent
 
     data object Cancelled : ShortenEvent
+
+    /** The link was copied and the chosen service's website opened. */
+    data object HandedOff : ShortenEvent
+
+    /** What was brought back from there, as pasted or typed. */
+    data class ShortLinkChanged(
+        val text: String,
+    ) : ShortenEvent
+
+    /** Keep the short link that was brought back. */
+    data object KeepShortLink : ShortenEvent
 
     /** Try again to keep a link the phone couldn't store. */
     data object Save : ShortenEvent

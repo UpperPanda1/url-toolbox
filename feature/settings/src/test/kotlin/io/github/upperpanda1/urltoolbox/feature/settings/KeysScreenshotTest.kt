@@ -28,18 +28,25 @@ class KeysScreenshotTest {
     private val none = KeyOwner.entries.associateWith { KeyState.None }
     private val some = none + (KeyOwner.T_LY to KeyState.Saved) + (KeyOwner.TINYURL to KeyState.Unreadable)
 
+    private class Look(
+        val dark: Boolean = false,
+        val wallpaper: Boolean = false,
+        val fontScale: Float = 1f,
+    )
+
     private fun shot(
         name: String,
         state: KeysUiState,
-        dark: Boolean = false,
-        dynamicColor: Boolean = false,
-        fontScale: Float = 1f,
+        look: Look = Look(),
         then: () -> Unit = {},
     ) {
         // Unlike Compose's own override, this reaches the dialogs, too.
-        RuntimeEnvironment.setFontScale(fontScale)
+        RuntimeEnvironment.setFontScale(look.fontScale)
         compose.setContent {
-            UrlToolboxTheme(darkTheme = dark, dynamicColor = dynamicColor) { KeysScreen(state, {}, {}, { true }) }
+            UrlToolboxTheme(
+                darkTheme = look.dark,
+                dynamicColor = look.wallpaper,
+            ) { KeysScreen(state, {}, {}, { true }) }
         }
         then()
         compose.waitForIdle()
@@ -55,19 +62,19 @@ class KeysScreenshotTest {
     fun none_light() = shot("keys_none_light", KeysUiState(none))
 
     @Test
-    fun none_dark() = shot("keys_none_dark", KeysUiState(none), dark = true)
+    fun none_dark() = shot("keys_none_dark", KeysUiState(none), Look(dark = true))
 
     @Test
     fun some_light() = shot("keys_some_light", KeysUiState(some))
 
     @Test
-    fun some_dark() = shot("keys_some_dark", KeysUiState(some), dark = true)
+    fun some_dark() = shot("keys_some_dark", KeysUiState(some), Look(dark = true))
 
     @Test
     fun add_light() = shot("keys_add_light", adding())
 
     @Test
-    fun add_dark() = shot("keys_add_dark", adding("made-up-key-1"), dark = true)
+    fun add_dark() = shot("keys_add_dark", adding("made-up-key-1"), Look(dark = true))
 
     @Test
     fun addShown_light() =
@@ -86,17 +93,17 @@ class KeysScreenshotTest {
     fun remove_light() = shot("keys_remove_light", KeysUiState(some, KeysDialog.Remove(KeyOwner.T_LY)))
 
     @Test
-    fun wallpaper_dark() = shot("keys_wallpaper_dark", KeysUiState(some), dark = true, dynamicColor = true)
+    fun wallpaper_dark() = shot("keys_wallpaper_dark", KeysUiState(some), Look(dark = true, wallpaper = true))
 
     @Test
     @Config(sdk = [26])
     fun android8() = shot("keys_android8", KeysUiState(some))
 
     @Test
-    fun fontScale2() = shot("keys_fontScale2", KeysUiState(some), fontScale = 2f)
+    fun fontScale2() = shot("keys_fontScale2", KeysUiState(some), Look(fontScale = 2f))
 
     @Test
-    fun addFontScale2() = shot("keys_add_fontScale2", adding("made up key"), fontScale = 2f)
+    fun addFontScale2() = shot("keys_add_fontScale2", adding("made up key"), Look(fontScale = 2f))
 
     @Test
     @Config(qualifiers = "w360dp-h640dp-xhdpi")

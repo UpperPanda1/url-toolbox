@@ -30,13 +30,14 @@ internal interface ServiceApi {
     ): ShortenOutcome?
 }
 
-/** How to ask this service with or without a key; null when it can't be asked without. */
+/** How to ask this service with or without a key; null when it can't be asked, or not without one. */
 internal fun ShortenerId.api(withKey: Boolean): ServiceApi? =
     when (this) {
         ShortenerId.SPOO_ME -> SpooMeApi(withKey)
         ShortenerId.IS_GD, ShortenerId.V_GD -> GdApi(host)
         ShortenerId.TINYURL -> if (withKey) TinyUrlAccountApi else TinyUrlApi
         ShortenerId.T_LY -> TlyApi.takeIf { withKey }
+        ShortenerId.SMARTLNKS -> null
     }
 
 /**

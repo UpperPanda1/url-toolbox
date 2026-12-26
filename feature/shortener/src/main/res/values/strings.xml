@@ -19,6 +19,10 @@
     <string name="shorten_v_gd">Shows where the link goes before opening it.</string>
     <string name="shorten_tinyurl">Shows a countdown page first.</string>
     <string name="shorten_needs_key">Needs your own key.</string>
+    <string name="shorten_with_key">With your key.</string>
+    <string name="shorten_spoo_me_key">With your key: your links are in your account.</string>
+    <string name="shorten_tinyurl_key">With your key: no countdown page.</string>
+    <string name="shorten_on_website">You shorten it on their website.</string>
 
     <string name="shorten_ending">Custom ending</string>
     <string name="shorten_ending_random">Random</string>
@@ -41,11 +45,25 @@
     <string name="shorten_sending">Sending to %1$s…</string>
     <string name="shorten_cancel">Cancel</string>
 
+    <!-- A service that is used on its website -->
+    <string name="shorten_hand_off">Copy and open %1$s</string>
+    <string name="shorten_handed_off">Your link is copied</string>
+    <string name="shorten_handed_off_text">Paste it on %1$s and shorten it there. Then come back with the short link.</string>
+    <string name="shorten_returned_label">Short link</string>
+    <string name="shorten_returned_placeholder">Paste the short link</string>
+    <string name="shorten_returned_long">That is the long link.</string>
+    <string name="shorten_returned_save">Save to Library</string>
+    <string name="shorten_open_again">Open %1$s again</string>
+
     <string name="shorten_too_long">This link is too long for %1$s. Pick another service.</string>
     <string name="shorten_ending_does_not_fit">That ending doesn\'t fit %1$s. It takes %2$s.</string>
     <string name="shorten_resting">%1$s is limiting requests. Try again at %2$s, or pick another service.</string>
     <string name="shorten_ending_unavailable">That ending isn\'t available. Try another one.</string>
     <string name="shorten_refused">%1$s won\'t shorten this link.</string>
+    <string name="shorten_key_missing">%1$s needs your own key</string>
+    <string name="shorten_key_missing_text">You can get one on their website.</string>
+    <string name="shorten_add_key">Add key</string>
+    <string name="shorten_change_key">Change key</string>
     <string name="shorten_key_refused">%1$s didn\'t accept your key</string>
     <string name="shorten_key_refused_text">It may be mistyped, deleted or without permission to make links.</string>
     <string name="shorten_key_unreadable">The key for %1$s can\'t be read any more</string>
@@ -56,10 +74,13 @@
 
     <string name="shorten_note_title">Short links are public</string>
     <string name="shorten_note_text">URL Toolbox will send your link to %1$s, which also sees your internet address. Anyone who has the short link can open it, and you can\'t delete it later.</string>
+    <string name="shorten_note_text_key">URL Toolbox will send your link to %1$s, which also sees your internet address. Anyone who has the short link can open it. You can manage it later on %1$s.</string>
     <string name="shorten_note_confirm">Shorten</string>
 
     <string name="shorten_done">Shortened</string>
     <string name="shorten_done_public">Short links are public and can\'t be deleted later.</string>
+    <string name="shorten_done_key">Short links are public. You can manage this one on %1$s.</string>
+    <string name="shorten_done_website">Short links are public.</string>
     <string name="shorten_done_before">You made this one before.</string>
     <string name="shorten_saved">Saved to Library</string>
     <string name="shorten_not_saved">Not saved</string>

@@ -1,6 +1,8 @@
 package io.github.upperpanda1.urltoolbox.core.network.shorten
 
 import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome
+import io.github.upperpanda1.urltoolbox.core.network.jsonObject
+import io.github.upperpanda1.urltoolbox.core.network.text
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject

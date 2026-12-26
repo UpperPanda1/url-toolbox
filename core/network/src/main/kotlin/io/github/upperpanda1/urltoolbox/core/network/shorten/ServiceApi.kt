@@ -2,12 +2,7 @@ package io.github.upperpanda1.urltoolbox.core.network.shorten
 
 import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
-import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody
@@ -40,22 +35,6 @@ internal fun ShortenerId.api(withKey: Boolean): ServiceApi? =
         ShortenerId.SMARTLNKS -> null
     }
 
-/**
- * The object in [body], or null for anything else: a login page, half an answer, nothing. The parser calls itself for
- * every level, so an answer nested thousands deep could use up the stack and stop the app; it isn't parsed at all.
- */
-internal fun jsonObject(body: String): JsonObject? {
-    if (body.count { it == '{' || it == '[' } > MAX_BRACKETS) return null
-    return try {
-        Json.parseToJsonElement(body) as? JsonObject
-    } catch (_: SerializationException) {
-        null
-    }
-}
-
-/** The services' answers have a handful. */
-private const val MAX_BRACKETS = 100
-
 /** The statuses of the services whose answers are read by status as well (their documentation, M5b plan). */
 internal object Status {
     const val OK = 200
@@ -69,5 +48,3 @@ internal object Status {
 }
 
 internal fun JsonObject.asJsonBody(): RequestBody = toString().toRequestBody("application/json".toMediaType())
-
-internal fun JsonElement?.text(): String? = (this as? JsonPrimitive)?.contentOrNull

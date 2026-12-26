@@ -1,6 +1,8 @@
 package io.github.upperpanda1.urltoolbox.core.network.shorten
 
 import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome
+import io.github.upperpanda1.urltoolbox.core.network.jsonObject
+import io.github.upperpanda1.urltoolbox.core.network.text
 import okhttp3.FormBody
 import okhttp3.HttpUrl
 import okhttp3.Request

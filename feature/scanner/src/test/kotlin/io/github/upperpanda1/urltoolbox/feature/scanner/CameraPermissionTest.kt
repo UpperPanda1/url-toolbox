@@ -12,6 +12,10 @@ import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.core.app.ActivityOptionsCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.test.core.app.ApplicationProvider
 import io.kotest.matchers.shouldBe
 import org.junit.Rule
@@ -50,19 +54,48 @@ class CameraPermissionTest {
             setShouldShowRequestPermissionRationale(Manifest.permission.CAMERA, yes)
         }
 
-    @Test
-    fun secondNo_leadsToSettings_notToAButtonThatDoesNothing() {
+    private lateinit var permission: CameraPermission
+    private val screen =
+        object : LifecycleOwner {
+            override val lifecycle = LifecycleRegistry.createUnsafe(this)
+        }
+
+    private fun showPermission() {
         mayExplain(false)
-        lateinit var permission: CameraPermission
+        screen.lifecycle.currentState = Lifecycle.State.RESUMED
         compose.setContent {
             val owner =
                 object : ActivityResultRegistryOwner {
                     override val activityResultRegistry = android
                 }
-            CompositionLocalProvider(LocalActivityResultRegistryOwner provides owner) {
+            CompositionLocalProvider(
+                LocalActivityResultRegistryOwner provides owner,
+                LocalLifecycleOwner provides screen,
+            ) {
                 permission = rememberCameraPermission()
             }
         }
+    }
+
+    /** Someone finds the way to Android's settings alone and lets the app ask again. */
+    @Test
+    fun comingBack_looksAgainAtWhatAndroidAllows() {
+        showPermission()
+        asksAgain = false
+        compose.runOnIdle { permission.ask() }
+        compose.runOnIdle { permission.access shouldBe CameraAccess.Off }
+
+        compose.runOnIdle {
+            screen.lifecycle.currentState = Lifecycle.State.STARTED
+            mayExplain(true)
+            screen.lifecycle.currentState = Lifecycle.State.RESUMED
+        }
+        compose.runOnIdle { permission.access shouldBe CameraAccess.Ask }
+    }
+
+    @Test
+    fun secondNo_leadsToSettings_notToAButtonThatDoesNothing() {
+        showPermission()
         compose.runOnIdle { permission.access shouldBe CameraAccess.Ask }
 
         compose.runOnIdle { permission.ask() }

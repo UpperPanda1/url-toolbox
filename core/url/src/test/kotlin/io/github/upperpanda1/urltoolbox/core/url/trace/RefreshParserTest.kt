@@ -1,5 +1,6 @@
 package io.github.upperpanda1.urltoolbox.core.url.trace
 
+import io.kotest.assertions.withClue
 import io.kotest.matchers.longs.shouldBeLessThan
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -104,10 +105,10 @@ class RefreshParserTest {
     }
 
     @Test
-    fun findMetaRefresh_readsFirstRefreshMetaInAnyAttributeOrderAndCase() {
+    fun findMetaRefresh_readsAttributesInAnyOrderAndCase() {
         val html =
             """<html><head><meta charset="utf-8"><META CONTENT='0; URL=/next' HTTP-EQUIV="Refresh">""" +
-                """<meta http-equiv=refresh content="0;url=/second"></head>"""
+                """<meta name=author content="0;url=/second"></head>"""
         RefreshParser.findMetaRefresh(html, base) shouldBe "https://example.com/next"
     }
 
@@ -129,15 +130,112 @@ class RefreshParserTest {
         RefreshParser.findMetaRefresh(less, base) shouldBe "https://other.org/?a=%3Cb"
     }
 
-    /** One that says nothing to do is no refresh, so the browser goes on to the next; "reload me" is one. */
+    /** As measured in Chromium, 2026-12-26: the shortest wait wins, in whole seconds, and of equal ones the last. */
     @Test
-    fun findMetaRefresh_firstOneThatSaysSomething_counts() {
-        fun page(first: String) =
-            """<meta http-equiv=refresh$first><meta http-equiv=refresh content="0;url=https://other.org/">"""
-        for (first in listOf("", " content", " content=''", " content='soon'", " content='0;url=javascript:x()'")) {
-            RefreshParser.findMetaRefresh(page(first), base) shouldBe "https://other.org/"
+    fun findMetaRefresh_several_theOneABrowserFollows() {
+        fun refresh(content: String) = "<meta http-equiv=refresh content='$content'>"
+        val real = refresh("0;url=https://real.org/")
+        val other = refresh("0;url=https://other.org/")
+        RefreshParser.findMetaRefresh(real + other, base) shouldBe "https://other.org/"
+        RefreshParser.findMetaRefresh(refresh("1;url=https://other.org/") + real, base) shouldBe "https://real.org/"
+        RefreshParser.findMetaRefresh(real + refresh("1;url=https://other.org/"), base) shouldBe "https://real.org/"
+        val fractions = refresh("0.2;url=https://real.org/") + refresh("0.7;url=https://other.org/")
+        RefreshParser.findMetaRefresh(fractions, base) shouldBe "https://other.org/"
+        // One without a link loads the page again. It counts like the others.
+        RefreshParser.findMetaRefresh(refresh("30") + real, base) shouldBe "https://real.org/"
+        RefreshParser.findMetaRefresh(real + refresh("0"), base).shouldBeNull()
+        // These say nothing.
+        for (nothing in listOf("", "soon", "0;url=javascript:x()")) {
+            RefreshParser.findMetaRefresh(real + refresh(nothing), base) shouldBe "https://real.org/"
         }
-        RefreshParser.findMetaRefresh(page(" content=30"), base).shouldBeNull()
+        RefreshParser.findMetaRefresh("<meta http-equiv=refresh>$real<meta http-equiv=refresh content>", base) shouldBe
+            "https://real.org/"
+    }
+
+    @Test
+    fun find_headerAndPage_areJudgedTogether() {
+        val page = "<meta http-equiv=refresh content='1;url=https://page.org/'>"
+        RefreshParser.find("30", page, base) shouldBe "https://page.org/"
+        RefreshParser.find("0;url=https://header.org/", page, base) shouldBe "https://header.org/"
+        RefreshParser.find("1;url=https://header.org/", page, base) shouldBe "https://page.org/"
+        RefreshParser.find("0;url=https://header.org/", null, base) shouldBe "https://header.org/"
+        RefreshParser.find(null, page, base) shouldBe "https://page.org/"
+        RefreshParser.find("0", page, base).shouldBeNull()
+    }
+
+    /** Each of these went nowhere in Chromium, 2026-12-26. Following one would show a destination nobody gets to. */
+    @Test
+    fun findMetaRefresh_textThatOnlyLooksLikeATag_isIgnored() {
+        val tag = "<meta http-equiv=refresh content='0;url=https://shown.org/'>"
+        for (html in listOf(
+            "<p title=\"$tag\">x</p>",
+            "</p title=\"$tag\">",
+            "<title>$tag</title>",
+            "<textarea>$tag</textarea>",
+            "<style>$tag</style>",
+            "<iframe>$tag</iframe>",
+            "<xmp>$tag</xmp>",
+            "<noembed>$tag</noembed>",
+            "<noframes>$tag</noframes>",
+            "<plaintext>$tag",
+            "<template>$tag</template>",
+            "<template><template></template>$tag</template>",
+            "<script>'</scripty>$tag'</script>",
+            "<script><!--<script></script>$tag--></script>",
+            "<!--!>$tag-->",
+            "<meta http-equiv=' refresh ' content='0;url=https://shown.org/'>",
+            tag.dropLast(1),
+        )) {
+            withClue(html) { RefreshParser.findMetaRefresh(html, base).shouldBeNull() }
+        }
+    }
+
+    /** Each of these led Chromium to real.org, 2026-12-26. Missing one would call the page before it the destination. */
+    @Test
+    fun findMetaRefresh_whateverComesBefore_isFound() {
+        val tag = "<meta http-equiv=refresh content='0;url=https://real.org/'>"
+        for (html in listOf(
+            "<script></script >$tag",
+            "<script></script x>$tag",
+            "<script><!-- </script>$tag",
+            "<script><!--><script></script>$tag",
+            "<scripts>$tag",
+            "<p title='<script'>$tag",
+            "<p title='<!--'>$tag",
+            "<p title='<noscript'>$tag",
+            "<!-- a --!>$tag",
+            "<!--->$tag",
+            "<!DOCTYPE html \"x>$tag",
+            "<?x \"?>$tag",
+            "</ x'>$tag",
+            "</>$tag",
+            "</p title='>'>$tag",
+            "a < b $tag",
+            "<template></template>$tag",
+            "</template>$tag",
+            "<meta http-equiv='re&#102;resh' content='0;url=https://real.org/'>",
+        )) {
+            withClue(html) { RefreshParser.findMetaRefresh(html, base) shouldBe "https://real.org/" }
+        }
+    }
+
+    /** The address as a browser reads it: spaces around it and line breaks in it don't count. */
+    @Test
+    fun findMetaRefresh_addressWrittenOddly_isReadAsABrowserDoes() {
+        for (link in listOf(
+            "ht\ntps://real.org/",
+            "ht&#9;tps://real.org/",
+            "ht&Tab;tps://real.org/",
+            "&#104ttps://real.org/",
+            "&#X68ttps://real.org/",
+            "https&colon;&sol;&sol;real&period;org/",
+            "\u0001https://real.org/",
+            "https:\\\\real.org\\",
+        )) {
+            val html = "<meta http-equiv=refresh content='0;url=$link'>"
+            withClue(link) { RefreshParser.findMetaRefresh(html, base) shouldBe "https://real.org/" }
+        }
+        RefreshParser.parse("0;url=java\tscript:alert(1)", base).shouldBeNull()
     }
 
     @Test
@@ -221,6 +319,10 @@ class RefreshParserTest {
             "<meta a=\"".repeat(7_000) + "'",
             "<!-- -->".repeat(8_000),
             "<script></script>".repeat(3_800),
+            "<script>" + "<!--".repeat(16_000),
+            "<title>" + "</titles".repeat(8_000),
+            "<template>".repeat(6_500),
+            "<p a='&'>".repeat(7_000),
         )) {
             measureTimeMillis { RefreshParser.findMetaRefresh(html, base) } shouldBeLessThan 1_000
         }

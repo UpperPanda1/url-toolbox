@@ -4,10 +4,17 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
  * Reads a page-level redirect: the `content` of `<meta http-equiv="refresh">` or a `Refresh` header.
- * Follows the WHATWG HTML "shared declarative refresh steps" (M1b plan, fact F6). Never throws.
+ * Follows the WHATWG HTML "shared declarative refresh steps" (M1b plan, fact F6), except when there are several: the
+ * standard takes the first, and browsers take the one that is due first (measured in Chromium, 2026-12-26). Never throws.
  */
 object RefreshParser {
     private val scheme = Regex("^[A-Za-z][A-Za-z0-9+.-]*:")
+
+    /** Where a refresh leads, and after how many seconds; without a [link] the page loads itself again. */
+    private class Refresh(
+        val seconds: Int,
+        val link: String?,
+    )
 
     /**
      * The link [content] refreshes to, resolved against [base]; null when there is no refresh to follow
@@ -17,43 +24,63 @@ object RefreshParser {
     fun parse(
         content: String,
         base: String,
-    ): String? = urlPart(content)?.takeUnless { it == RELOAD }?.let { resolve(it, base) }
+    ): String? = refresh(content, base)?.link
 
-    /**
-     * The link of the first `<meta http-equiv="refresh">` in the first 64 KB of [html], or null. One in a
-     * comment or a script isn't part of the page. One in `<noscript>` only counts when it leads to another
-     * site: that is how t.co names the target, while inside one site it means "turn on JavaScript".
-     */
+    /** Where an answer's `Refresh` [header] and the first 64 KB of its [html] send a browser, or null. */
+    fun find(
+        header: String?,
+        html: String?,
+        base: String,
+    ): String? {
+        val page = html?.let { HtmlPage.read(it.take(MAX_HTML_CHARS)) }
+        val refreshes = listOfNotNull(header?.let { refresh(it, base) }) + page?.refreshes(base).orEmpty()
+        return refreshes.dueFirst()?.link ?: page?.let { behindNoscript(it, base) }
+    }
+
+    /** [find] for a page without a header. */
     fun findMetaRefresh(
         html: String,
         base: String,
-    ): String? {
-        val page = HtmlBlocks.scripts(html.take(MAX_HTML_CHARS)).outside
-        val parts = HtmlBlocks.split(page, "<noscript", "</noscript>")
-        return firstRefresh(parts.outside, base)
-            ?: parts.inside.firstNotNullOfOrNull { firstRefresh(it, base) }?.takeUnless { sameSite(it, base) }
-    }
+    ): String? = find(header = null, html, base)
 
-    /** The first tag that says something counts, also when it only says to reload the page. */
-    private fun firstRefresh(
-        html: String,
+    /**
+     * A refresh in `<noscript>` only counts when it leads to another site: that is how t.co names the target, while
+     * inside one site it means "turn on JavaScript".
+     */
+    private fun behindNoscript(
+        page: HtmlPage,
         base: String,
     ): String? =
-        HtmlTags
-            .named("meta", html)
-            .filter { it["http-equiv"]?.trim().equals("refresh", ignoreCase = true) }
-            .mapNotNull { it["content"]?.let { content -> urlPart(decodeEntities(content)) } }
-            .mapNotNull { link -> if (link == RELOAD) RELOAD else resolve(link, base) }
-            .firstOrNull()
-            ?.takeUnless { it == RELOAD }
+        page.noscripts
+            .firstNotNullOfOrNull {
+                HtmlPage
+                    .read(it)
+                    .refreshes(base)
+                    .dueFirst()
+                    ?.link
+            }?.takeUnless { sameSite(it, base) }
 
-    /** Steps 2–11 of the algorithm: the part of [input] that is the link, [RELOAD], or null for no refresh at all. */
+    private fun HtmlPage.refreshes(base: String): List<Refresh> =
+        tags
+            .filter { it.name == "meta" && it.attributes["http-equiv"].equals("refresh", ignoreCase = true) }
+            .mapNotNull { tag -> tag.attributes["content"]?.let { refresh(it, base) } }
+
+    /** The shortest wait, and of equal ones the last, which replaces the one before it. */
+    private fun List<Refresh>.dueFirst(): Refresh? =
+        reduceOrNull { first, next -> if (next.seconds <= first.seconds) next else first }
+
+    /** Steps 2–11 of the algorithm; null for no refresh at all. */
     @Suppress("ReturnCount") // Mirrors the specification's early returns one for one.
-    private fun urlPart(input: String): String? {
+    private fun refresh(
+        input: String,
+        base: String,
+    ): Refresh? {
         val cursor = Cursor(input)
         cursor.skipWhitespace()
         val time = cursor.collect { it.isAsciiDigit() }
         if (time.isEmpty() && cursor.peek() != '.') return null
+        // Too many digits for a number are a very long time.
+        val seconds = if (time.isEmpty()) 0 else time.toIntOrNull() ?: Int.MAX_VALUE
         cursor.collect { it.isAsciiDigit() || it == '.' }
         if (!cursor.atEnd) {
             if (cursor.peek() != ';' && cursor.peek() != ',' && !cursor.peek().isAsciiWhitespace()) return null
@@ -61,8 +88,9 @@ object RefreshParser {
             if (cursor.peek() == ';' || cursor.peek() == ',') cursor.advance()
             cursor.skipWhitespace()
         }
-        if (cursor.atEnd) return RELOAD
-        return linkAfterPrefix(cursor)
+        val link = if (cursor.atEnd) "" else linkAfterPrefix(cursor)
+        if (link.isEmpty()) return Refresh(seconds, link = null)
+        return resolve(link.asBrowsersReadIt(), base)?.let { Refresh(seconds, it) }
     }
 
     /**
@@ -100,35 +128,10 @@ object RefreshParser {
             else -> base.toHttpUrlOrNull()?.resolve(link)?.toString()
         }
     }
-
-    private fun decodeEntities(text: String): String =
-        Regex("&(#x[0-9a-fA-F]+|#[0-9]+|amp|quot|apos|lt|gt);").replace(text) { match ->
-            val name = match.groupValues[1]
-            when {
-                name.startsWith("#x") -> codePointText(name.drop(2).toIntOrNull(HEX_RADIX), match.value)
-                name.startsWith("#") -> codePointText(name.drop(1).toIntOrNull(), match.value)
-                else -> NAMED_ENTITIES.getValue(name)
-            }
-        }
-
-    private fun codePointText(
-        codePoint: Int?,
-        original: String,
-    ): String =
-        if (codePoint != null &&
-            Character.isValidCodePoint(codePoint)
-        ) {
-            String(Character.toChars(codePoint))
-        } else {
-            original
-        }
-
-    private val NAMED_ENTITIES = mapOf("amp" to "&", "quot" to "\"", "apos" to "'", "lt" to "<", "gt" to ">")
-    private const val HEX_RADIX = 16
-
-    /** A refresh without a link: the page loads itself again. */
-    private const val RELOAD = ""
 }
+
+/** Without what the URL standard drops before reading: control characters and spaces around it, tabs and line breaks in it. */
+internal fun String.asBrowsersReadIt(): String = trim { it <= ' ' }.filterNot { it == '\t' || it == '\n' || it == '\r' }
 
 /** A position in a string, as the specification's "position" variable. */
 private class Cursor(

@@ -399,6 +399,26 @@ class RedirectTracerTest {
         trace(start, mapOf(start to header)).first.stop shouldBe TraceStop.Destination
     }
 
+    /** A header that only says "reload in a while" doesn't stop a browser from following the page. */
+    @Test
+    fun trace_headerThatReloads_andAPageThatLeadsOn() {
+        val start = "https://a.example/"
+        val html = "<meta http-equiv=refresh content='0;url=https://b.example/'>"
+        val pages =
+            mapOf(
+                start to HopResponse.Answer(200, null, refresh = "30", html = html),
+                "https://b.example/" to page("<p>Hi</p>"),
+            )
+        trace(start, pages).first.hops.map { it.url } shouldBe listOf(start, "https://b.example/")
+    }
+
+    @Test
+    fun trace_locationWithATabInIt_isReadAsABrowserDoes() {
+        val start = "https://a.example/"
+        val pages = mapOf(start to redirect("ht\ttps://b.example/"), "https://b.example/" to page("<p>Hi</p>"))
+        trace(start, pages).first.hops.map { it.url } shouldBe listOf(start, "https://b.example/")
+    }
+
     @Test
     fun trace_scriptOnlyPage_isNotADestination() {
         val start = "https://short.example/a"

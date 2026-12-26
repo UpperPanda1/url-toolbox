@@ -36,6 +36,26 @@ class ScriptRedirectTest {
                 "</p><script>function f(){location.href='/next'}</script>",
         )
 
+    /** `<header>` begins like `<head>`: everything after it was once taken for the head, so most sites showed nothing. */
+    @Test
+    fun ordinaryPageWithAHeader_isADestination() {
+        val page =
+            "<html><head><title>News</title></head><body><header>Menu</header><p>" +
+                "A real article with words in it. ".repeat(20) +
+                "</p><script>function f(){location.href='/next'}</script>"
+        assertAll(false, page)
+        ScriptRedirect.mayHideMore(page + "<!--" + "x".repeat(65_536)) shouldBe false
+    }
+
+    /** With scripts on, nobody sees what a browser would show without them, nor a title or a style. */
+    @Test
+    fun sendsOn_wordsNobodySees_dontMakeItAPage() {
+        val words = "Words that aren't shown. ".repeat(20)
+        for (hidden in listOf("noscript", "title", "style", "template", "textarea")) {
+            assertAll(true, "<$hidden>$words</$hidden><script>location.href='https://b.example/'</script>")
+        }
+    }
+
     @Test
     fun sendsOn_pageCutOffAtTheReadLimit_isNotJudged() {
         assertAll(false, "<script>location.href='/x';" + "x".repeat(65_536))

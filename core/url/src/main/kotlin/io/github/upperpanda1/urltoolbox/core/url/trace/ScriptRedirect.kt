@@ -9,8 +9,7 @@ package io.github.upperpanda1.urltoolbox.core.url.trace
 internal object ScriptRedirect {
     private const val MAX_VISIBLE_CHARS = 200
     private val setsLocation = Regex("\\blocation(?:\\.href)?\\s*+=(?!=)|\\blocation\\.(?:replace|assign)\\s*+\\(")
-    private val tag = Regex("<[^<>]*+>")
-    private val runsByItself = Regex("\\bon(?:load|error)\\s*+=", RegexOption.IGNORE_CASE)
+    private val runsByItself = listOf("onload", "onerror")
     private val whitespace = Regex("\\s++")
 
     /** True for a whole page that sets the location and shows next to nothing. */
@@ -22,20 +21,12 @@ internal object ScriptRedirect {
     private fun isCutOff(html: String) = html.toByteArray().size >= MAX_HTML_CHARS
 
     private fun setsLocationUnseen(html: String): Boolean {
-        val page = HtmlBlocks.scripts(html)
-        val handlers = tag.findAll(page.outside).map { it.value }.filter { runsByItself.containsMatchIn(it) }
-        if ((page.inside.asSequence() + handlers).none { setsLocation.containsMatchIn(it) }) return false
-        val body =
-            HtmlBlocks
-                .split(
-                    HtmlBlocks.split(page.outside, "<style", "</style>").outside,
-                    "<head",
-                    "</head>",
-                ).outside
-        return body
-            .replace(tag, " ")
-            .replace(whitespace, " ")
-            .trim(' ', '<')
-            .length <= MAX_VISIBLE_CHARS
+        val page = HtmlPage.read(html)
+        val handlers = page.tags.flatMap { tag -> runsByItself.mapNotNull { tag.attributes[it] } }
+        return (page.scripts + handlers).any { setsLocation.containsMatchIn(it) } &&
+            page.text
+                .replace(whitespace, " ")
+                .trim()
+                .length <= MAX_VISIBLE_CHARS
     }
 }

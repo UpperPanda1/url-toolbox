@@ -128,7 +128,8 @@ class RedirectTracer(
                 answer.status in REDIRECTS -> answer.location?.takeIf { it.isNotBlank() }?.let { it to LeftBy.REDIRECT }
                 answer.status in SUCCESS ->
                     // A page that reloads itself every few minutes, as news sites do, is where the link goes.
-                    pageRefresh(url, answer)
+                    RefreshParser
+                        .find(answer.refresh, answer.html, url.toString())
                         ?.takeUnless { it.substringBefore('#') == url.toString().substringBefore('#') }
                         ?.let { it to LeftBy.PAGE_REDIRECT }
                 else -> null
@@ -141,14 +142,6 @@ class RedirectTracer(
             follow(url, onward.first, onward.second)
         }
     }
-
-    /** Where a page sends the browser by itself: the `Refresh` header first, then the meta tag. */
-    private fun pageRefresh(
-        url: HttpUrl,
-        answer: HopResponse.Answer,
-    ): String? =
-        answer.refresh?.let { RefreshParser.parse(it, url.toString()) }
-            ?: answer.html?.let { RefreshParser.findMetaRefresh(it, url.toString()) }
 
     /** Why an answer that leads nowhere ends the trace. */
     private fun endOf(answer: HopResponse.Answer): TraceStop =
@@ -166,7 +159,7 @@ class RedirectTracer(
         target: String,
         leftBy: LeftBy,
     ): Step {
-        val trimmed = target.trim()
+        val trimmed = target.asBrowsersReadIt()
         val scheme =
             SCHEME
                 .find(trimmed)

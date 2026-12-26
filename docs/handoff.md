@@ -3,7 +3,8 @@
 **Updated:** 2026-12-26 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
 open one only when the owner asks) · **State:** M0 to M2b, M5a, M4a, M4b, M3a and M5b done, and the whole app reviewed on
 2026-12-26 ([review](reviews/2026-12-26-app-review.md), [its fixes checked](reviews/2026-12-26-fixes-and-m5b-review.md)); next are the owner's
-first phone run (next-steps.md step 6b, with a short list) and **M6, VirusTotal and rule updates**, which needs its plan first.
+first phone run (next-steps.md step 6b, with a short list) and **M6, VirusTotal**, planned on 2026-12-26 with a [mock](design/mockups/virustotal.png) that waits for the owner's word
+([plan](superpowers/plans/2026-12-26-m6-virustotal.md), [review](reviews/2026-12-26-plan-review-m6-m8.md)).
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
 is, which files to read in which order, how we research, plan, build, test and verify, and what we
@@ -13,7 +14,7 @@ Current numbers (tests, coverage, APK size) live only in [CHANGELOG.md](../CHANG
 ## 1. Prompt for a new session
 
 Paste this as the first message of a new session, with its last line replaced by the task. The next task,
-planning M6, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching.
+building M6, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching.
 
 ```text
 You are continuing URL Toolbox, a FOSS Android app for F-Droid (Kotlin, Jetpack Compose, Material You,
@@ -67,12 +68,13 @@ Task: <the task>
 **The next task (M6), ready to paste as the last line:**
 
 ```text
-Task: Plan M6, VirusTotal and rule updates (docs/roadmap.md, M6; docs/research/03-requirements.md §4; decisions log Q11; next-steps.md step 8), show me the mock, then build.
+Task: Build M6, VirusTotal, as in docs/superpowers/plans/2026-12-26-m6-virustotal.md and docs/design/ui-build-plan.md §11.
 0. My phone notes (the short list in docs/next-steps.md), if any, come first: <paste them here, or "none yet">.
-1. Read VirusTotal's pages again: URL object, URL info, limits of the free key, terms for apps. Say what changed since 03-requirements.md.
-2. VirusTotal is a fourth card on the page Keys (KeyOwner.VIRUSTOTAL) and a folding card on Check below "Where it goes" (ui-build-plan.md §6.6). Looking a link up and sending it in are two different taps, and each says what VirusTotal gets.
-3. Rule updates: opt-in, checked against a hash, with a way back. Which lists: my answer to step 8, or your recommendation with their terms.
-4. No new kind of control, keys 40 dp. Show me the mock before you build the screen. Never ask me for a key.
+1. The mock, docs/design/mockups/virustotal.png: <"yes", or what to change>. Q21 and Q22 in docs/open-questions.md: <your answers, or "as recommended">.
+2. Check the plan against the code first and correct it where they differ. Then its seven tasks, one commit each, test first.
+3. Only parts that exist, keys 40 dp. Open every new screenshot and measure the keys on it.
+4. Never ask me for a key. VirusTotal can't be reached from the sandbox: build from its documentation, and tell me what I have to try with a real key.
+5. The gate once at the end of the milestone and before the last push; in between, the tests of the modules you touched. Then a fresh read-only review, docs, CHANGELOG with a phone list.
 ```
 
 ## 2. The project in one page
@@ -107,11 +109,13 @@ scraping within limits (allowed since 2026-12-23, ADR-0006; T.LY stays bring-you
 | M4b Forms for QR codes | Done | Kind card and five forms in `:feature:generator` (`CodeForms`, `CodeFormInput`), read back by ZXing in `:core:payload`'s `OtherReadersTest`; built 2026-12-24 ([plan, As built](superpowers/plans/2026-12-24-m4b-qr-forms.md)) |
 | M3a Folders, tags, labels, search | Done | Card Organise on every saved result, folders and tags as places, search that says why, several items at once; `LibraryBrowser` and `OrganiseRepository` in `:core:data`; built 2026-12-25 ([plan, As built](superpowers/plans/2026-12-24-m3a-library.md), [review of M3a–M8](reviews/2026-12-24-plan-review-m3a-m8.md)) |
 | M5b Keys, T.LY, SmartLnks | Done | `ApiKeyStore` (`:core:datastore`) and `KeystoreBox` (`:core:data`), page Keys in `:feature:settings`, T.LY and TinyURL's own interface in `:core:network/shorten`, `ServiceChoice` and the hand-off in `:feature:shortener`; built 2026-12-26 ([plan, As built](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md)). The live services are untried |
-| M6, M5c, M3b, M7, M8 | After it, in this order | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
+| M6 VirusTotal | Planned | [Plan](superpowers/plans/2026-12-26-m6-virustotal.md), [screens](design/ui-build-plan.md) §11, [mock](design/mockups/virustotal.png) |
+| M3b, M8 | After it, in this order, and not before the first phone run | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
+| M5c, M7, M9 | After 1.0, each only if the owner wants it | [roadmap.md](roadmap.md) |
 
 **Settled by the owner:** the library never goes into Android's cloud backup (Q13), the look (Q15), the
 repository is public (Q12). **Open**, each with a default that work follows meanwhile: Q14 F-Droid APK shape, Q16
-the order, Q18 own server and expiry, Q20 favourites ([decisions log](open-questions.md)). Scans are saved automatically (Q8), which is why the
+the order, Q18 own server and expiry, Q20 favourites, Q21 rule updates and blocklists, Q22 VirusTotal's verdict ([decisions log](open-questions.md)). Scans are saved automatically (Q8), which is why the
 database came before the scanner screen.
 
 Known gaps carried forward: brand names under four letters (dhl, ups) aren't checked; the tracer reports script
@@ -143,7 +147,7 @@ fixed, not harmonised (ui-build-plan.md §4.1).
 | Shorteners | [M5a plan](superpowers/plans/2026-12-23-m5a-shortener.md), [ui-build-plan.md §6](design/ui-build-plan.md), for keys the [M5b plan](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md) and §10, [02-shortener-services.md](research/02-shortener-services.md), [ADR-0006](adr/0006-shortener-provider-policy.md) | `core/model/…/Shortening.kt` (the contract), `core/network/…/shorten/` (a new service is one `ServiceApi`), `core/data/…/ShortenLink.kt`, `feature/shortener/`, `core/ui/…/ShortenBlock.kt` (what can't be shortened), `core/ui/…/result/ShortLinkAnswer.kt` |
 | QR maker and its forms | [M4a](superpowers/plans/2026-12-24-m4a-qr-maker.md) and [M4b](superpowers/plans/2026-12-24-m4b-qr-forms.md) plans, [ui-build-plan.md §7, §8](design/ui-build-plan.md) with §6 for the parts it shares, [ADR-0002](adr/0002-barcode-engine.md) | `feature/generator/` (`CodeForms.kt`: from fields to a payload), `feature/shortener/` (the other half of Make), `core/ui/…/result/ResultSheet.kt`, `core/payload/…/PayloadWriter.kt`, `core/data/…/ShortLinkRepository.kt`, `app/…/ui/ShellScreens.kt` |
 | Keys for services (VirusTotal gets one, too) | [M5b plan](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md), [ui-build-plan.md §10](design/ui-build-plan.md) | `core/model/…/ApiKey.kt`, `core/datastore/…/ApiKeyStore.kt`, `core/data/…/KeystoreBox.kt`, `feature/settings/…/KeysScreen.kt` (a new service is a `KeyOwner` and its `KeyLook`), `core/testing/…/MadeUpAndroidKeyStore.kt` |
-| VirusTotal, privacy, permissions | [03-requirements.md](research/03-requirements.md) §2–4, [ADR-0007](adr/0007-privacy-and-network-policy.md) | (not built yet) |
+| VirusTotal, privacy, permissions | [M6 plan](superpowers/plans/2026-12-26-m6-virustotal.md), [ui-build-plan.md §11](design/ui-build-plan.md), [03-requirements.md](research/03-requirements.md) §2–4, [ADR-0007](adr/0007-privacy-and-network-policy.md) | VirusTotal isn't built yet; its patterns are `feature/check/…/TraceSection.kt`, `core/network/shorten/`, `core/data/…/ShortenLink.kt` |
 | CI, release, F-Droid | [03-requirements.md §1](research/03-requirements.md), testing.md layer 7 | `.github/workflows/`, `scripts/check_apk.py`, `scripts/repro_check.sh`, `fastlane/` |
 | What other apps do | [01-competitive-analysis.md](research/01-competitive-analysis.md) | — |
 
@@ -242,7 +246,7 @@ method that worked for M0 and M1a:
 | M4b forms (read 2026-12-24, facts in its plan) | ZXing's Barcode Contents page, RFC 2426, 6350, 3966, 5724 and 6068, AOSP's Wi-Fi and vCard readers (android.googlesource.com, `?format=TEXT` gives base64) |
 | M5 shorteners | Each provider's API page listed in [02-shortener-services.md](research/02-shortener-services.md) (spoo.me docs, is.gd API reference, TinyURL OpenAPI, T.LY docs) and their terms |
 | M5b keys (read 2026-12-26, facts in its plan) | spoo.me/docs (`llms.txt` lists the pages), TinyURL's OpenAPI file, SmartLnks' terms; Android: Keystore, KeyGenParameterSpec.Builder, Cryptography, Auto Backup, copy and paste |
-| M6 VirusTotal | docs.virustotal.com: URL object, URL info, public vs premium API limits |
+| M6 VirusTotal (read 2026-12-26, facts in its plan) | docs.virustotal.com: URLs, Scan URL, Get a URL report, URL object, Get an analysis, Errors, Public vs Premium API, consumption quotas, false positives. `virustotal.readme.io/llms.txt` lists the pages. `www.virustotal.com` itself is blocked in the sandbox |
 | M8 F-Droid | f-droid.org docs: Inclusion Policy, Anti-Features, Submitting quick start, reproducible builds |
 
 **Sandbox limits on research** (measured): unicode.org, IANA, openphish.com, wikidata.org and most shortener
@@ -426,7 +430,11 @@ find a direction before building it.
 | An `Error` (`NoSuchMethodError`) gets past every safety net | Ours catch exceptions, on purpose. Only running the code on the old version shows it |
 | A test for a broken TLS connection passes, and once in a while times out | A server without TLS answers or waits depending on random bytes in the greeting. Use `MockResponse.failHandshake()` |
 | A check passes here and fails in CI, or the other way round | GitHub's machine has more Android platforms installed than ours. Name the one that is meant, never "the last one" |
-| A screenshot test fails in CI only, now and then (`shorten_homeNetwork_light`, 2 of 6 runs on 2026-12-26; never here, also not on one slow processor) | Not settled. Read the step "Where screenshots differ" first: a few pixels by a few steps is the machine, a whole area is the screen |
+| A screenshot comes out blank now and then, every pixel different, only for simple screens and mostly in CI | Settled 2026-12-26. Robolectric puts its made-up clock a frame forward while a frame is being drawn, so that frame is stamped too early, and on a quick machine Android leaves it out as already drawn ([review](reviews/2026-12-26-plan-review-m6-m8.md) §1). `robolectric.defaultFrameDelayMs=1` in `AndroidComposeConventionPlugin` prevents it and `FrameTimeTest` guards it. A new module with screenshots needs that plugin. Look again at Robolectric 4.19 |
+| A screenshot test fails in CI only | Read the step "Where screenshots differ" first: a few pixels by a few steps is the machine, a whole area is the screen, all pixels a blank picture |
+| A failure can't be repeated here, and it looks like chance | Run the failing test in a loop inside one warm process: a flaw that depends on speed shows after seconds. Then look for the one number that decides it, and test that number, not the chance |
+| A test of a size passes although the text wraps | Without `@GraphicsMode(NATIVE)` Robolectric's text has made-up widths |
+| A mock is close to the app but not the app | Draw it with the app's own parts in a throwaway Roborazzi test ([how](design/mockups/virustotal.kt.txt)). It found a real flaw that the HTML mocks had hidden: a key of two lines |
 | A page's HTML is searched for `<meta`, `<script` or `<head`, and the app sees another page than a browser | Whether that is a tag depends on all that comes before it, and `<header>` begins like `<head>`. `HtmlPage` goes through the page once; add cases there, never a search beside it |
 | A fix follows the standard, its test follows the standard, and browsers do something else | Ask a browser. Chromium is in the sandbox (`require('playwright')`): serve a made-up page with `context.route`, note the first navigation, compare. 50 pages take 6 seconds, 400 random ones 30. Test one trick per page: with a second refresh behind it, the wrong cases looked right |
 | "AndroidKeyStore not found" in a JVM test | Robolectric has none. `MadeUpAndroidKeyStore.install()` puts a stand-in under the same name, so the app's own code and wiring run unchanged; the real one is tried on the emulators (`KeystoreBoxDeviceTest`) |

@@ -11,7 +11,10 @@ import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.NoRouteToHostException
 import java.net.UnknownHostException
+import java.security.cert.CertPathValidatorException
+import java.security.cert.CertificateException
 import javax.net.ssl.SSLException
+import javax.net.ssl.SSLPeerUnverifiedException
 
 /**
  * Makes one tracer request with OkHttp: HEAD first, and one GET (at most 64 KB of HTML read) when HEAD
@@ -59,12 +62,20 @@ class OkHttpHopFetcher(
     private fun classify(e: IOException): HopResponse =
         when (e) {
             is BlockedAddressException -> HopResponse.Blocked
-            is SSLException -> HopResponse.TlsFailure
+            is SSLPeerUnverifiedException -> HopResponse.TlsFailure
+            is SSLException ->
+                if (e.blamesCertificate()) HopResponse.TlsFailure else HopResponse.Failed(FailReason.OTHER)
             is UnknownHostException -> HopResponse.Failed(FailReason.NAME_NOT_FOUND)
             is NoRouteToHostException -> HopResponse.Failed(FailReason.OFFLINE)
             is InterruptedIOException -> HopResponse.Failed(FailReason.TIMEOUT)
             else -> HopResponse.Failed(FailReason.OTHER)
         }
+
+    /** Other TLS errors, such as a connection cut during the handshake, say nothing about who is on the other end. */
+    private fun SSLException.blamesCertificate(): Boolean =
+        generateSequence<Throwable>(this) { it.cause }
+            .take(MAX_CAUSES)
+            .any { it is CertificateException || it is CertPathValidatorException }
 
     /**
      * HEAD answered with an error (servers often support only GET properly, so a browser may see something
@@ -101,6 +112,7 @@ class OkHttpHopFetcher(
 
     private companion object {
         const val MAX_BODY_BYTES = 65_536L
+        const val MAX_CAUSES = 10
         const val CLIENT_ERROR = 400
         const val RANGE_NOT_SATISFIABLE = 416
         const val TOO_MANY_REQUESTS = 429

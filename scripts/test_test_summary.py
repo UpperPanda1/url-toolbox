@@ -43,6 +43,19 @@ class TestSummary(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("failures=1", out)
 
+    def test_a_failure_is_named_with_its_reason(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d) / "app/build/test-results/test"
+            folder.mkdir(parents=True)
+            (folder / "TEST-A.xml").write_text(
+                '<testsuite name="A" tests="2" failures="1" errors="0" skipped="0"><testcase name="fine" classname="a.A"/>'
+                '<testcase name="picture" classname="a.A"><failure message="a.png is changed.&#10;compare: b.png">'
+                "java.lang.AssertionError\n at X</failure></testcase></testsuite>"
+            )
+            _, out = self.run_main(Path(d))
+        self.assertIn("FAILED a.A.picture: a.png is changed. compare: b.png", out)
+        self.assertNotIn("fine", out)
+
     def test_error_exits_nonzero(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

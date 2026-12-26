@@ -43,6 +43,7 @@ jobs:
       - name: Gate
         run: ./gradlew --no-daemon ktlintCheck detekt lint test verifyRoborazziDebug koverVerify
       - name: Nothing newer than the oldest Android
+        if: ${{ !cancelled() }}
         run: python3 scripts/check_min_api.py
       - name: Test and lint summary
         if: always()
@@ -50,7 +51,7 @@ jobs:
           {
             echo "### Tests"
             echo '```'
-            python3 scripts/test_summary.py .
+            python3 scripts/test_summary.py . || true # said again below, where it counts
             echo '```'
             echo "### Lint issues by category"
             echo '```'

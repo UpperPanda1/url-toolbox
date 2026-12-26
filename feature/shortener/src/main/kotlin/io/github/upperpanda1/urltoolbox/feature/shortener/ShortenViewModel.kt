@@ -191,6 +191,7 @@ class ShortenViewModel
                 when (result) {
                     is ShortenResult.Made -> ShortenStep.Done(result)
                     is ShortenResult.Failed -> ShortenStep.Form(problemOf(service, result.outcome))
+                    ShortenResult.KeyUnreadable -> ShortenStep.Form(Problem.KeyUnreadable)
                 }
         }
 
@@ -198,8 +199,8 @@ class ShortenViewModel
         private fun problemOf(
             service: ShortenerId,
             outcome: ShortenOutcome,
-        ): ShortenOutcome? {
-            if (outcome !is ShortenOutcome.Busy) return outcome
+        ): Problem? {
+            if (outcome !is ShortenOutcome.Busy) return Problem.Answer(outcome)
             val until =
                 clock.instant().plusSeconds(
                     outcome.retryAfterSeconds?.takeIf { it > 0 } ?: DEFAULT_REST_SECONDS,

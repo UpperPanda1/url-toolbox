@@ -28,7 +28,7 @@ data class ShortenUiState(
 sealed interface ShortenStep {
     /** @property problem why the last try made no link; gone as soon as anything changes. */
     data class Form(
-        val problem: ShortenOutcome? = null,
+        val problem: Problem? = null,
     ) : ShortenStep
 
     data class Sending(
@@ -38,6 +38,16 @@ sealed interface ShortenStep {
     data class Done(
         val made: ShortenResult.Made,
     ) : ShortenStep
+}
+
+/** Why the last try made no link. */
+sealed interface Problem {
+    data class Answer(
+        val outcome: ShortenOutcome,
+    ) : Problem
+
+    /** The person's key for the chosen service can't be read any more, so nothing was sent. */
+    data object KeyUnreadable : Problem
 }
 
 /** What keeps a link from being sent. It takes the button's place, so a tap never does nothing. */

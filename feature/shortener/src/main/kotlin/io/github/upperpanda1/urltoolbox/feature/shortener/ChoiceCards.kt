@@ -74,6 +74,7 @@ private fun ShortenerId.about(): Int =
         ShortenerId.IS_GD -> R.string.shorten_is_gd
         ShortenerId.V_GD -> R.string.shorten_v_gd
         ShortenerId.TINYURL -> R.string.shorten_tinyurl
+        ShortenerId.T_LY -> R.string.shorten_needs_key
     }
 
 /** An ending of the reader's own, for the services that take one. */

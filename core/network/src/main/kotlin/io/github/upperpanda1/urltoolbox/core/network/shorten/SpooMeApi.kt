@@ -5,12 +5,15 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
 
-/** `POST /api/v1/shorten`, without an account (M5a plan, F1). */
-internal object SpooMeApi : ServiceApi {
+/**
+ * `POST /api/v1/shorten` (M5a plan, F1). With a key the request is the same, and two more answers mean something: 401
+ * for a key it doesn't know, 403 for one without the permission `shorten:create` (M5b plan, F1).
+ */
+internal class SpooMeApi(
+    private val withKey: Boolean,
+) : ServiceApi {
     override fun request(
         link: String,
         ending: String?,
@@ -24,7 +27,7 @@ internal object SpooMeApi : ServiceApi {
             .Builder()
             .url("https://spoo.me/api/v1/shorten")
             .header("Accept", "application/json")
-            .post(body.toString().toRequestBody("application/json".toMediaType()))
+            .post(body.asJsonBody())
             .build()
     }
 
@@ -36,11 +39,18 @@ internal object SpooMeApi : ServiceApi {
         val made = answer["short_url"].text()
         return when {
             made != null -> ShortenOutcome.Made(made)
-            status == CONFLICT -> ShortenOutcome.EndingUnavailable
+            status == Status.CONFLICT -> ShortenOutcome.EndingUnavailable
+            withKey && refusesKey(status, answer) -> ShortenOutcome.KeyRefused
             status !in REFUSALS -> null
             else -> refusal(answer)
         }
     }
+
+    /** A 403 about the link or its ending names the `field` it is about. */
+    private fun refusesKey(
+        status: Int,
+        answer: JsonObject,
+    ) = status == Status.UNAUTHORIZED || (status == Status.FORBIDDEN && answer["field"].text() == null)
 
     /** 400 and 403 name one `field`; 422 has a list of details, each with the place it is about. */
     private fun refusal(answer: JsonObject): ShortenOutcome {
@@ -53,7 +63,8 @@ internal object SpooMeApi : ServiceApi {
         }
     }
 
-    private const val ALIAS = "alias"
-    private const val CONFLICT = 409
-    private val REFUSALS = setOf(400, 403, 422)
+    private companion object {
+        const val ALIAS = "alias"
+        val REFUSALS = setOf(Status.BAD_REQUEST, Status.FORBIDDEN, Status.UNPROCESSABLE)
+    }
 }

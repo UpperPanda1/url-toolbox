@@ -23,13 +23,12 @@ internal object TinyUrlApi : ServiceApi {
         body: String,
     ): ShortenOutcome? =
         when (status) {
-            OK -> ShortenOutcome.Made(body)
+            Status.OK -> ShortenOutcome.Made(body)
             // Its text is a web page, not a reason.
             in REFUSALS -> ShortenOutcome.LinkRefused(null)
             else -> null
         }
 
     private val ADDRESS = "https://tinyurl.com/api-create.php".toHttpUrl()
-    private const val OK = 200
-    private val REFUSALS = setOf(400, 422)
+    private val REFUSALS = setOf(Status.BAD_REQUEST, Status.UNPROCESSABLE)
 }

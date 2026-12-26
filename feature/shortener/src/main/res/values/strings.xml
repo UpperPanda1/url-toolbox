@@ -18,6 +18,7 @@
     <string name="shorten_is_gd">Plain and simple. No click counts.</string>
     <string name="shorten_v_gd">Shows where the link goes before opening it.</string>
     <string name="shorten_tinyurl">Shows a countdown page first.</string>
+    <string name="shorten_needs_key">Needs your own key.</string>
 
     <string name="shorten_ending">Custom ending</string>
     <string name="shorten_ending_random">Random</string>
@@ -45,6 +46,10 @@
     <string name="shorten_resting">%1$s is limiting requests. Try again at %2$s, or pick another service.</string>
     <string name="shorten_ending_unavailable">That ending isn\'t available. Try another one.</string>
     <string name="shorten_refused">%1$s won\'t shorten this link.</string>
+    <string name="shorten_key_refused">%1$s didn\'t accept your key</string>
+    <string name="shorten_key_refused_text">It may be mistyped, deleted or without permission to make links.</string>
+    <string name="shorten_key_unreadable">The key for %1$s can\'t be read any more</string>
+    <string name="shorten_key_again">Nothing was sent. Add the key again.</string>
     <string name="shorten_down">%1$s isn\'t working right now. Try again later, or pick another service.</string>
     <string name="shorten_unreachable">We couldn\'t reach %1$s. Check your connection.</string>
     <string name="shorten_timed_out">%1$s took too long to answer. Try again.</string>

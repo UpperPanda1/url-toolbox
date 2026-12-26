@@ -28,6 +28,7 @@ import io.github.upperpanda1.urltoolbox.core.data.NewShortLink
 import io.github.upperpanda1.urltoolbox.core.data.ShortLinkRepository
 import io.github.upperpanda1.urltoolbox.core.data.ShortenLink
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
+import io.github.upperpanda1.urltoolbox.core.datastore.StoredKey
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
@@ -88,11 +89,11 @@ class ShortenScreenTest {
             )
         val engine = UrlEngineFactory.create()
         val shorten =
-            ShortenLink({ service, link, ending ->
+            ShortenLink({ service, link, ending, _ ->
                 sent += listOfNotNull(service.host, link, ending).joinToString(" ")
                 gate?.await()
                 answer
-            }, NoStorage)
+            }, NoStorage) { StoredKey.None }
         val vm =
             ShortenViewModel(
                 ReadLink({ engine }, Dispatchers.Default),

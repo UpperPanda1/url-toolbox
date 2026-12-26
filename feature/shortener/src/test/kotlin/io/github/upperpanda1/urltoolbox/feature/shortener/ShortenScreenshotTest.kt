@@ -59,7 +59,7 @@ class ShortenScreenshotTest {
     private fun problem(
         outcome: ShortenOutcome,
         service: ShortenerId = ShortenerId.IS_GD,
-    ) = ready(service = service).copy(step = ShortenStep.Form(outcome))
+    ) = ready(service = service).copy(step = ShortenStep.Form(Problem.Answer(outcome)))
 
     private fun done(
         saved: Boolean = true,

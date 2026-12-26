@@ -6,6 +6,7 @@ import io.github.upperpanda1.urltoolbox.core.data.NewShortLink
 import io.github.upperpanda1.urltoolbox.core.data.ShortLinkRepository
 import io.github.upperpanda1.urltoolbox.core.data.ShortenLink
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
+import io.github.upperpanda1.urltoolbox.core.datastore.StoredKey
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.ItemSource
@@ -130,11 +131,11 @@ class ShortenViewModelTest {
             SettingsRepository(PreferenceDataStoreFactory.create(scope = backgroundScope, produceFile = { file }))
         if (noteSeen) settings.markShortenNoteSeen()
         val shortener =
-            ShortenLink({ service, link, ending ->
+            ShortenLink({ service, link, ending, _ ->
                 sent += Triple(service, link, ending)
                 gate?.await()
                 answer
-            }, links)
+            }, links) { StoredKey.None }
         val vm = ShortenViewModel(ReadLink({ engine }, dispatcher), shortener, settings, pending, clock(), savedState)
         backgroundScope.launch { vm.uiState.collect { } }
         settle()
@@ -164,7 +165,7 @@ class ShortenViewModelTest {
     }
 
     private val ShortenViewModel.state get() = uiState.value
-    private val ShortenViewModel.problem get() = (state.step as ShortenStep.Form).problem
+    private val ShortenViewModel.problem get() = ((state.step as ShortenStep.Form).problem as Problem.Answer?)?.outcome
     private val ShortenViewModel.made get() = (state.step as ShortenStep.Done).made
 
     @Test
@@ -598,7 +599,7 @@ class ShortenViewModelTest {
         val again =
             ShortenViewModel(
                 ReadLink({ engine }, dispatcher),
-                ShortenLink({ _, _, _ -> answer }, links),
+                ShortenLink({ _, _, _, _ -> answer }, links) { StoredKey.None },
                 settings,
                 PendingShortenInput(),
                 clock(),

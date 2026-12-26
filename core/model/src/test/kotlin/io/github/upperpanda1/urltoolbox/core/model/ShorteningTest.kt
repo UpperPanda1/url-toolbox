@@ -52,6 +52,16 @@ class ShorteningTest {
         ShortenerId.V_GD.ending shouldBe ShortenerId.IS_GD.ending
         ShortenerId.TINYURL.ending.shouldBeNull()
         ShortenerId.entries.associate { it.host to it.maxLink } shouldBe
-            mapOf("spoo.me" to null, "is.gd" to 5_000, "v.gd" to 5_000, "tinyurl.com" to null)
+            mapOf("spoo.me" to null, "is.gd" to 5_000, "v.gd" to 5_000, "tinyurl.com" to null, "t.ly" to null)
+    }
+
+    @Test
+    fun services_withAKey() {
+        ShortenerId.entries.filter { it.needsKey } shouldBe listOf(ShortenerId.T_LY)
+        ShortenerId.entries.mapNotNull { it.keyOwner } shouldBe
+            listOf(KeyOwner.SPOO_ME, KeyOwner.TINYURL, KeyOwner.T_LY)
+        ShortenerId.TINYURL.ending(withKey = false).shouldBeNull()
+        ShortenerId.TINYURL.ending(withKey = true) shouldBe EndingRule(5..30, hyphen = false)
+        for (service in ShortenerId.entries - ShortenerId.TINYURL) service.ending(true) shouldBe service.ending
     }
 }

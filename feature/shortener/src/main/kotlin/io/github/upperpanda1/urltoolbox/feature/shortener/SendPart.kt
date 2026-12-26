@@ -51,9 +51,9 @@ internal fun SendPart(
                     Text(stringResource(R.string.shorten_cancel))
                 }
             }
-            hold != null -> Problem(hold.asText())
+            hold != null -> Note(hold.asText())
             else -> {
-                (step as? ShortenStep.Form)?.problem?.let { Problem(it.asText(state.service), it.detail()) }
+                (step as? ShortenStep.Form)?.problem?.let { ProblemNote(it, state.service) }
                 val label = if (careful) R.string.shorten_send_anyway else R.string.shorten_send
                 PixelButton(
                     onClick = { onEvent(ShortenEvent.Shorten(state.service)) },
@@ -66,7 +66,17 @@ internal fun SendPart(
 }
 
 @Composable
-private fun Problem(
+private fun ProblemNote(
+    problem: Problem,
+    service: ShortenerId,
+) = when (problem) {
+    is Problem.Answer -> Note(problem.outcome.asText(service), problem.outcome.detail())
+    Problem.KeyUnreadable ->
+        Note(stringResource(R.string.shorten_key_unreadable, service.host), stringResource(R.string.shorten_key_again))
+}
+
+@Composable
+private fun Note(
     title: String,
     detail: String? = null,
 ) = NoteRow(title, detail, Modifier.testTag("shorten_problem").semantics { liveRegion = LiveRegionMode.Polite })
@@ -85,6 +95,7 @@ private fun ShortenOutcome.asText(service: ShortenerId): String =
     when (this) {
         ShortenOutcome.EndingUnavailable -> stringResource(R.string.shorten_ending_unavailable)
         is ShortenOutcome.LinkRefused -> stringResource(R.string.shorten_refused, service.host)
+        ShortenOutcome.KeyRefused -> stringResource(R.string.shorten_key_refused, service.host)
         is ShortenOutcome.Unreachable ->
             stringResource(if (timedOut) R.string.shorten_timed_out else R.string.shorten_unreachable, service.host)
         // Made and Busy never get here: one is a result, the other a rest.
@@ -92,8 +103,14 @@ private fun ShortenOutcome.asText(service: ShortenerId): String =
             stringResource(R.string.shorten_down, service.host)
     }
 
-/** The service's own words, which come from the network: hidden characters are shown, not obeyed. */
-private fun ShortenOutcome.detail(): String? = (this as? ShortenOutcome.LinkRefused)?.message?.let(::revealHidden)
+@Composable
+private fun ShortenOutcome.detail(): String? =
+    when (this) {
+        // The service's own words, which come from the network: hidden characters are shown, not obeyed.
+        is ShortenOutcome.LinkRefused -> message?.let(::revealHidden)
+        ShortenOutcome.KeyRefused -> stringResource(R.string.shorten_key_refused_text)
+        else -> null
+    }
 
 /** In the phone's own form, rounded up, so that at the time shown it really works again. */
 @Composable

@@ -36,8 +36,10 @@ class ServiceServer : ExternalResource() {
     private val certificate =
         HeldCertificate
             .Builder()
-            .apply { ShortenerId.entries.forEach { addSubjectAlternativeName(it.host) } }
-            .build()
+            .apply {
+                (ShortenerId.entries.map { it.host } + listOf("api.tinyurl.com", "api.t.ly"))
+                    .forEach { addSubjectAlternativeName(it) }
+            }.build()
 
     override fun before() {
         server.useHttps(

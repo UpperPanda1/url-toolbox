@@ -1,8 +1,10 @@
 package io.github.upperpanda1.urltoolbox.core.network.shorten
 
+import io.github.upperpanda1.urltoolbox.core.model.ApiKey
 import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome
 import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome.Busy
 import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome.EndingUnavailable
+import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome.KeyRefused
 import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome.LinkRefused
 import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome.Made
 import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome.ServiceDown
@@ -11,8 +13,10 @@ import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId.IS_GD
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId.SPOO_ME
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId.TINYURL
+import io.github.upperpanda1.urltoolbox.core.model.ShortenerId.T_LY
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId.V_GD
 import io.kotest.assertions.withClue
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.maps.shouldNotContainKey
@@ -54,25 +58,28 @@ class OkHttpLinkShortenerTest {
         link: String = LINK,
         ending: String? = null,
         with: OkHttpLinkShortener = shortener,
-    ): ShortenOutcome = runBlocking { with.shorten(service, link, ending) }
+        key: ApiKey? = KEY.takeIf { service.needsKey },
+    ): ShortenOutcome = runBlocking { with.shorten(service, link, ending, key) }
 
     private fun outcomeOf(
         service: ShortenerId,
         code: Int,
         body: String,
         vararg headers: Pair<String, String>,
+        key: ApiKey? = KEY.takeIf { service.needsKey },
     ): ShortenOutcome {
         services.answer(code, body, *headers)
-        return shorten(service).also { services.sent() }
+        return shorten(service, key = key).also { services.sent() }
     }
 
     private fun request(
         service: ShortenerId,
         link: String = LINK,
         ending: String? = null,
+        key: ApiKey? = KEY.takeIf { service.needsKey },
     ): RecordedRequest {
         services.answer(500, "")
-        shorten(service, link, ending)
+        shorten(service, link, ending, key = key)
         return services.sent()
     }
 
@@ -143,10 +150,69 @@ class OkHttpLinkShortenerTest {
                 headers["Cookie"].shouldBeNull()
                 headers["Referer"].shouldBeNull()
                 headers["Origin"].shouldBeNull()
-                headers["Authorization"].shouldBeNull()
+                headers["Authorization"] shouldBe "Bearer ${KEY.secret}".takeIf { service.needsKey }
             }
         }
-        services.contacted.distinct() shouldContainExactly ShortenerId.entries.map { it.host }
+        services.contacted.distinct() shouldContainExactly
+            listOf("spoo.me", "is.gd", "v.gd", "tinyurl.com", "api.t.ly")
+    }
+
+    // With a key
+
+    @Test
+    fun shorten_tly_postsJsonWithTheKey() {
+        val request = request(T_LY, ending = "lemon")
+
+        request.method shouldBe "POST"
+        request.url.toString() shouldBe "https://api.t.ly/api/v1/link/shorten"
+        request.headers["Authorization"] shouldBe "Bearer made-up-key"
+        request.headers["Accept"] shouldBe "application/json"
+        // Its rule for endings isn't known, so none is sent.
+        request.json() shouldBe mapOf("long_url" to LINK, "domain" to "https://t.ly/")
+    }
+
+    @Test
+    fun shorten_tinyUrlWithAKey_usesTheirOwnInterface() {
+        val request = request(TINYURL, ending = "lemon", key = KEY)
+
+        request.method shouldBe "POST"
+        request.url.toString() shouldBe "https://api.tinyurl.com/create"
+        request.headers["Authorization"] shouldBe "Bearer made-up-key"
+        request.json() shouldBe mapOf("url" to LINK, "alias" to "lemon")
+        request(TINYURL, key = KEY).json() shouldNotContainKey "alias"
+    }
+
+    @Test
+    fun shorten_spooMeWithAKey_isTheSameRequestWithTheKey() {
+        val request = request(SPOO_ME, ending = "lemon-tart", key = KEY)
+
+        request.url.toString() shouldBe "https://spoo.me/api/v1/shorten"
+        request.headers["Authorization"] shouldBe "Bearer made-up-key"
+        request.json() shouldBe mapOf("long_url" to LINK, "alias" to "lemon-tart")
+    }
+
+    @Test
+    fun shorten_serviceWithoutKeys_neverGetsOne() {
+        for (service in listOf(IS_GD, V_GD)) request(service, key = KEY).headers["Authorization"].shouldBeNull()
+    }
+
+    @Test
+    fun shorten_tlyWithoutAKey_asksNobody() {
+        shorten(T_LY, key = null) shouldBe KeyRefused
+
+        services.contacted.shouldBeEmpty()
+    }
+
+    /** A redirect would take the key to whoever it names. */
+    @Test
+    fun shorten_redirectWithAKey_isNotFollowed() {
+        for (service in ShortenerId.entries.filter { it.keyOwner != null }) {
+            for (code in listOf(301, 302, 307, 308)) {
+                outcomeOf(service, code, "", "Location" to "https://${service.host}/other", key = KEY) shouldBe
+                    ServiceDown
+            }
+        }
+        services.server.requestCount shouldBe 3 * 4
     }
 
     /** Review focus 4: the service gets the link character for character. */
@@ -241,6 +307,63 @@ class OkHttpLinkShortenerTest {
         outcomeOf(TINYURL, 200, "Error") shouldBe ServiceDown
     }
 
+    @Test
+    fun shorten_tly_everyDocumentedAnswer() {
+        outcomeOf(
+            T_LY,
+            200,
+            """{"short_url":"https://t.ly/OYXL","short_id":"OYXL","domain":"https://t.ly/"}""",
+        ) shouldBe
+            Made("https://t.ly/OYXL")
+        for (code in listOf(401, 402, 403)) {
+            outcomeOf(T_LY, code, """{"message":"Unauthenticated."}""") shouldBe KeyRefused
+            outcomeOf(T_LY, code, "<html>") shouldBe KeyRefused
+        }
+        outcomeOf(T_LY, 422, """{"message":"The long url is invalid.","errors":{"long_url":["Invalid"]}}""") shouldBe
+            LinkRefused("The long url is invalid.")
+        outcomeOf(T_LY, 400, "<html>") shouldBe LinkRefused(null)
+        outcomeOf(T_LY, 429, """{"message":"Too Many Attempts."}""", "Retry-After" to "30") shouldBe Busy(30)
+        outcomeOf(T_LY, 500, """{"message":"Server Error"}""") shouldBe ServiceDown
+        // A link on the account's own domain was asked not to be made.
+        outcomeOf(T_LY, 200, """{"short_url":"https://go.example/OYXL"}""") shouldBe ServiceDown
+    }
+
+    @Test
+    fun shorten_tinyUrlWithAKey_everyDocumentedAnswer() {
+        fun tiny(
+            code: Int,
+            body: String,
+            vararg headers: Pair<String, String>,
+        ) = outcomeOf(TINYURL, code, body, *headers, key = KEY)
+        tiny(200, TINY_MADE) shouldBe Made("https://tinyurl.com/lemon")
+        tiny(401, """{"code":1,"data":[],"errors":["Unauthenticated."]}""") shouldBe KeyRefused
+        tiny(405, """{"code":4,"data":[],"errors":["Permission denied"]}""") shouldBe KeyRefused
+        tiny(403, "<html>") shouldBe KeyRefused
+        tiny(200, """{"code":3,"data":[],"errors":["Forbidden"]}""") shouldBe KeyRefused
+        tiny(422, """{"code":5,"data":[],"errors":["Alias is not available."]}""") shouldBe EndingUnavailable
+        tiny(422, """{"code":5,"data":[],"errors":["Invalid URL"]}""") shouldBe LinkRefused("Invalid URL")
+        tiny(422, """{"code":5,"data":[],"errors":[]}""") shouldBe LinkRefused(null)
+        tiny(422, "<html>") shouldBe LinkRefused(null)
+        tiny(500, """{"code":7,"data":[],"errors":["Internal error"]}""") shouldBe ServiceDown
+        tiny(429, "", "Retry-After" to "7") shouldBe Busy(7)
+        // The keyless address answers with the bare link; this one doesn't.
+        tiny(200, "https://tinyurl.com/lemon") shouldBe ServiceDown
+    }
+
+    @Test
+    fun shorten_spooMeWithAKey_saysWhenTheKeyIsTheProblem() {
+        fun spoo(
+            code: Int,
+            body: String,
+        ) = outcomeOf(SPOO_ME, code, body, key = KEY)
+        spoo(201, SPOO_MADE) shouldBe Made("https://spoo.me/mylink")
+        spoo(401, """{"error":"Invalid or expired API key","code":"unauthorized"}""") shouldBe KeyRefused
+        spoo(403, """{"error":"API key missing required scope","code":"forbidden"}""") shouldBe KeyRefused
+        spoo(403, """{"error":"Blocked URL","code":"forbidden","field":"long_url"}""") shouldBe
+            LinkRefused("Blocked URL")
+        spoo(409, """{"error":"Alias already exists","code":"conflict"}""") shouldBe EndingUnavailable
+    }
+
     /** An http link of the service's own is the same page; the app hands out the safe one. */
     @Test
     fun shorten_plainHttpAnswer_becomesHttps() {
@@ -268,13 +391,20 @@ class OkHttpLinkShortenerTest {
                 """{"shorturl":"https://is.gd:8443/a","short_url":"https://spoo.me:8443/a"}""",
                 """{"shorturl":"https://is.gd/","short_url":"https://spoo.me"}""",
                 """{"shorturl":"javascript:alert(1)","short_url":"javascript:alert(1)"}""",
+                """{"code":0,"data":{"tiny_url":"https://tinyurl.com.evil.example/a"},"errors":[]}""",
+                """{"code":0,"data":["https://tinyurl.com/a"],"errors":[]}""",
+                """{"short_url":"https://t.ly.evil.example/a"}""",
+                """{"short_url":"https://t.ly/"}""",
                 "https://evil.example/abc",
                 "https://tinyurl.com/",
                 "https://tinyurl.com/abc https://evil.example",
             )
         for (service in ShortenerId.entries) {
             for (answer in answers) {
-                withClue("${service.host}: ${answer.take(60)}") { outcomeOf(service, 200, answer) shouldBe ServiceDown }
+                withClue("${service.host}: ${answer.take(60)}") {
+                    outcomeOf(service, 200, answer) shouldBe ServiceDown
+                    outcomeOf(service, 200, answer, key = KEY) shouldBe ServiceDown
+                }
             }
         }
     }
@@ -374,7 +504,7 @@ class OkHttpLinkShortenerTest {
         services.server.enqueue(MockResponse.Builder().headersDelay(4, TimeUnit.SECONDS).build())
         runBlocking {
             withTimeout(2_000) {
-                val job = launch(Dispatchers.IO) { services.shortener().shorten(IS_GD, LINK, null) }
+                val job = launch(Dispatchers.IO) { services.shortener().shorten(IS_GD, LINK, null, null) }
                 services.sent()
                 job.cancel()
                 job.join()
@@ -410,6 +540,12 @@ class OkHttpLinkShortenerTest {
     }
 
     private companion object {
+        val KEY = ApiKey.of("made-up-key")!!
+
+        /** The specification's example, shortened, 2026-12-26. */
+        const val TINY_MADE =
+            """{"data":{"domain":"tinyurl.com","alias":"lemon","deleted":false,"archived":false,"tags":[],""" +
+                """"tiny_url":"https://tinyurl.com/lemon","url":"https://example.org/"},"code":0,"errors":[]}"""
         const val LINK = "https://www.example.org/spring-recipes?id=7&lang=en#lemon"
 
         /** The documentation's example, 2026-12-23. */

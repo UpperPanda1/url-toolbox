@@ -9,6 +9,7 @@ import io.github.upperpanda1.urltoolbox.core.data.RoomShortLinkRepository
 import io.github.upperpanda1.urltoolbox.core.data.ShortLinkRepository
 import io.github.upperpanda1.urltoolbox.core.data.ShortenLink
 import io.github.upperpanda1.urltoolbox.core.database.LibraryDatabase
+import io.github.upperpanda1.urltoolbox.core.datastore.ApiKeyStore
 import io.github.upperpanda1.urltoolbox.core.model.LinkShortener
 import io.github.upperpanda1.urltoolbox.core.network.shorten.OkHttpLinkShortener
 import io.github.upperpanda1.urltoolbox.core.network.shorten.ServiceHttpClient
@@ -29,8 +30,8 @@ object ShortenerModule {
         @DefaultDispatcher dispatcher: CoroutineDispatcher,
     ): LinkShortener {
         val shortener by lazy { OkHttpLinkShortener(ServiceHttpClient.create(), clock) }
-        return LinkShortener { service, link, ending ->
-            withContext(dispatcher) { shortener.shorten(service, link, ending) }
+        return LinkShortener { service, link, ending, key ->
+            withContext(dispatcher) { shortener.shorten(service, link, ending, key) }
         }
     }
 
@@ -44,5 +45,6 @@ object ShortenerModule {
     fun shortenLink(
         shortener: LinkShortener,
         links: ShortLinkRepository,
-    ): ShortenLink = ShortenLink(shortener, links)
+        keys: ApiKeyStore,
+    ): ShortenLink = ShortenLink(shortener, links, keys::read)
 }

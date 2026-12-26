@@ -15,8 +15,9 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * Seals with AES-256 in GCM and a key in Android's key store, which never hands it out (M5b plan, F7 to F9). It isn't
- * tied to the screen lock, because turning that off would destroy it, nor to the separate security chip, which is slower.
+ * Seals with AES-256 in GCM and a key in Android's key store, which never hands it out (M5b plan, F7 to F9). It
+ * isn't tied to the screen lock, because turning that off would destroy it, nor to the separate security chip, which
+ * is slower.
  *
  * @param dispatcher not the main thread: the key store can take its time.
  */

@@ -1,9 +1,12 @@
 package io.github.upperpanda1.urltoolbox.core.data
 
 import android.database.sqlite.SQLiteFullException
+import io.github.upperpanda1.urltoolbox.core.datastore.StoredKey
+import io.github.upperpanda1.urltoolbox.core.model.ApiKey
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.ItemSource
+import io.github.upperpanda1.urltoolbox.core.model.KeyOwner
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
@@ -54,10 +57,18 @@ class ShortenLinkTest {
             }
         }
     private val shorten =
-        ShortenLink({ service, link, ending ->
+        ShortenLink({ service, link, ending, key ->
             sent += Triple(service, link, ending)
+            sentKeys += key
             answer
-        }, links)
+        }, links) {
+            keysRead += it
+            storedKey
+        }
+    private val sentKeys = mutableListOf<ApiKey?>()
+    private val keysRead = mutableListOf<KeyOwner>()
+    private val key = ApiKey.of("made-up-key")!!
+    private var storedKey: StoredKey = StoredKey.Readable(key)
 
     private fun item(link: NewShortLink) =
         SavedItem(
@@ -148,10 +159,10 @@ class ShortenLinkTest {
         runTest {
             val asked = CompletableDeferred<Unit>()
             val slow =
-                ShortenLink({ _, _, _ ->
+                ShortenLink({ _, _, _, _ ->
                     asked.complete(Unit)
                     answer
-                }, links)
+                }, links) { StoredKey.None }
             val job = launch { slow(request()) }
             asked.invokeOnCompletion { job.cancel() }
             runCurrent()
@@ -167,5 +178,66 @@ class ShortenLinkTest {
 
             shorten(request()) shouldBe ShortenResult.Failed(ShortenOutcome.Busy(60))
             stored.shouldBeEmpty()
+        }
+
+    private fun withKey(
+        service: ShortenerId,
+        withKey: Boolean = true,
+    ) = ShortenRequest(service, "https://example.org/lemon", null, Verdict.LOOKS_OKAY, withKey)
+
+    @Test
+    fun withAKey_itIsReadAndSent_andTheResultSaysSo() =
+        runTest {
+            val made = shorten(withKey(ShortenerId.T_LY)).shouldBeInstanceOf<ShortenResult.Made>()
+
+            made.withKey shouldBe true
+            keysRead shouldContainExactly listOf(KeyOwner.T_LY)
+            sentKeys shouldContainExactly listOf(key)
+        }
+
+    @Test
+    fun withoutAKey_noneIsReadOrSent() =
+        runTest {
+            shorten(
+                withKey(ShortenerId.TINYURL, withKey = false),
+            ).shouldBeInstanceOf<ShortenResult.Made>().withKey shouldBe
+                false
+
+            keysRead.shouldBeEmpty()
+            sentKeys shouldContainExactly listOf(null)
+        }
+
+    /** M5b review focus 2: TinyURL would answer without the key, too, with a countdown page the screen said is gone. */
+    @Test
+    fun aKeyThatCanNotBeRead_sendsNothing() =
+        runTest {
+            for (nothing in listOf(StoredKey.Unreadable, StoredKey.None)) {
+                storedKey = nothing
+                shorten(withKey(ShortenerId.TINYURL)) shouldBe ShortenResult.KeyUnreadable
+            }
+            sent.shouldBeEmpty()
+            stored.shouldBeEmpty()
+        }
+
+    /** M5b review focus 1: the earlier link has a countdown page. */
+    @Test
+    fun aLinkFromBeforeTheKey_isMadeAnew() =
+        runTest {
+            for (service in listOf(ShortenerId.TINYURL, ShortenerId.SPOO_ME)) {
+                shorten(withKey(service, withKey = false))
+                shorten(withKey(service)).shouldBeInstanceOf<ShortenResult.Made>().before shouldBe false
+            }
+            sent.size shouldBe 4
+        }
+
+    /** T.LY's links all come from the same kind of request, and each costs the person something. */
+    @Test
+    fun aServiceThatNeedsAKey_givesTheEarlierLink() =
+        runTest {
+            shorten(withKey(ShortenerId.T_LY))
+            storedKey = StoredKey.Unreadable
+
+            shorten(withKey(ShortenerId.T_LY)).shouldBeInstanceOf<ShortenResult.Made>().before shouldBe true
+            sent.size shouldBe 1
         }
 }

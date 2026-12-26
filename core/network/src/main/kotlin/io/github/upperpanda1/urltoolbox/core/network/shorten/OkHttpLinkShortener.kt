@@ -1,5 +1,6 @@
 package io.github.upperpanda1.urltoolbox.core.network.shorten
 
+import io.github.upperpanda1.urltoolbox.core.model.ApiKey
 import io.github.upperpanda1.urltoolbox.core.model.LinkShortener
 import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
@@ -26,13 +27,17 @@ class OkHttpLinkShortener(
         service: ShortenerId,
         link: String,
         ending: String?,
+        key: ApiKey?,
     ): ShortenOutcome {
-        val api = service.api()
+        // A key only ever goes to the service it belongs to.
+        val own = key.takeIf { service.keyOwner != null }
+        val api = service.api(withKey = own != null) ?: return ShortenOutcome.KeyRefused
         val request =
             api
                 .request(link, ending)
                 .newBuilder()
                 .header("User-Agent", ServiceHttpClient.USER_AGENT)
+                .apply { own?.let { header("Authorization", "Bearer ${it.secret}") } }
                 .build()
         return try {
             client.answerTo(request) { read(service, api, it) }

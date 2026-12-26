@@ -199,10 +199,18 @@ class OkHttpHopFetcherTest {
         fetch("https://a.test:${server.port}/") shouldBe HopResponse.TlsFailure
     }
 
-    /** A server that hangs up during the handshake, or speaks no TLS at all, says nothing about its certificate. */
+    /** A server that breaks off the handshake says nothing about its certificate. */
     @Test
     fun fetch_brokenHandshake_isNotABadCertificate() {
-        server.enqueue(response(200))
+        val certificate = HeldCertificate.Builder().addSubjectAlternativeName("a.test").build()
+        server.useHttps(
+            HandshakeCertificates
+                .Builder()
+                .heldCertificate(certificate)
+                .build()
+                .sslSocketFactory(),
+        )
+        server.enqueue(MockResponse.Builder().failHandshake().build())
         fetch("https://a.test:${server.port}/") shouldBe HopResponse.Failed(FailReason.OTHER)
     }
 

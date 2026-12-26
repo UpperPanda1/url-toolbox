@@ -92,6 +92,16 @@ class ApiKeyStoreTest {
     }
 
     @Test
+    fun everyService_hasItsOwnKey() {
+        withKeys { keys ->
+            val each = KeyOwner.entries.associateWith { ApiKey.of("made-up-${it.name}")!! }
+            each.forEach { (owner, key) -> keys.save(owner, key) }
+
+            each.forEach { (owner, key) -> keys.read(owner) shouldBe StoredKey.Readable(key) }
+        }
+    }
+
+    @Test
     fun replaceAndRemove() {
         withKeys { keys ->
             keys.save(T_LY, key)
@@ -114,7 +124,7 @@ class ApiKeyStoreTest {
             val told = keys.saved.produceIn(this)
             told.receive() shouldBe setOf(T_LY)
             keys.save(T_LY, key)
-            told.receive() shouldBe setOf(T_LY)
+            withTimeout(5_000) { told.receive() } shouldBe setOf(T_LY)
             told.cancel()
         }
     }

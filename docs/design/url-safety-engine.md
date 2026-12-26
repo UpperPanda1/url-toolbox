@@ -53,7 +53,7 @@ enum class Verdict { SAFE, LOOKS_OKAY, CAUTION, DANGER }
 - **Own overrides** (`assets/rules/urltoolbox.json`, same format) for gaps and fixes, merged
   after upstream; user rules merged last (later milestone).
 - **Referral marketing** params (e.g. Amazon `tag`) are a separate toggle, default *remove*.
-- **Optional updates** (off by default): user taps "Update rules" or enables monthly updates →
+- **Optional updates** (off by default; M9, after 1.0, if the owner wants them, decisions log Q21): user taps "Update rules" or enables monthly updates →
   WorkManager job, constraints `UNMETERED` + `BATTERY_NOT_LOW`, downloads from the configured
   mirror (default `https://rules2.clearurls.xyz/data.minify.json`), verifies against the published
   hash file, validates JSON, swaps atomically, keeps the bundled copy as fallback.
@@ -260,8 +260,10 @@ on links carried in other sites' parameters (tracing shows those).
 
 VirusTotal lookup on the final URL as described in
 [03-requirements.md §4](../research/03-requirements.md#4-virustotal). Results become findings:
-`malicious ≥ 1` → DANGER, `suspicious ≥ 1` → CAUTION, otherwise an INFO "No engines flagged this
-(last scanned <date>)". Absence of a report adds no finding and never upgrades a verdict to SAFE.
+`malicious ≥ 2` → DANGER; `malicious = 1` or `suspicious ≥ 1` → CAUTION; otherwise no finding. Nothing it says ever
+improves a verdict. It raises the verdict by itself and doesn't join §6's rule of two families, so one scanner's false alarm
+can't turn an honest `http://` page into a danger. Changed 2026-12-26 from `malicious ≥ 1`: scanners often disagree
+([M6 plan](../superpowers/plans/2026-12-26-m6-virustotal.md) F7, decisions log Q22). Not built yet.
 
 ## 6. Verdict scoring
 

@@ -1,0 +1,165 @@
+// How virustotal.png was made: the app's own parts in a throwaway Roborazzi test in :feature:check, 2026-12-26. Not compiled.
+package io.github.upperpanda1.urltoolbox.feature.check
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
+import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButtonStyle
+import io.github.upperpanda1.urltoolbox.core.designsystem.icon.PixelIcons
+import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
+import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
+import io.github.upperpanda1.urltoolbox.core.model.Verdict
+import io.github.upperpanda1.urltoolbox.core.ui.*
+import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The mock of M6 (ui-build-plan.md §11), made from the app's own parts. Not a test of anything. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [37], qualifiers = "w411dp-h860dp-xhdpi")
+class VirusTotalMock {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Before
+    fun setUp() = initOkHttpForTests()
+
+    private val engine by lazy { UrlEngineFactory.create() }
+    private val link = "https://shop.example.co.uk/deal?id=1"
+
+    private fun shot(
+        name: String,
+        text: String = link,
+        flagged: Boolean = false,
+        dark: Boolean = false,
+        card: @Composable () -> Unit,
+    ) {
+        val plain = present(engine.inspectAll(text).first())
+        val view = if (flagged) plain.copy(verdict = Verdict.DANGER, open = OpenAction.OpenAnyway) else plain
+        compose.setContent {
+            UrlToolboxTheme(darkTheme = dark, dynamicColor = dark) {
+                val actions = rememberLinkActions({ true }, androidx.compose.material3.SnackbarHostState())
+                Scaffold(topBar = { ScreenBar("Check", onOpenSettings = {}) }) { padding ->
+                    ScreenColumn(padding) {
+                        LinkInput(text, text, "Link", "Paste", onChange = {})
+                        LinkAnswer(view, actions) { MakeWords(view, {}, {}) }
+                        if (flagged) {
+                            SectionTitle("Why")
+                            NoteRow(
+                                "Scanners flag this link",
+                                "7 of 80 scanners on VirusTotal call it harmful.",
+                                glyph = PixelIcons.VerdictDanger,
+                            )
+                        }
+                        TraceSection(view.traceHost.orEmpty(), TraceState.Idle) {}
+                        card()
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("/tmp/mock/$name.png")
+    }
+
+    @Composable
+    private fun Card(content: @Composable () -> Unit) =
+        FoldCard("VirusTotal", expanded = true, onToggle = {}) {
+            Column(Modifier.padding(end = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) { content() }
+        }
+
+    @Composable
+    private fun Line(text: String) = Text(text, style = MaterialTheme.typography.bodyMedium)
+
+    @Composable
+    private fun Small(text: String) =
+        Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+    @Composable
+    private fun Key(text: String) = PixelButton(onClick = {}, style = PixelButtonStyle.Tonal) { Text(text) }
+
+    @Composable
+    private fun Words(vararg words: String) =
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xl)) { words.forEach { QuietAction(it) {} } }
+
+    @Composable
+    private fun What() = Line("Asks dozens of scanners whether they know this link.")
+
+    @Test
+    fun a() = shot("1") { FoldCard("VirusTotal", expanded = false, onToggle = {}) {} }
+
+    @Test
+    fun b() =
+        shot("2") {
+            Card {
+                What()
+                Line("Needs your own free key.")
+                Key("Add key")
+            }
+        }
+
+    @Test
+    fun c() =
+        shot("3") {
+            Card {
+                What()
+                Small(
+                    "VirusTotal keeps the link and others can see it. Don't ask about links meant only for you, like a password reset.",
+                )
+                Key("Look up on virustotal.com")
+            }
+        }
+
+    @Test
+    fun d() =
+        shot("4", "https://parcel-desk.example.net/pay", flagged = true) {
+            Card {
+                Line("7 of 80 scanners flag it.")
+                Small("Scanned December 24, 2026")
+                Words("See the report", "Scan again")
+            }
+        }
+
+    @Test
+    fun e() =
+        shot("5") {
+            Card {
+                Line("None of 80 scanners flags it. New phishing pages are often not known yet.")
+                Small("Scanned December 24, 2026")
+                Words("See the report", "Scan again")
+            }
+        }
+
+    @Test
+    fun f() =
+        shot("6") {
+            Card {
+                Line("VirusTotal has no report on this link.")
+                Line("A scan visits the page and can take a few minutes.")
+                Key("Have it scanned")
+            }
+        }
+
+    @Test
+    fun g() =
+        shot("7", dark = true) {
+            Card {
+                NoteRow("Today's questions are used up", "A free key allows 500 a day. It starts again at 6:00 AM.")
+            }
+        }
+}

@@ -97,14 +97,15 @@ Source: [Public vs Premium API](https://docs.virustotal.com/reference/public-vs-
   business workflows; no multiple accounts to dodge limits.
 - Therefore **BYOK only**: each user signs up for a free VirusTotal account and pastes their
   own key. We never ship a key. URL Toolbox is non-commercial FOSS, and each user's use is
-  personal, which fits the public-API terms. Show the terms link and quota in settings.
-- Lookup first (no new submission): `GET https://www.virustotal.com/api/v3/urls/{id}` with
-  header `x-apikey`, where `{id}` is the URL as unpadded base64url. Show
-  `last_analysis_stats` (harmless/malicious/suspicious/undetected/timeout),
-  `last_analysis_date`, `reputation`, `categories`.
-- If no report exists, offer "Submit for scanning" (`POST /api/v3/urls`, then poll the analysis)
-  as an explicit second action, because submission shares the URL with VT's community.
-- Client-side limiter: token bucket 4/min, counter 500/day, friendly messages.
+  personal, which fits the public-API terms. The page Keys says "for private use only".
+- Lookup: `GET https://www.virustotal.com/api/v3/urls/{id}` with header `x-apikey`, where `{id}` is the URL as unpadded
+  base64url. It gives `last_analysis_stats` (harmless/malicious/suspicious/undetected/timeout) and `last_analysis_date`.
+- **A lookup isn't private** (corrected 2026-12-26; this page said "no new submission" before): "Any IoC submitted **or queried** via the API will be
+  scanned and added to the VirusTotal dataset", and personal or confidential links must not be used
+  ([Scan URL](https://docs.virustotal.com/reference/scan-url)). So the app says it before every lookup.
+- If no report exists, "Have it scanned" (`POST /api/v3/urls`, then ask for the analysis) is an explicit second tap.
+- No client-side limiter: one request per tap, at most one every 20 seconds while a scan runs. HTTP 429 is explained; the day starts again at 00:00 UTC.
+- Facts, errors and sources: [M6 plan](../superpowers/plans/2026-12-26-m6-virustotal.md).
 
 ## 5. Licensing
 

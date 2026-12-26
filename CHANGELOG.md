@@ -3,6 +3,42 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-26 — The whole app reviewed, 21 findings fixed
+
+**Request:** a critical, step by step, in-depth review of the implementation and code quality, with a bug check: do all features work as intended, and is the UI/UX so far sound and complete (owner, 2026-12-26).
+[Review with every finding, its place in the code and its evidence](docs/reviews/2026-12-26-app-review.md).
+
+**What changed**
+
+1. **The app no longer stops on Android 8 to 12** for links with an encoded tracking part or wrapped by Google, Facebook or Instagram. Every test was green, because they run on a computer whose Java has the missing call. A new check in CI looks for such calls, and the link engine now also runs on the Android 8 emulator.
+2. **Fewer false alarms:** `start-ups-community.example.com` isn't "using the name of ups.com" any more, sign-in links with a link inside a link aren't "encoding tricks", and a cut connection isn't a bad certificate.
+3. **Trace follows what a browser follows:** a page could be written so that the trace showed one destination and a browser opened another.
+4. **Never stops for something from outside:** a damaged settings file (scans aren't kept until you say so again, because that choice is lost with it), a full phone in Clear history, a phone without an app for pictures. Each says so where there is something to say.
+5. **Allow camera** leads to Android's settings after a second no; the button did nothing before.
+6. **Codes:** a place given as an address opens at the address, not in the sea; emoji beside encoded letters stay whole; an alarm's text doesn't become the event's.
+7. **Small things:** a shared link closes a field left open in Check and Short link; "Show less" isn't offered where it did nothing.
+8. **Documents:** five places that didn't match the code, and the store text.
+
+**How it was verified:**
+- Each fix began with a test that failed (the emulator's count and the CI check have their own). The gate ran on the last change to the app itself; the one test added after it ran with all others: **1,344 Gradle tests, 0 failures** (`core/url` 293, `feature/library` 150, `core/ui` 144, `core/payload` 110, `feature/generator` 103, `core/data` 86, `feature/scanner` 75, `app` 70, `core/designsystem` 59, `core/network` 55, `feature/shortener` 51, `feature/check` 51, `core/database` 35, `feature/settings` 17, `core/qr` 14, `core/datastore` 13, `core/barcode` 12, `core/model` 6), 52 script tests, no lint issues, coverage above 90 % where required.
+- Release APK arm64 3,856,472 bytes (was 3,856,028), universal 6,685,776 (was 6,685,332). `check_apk.py` OK: no new permission, no new library. `check_min_api.py` OK.
+- **Screenshots:** three new ones opened (the address card, light and dark; the note about a full phone); all others unchanged. About 45 of the older ones opened for the review.
+- **Mutation checks:** 28 deliberate breakages, all caught in the end. Three got through at first and led to better tests.
+- **Independent review** of the fixes by a fresh, read-only reviewer: ten findings, none high, all settled. Two of the first fixes were themselves not good enough: one would have switched saving scans back on for someone who had turned it off.
+- One new test failed now and then because its server depended on chance; it was the test, not the app, and is rewritten.
+- **Emulators, Android 8 and 17:** all 16 and 15 tests ran and passed, among them the three new ones that check, clean and unwrap links on the phone's own Java.
+
+**Not verified:** nothing ran on a phone. The stop on Android 8 to 12 follows from Android's own list of calls and from the call being in the release build; nobody saw it happen. What maps apps do with an address, and a really full phone, are for a phone, too.
+
+**What to test on your phone:**
+1. Install over the old build: are your saved items and settings still there?
+2. If you can borrow a phone with Android 8 to 12: check a link copied from Google's search results (it starts with `google.com/url?`). The app stays open and shows the real link.
+3. In Android's settings take the camera away from URL Toolbox. Open the app, tap Allow camera and refuse, twice. The button then leads to the settings.
+4. Make a code on another device with the text `geo:0,0?q=` and your address (`+` for spaces), scan it, Open in maps: the address opens.
+5. Leave the field in Check open with something typed, then share a link from a browser: the answer shows, without the keyboard.
+6. Check a sign-in link from a site you use: it isn't called "Careful" because of encoding.
+7. Trace a few of your own short links: does each end where your browser ends?
+
 ## 2026-12-25 — M3a: folders, tags, labels and search in the Library
 
 **Request:** proceed with the planned step: check that the plan is sound, build it step by step, verify the work and the UI/UX logic, get a second, independent review, update the docs, then commit and push (owner, 2026-12-25).

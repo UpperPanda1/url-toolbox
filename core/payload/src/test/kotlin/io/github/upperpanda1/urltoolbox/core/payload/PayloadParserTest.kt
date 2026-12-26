@@ -316,6 +316,8 @@ class PayloadParserTest {
         parse("geo:47.6,-122.3?q=47.6,-122.3") shouldBe Geo(47.6, -122.3)
         // Not a place on Earth, so it is a name.
         parse("geo:1,2?q=91,0(x)") shouldBe Geo(1.0, 2.0, label = "91,0(x)")
+        parse("geo:0,0?q=10,20(Main) Street") shouldBe Geo(0.0, 0.0, label = "10,20(Main) Street")
+        parse("geo:0,0?q=10,20(Cafe") shouldBe Geo(0.0, 0.0, label = "10,20(Cafe")
         parse("geo:1,2?q=10,20 Main Street") shouldBe Geo(1.0, 2.0, label = "10,20 Main Street")
     }
 

@@ -22,7 +22,7 @@ internal object ScriptRedirect {
     private fun isCutOff(html: String) = html.toByteArray().size >= MAX_HTML_CHARS
 
     private fun setsLocationUnseen(html: String): Boolean {
-        val page = HtmlBlocks.scripts(HtmlBlocks.withoutComments(html))
+        val page = HtmlBlocks.scripts(html)
         val handlers = tag.findAll(page.outside).map { it.value }.filter { runsByItself.containsMatchIn(it) }
         if ((page.inside.asSequence() + handlers).none { setsLocation.containsMatchIn(it) }) return false
         val body =

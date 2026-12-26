@@ -27,10 +27,11 @@ internal object GeoParser {
             ?.takeIf { (lat, lon) -> lat in -MAX_LATITUDE..MAX_LATITUDE && lon in -MAX_LONGITUDE..MAX_LONGITUDE }
             ?.let { Payload.Geo(it[0], it[1], it.getOrNull(2)) }
 
-    /** `34.99,-106.61(Treasure)`, with or without the name. */
-    private fun pin(query: String): Payload.Geo? {
-        val label = if (query.endsWith(')')) query.substringAfter('(', "").removeSuffix(")") else ""
-        return place(query.substringBefore('('))?.copy(label = label.orNull())
+    /** `34.99,-106.61(Treasure)`, with or without the name. Anything more around it makes it a name as a whole. */
+    internal fun pin(query: String): Payload.Geo? {
+        val rest = query.substringAfter('(', "")
+        val whole = '(' !in query || rest.endsWith(')')
+        return if (whole) place(query.substringBefore('('))?.copy(label = rest.removeSuffix(")").orNull()) else null
     }
 
     private fun query(rest: String): String? {

@@ -122,9 +122,30 @@ class RefreshParserTest {
     fun findMetaRefresh_bracketInAnotherAttribute_doesNotEndTheTag() {
         val html = """<meta name="a > b" http-equiv="refresh" content="0;url=https://other.org/">"""
         RefreshParser.findMetaRefresh(html, base) shouldBe "https://other.org/"
-        // A lone quote is a letter like any other.
-        val lone = """<meta name=it's http-equiv="refresh" content="0;url=https://other.org/"><p>don't</p>"""
+        // A quote that doesn't begin a value is a letter like any other.
+        val lone = """<meta name=it's http-equiv="refresh" content="0;url=https://other.org/">Don't wait<p>"""
         RefreshParser.findMetaRefresh(lone, base) shouldBe "https://other.org/"
+        val less = """<meta http-equiv="refresh" content="0;url=https://other.org/?a=<b">"""
+        RefreshParser.findMetaRefresh(less, base) shouldBe "https://other.org/?a=%3Cb"
+    }
+
+    /** One that says nothing to do is no refresh, so the browser goes on to the next; "reload me" is one. */
+    @Test
+    fun findMetaRefresh_firstOneThatSaysSomething_counts() {
+        fun page(first: String) =
+            """<meta http-equiv=refresh$first><meta http-equiv=refresh content="0;url=https://other.org/">"""
+        for (first in listOf("", " content", " content=''", " content='soon'", " content='0;url=javascript:x()'")) {
+            RefreshParser.findMetaRefresh(page(first), base) shouldBe "https://other.org/"
+        }
+        RefreshParser.findMetaRefresh(page(" content=30"), base).shouldBeNull()
+    }
+
+    @Test
+    fun findMetaRefresh_commentMarksInAScript_hideNothing() {
+        val tag = "<meta http-equiv=refresh content='0;url=https://other.org/'>"
+        RefreshParser.findMetaRefresh("<script>var s = '<!--'</script>$tag", base) shouldBe "https://other.org/"
+        RefreshParser.findMetaRefresh("<!-- <script> -->$tag", base) shouldBe "https://other.org/"
+        RefreshParser.findMetaRefresh("<!-->$tag", base) shouldBe "https://other.org/"
     }
 
     @Test
@@ -138,6 +159,7 @@ class RefreshParserTest {
         RefreshParser.findMetaRefresh("""<meta name="refresh" content="0;url=/x">""", base).shouldBeNull()
         RefreshParser.findMetaRefresh("""<meta http-equiv="refresh">""", base).shouldBeNull()
         RefreshParser.findMetaRefresh("<p>no meta here</p>", base).shouldBeNull()
+        RefreshParser.findMetaRefresh("""<metadata http-equiv="refresh" content="0;url=/x">""", base).shouldBeNull()
     }
 
     @Test
@@ -193,7 +215,13 @@ class RefreshParserTest {
 
     @Test
     fun findMetaRefresh_thousandsOfOpenMetaTags_isFast() {
-        for (html in listOf("<meta ".repeat(10_900), "<meta '\"".repeat(8_000), "<meta " + "'\"\"".repeat(20_000))) {
+        for (html in listOf(
+            "<meta ".repeat(10_900),
+            "<meta a='".repeat(7_000),
+            "<meta a=\"".repeat(7_000) + "'",
+            "<!-- -->".repeat(8_000),
+            "<script></script>".repeat(3_800),
+        )) {
             measureTimeMillis { RefreshParser.findMetaRefresh(html, base) } shouldBeLessThan 1_000
         }
     }

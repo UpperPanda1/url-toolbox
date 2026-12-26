@@ -7,11 +7,6 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  * Follows the WHATWG HTML "shared declarative refresh steps" (M1b plan, fact F6). Never throws.
  */
 object RefreshParser {
-    private val metaStart = Regex("<meta\\b", RegexOption.IGNORE_CASE)
-
-    // A name starts only where no name letter precedes it, and its letters are taken possessively, so
-    // a long name without "=" is scanned once instead of once per letter (linear, not quadratic).
-    private val attribute = Regex("(?<![a-zA-Z-])([a-zA-Z-]++)\\s*+=\\s*+(?:\"([^\"]*+)\"|'([^']*+)'|([^\\s\"'>]++))")
     private val scheme = Regex("^[A-Za-z][A-Za-z0-9+.-]*:")
 
     /**
@@ -22,7 +17,7 @@ object RefreshParser {
     fun parse(
         content: String,
         base: String,
-    ): String? = urlPart(content)?.let { resolve(it, base) }
+    ): String? = urlPart(content)?.takeUnless { it == RELOAD }?.let { resolve(it, base) }
 
     /**
      * The link of the first `<meta http-equiv="refresh">` in the first 64 KB of [html], or null. One in a
@@ -33,56 +28,26 @@ object RefreshParser {
         html: String,
         base: String,
     ): String? {
-        val page = HtmlBlocks.scripts(HtmlBlocks.withoutComments(html.take(MAX_HTML_CHARS))).outside
+        val page = HtmlBlocks.scripts(html.take(MAX_HTML_CHARS)).outside
         val parts = HtmlBlocks.split(page, "<noscript", "</noscript>")
         return firstRefresh(parts.outside, base)
             ?: parts.inside.firstNotNullOfOrNull { firstRefresh(it, base) }?.takeUnless { sameSite(it, base) }
     }
 
+    /** The first tag that says something counts, also when it only says to reload the page. */
     private fun firstRefresh(
         html: String,
         base: String,
-    ): String? {
-        for (tag in metaTags(html)) {
-            val attributes = mutableMapOf<String, String>()
-            for (match in attribute.findAll(tag)) {
-                val value = match.groupValues.drop(2).firstOrNull { it.isNotEmpty() } ?: ""
-                // Of two with the same name, a browser takes the first.
-                attributes.putIfAbsent(match.groupValues[1].lowercase(), value)
-            }
-            if (attributes["http-equiv"]?.trim().equals("refresh", ignoreCase = true)) {
-                return attributes["content"]?.let { parse(decodeEntities(it), base) }
-            }
-        }
-        return null
-    }
+    ): String? =
+        HtmlTags
+            .named("meta", html)
+            .filter { it["http-equiv"]?.trim().equals("refresh", ignoreCase = true) }
+            .mapNotNull { it["content"]?.let { content -> urlPart(decodeEntities(content)) } }
+            .mapNotNull { link -> if (link == RELOAD) RELOAD else resolve(link, base) }
+            .firstOrNull()
+            ?.takeUnless { it == RELOAD }
 
-    private fun metaTags(html: String): Sequence<String> =
-        metaStart.findAll(html).mapNotNull { start ->
-            tagEnd(html, start.range.last + 1)?.let { html.substring(start.range.first, it) }
-        }
-
-    /**
-     * Where the tag ends; null when another `<` comes first. A `>` in quotes doesn't end it, and a quote that isn't
-     * closed is a letter like any other. By hand, as a pattern for this can run out of stack on a long tag.
-     */
-    private fun tagEnd(
-        html: String,
-        from: Int,
-    ): Int? {
-        var at = from
-        while (at < html.length && html[at] != '<' && html[at] != '>') {
-            val c = html[at]
-            if (c == '"' || c == '\'') {
-                val close = html.indexOfAny(charArrayOf(c, '<'), at + 1)
-                if (close >= 0 && html[close] == c) at = close
-            }
-            at++
-        }
-        return (at + 1).takeIf { at < html.length && html[at] == '>' }
-    }
-
-    /** Steps 2–11 of the algorithm: the part of [input] that is the link, or null. */
+    /** Steps 2–11 of the algorithm: the part of [input] that is the link, [RELOAD], or null for no refresh at all. */
     @Suppress("ReturnCount") // Mirrors the specification's early returns one for one.
     private fun urlPart(input: String): String? {
         val cursor = Cursor(input)
@@ -96,7 +61,7 @@ object RefreshParser {
             if (cursor.peek() == ';' || cursor.peek() == ',') cursor.advance()
             cursor.skipWhitespace()
         }
-        if (cursor.atEnd) return null
+        if (cursor.atEnd) return RELOAD
         return linkAfterPrefix(cursor)
     }
 
@@ -160,6 +125,9 @@ object RefreshParser {
 
     private val NAMED_ENTITIES = mapOf("amp" to "&", "quot" to "\"", "apos" to "'", "lt" to "<", "gt" to ">")
     private const val HEX_RADIX = 16
+
+    /** A refresh without a link: the page loads itself again. */
+    private const val RELOAD = ""
 }
 
 /** A position in a string, as the specification's "position" variable. */

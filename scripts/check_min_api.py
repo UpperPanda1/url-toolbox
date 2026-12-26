@@ -7,7 +7,8 @@ Android Lint's NewApi check only looks at Android modules. The pure JVM ones (th
 client, the parsers) are compiled and tested against JDK 21, where a method that Android got years later
 works, so such a call passes every test and then stops the app with a NoSuchMethodError on an older phone.
 R8 fills in only a few of these gaps. This reads the references in the compiled classes and looks each up in the
-SDK's own api-versions.xml.
+SDK's own api-versions.xml. It doesn't see calls that libraries make, or that go through a class of our own that
+extends a Java one; the engine's test on an Android 8 emulator covers part of that.
 """
 from __future__ import annotations
 
@@ -18,11 +19,18 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+TESTS_ONLY = "testing"  # core/testing never ships
 JVM_PLUGIN = "libs.plugins.urltoolbox.jvm.library"
 SDK_CONFIG = "build-logic/convention/src/main/kotlin/io/github/upperpanda1/urltoolbox/buildlogic/AndroidConfig.kt"
 _CHECKED = ("java/", "javax/", "android/")
-# What the Kotlin compiler writes for `when` and string templates; D8 replaces it for older versions.
-_REPLACED = ("java/lang/runtime/", "java/lang/invoke/")
+# What the Kotlin compiler writes for `when`, lambdas and string templates; D8 replaces it for older versions.
+_REPLACED = {
+    "java/lang/runtime/SwitchBootstraps",
+    *(f"java/lang/invoke/{name}" for name in (
+        "CallSite", "LambdaMetafactory", "MethodHandle", "MethodHandles", "MethodHandles$Lookup", "MethodType",
+        "StringConcatFactory",
+    )),
+}
 
 # Sizes of the constant pool entries that aren't read here (JVM specification, 4.4).
 _SKIP = {3: 4, 4: 4, 5: 8, 6: 8, 8: 2, 15: 3, 16: 2, 17: 4, 18: 4, 19: 2, 20: 2}
@@ -96,21 +104,24 @@ def _level(element: ET.Element, otherwise: int) -> int:
 
 
 def too_new(class_file: bytes, versions: ApiVersions, oldest: int) -> list[str]:
-    """What [class_file] uses that Android [oldest] lacks, as "33 java/io/X.y()Z"."""
+    """What [class_file] uses that Android [oldest] lacks: "33 java/io/X.y()Z", or "no ..." when it never came."""
     found = []
     for owner, member in sorted(references(class_file)):
-        if not owner.startswith(_CHECKED) or owner.startswith(_REPLACED):
+        if not owner.startswith(_CHECKED) or owner in _REPLACED:
             continue
         since = versions.since(owner, member)
-        if since is not None and since > oldest:
-            found.append(f"{since} {owner}.{member}" if member else f"{since} {owner}")
+        if since is None or since > oldest:
+            found.append(f"{since or 'no'} {owner}" + (f".{member}" if member else ""))
     return found
 
 
 def main(argv: list[str]) -> int:
     root = Path(argv[1] if len(argv) > 1 else ".").resolve()
     oldest = int(re.search(r"MIN = (\d+)", (root / SDK_CONFIG).read_text()).group(1))
-    modules = [f.parent for f in sorted(root.glob("core/*/build.gradle.kts")) if JVM_PLUGIN in f.read_text()]
+    modules = [
+        f.parent for f in sorted(root.glob("core/*/build.gradle.kts"))
+        if JVM_PLUGIN in f.read_text() and f.parent.name != TESTS_ONLY
+    ]
     lists = sorted(_sdk(root).glob("platforms/*/data/api-versions.xml"))
     if not modules or not lists:
         print("FAIL: found no pure-Kotlin module, or no api-versions.xml in the SDK")

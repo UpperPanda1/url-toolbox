@@ -139,15 +139,20 @@ class BrandAnalyzer(
             PhishingWords.joinedTo(brand, label.text)
 
     /**
-     * One of the brand's own domains in front of someone else's (`apple.com.evil.top`), also written with hyphens
-     * (`www-apple-com`). Whole names only: `ups.com` is the beginning of `start-ups-community`, too.
+     * One of the brand's own domains in front of someone else's (`apple.com.evil.top`, `apple.com-id.evil.top`), also
+     * written with hyphens (`www-apple-com`). Whole names only: `start-ups-community` has `ups-com` in it, too, and
+     * `start-ups.com` is another site.
      */
     private fun spelledOut(
         entry: BrandIndex.Entry,
         subdomain: String,
     ): Boolean {
-        val names = ".${subdomain.replace('-', '.')}."
-        return entry.officialDomains.any { ".$it." in names }
+        val asWritten = ".$subdomain."
+        val hyphenated = subdomain.split('.').map { "-$it-" }
+        return entry.officialDomains.any { domain ->
+            val withHyphens = domain.replace('.', '-')
+            ".$domain." in asWritten || ".$domain-" in asWritten || hyphenated.any { "-$withHyphens-" in it }
+        }
     }
 
     private fun misspelledPart(

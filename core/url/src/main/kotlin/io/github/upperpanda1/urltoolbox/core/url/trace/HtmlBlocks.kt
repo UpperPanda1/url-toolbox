@@ -33,8 +33,39 @@ internal class HtmlBlocks private constructor(
             return HtmlBlocks(outside.toString(), inside)
         }
 
-        fun withoutComments(html: String): String = split(html, "<!--", "-->").outside
+        /**
+         * A page without its comments, split at its scripts. Read in one go, because whichever begins first decides:
+         * a comment's mark in a script is part of the script, and a script in a comment is part of the comment.
+         */
+        fun scripts(html: String): HtmlBlocks {
+            val outside = StringBuilder()
+            val inside = mutableListOf<String>()
+            var position = 0
+            var comment = -1
+            var script = -1
 
-        fun scripts(html: String): HtmlBlocks = split(html, "<script", "</script>")
+            fun next(
+                mark: String,
+                last: Int,
+            ) = if (last >= position) last else html.indexOf(mark, position, ignoreCase = true).orEnd(html)
+            while (position < html.length) {
+                comment = next("<!--", comment)
+                script = next("<script", script)
+                val start = minOf(comment, script)
+                outside.append(html, position, start).append(' ')
+                position =
+                    if (start == comment) {
+                        // From the mark's own hyphens on: `<!-->` is a whole comment.
+                        (html.indexOf("-->", start + 2) + "-->".length).takeIf { it > start + 2 }.orEnd(html)
+                    } else {
+                        val end = html.indexOf("</script>", start, ignoreCase = true).orEnd(html)
+                        inside += html.substring(start + "<script".length, end)
+                        minOf(end + "</script>".length, html.length)
+                    }
+            }
+            return HtmlBlocks(outside.toString(), inside)
+        }
+
+        private fun Int?.orEnd(html: String): Int = this?.takeIf { it >= 0 } ?: html.length
     }
 }

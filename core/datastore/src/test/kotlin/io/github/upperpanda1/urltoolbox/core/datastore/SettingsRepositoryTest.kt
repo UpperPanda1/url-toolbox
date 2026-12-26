@@ -10,9 +10,12 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.produceIn
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.withTimeout
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -24,7 +27,7 @@ class SettingsRepositoryTest {
 
     private fun <T> withRepository(
         file: File,
-        block: suspend (SettingsRepository) -> T,
+        block: suspend CoroutineScope.(SettingsRepository) -> T,
     ): T {
         val scope = CoroutineScope(UnconfinedTestDispatcher() + SupervisorJob())
         return try {
@@ -62,15 +65,26 @@ class SettingsRepositoryTest {
 
         withRepository(file) { repository ->
             repository.dynamicColor.first() shouldBe true
-            repository.setSaveScans(false)
+            // Whether scans may be kept is lost, too, and keeping them against someone's wish would be worse.
+            repository.saveScans.first() shouldBe false
+            repository.setSaveScans(true)
         }
-        withRepository(file) { it.saveScans.first() } shouldBe false
+        withRepository(file) { it.saveScans.first() } shouldBe true
     }
 
     @Test
     fun fileThatCanNotBeRead_givesTheDefaults() {
         // A folder in the file's place fails like a storage error: an IOException that isn't damage.
-        withRepository(folder.newFolder("dir.preferences_pb")) { it.dynamicColor.first() } shouldBe true
+        val inTheWay = folder.newFolder("dir.preferences_pb")
+        withRepository(inTheWay) { repository ->
+            repository.dynamicColor.first() shouldBe true
+            repository.saveScans.first() shouldBe false
+            // Readable again: what is shown follows, without another start.
+            val seen = repository.saveScans.produceIn(this)
+            seen.receive() shouldBe false
+            inTheWay.delete()
+            withTimeout(20_000) { seen.consumeAsFlow().first { it } } shouldBe true
+        }
     }
 
     @Test

@@ -141,6 +141,15 @@ class PayloadRoundTripTest {
         check(arb = Arb.bind(Arb.list(phone, 1..3), raw(1..60).orNull()) { n, b -> Sms(n, b) })
     }
 
+    /** A name that reads like a place must not become one. */
+    @Test
+    fun geo_nameLikeCoordinates_roundTrips() {
+        for (label in listOf("12,5", "12,5(x)", "1,2,3", "a)", "(a")) {
+            val place = Geo(48.1, 11.5, label = label)
+            PayloadParser.parse(PayloadWriter.write(place)) shouldBe place
+        }
+    }
+
     @Test
     fun geo_roundTrips() {
         fun degrees(max: Double) = Arb.double(-max, max).filter { it.isFinite() && (it != 0.0 || 1 / it > 0) }

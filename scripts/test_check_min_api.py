@@ -70,6 +70,11 @@ class CheckMinApiTest(unittest.TestCase):
             ["37 android/os/Build$VERSION_CODES.VANILLA"], found(("android/os/Build$VERSION_CODES", "VANILLA", "I"))
         )
 
+    def test_what_android_never_had_is_found(self):
+        self.assertEqual(["no java/net/http/HttpClient"], found(classes=("java/net/http/HttpClient",)))
+        self.assertEqual(["no java/lang/Object.wait9()V"], found(("java/lang/Object", "wait9", "()V")))
+        self.assertEqual(["no java/lang/invoke/VarHandle"], found(classes=("java/lang/invoke/VarHandle",)))
+
     def test_classes_that_ship_with_the_app_are_left_alone(self):
         self.assertEqual([], found(("okio/Buffer", "readUtf8", "()Ljava/lang/String;")))
 

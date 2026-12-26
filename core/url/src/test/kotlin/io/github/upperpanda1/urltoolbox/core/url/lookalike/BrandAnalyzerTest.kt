@@ -275,6 +275,7 @@ class BrandAnalyzerTest {
             "https://about-me-comics.example.com/",
             "https://the-apple-community.example.com/",
             "https://a.ups.community.example.com/",
+            "https://start-ups.com.example.net/",
         )) {
             withClue(url) { findings(url).shouldBeEmpty() }
         }
@@ -283,6 +284,10 @@ class BrandAnalyzerTest {
             "https://www.ups.com.example.net/",
             "https://my-ups-com.example.net/",
             "https://track-ups-com-id.example.net/",
+            "https://www.apple.com-id.example.net/",
+            // Addresses with a hyphen of their own.
+            "https://t-mobile.com.example.net/",
+            "https://www-t-mobile-com.example.net/",
         )) {
             withClue(url) { only(url).severity shouldBe Severity.DANGER }
         }

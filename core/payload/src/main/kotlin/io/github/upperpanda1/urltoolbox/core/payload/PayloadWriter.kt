@@ -74,8 +74,10 @@ object PayloadWriter {
     }
 
     private fun geo(g: Payload.Geo): String {
-        val coordinates = listOfNotNull(g.latitude, g.longitude, g.altitude).joinToString(",") { decimal(it) }
-        return "geo:" + coordinates + (g.label?.let { "?q=" + Percent.encode(it) } ?: "")
+        val at = decimal(g.latitude) + "," + decimal(g.longitude) + (g.altitude?.let { "," + decimal(it) } ?: "")
+        // A name that would be read as a place itself is written with the place in front.
+        val query = g.label?.let { if (GeoParser.pin(it) == null) it else "$at($it)" }
+        return "geo:" + at + (query?.let { "?q=" + Percent.encode(it) } ?: "")
     }
 
     /** A plain decimal, never `1.0E-5`: RFC 5870 numbers have no exponent. */

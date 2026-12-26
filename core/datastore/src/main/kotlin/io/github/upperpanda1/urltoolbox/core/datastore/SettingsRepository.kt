@@ -7,7 +7,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
 import io.github.upperpanda1.urltoolbox.core.model.QrLook
@@ -15,9 +15,10 @@ import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.retryWhen
 import java.io.File
 import java.io.IOException
 
@@ -25,9 +26,19 @@ import java.io.IOException
 class SettingsRepository(
     private val store: DataStore<Preferences>,
 ) {
-    /** Settings that can't be read are the default ones: the app reads some of them before it shows anything. */
+    /**
+     * The app reads some settings before it shows anything, so while they can't be read it goes by [UNREADABLE], and
+     * looks again now and then.
+     */
     private val data: Flow<Preferences> =
-        store.data.catch { if (it is IOException) emit(emptyPreferences()) else throw it }
+        store.data.retryWhen { cause, _ ->
+            (cause is IOException).also {
+                if (it) {
+                    emit(UNREADABLE)
+                    delay(LOOK_AGAIN_MS)
+                }
+            }
+        }
 
     /** True once the reader has seen the one-time note before tracing (ui-build-plan.md §4.4). */
     val tracerNoteSeen: Flow<Boolean> = data.map { it[TRACER_NOTE_SEEN] ?: false }
@@ -95,14 +106,18 @@ class SettingsRepository(
     }
 
     companion object {
-        /** The settings in [file]. A damaged one is replaced by an empty one, so it only costs the choices in it. */
+        /** The defaults, but nothing is kept that the person may have asked not to keep. */
+        private val UNREADABLE get() = preferencesOf(SAVE_SCANS to false)
+        private const val LOOK_AGAIN_MS = 2_000L
+
+        /** The settings in [file]. A damaged one is replaced, so it only costs the choices in it. */
         fun of(
             scope: CoroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
             file: () -> File,
         ): SettingsRepository =
             SettingsRepository(
                 PreferenceDataStoreFactory.create(
-                    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+                    corruptionHandler = ReplaceFileCorruptionHandler { UNREADABLE },
                     scope = scope,
                     produceFile = file,
                 ),

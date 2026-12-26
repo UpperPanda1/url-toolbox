@@ -35,7 +35,7 @@ Then read the evidence, not the exit text:
 | Test counts | Sum `tests=`/`failures=`/`errors=` over `*/build/test-results/**/TEST-*.xml` (`scripts/test_summary.py`, added in M0). A `grep FAILED` can hide a non-zero exit. |
 | Lint | Compare **categories**, not just the total: `grep -o 'id="[A-Za-z]*"' app/build/reports/lint-results-debug.xml \| sort \| uniq -c`. No new category without a written reason. |
 | Coverage | `koverVerify` (≥ 90 % lines in `:core:url` and `:core:network`, and in `:core:payload` from M2a; reports in each module's `build/reports/kover`, e.g. `./gradlew :core:url:koverXmlReport`). |
-| Screenshots | Changed golden images reviewed by looking at them (see §3, layer 4). |
+| Screenshots | Changed golden images reviewed by looking at them (see §3, layer 4). When CI finds a difference, its log says where and how much (`scripts/screenshot_changes.py`). |
 | APK size | Size of the arm64 split and universal APK in the CI summary; compare with the previous entry in CHANGELOG.md. |
 | Oldest Android | `check_min_api.py`: no Java or Android API newer than minSdk in the pure-Kotlin modules, by the list of the platform the app is compiled with. Lint's own check doesn't look at them, and on a JDK the tests can't tell. |
 | F-Droid checks | `check_apk.py` (no dependency-info block, permission allow-list) and the reproducibility job. |

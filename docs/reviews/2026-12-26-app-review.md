@@ -62,6 +62,7 @@ The store text for the first version still said the tools come later.
 | Undo after moving items to a new folder leaves the empty folder | Harmless, one tap to delete |
 | Opening the app again from Recents after leaving it with Back can show the last shared link again | Android sends it again; nothing is contacted |
 | A few reserved address ranges (240.0.0.0/4 and the like) aren't called private | A bare number is "Careful" anyway, and nothing answers there |
+| One screenshot test (`shorten_homeNetwork_light`) fails in CI now and then, never here; found while pushing the fixes | Cause unknown. CI now prints where the picture differs; decide on that, not on a looser comparison |
 | The app has never run on a real phone | [Phone list](../next-steps.md#the-short-phone-list) |
 
 ## 4. The brief, feature by feature

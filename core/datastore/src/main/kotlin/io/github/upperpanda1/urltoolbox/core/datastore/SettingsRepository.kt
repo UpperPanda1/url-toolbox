@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.retryWhen
 import java.io.File
 import java.io.IOException
 
-/** The app's settings. Holds no secrets: API keys get their own encrypted store in M5. */
+/** The app's settings. Holds no secrets: API keys have their own store ([ApiKeyStore]). */
 class SettingsRepository(
     private val store: DataStore<Preferences>,
 ) {

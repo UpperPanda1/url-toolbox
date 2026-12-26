@@ -10,7 +10,7 @@ Android in `:core:data`. **No new module, library, permission or database change
 
 **UI plan (the spec for every word and state):** [ui-build-plan.md §10](../../design/ui-build-plan.md) · [mock](../../design/mockups/services.png) · [review that led here](../../reviews/2026-12-26-fixes-and-m5b-review.md).
 
-**Status:** planned 2026-12-26. Tasks 1 to 4 have no screen and can start at once; Tasks 5 to 8 once the owner has seen the mock.
+**Status:** the owner agreed to the mock on 2026-12-26; being built. *Before building* below corrects the tasks where they differ.
 
 ## Global constraints
 
@@ -65,6 +65,14 @@ Android in `:core:data`. **No new module, library, permission or database change
 3. Rotate while the key dialog is open, leave the app, look at Recents (Tasks 5, 6).
 4. Leave for smartlnks.com, let Android end the app, come back (Task 8).
 5. Paste a key with a line break, `Bearer ` in front, another alphabet, 5,000 letters (Tasks 1, 6).
+
+## Before building: the plan checked against the code, 2026-12-26
+
+1. **The whole app's test keeps its promise that nothing is replaced** (Tasks 2, 9): a stand-in for Android's key store, a security provider named like the real one in `:core:testing`, instead of a stand-in for `KeystoreBox`. So `KeystoreBox` runs in JVM tests, too.
+2. **Back** (Task 6): from Make only Keys opens, and Back returns there. From Settings, Keys is above Settings. The shell saves which screens are open by name instead of their number.
+3. **An unreadable key is a problem above the button** (Tasks 4, 7), like a refused one, with "Change key" below. In the button's place it would stay after the key was replaced, because the set of saved keys is the same. Either note goes as soon as a key changes.
+4. **No first-time note for SmartLnks** (Task 8): the app sends nothing there.
+5. **T.LY without a key** asks nobody, also when something else in the app is wrong: the network layer refuses, too (Task 3).
 
 ## Files
 

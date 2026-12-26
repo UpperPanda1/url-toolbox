@@ -1,6 +1,5 @@
-// Settings storage (data-model.md §1): DataStore Preferences. JVM only for now, so tests need no
-// Android; the app creates the store with its files directory. Becomes an Android library in M5, when
-// encrypted API keys need the Android Keystore.
+// Settings and the person's own API keys (data-model.md §1): DataStore Preferences. Pure Kotlin, so tests need no Android
+// and check_min_api.py looks at it; the few lines that need the Android Keystore are in :core:data (KeystoreBox).
 plugins {
     alias(libs.plugins.urltoolbox.jvm.library)
 }

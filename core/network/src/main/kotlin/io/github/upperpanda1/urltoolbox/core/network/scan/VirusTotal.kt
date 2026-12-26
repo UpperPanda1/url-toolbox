@@ -95,7 +95,8 @@ class VirusTotal(
     ): ScanAnswer? =
         when {
             status == TOO_MANY_REQUESTS -> ScanAnswer.Busy(usedUp = code == "QuotaExceededError")
-            code == null -> null
+            // "Not available yet" is a 400, too, but says nothing against the link.
+            code == null || code == "NotAvailableYet" -> null
             status == BAD_REQUEST -> ScanAnswer.LinkRefused
             status == UNAUTHORIZED || status == FORBIDDEN -> ScanAnswer.KeyRefused
             status == NOT_FOUND -> ScanAnswer.NoReport

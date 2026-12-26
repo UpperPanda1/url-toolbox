@@ -311,6 +311,7 @@ class VirusTotalTest {
             mapOf(
                 (400 to "InvalidArgumentError") to ScanAnswer.LinkRefused,
                 (400 to "BadRequestError") to ScanAnswer.LinkRefused,
+                (400 to "NotAvailableYet") to ScanAnswer.ServiceDown,
                 (401 to "WrongCredentialsError") to ScanAnswer.KeyRefused,
                 (401 to "AuthenticationRequiredError") to ScanAnswer.KeyRefused,
                 (401 to "UserNotActiveError") to ScanAnswer.KeyRefused,

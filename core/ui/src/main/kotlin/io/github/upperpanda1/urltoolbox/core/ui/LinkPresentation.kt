@@ -2,14 +2,17 @@ package io.github.upperpanda1.urltoolbox.core.ui
 
 import io.github.upperpanda1.urltoolbox.core.model.Finding
 import io.github.upperpanda1.urltoolbox.core.model.FindingKind
+import io.github.upperpanda1.urltoolbox.core.model.LinkReport
 import io.github.upperpanda1.urltoolbox.core.model.RemovedParam
 import io.github.upperpanda1.urltoolbox.core.model.Severity
 import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
+import io.github.upperpanda1.urltoolbox.core.url.finding
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceAssessment
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceStop
 import io.github.upperpanda1.urltoolbox.core.url.webHostOf
+import io.github.upperpanda1.urltoolbox.core.url.with
 
 /** How the screen offers to open the link (ui-build-plan.md §4.12). */
 enum class OpenAction {
@@ -86,17 +89,22 @@ data class LinkView(
     val nonWeb: NonWeb?,
 )
 
-/** @param assessment what a finished trace found; null when the link hasn't been traced. */
+/**
+ * @param assessment what a finished trace found; null when the link hasn't been traced.
+ * @param report what security scanners say about the link this gives as [LinkView.actionLink]; null when nobody asked.
+ */
 fun present(
     inspection: UrlInspection,
     assessment: TraceAssessment? = null,
+    report: LinkReport? = null,
 ): LinkView {
     val url = requireNotNull(inspection.url) { "present() needs an inspection that found a link" }
     val offlineVerdict = requireNotNull(inspection.verdict)
     val nonWeb = nonWebOf(inspection)
     val destination = assessment?.destination
     val destinationInspection = assessment?.hopInspections?.lastOrNull()?.takeIf { destination != null }
-    val verdict =
+    val scanners = report?.finding()
+    val checked =
         when {
             assessment == null -> offlineVerdict
             // A clean page can lift "it's a short link" but never a warning about the link as found.
@@ -104,6 +112,7 @@ fun present(
             // Stopped early: a trace can add a warning but never improve the offline answer.
             else -> maxOf(offlineVerdict, assessment.verdict, compareBy { it.ordinal })
         }
+    val verdict = checked.with(scanners)
     // Nothing about a mailto: link was checked, so it gets neither the green card nor a warning.
     val shown = if (nonWeb != null && !nonWeb.dangerous) Verdict.UNKNOWN else verdict
     val actionLink = destinationInspection?.cleanedUrl ?: inspection.cleanedUrl ?: url
@@ -120,7 +129,7 @@ fun present(
                 else -> OpenAction.OpenAnyway
             },
         reasons =
-            reasonsOf(inspection, assessment)
+            (reasonsOf(inspection, assessment) + listOfNotNull(scanners?.let { Reason(it, host = null, null) }))
                 // The card itself says that the destination is hidden, or shows it once the trace found it.
                 .filterNot {
                     (destination != null || shown == Verdict.UNKNOWN) && it.finding.kind in HIDDEN_DESTINATION

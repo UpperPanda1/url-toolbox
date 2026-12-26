@@ -73,12 +73,25 @@ fun Finding.copy(
                 listOf(evidence.substringBefore(' ')),
                 null,
             )
+        FindingKind.SCANNERS_FLAG_IT -> scannersCopy()
         else -> {
             // Every other kind is a fixed title and sentence; FindingCopyTest checks that all kinds have copy.
             val fixed = fixedCopy.getValue(kind)
             FindingCopy(fixed.title, emptyList(), fixed.text, emptyList(), evidence.takeIf { fixed.showEvidence })
         }
     }
+
+/** The same numbers as on the card VirusTotal, and why few of them are only a warning. */
+private fun Finding.scannersCopy(): FindingCopy {
+    val numbers = listOf(evidence.substringBefore('/'), evidence.substringAfter('/'))
+    val (title, text) =
+        when {
+            severity == Severity.DANGER -> R.string.finding_scanners_title to R.string.finding_scanners_text
+            numbers.first() == "1" -> R.string.finding_scanner_title to R.string.finding_scanner_text
+            else -> R.string.finding_scanners_unsure_title to R.string.finding_scanners_unsure_text
+        }
+    return FindingCopy(title, emptyList(), text, numbers, null)
+}
 
 /** A lookalike's copy names the brand by its own address, which reads better than the engine's key. */
 private fun Finding.brandCopy(registrableDomain: String?): FindingCopy {

@@ -103,4 +103,25 @@ class FindingCopyTest {
         finding(FindingKind.CHECK_INCOMPLETE, "the check stopped early").copy(null, null).evidence.shouldBeNull()
         finding(FindingKind.TLS_PROBLEM, "bad.example").copy(null, null).evidence shouldBe "bad.example"
     }
+
+    @Test
+    fun copy_scanners_sayHowMany_andThatFewCanBeWrong() {
+        fun read(
+            severity: Severity,
+            evidence: String,
+        ) = Finding(FindingKind.SCANNERS_FLAG_IT, severity, evidence).copy(null, null).read()
+
+        read(Severity.DANGER, "7/80") shouldBe
+            ("Scanners flag this link" to "7 of 80 scanners on VirusTotal flag it.")
+        read(Severity.CAUTION, "1/80") shouldBe
+            (
+                "One scanner flags this link" to
+                    "1 of 80 scanners on VirusTotal flags it. A single one is sometimes wrong."
+            )
+        read(Severity.CAUTION, "3/80") shouldBe
+            (
+                "Some scanners doubt this link" to
+                    "3 of 80 scanners on VirusTotal flag it, but no more than one calls it harmful."
+            )
+    }
 }

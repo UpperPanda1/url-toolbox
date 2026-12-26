@@ -3,6 +3,7 @@ package io.github.upperpanda1.urltoolbox.core.ui
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 import io.github.upperpanda1.urltoolbox.core.model.Finding
 import io.github.upperpanda1.urltoolbox.core.model.FindingKind
+import io.github.upperpanda1.urltoolbox.core.model.LinkReport
 import io.github.upperpanda1.urltoolbox.core.model.Severity
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser
@@ -39,7 +40,13 @@ class LinkPresentationTest {
     private fun present(
         text: String,
         trace: TraceAssessment? = null,
-    ) = present(engine.inspectOffline(text), trace)
+        report: LinkReport? = null,
+    ) = present(engine.inspectOffline(text), trace, report)
+
+    private fun report(
+        harmful: Int,
+        suspicious: Int = 0,
+    ) = LinkReport(harmful, suspicious, scanners = 80, scannedAt = null, page = null)
 
     private fun done(
         vararg hops: Pair<String, Int?>,
@@ -333,5 +340,61 @@ class LinkPresentationTest {
             "https://example.org/p"
         present(short, done(short to 301, stop = TraceStop.ScriptRedirect)).shortenLink.shouldBeNull()
         present(short, done(short to 301, "https://t.co/abc" to 200)).shortenLink.shouldBeNull()
+    }
+
+    @Test
+    fun present_scannersFlagTheLink_isTheVerdictAReasonAndTheButton() {
+        val view = present("https://parcel-desk.example.net/pay", report = report(harmful = 5, suspicious = 2))
+
+        view.verdict shouldBe Verdict.DANGER
+        view.open shouldBe OpenAction.OpenAnyway
+        val finding = view.reasons.single().finding
+        finding.kind shouldBe FindingKind.SCANNERS_FLAG_IT
+        finding.evidence shouldBe "7/80"
+        view.actionLink shouldBe "https://parcel-desk.example.net/pay"
+    }
+
+    @Test
+    fun present_oneScanner_isCareful_alsoOnPlainHttp() {
+        present("https://example.org/", report = report(1)).verdict shouldBe Verdict.CAUTION
+        // Two warnings of the engine's own make a danger; a single vote doesn't join them.
+        val plain = present("http://example.org/", report = report(1))
+        plain.verdict shouldBe Verdict.CAUTION
+        plain.reasons.map { it.finding.kind } shouldBe listOf(FindingKind.PLAIN_HTTP, FindingKind.SCANNERS_FLAG_IT)
+    }
+
+    @Test
+    fun present_nobodyFlagsIt_changesNothing() {
+        for (link in listOf(
+            "https://example.org/",
+            "https://bit.ly/abc",
+            "http://192.168.1.1/",
+            "https://paypa1.com/",
+        )) {
+            withClue(link) { present(link, report = report(0)) shouldBe present(link) }
+        }
+    }
+
+    @Test
+    fun present_afterATrace_theReportCountsToo() {
+        val trace = done("https://bit.ly/abc" to 301, "https://www.example.org/p" to 200)
+
+        val view = present("https://bit.ly/abc", trace, report(2))
+
+        view.verdict shouldBe Verdict.DANGER
+        view.cardUrl shouldBe "https://www.example.org/p"
+        view.reasons
+            .first()
+            .finding.kind shouldBe FindingKind.SCANNERS_FLAG_IT
+    }
+
+    /** Still a short link nobody looked behind, and now one with a warning. */
+    @Test
+    fun present_aFlaggedShortLink_saysBoth() {
+        val view = present("https://bit.ly/abc", report = report(1))
+
+        view.verdict shouldBe Verdict.CAUTION
+        view.reasons.map { it.finding.kind } shouldBe
+            listOf(FindingKind.SCANNERS_FLAG_IT, FindingKind.KNOWN_SHORTENER)
     }
 }

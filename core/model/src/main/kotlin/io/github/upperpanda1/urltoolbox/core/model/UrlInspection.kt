@@ -55,6 +55,9 @@ enum class FindingKind {
 
     /** Tracing: a hop sent the browser back to a link already visited. */
     REDIRECT_LOOP,
+
+    /** Security scanners that the person asked know the link; the evidence is how many of how many, as in `7/80`. */
+    SCANNERS_FLAG_IT,
 }
 
 /**

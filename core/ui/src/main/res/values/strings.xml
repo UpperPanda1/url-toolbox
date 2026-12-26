@@ -82,6 +82,12 @@
     <string name="finding_tls_text">The connection couldn\'t be checked, so we stopped there.</string>
     <string name="finding_too_many_title">Too many redirects</string>
     <string name="finding_too_many_text">We stopped after 10 steps.</string>
+    <string name="finding_scanners_title">Scanners flag this link</string>
+    <string name="finding_scanners_text">%1$s of %2$s scanners on VirusTotal flag it.</string>
+    <string name="finding_scanner_title">One scanner flags this link</string>
+    <string name="finding_scanner_text">%1$s of %2$s scanners on VirusTotal flags it. A single one is sometimes wrong.</string>
+    <string name="finding_scanners_unsure_title">Some scanners doubt this link</string>
+    <string name="finding_scanners_unsure_text">%1$s of %2$s scanners on VirusTotal flag it, but no more than one calls it harmful.</string>
     <string name="finding_loop_title">Redirects in a loop</string>
     <string name="finding_loop_text">It keeps sending you back to a place it has already been.</string>
 

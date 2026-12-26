@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.view.WindowManager
 import androidx.compose.ui.semantics.SemanticsActions
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -27,6 +29,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import io.github.upperpanda1.urltoolbox.core.testing.MadeUpAndroidKeyStore
 import okhttp3.OkHttp
 import org.junit.After
 import org.junit.Before
@@ -59,6 +62,21 @@ class AppFlowTest {
     @After
     fun close() {
         scenario?.close()
+    }
+
+    private fun installABrowser() {
+        val browser = ComponentName("com.example.browser", "com.example.browser.Main")
+        shadowOf(app.packageManager).run {
+            addActivityIfNotPresent(browser)
+            addIntentFilterForActivity(
+                browser,
+                IntentFilter(Intent.ACTION_VIEW).apply {
+                    addCategory(Intent.CATEGORY_DEFAULT)
+                    addCategory(Intent.CATEGORY_BROWSABLE)
+                    addDataScheme("https")
+                },
+            )
+        }
     }
 
     private fun launch(hasCamera: Boolean = true) {
@@ -197,6 +215,97 @@ class AppFlowTest {
             compose.onNodeWithTag("shorten_send").performScrollTo().performClick()
             waitFor("You made this one before.")
             check(internet.contacted.size == 1) { "contacted ${internet.contacted}" }
+        }
+    }
+
+    /**
+     * T.LY from "needs your own key" to a link in the Library and back to no key: the way there from Make and back, the
+     * app's own key file, sealed by its own code, and the request the key goes out with.
+     */
+    @Test
+    fun addAKey_shortenWithIt_removeIt() {
+        MadeUpAndroidKeyStore.install()
+        launch()
+        waitFor("Allow camera")
+        MadeUpInternet().use { internet ->
+            internet.answers("""{"short_url":"https://t.ly/x7K","long_url":"https://www.example.org/lemon"}""")
+            compose.onNodeWithTag("nav_Make").performClick()
+            compose.onNodeWithText("Short link").performClick()
+            pasteIn("Make", "https://www.example.org/lemon")
+            waitFor("Shorten \u00B7 sends to spoo.me")
+            compose.onNodeWithContentDescription("Show Service").performScrollTo().performClick()
+            compose.onNodeWithText("t.ly").performScrollTo().performClick()
+            waitFor("t.ly needs your own key")
+            compose.onNodeWithText("Add key").performScrollTo().performClick()
+
+            compose.onNodeWithTag("screen_Keys").assertIsDisplayed()
+            waitFor("Needed for t.ly, which charges for its keys.")
+            compose.onNodeWithContentDescription("Add key for t.ly").performClick()
+            compose.onNodeWithTag("key_field").performTextInput("made-up-key-1")
+            tap("Save")
+            waitFor("Key saved.")
+            val file = app.filesDir.resolve("datastore/api_keys.preferences_pb").readText(Charsets.ISO_8859_1)
+            check("made-up" !in file) { "the key can be read in the file" }
+            check(internet.contacted.isEmpty()) { "contacted ${internet.contacted} to add a key" }
+
+            // Back is Make again, with its link.
+            compose.onNodeWithContentDescription("Back").performClick()
+            waitFor("Shorten \u00B7 sends to t.ly")
+            internet.checkInPlace()
+            compose.onNodeWithTag("shorten_send").performScrollTo().performClick()
+            waitFor("You can manage it later on t.ly.", substring = true)
+            compose.onNodeWithText("Shorten").performClick()
+            waitFor("Short links are public. You can manage this one on t.ly.")
+            check(internet.contacted == listOf("api.t.ly:443")) { "contacted ${internet.contacted}" }
+            check(internet.lastKey() == "Bearer made-up-key-1") { "sent another key" }
+            check(internet.lastBody() == """{"long_url":"https://www.example.org/lemon","domain":"https://t.ly/"}""")
+
+            compose.onNodeWithTag("nav_Library").performClick()
+            waitFor("t.ly/x7K")
+
+            compose.onNodeWithContentDescription("Settings").performClick()
+            compose.onNodeWithText("Keys").performScrollTo().performClick()
+            compose.onNodeWithContentDescription("Remove key for t.ly").performClick()
+            waitFor("Remove the key for t.ly?")
+            compose.onNode(hasText("Remove") and hasAnyAncestor(isDialog())).performClick()
+            waitFor("Needed for t.ly, which charges for its keys.")
+            compose.onNodeWithContentDescription("Back").performClick()
+            compose.onNodeWithTag("screen_Settings").assertIsDisplayed()
+        }
+    }
+
+    /** SmartLnks: their website opens in the browser, and the app itself contacts nobody. */
+    @Test
+    fun shortenOnAWebsite_andBringTheLinkBack_offline() {
+        installABrowser()
+        launch()
+        waitFor("Allow camera")
+        MadeUpInternet().use { internet ->
+            compose.onNodeWithTag("nav_Make").performClick()
+            compose.onNodeWithText("Short link").performClick()
+            pasteIn("Make", "https://www.example.org/lemon")
+            waitFor("Shorten \u00B7 sends to spoo.me")
+            compose.onNodeWithContentDescription("Show Service").performScrollTo().performClick()
+            compose.onNodeWithText("smartlnks.com").performScrollTo().performClick()
+            waitFor("Copy and open smartlnks.com")
+            compose.onNodeWithText("Copy and open smartlnks.com").performScrollTo().performClick()
+            waitFor("Your link is copied")
+            val browser = checkNotNull(shadowOf(app).nextStartedActivity) { "no browser opened" }
+            check(browser.dataString == "https://smartlnks.com/") { "opened $browser" }
+
+            // The phone was turned meanwhile; that Android may end the app, too, is in KeysAndWebsitesTest.
+            scenario!!.recreate()
+            waitFor("Your link is copied")
+            app
+                .getSystemService(ClipboardManager::class.java)
+                .setPrimaryClip(ClipData.newPlainText(null, "https://smartlnks.com/x7K"))
+            compose.onNodeWithText("Paste").performScrollTo().performClick()
+            waitFor("Save to Library")
+            compose.onNodeWithText("Save to Library").performScrollTo().performClick()
+            waitFor("Saved to Library")
+            compose.onNodeWithTag("nav_Library").performClick()
+            waitFor("smartlnks.com/x7K")
+            check(internet.contacted.isEmpty()) { "contacted ${internet.contacted}" }
         }
     }
 

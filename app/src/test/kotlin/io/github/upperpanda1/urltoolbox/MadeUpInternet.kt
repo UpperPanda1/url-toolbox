@@ -29,9 +29,15 @@ class MadeUpInternet : AutoCloseable {
     /** The servers the app connected to, as `host:port`. */
     val contacted = CopyOnWriteArrayList<String>()
     private val bodies = CopyOnWriteArrayList<String>()
+    private val keys = CopyOnWriteArrayList<String>()
     private var answer = MockResponse(code = 500)
 
-    private val certificate = HeldCertificate.Builder().addSubjectAlternativeName("spoo.me").build()
+    private val certificate =
+        HeldCertificate
+            .Builder()
+            .addSubjectAlternativeName("spoo.me")
+            .addSubjectAlternativeName("api.t.ly")
+            .build()
     private val trustStore =
         File.createTempFile("trust", ".p12").apply {
             val store = KeyStore.getInstance("PKCS12")
@@ -52,6 +58,7 @@ class MadeUpInternet : AutoCloseable {
                 object : Dispatcher() {
                     override fun dispatch(request: RecordedRequest): MockResponse {
                         bodies += request.body?.utf8().orEmpty()
+                        keys += request.headers["Authorization"].orEmpty()
                         return answer
                     }
                 }
@@ -95,6 +102,9 @@ class MadeUpInternet : AutoCloseable {
     }
 
     fun lastBody(): String = bodies.lastOrNull().orEmpty()
+
+    /** The last request's `Authorization`. */
+    fun lastKey(): String = keys.lastOrNull().orEmpty()
 
     override fun close() {
         before.forEach { (name, value) ->

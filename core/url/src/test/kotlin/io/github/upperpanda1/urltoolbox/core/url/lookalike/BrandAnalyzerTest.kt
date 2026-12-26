@@ -276,6 +276,12 @@ class BrandAnalyzerTest {
             "https://the-apple-community.example.com/",
             "https://a.ups.community.example.com/",
             "https://start-ups.com.example.net/",
+            // The shortest addresses (x.com, g.co, t.co, me.com, pin.it) with hyphens are ordinary words, too.
+            "https://x-com-files.example.com/",
+            "https://plan-g-co.example.com/",
+            "https://at-t-co-op.example.com/",
+            "https://let-me-com.example.com/",
+            "https://pin-it-now.example.com/",
         )) {
             withClue(url) { findings(url).shouldBeEmpty() }
         }
@@ -288,6 +294,10 @@ class BrandAnalyzerTest {
             // Addresses with a hyphen of their own.
             "https://t-mobile.com.example.net/",
             "https://www-t-mobile-com.example.net/",
+            // A short one counts when it is dressed up as an address, or with dots.
+            "https://www-x-com.example.net/",
+            "https://x-com-login.example.net/",
+            "https://x.com.example.net/",
         )) {
             withClue(url) { only(url).severity shouldBe Severity.DANGER }
         }

@@ -110,7 +110,7 @@ class BrandAnalyzer(
         val named = sub.labels.any { it.text == brand.brand }
         val severity =
             when {
-                (named && !ordinary) || spelledOut(entry, sub.text) -> Severity.DANGER
+                (named && !ordinary) || spelledOut(entry, sub) -> Severity.DANGER
                 brand.brand.length < MIN_BRAND_LENGTH -> null
                 sub.labels.any { it.whole.looksLike(entry) } -> Severity.DANGER
                 ordinary -> null
@@ -141,17 +141,22 @@ class BrandAnalyzer(
     /**
      * One of the brand's own domains in front of someone else's (`apple.com.evil.top`, `apple.com-id.evil.top`), also
      * written with hyphens (`www-apple-com`). Whole names only: `start-ups-community` has `ups-com` in it, too, and
-     * `start-ups.com` is another site.
+     * `start-ups.com` is another site. With hyphens the shortest addresses are ordinary words (`plan-g-co`, `x-com-files`,
+     * `pin-it-now`), so those need a `www` or a phishing word beside them.
      */
     private fun spelledOut(
         entry: BrandIndex.Entry,
-        subdomain: String,
+        sub: Subdomain,
     ): Boolean {
-        val asWritten = ".$subdomain."
-        val hyphenated = subdomain.split('.').map { "-$it-" }
+        val asWritten = ".${sub.text}."
         return entry.officialDomains.any { domain ->
             val withHyphens = domain.replace('.', '-')
-            ".$domain." in asWritten || ".$domain-" in asWritten || hyphenated.any { "-$withHyphens-" in it }
+            ".$domain." in asWritten ||
+                ".$domain-" in asWritten ||
+                sub.labels.any { label ->
+                    "-$withHyphens-" in "-${label.text}-" &&
+                        (domain.length > SHORT_ADDRESS_LENGTH || label.hasPhishingWord || label.text.startsWith("www-"))
+                }
         }
     }
 
@@ -178,6 +183,9 @@ class BrandAnalyzer(
     ) = Finding(kind, severity, evidence, relatedBrand = entry.brand.brand, relatedDomain = entry.mainDomain)
 
     private companion object {
+        /** As long as `pin.it`; `ups.com` is longer. */
+        const val SHORT_ADDRESS_LENGTH = 6
+
         const val RANK_CONFUSABLE = 0
         const val RANK_SAME = 1
         const val RANK_TYPO = 2 // plus the number of edits (0 to 2)

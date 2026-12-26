@@ -10,7 +10,7 @@ database change.** One new host, only after a tap: `www.virustotal.com`.
 
 **UI plan (the spec for every word and state):** [ui-build-plan.md §11](../../design/ui-build-plan.md) · [mock](../../design/mockups/virustotal.png) · [review that led here](../../reviews/2026-12-26-plan-review-m6-m8.md).
 
-**Status:** planned 2026-12-26, not built. It waits for the owner's word on the mock and on Q21 and Q22 ([decisions log](../../open-questions.md)); each has a default.
+**Status:** the owner agreed to the mock on 2026-12-26. *Before building* corrects the tasks where they differ, and *As built* says what came out differently.
 
 ## Global constraints
 
@@ -65,6 +65,18 @@ database change.** One new host, only after a tap: `www.virustotal.com`.
 3. Trace after a look-up: the card is empty again when the destination is another page (Task 5).
 4. A report without any finished scanner, with a date in the future, with numbers below zero or as text (Task 2).
 5. Leave Check during "is scanning…", or turn the phone: turning goes on, leaving stops (Task 5).
+
+## Before building: the plan checked against the code and the documentation, 2026-12-26
+
+1. **The limits can't be told apart by the answer** (Task 2): `QuotaExceededError` is "one of your quotas (minute, daily or monthly)" [verified: reference/errors]. So one `Busy`, without `today`. Task 3's rule stays, in the state that knows the clock: refused again after a full minute's
+   rest means the day's questions are used up. A new or replaced key clears it.
+2. **`#…` and `name:password@` are cut in `VirusTotal` itself** (Task 2, not 3), by the parser that also reads the host. Whoever calls it, now or later, can't send them.
+3. **A key that is refused or can't be read** is said above the button, with **Change key** below, as built in Make (ui-build-plan.md §10.8). In the button's place it would stay after the key was replaced.
+4. **What a report means for the verdict** is a rule like the others, so it stands in `:core:url` beside `VerdictScorer`, where the 90 % and the mutation checks apply. `present()` only takes the higher of the two (Task 4).
+5. **Tabs stay in memory,** so another tab doesn't stop a waiting scan, as it doesn't stop a trace. Editing, another link, Cancel and leaving the app's screen for good do. Two minutes are the end in any case.
+6. **The scan's own answer has no link to the report** in the documentation. Its id seems to hold the report's (`u-…-…`) [inference]; when it doesn't, "See the report" isn't offered.
+7. **No card before it is known whether there is a key,** a few milliseconds after the start, so it doesn't open or fold by itself.
+8. The words for a warning say the same number as the card: "7 of 80 scanners on VirusTotal flag it."
 
 ## Files
 

@@ -7,6 +7,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import java.io.IOException
+import java.io.InterruptedIOException
+import javax.net.ssl.SSLException
 
 /**
  * Makes one request and gives what [read] takes from its answer, on OkHttp's own thread. Cancelling the coroutine
@@ -37,3 +39,32 @@ internal suspend fun <T> OkHttpClient.answerTo(
             },
         )
     }
+
+/**
+ * [answerTo] for a service that is asked by name, where a network problem is an outcome like any other.
+ *
+ * @param notTheirs when whoever answered can't prove to be the service; the request wasn't sent then.
+ * @param unreachable given whether it took too long.
+ */
+internal suspend fun <T> OkHttpClient.outcomeOf(
+    request: Request,
+    notTheirs: T,
+    unreachable: (timedOut: Boolean) -> T,
+    read: (Response) -> T,
+): T =
+    try {
+        answerTo(request, read)
+    } catch (_: SSLException) {
+        notTheirs
+    } catch (_: InterruptedIOException) {
+        unreachable(true)
+    } catch (_: IOException) {
+        unreachable(false)
+    }
+
+/** The first [bytes] of the answer as text. */
+internal fun Response.startOf(bytes: Long): String {
+    val source = body.source()
+    source.request(bytes)
+    return source.buffer.readUtf8(minOf(source.buffer.size, bytes))
+}

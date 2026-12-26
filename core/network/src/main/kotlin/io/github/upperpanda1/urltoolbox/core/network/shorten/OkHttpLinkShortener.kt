@@ -4,14 +4,12 @@ import io.github.upperpanda1.urltoolbox.core.model.ApiKey
 import io.github.upperpanda1.urltoolbox.core.model.LinkShortener
 import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
-import io.github.upperpanda1.urltoolbox.core.network.answerTo
+import io.github.upperpanda1.urltoolbox.core.network.outcomeOf
+import io.github.upperpanda1.urltoolbox.core.network.startOf
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Response
-import java.io.IOException
-import java.io.InterruptedIOException
 import java.time.Clock
-import javax.net.ssl.SSLException
 
 /**
  * Asks a service for a short link with one request (M5a plan). Whatever answers, only a link on that service's own
@@ -39,16 +37,11 @@ class OkHttpLinkShortener(
                 .header("User-Agent", ServiceHttpClient.USER_AGENT)
                 .apply { own?.let { header("Authorization", "Bearer ${it.secret}") } }
                 .build()
-        return try {
-            client.answerTo(request) { read(service, api, it) }
-        } catch (_: SSLException) {
-            // Whoever answered can't prove to be the service; the link wasn't sent.
-            ShortenOutcome.ServiceDown
-        } catch (_: InterruptedIOException) {
-            ShortenOutcome.Unreachable(timedOut = true)
-        } catch (_: IOException) {
-            ShortenOutcome.Unreachable(timedOut = false)
-        }
+        return client.outcomeOf(
+            request,
+            notTheirs = ShortenOutcome.ServiceDown,
+            unreachable = ShortenOutcome::Unreachable,
+        ) { read(service, api, it) }
     }
 
     private fun read(
@@ -56,7 +49,7 @@ class OkHttpLinkShortener(
         api: ServiceApi,
         response: Response,
     ): ShortenOutcome {
-        val said = api.read(response.code, response.start())
+        val said = api.read(response.code, response.startOf(MAX_BODY_BYTES))
         return when {
             said is ShortenOutcome.Made -> ownLink(said.shortUrl, service.host) ?: ShortenOutcome.ServiceDown
             said is ShortenOutcome.LinkRefused ->
@@ -69,12 +62,6 @@ class OkHttpLinkShortener(
 
     /** The service's reason, cut to a length a screen can show; null when there is none. */
     private fun shortened(message: String?): String? = message?.trim()?.take(MAX_MESSAGE)?.ifEmpty { null }
-
-    private fun Response.start(): String {
-        val source = body.source()
-        source.request(MAX_BODY_BYTES)
-        return source.buffer.readUtf8(minOf(source.buffer.size, MAX_BODY_BYTES))
-    }
 
     /** [text] as an https link when it is one on [host] and names a page there; null for anything else. */
     private fun ownLink(

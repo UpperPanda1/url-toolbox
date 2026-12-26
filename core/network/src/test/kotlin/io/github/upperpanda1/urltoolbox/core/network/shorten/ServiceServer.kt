@@ -5,6 +5,7 @@ import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
 import okhttp3.Dns
+import okhttp3.OkHttpClient
 import okhttp3.tls.HandshakeCertificates
 import okhttp3.tls.HeldCertificate
 import org.junit.rules.ExternalResource
@@ -37,7 +38,7 @@ class ServiceServer : ExternalResource() {
         HeldCertificate
             .Builder()
             .apply {
-                (ShortenerId.entries.map { it.host } + listOf("api.tinyurl.com", "api.t.ly"))
+                (ShortenerId.entries.map { it.host } + listOf("api.tinyurl.com", "api.t.ly", "www.virustotal.com"))
                     .forEach { addSubjectAlternativeName(it) }
             }.build()
 
@@ -58,7 +59,14 @@ class ServiceServer : ExternalResource() {
         partMillis: Long = 5_000,
         callMillis: Long = 5_000,
         trusted: Boolean = true,
-    ): OkHttpLinkShortener {
+    ) = OkHttpLinkShortener(client(partMillis, callMillis, trusted), Clock.fixed(NOW, ZoneOffset.UTC))
+
+    /** The app's own client, except for where it finds the services and whom it trusts. */
+    fun client(
+        partMillis: Long = 5_000,
+        callMillis: Long = 5_000,
+        trusted: Boolean = true,
+    ): OkHttpClient {
         val trust =
             HandshakeCertificates
                 .Builder()
@@ -71,20 +79,18 @@ class ServiceServer : ExternalResource() {
                         addPlatformTrustedCertificates()
                     }
                 }.build()
-        val client =
-            ServiceHttpClient
-                .create(partMillis, callMillis)
-                .newBuilder()
-                .proxy(Proxy.NO_PROXY)
-                .dns(
-                    Dns {
-                        contacted += it
-                        addresses
-                    },
-                ).socketFactory(ToServer())
-                .sslSocketFactory(trust.sslSocketFactory(), trust.trustManager)
-                .build()
-        return OkHttpLinkShortener(client, Clock.fixed(NOW, ZoneOffset.UTC))
+        return ServiceHttpClient
+            .create(partMillis, callMillis)
+            .newBuilder()
+            .proxy(Proxy.NO_PROXY)
+            .dns(
+                Dns {
+                    contacted += it
+                    addresses
+                },
+            ).socketFactory(ToServer())
+            .sslSocketFactory(trust.sslSocketFactory(), trust.trustManager)
+            .build()
     }
 
     /** The next request that arrived; fails at once instead of waiting for one that was never sent. */

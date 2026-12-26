@@ -27,9 +27,8 @@ class SettingsRepositoryTest {
         block: suspend (SettingsRepository) -> T,
     ): T {
         val scope = CoroutineScope(UnconfinedTestDispatcher() + SupervisorJob())
-        val store = PreferenceDataStoreFactory.create(scope = scope, produceFile = { file })
         return try {
-            runBlocking { block(SettingsRepository(store)) }
+            runBlocking { block(SettingsRepository.of(scope) { file }) }
         } finally {
             scope.cancel()
         }
@@ -54,6 +53,24 @@ class SettingsRepositoryTest {
         withRepository(file) { it.markTracerNoteSeen() }
 
         withRepository(file) { it.tracerNoteSeen.first() } shouldBe true
+    }
+
+    /** After a phone died while writing, say. The app reads its settings to open, so it would never open again. */
+    @Test
+    fun unreadableFile_readsAsAFreshInstall_andCanBeWrittenAgain() {
+        val file = File(folder.root, "broken.preferences_pb").apply { writeBytes(byteArrayOf(-1, -1, -1, 0, 7)) }
+
+        withRepository(file) { repository ->
+            repository.dynamicColor.first() shouldBe true
+            repository.setSaveScans(false)
+        }
+        withRepository(file) { it.saveScans.first() } shouldBe false
+    }
+
+    @Test
+    fun fileThatCanNotBeRead_givesTheDefaults() {
+        // A folder in the file's place fails like a storage error: an IOException that isn't damage.
+        withRepository(folder.newFolder("dir.preferences_pb")) { it.dynamicColor.first() } shouldBe true
     }
 
     @Test

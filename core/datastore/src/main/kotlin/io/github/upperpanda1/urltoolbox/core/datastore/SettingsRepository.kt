@@ -1,31 +1,43 @@
 package io.github.upperpanda1.urltoolbox.core.datastore
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
 import io.github.upperpanda1.urltoolbox.core.model.QrLook
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import java.io.File
 import java.io.IOException
 
 /** The app's settings. Holds no secrets: API keys get their own encrypted store in M5. */
 class SettingsRepository(
     private val store: DataStore<Preferences>,
 ) {
+    /** Settings that can't be read are the default ones: the app reads some of them before it shows anything. */
+    private val data: Flow<Preferences> =
+        store.data.catch { if (it is IOException) emit(emptyPreferences()) else throw it }
+
     /** True once the reader has seen the one-time note before tracing (ui-build-plan.md §4.4). */
-    val tracerNoteSeen: Flow<Boolean> = store.data.map { it[TRACER_NOTE_SEEN] ?: false }
+    val tracerNoteSeen: Flow<Boolean> = data.map { it[TRACER_NOTE_SEEN] ?: false }
 
     suspend fun markTracerNoteSeen() {
         keep { it[TRACER_NOTE_SEEN] = true }
     }
 
     /** "Save scans automatically", on by default (Q8). */
-    val saveScans: Flow<Boolean> = store.data.map { it[SAVE_SCANS] ?: true }
+    val saveScans: Flow<Boolean> = data.map { it[SAVE_SCANS] ?: true }
 
     suspend fun setSaveScans(save: Boolean) {
         keep { it[SAVE_SCANS] = save }
@@ -33,7 +45,7 @@ class SettingsRepository(
 
     /** "Keep history for", forever by default (Q8). A value this version doesn't know reads as forever. */
     val historyRetention: Flow<HistoryRetention> =
-        store.data.map { prefs ->
+        data.map { prefs ->
             HistoryRetention.entries.firstOrNull { it.name == prefs[HISTORY_RETENTION] } ?: HistoryRetention.FOREVER
         }
 
@@ -42,7 +54,7 @@ class SettingsRepository(
     }
 
     /** "Use my wallpaper's colours", on by default; it has an effect on Android 12 and later. */
-    val dynamicColor: Flow<Boolean> = store.data.map { it[DYNAMIC_COLOR] ?: true }
+    val dynamicColor: Flow<Boolean> = data.map { it[DYNAMIC_COLOR] ?: true }
 
     suspend fun setDynamicColor(on: Boolean) {
         keep { it[DYNAMIC_COLOR] = on }
@@ -50,7 +62,7 @@ class SettingsRepository(
 
     /** The service used last, spoo.me at first (ADR-0006). A value this version doesn't know reads as spoo.me. */
     val shortener: Flow<ShortenerId> =
-        store.data.map { prefs ->
+        data.map { prefs ->
             ShortenerId.entries.firstOrNull { it.name == prefs[SHORTENER] } ?: ShortenerId.SPOO_ME
         }
 
@@ -59,7 +71,7 @@ class SettingsRepository(
     }
 
     /** True once the reader has seen the one-time note on what short links are (ui-build-plan.md §6.4). */
-    val shortenNoteSeen: Flow<Boolean> = store.data.map { it[SHORTEN_NOTE_SEEN] ?: false }
+    val shortenNoteSeen: Flow<Boolean> = data.map { it[SHORTEN_NOTE_SEEN] ?: false }
 
     suspend fun markShortenNoteSeen() {
         keep { it[SHORTEN_NOTE_SEEN] = true }
@@ -67,7 +79,7 @@ class SettingsRepository(
 
     /** The look a QR code got last, Classic at first. A value this version doesn't know reads as Classic. */
     val look: Flow<QrLook> =
-        store.data.map { prefs -> QrLook.entries.firstOrNull { it.name == prefs[LOOK] } ?: QrLook.CLASSIC }
+        data.map { prefs -> QrLook.entries.firstOrNull { it.name == prefs[LOOK] } ?: QrLook.CLASSIC }
 
     suspend fun setLook(look: QrLook) {
         keep { it[LOOK] = look.name }
@@ -82,13 +94,26 @@ class SettingsRepository(
         }
     }
 
-    private companion object {
-        val TRACER_NOTE_SEEN = booleanPreferencesKey("tracer_note_seen")
-        val SAVE_SCANS = booleanPreferencesKey("save_scans")
-        val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
-        val SHORTENER = stringPreferencesKey("shortener")
-        val LOOK = stringPreferencesKey("qr_look")
-        val SHORTEN_NOTE_SEEN = booleanPreferencesKey("shorten_note_seen")
-        val HISTORY_RETENTION = stringPreferencesKey("history_retention")
+    companion object {
+        /** The settings in [file]. A damaged one is replaced by an empty one, so it only costs the choices in it. */
+        fun of(
+            scope: CoroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
+            file: () -> File,
+        ): SettingsRepository =
+            SettingsRepository(
+                PreferenceDataStoreFactory.create(
+                    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+                    scope = scope,
+                    produceFile = file,
+                ),
+            )
+
+        private val TRACER_NOTE_SEEN = booleanPreferencesKey("tracer_note_seen")
+        private val SAVE_SCANS = booleanPreferencesKey("save_scans")
+        private val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
+        private val SHORTENER = stringPreferencesKey("shortener")
+        private val LOOK = stringPreferencesKey("qr_look")
+        private val SHORTEN_NOTE_SEEN = booleanPreferencesKey("shorten_note_seen")
+        private val HISTORY_RETENTION = stringPreferencesKey("history_retention")
     }
 }

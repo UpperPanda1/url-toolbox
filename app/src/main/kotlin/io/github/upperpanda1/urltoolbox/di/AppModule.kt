@@ -1,7 +1,6 @@
 package io.github.upperpanda1.urltoolbox.di
 
 import android.content.Context
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -38,12 +37,7 @@ object AppModule {
     @Singleton
     fun settings(
         @ApplicationContext context: Context,
-    ): SettingsRepository =
-        SettingsRepository(
-            PreferenceDataStoreFactory.create(
-                produceFile = { File(context.filesDir, "datastore/settings.preferences_pb") },
-            ),
-        )
+    ): SettingsRepository = SettingsRepository.of { File(context.filesDir, "datastore/settings.preferences_pb") }
 
     @Provides
     @Singleton

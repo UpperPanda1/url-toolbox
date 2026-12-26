@@ -72,6 +72,7 @@ class ShortenScreenTest {
     private val opened = mutableListOf<String>()
     private val checked = mutableListOf<ToCheck>()
     private var answer: ShortenOutcome = ShortenOutcome.Made("https://spoo.me/x7Kq2a")
+    private val pending = PendingShortenInput()
     private var gate: CompletableDeferred<Unit>? = null
     private val clipboard =
         ApplicationProvider.getApplicationContext<Context>().getSystemService(ClipboardManager::class.java)
@@ -97,7 +98,7 @@ class ShortenScreenTest {
                 ReadLink({ engine }, Dispatchers.Default),
                 shorten,
                 settings,
-                PendingShortenInput(),
+                pending,
                 Clock.systemUTC(),
                 SavedStateHandle(),
             )
@@ -115,6 +116,19 @@ class ShortenScreenTest {
 
     @After
     fun tearDown() = storeScope.cancel()
+
+    /** "Shorten" on a result, while this half of the tab was left with its field open. */
+    @Test
+    fun aLinkFromAResult_foldsAFieldThatWasLeftOpen() {
+        compose.onNodeWithTag("link_input").performClick()
+        compose.onNodeWithTag("link_input").performTextInput("https://example.com/")
+        compose.waitForIdle()
+        compose.onNodeWithText("Edit").assertDoesNotExist()
+
+        pending.offer("https://example.org/shared")
+
+        compose.waitUntil(5_000) { runCatching { compose.onNodeWithText("Edit").assertExists() }.isSuccess }
+    }
 
     private fun waitFor(text: String) =
         compose.waitUntil(5_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }

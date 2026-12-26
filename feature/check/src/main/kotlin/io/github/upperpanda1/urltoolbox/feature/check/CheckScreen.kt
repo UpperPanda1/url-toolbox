@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -67,13 +68,15 @@ fun CheckScreen(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         ScreenColumn(padding) {
-            LinkInput(
-                state.input,
-                folded = state.input.takeIf { state.result is CheckResult.Checked },
-                stringResource(R.string.check_field_label),
-                stringResource(R.string.check_field_placeholder),
-                onChange = { onEvent(CheckEvent.InputChanged(it)) },
-            )
+            key(state.handOvers) {
+                LinkInput(
+                    state.input,
+                    folded = state.input.takeIf { state.result is CheckResult.Checked },
+                    stringResource(R.string.check_field_label),
+                    stringResource(R.string.check_field_placeholder),
+                    onChange = { onEvent(CheckEvent.InputChanged(it)) },
+                )
+            }
             when (val result = state.result) {
                 CheckResult.Empty ->
                     LinkyMessage(

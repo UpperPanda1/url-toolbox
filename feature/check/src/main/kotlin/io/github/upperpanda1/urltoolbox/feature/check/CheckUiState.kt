@@ -4,12 +4,18 @@ import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.url.trace.Hop
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceAssessment
 
-/** Everything the Check screen shows (ui-build-plan.md §4.4). */
+/**
+ * Everything the Check screen shows (ui-build-plan.md §4.4).
+ *
+ * @property handOvers how many texts came from other screens and apps. A new one folds the field, whatever state it
+ *   was left in.
+ */
 data class CheckUiState(
     val input: String = "",
     val result: CheckResult = CheckResult.Empty,
     val trace: TraceState = TraceState.Idle,
     val showTracerNote: Boolean = false,
+    val handOvers: Int = 0,
 )
 
 sealed interface CheckResult {

@@ -85,7 +85,8 @@ class ShortenViewModel
                 pendingInput.link.filterNotNull().collect { link ->
                     if (!pendingInput.take(link)) return@collect
                     savedState[SAVED_ENDING] = ""
-                    start(Input(link, asShown = true, keep = emptySet()))
+                    val count = input.value.handOvers + 1
+                    start(Input(link, asShown = true, keep = emptySet(), handOvers = count))
                 }
             }
         }
@@ -103,13 +104,14 @@ class ShortenViewModel
                     step = step,
                     noteFor = noteFor,
                     restsUntil = choice.resting[choice.service],
+                    handOvers = input.handOvers,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ShortenUiState())
 
         fun onEvent(event: ShortenEvent) {
             when (event) {
                 is ShortenEvent.InputChanged ->
-                    if (event.text != input.value.text) start(Input(event.text, asShown = false, keep = emptySet()))
+                    if (event.text != input.value.text) start(typed(event.text))
                 is ShortenEvent.PutBack -> start(input.value.copy(keep = input.value.keep + event.name))
                 is ShortenEvent.ServiceChosen ->
                     // Choosing the chosen one again must not stop what is being sent.
@@ -138,10 +140,12 @@ class ShortenViewModel
                 ShortenEvent.Save -> unlessBusy { saveAgain() }
                 ShortenEvent.Another -> {
                     savedState[SAVED_ENDING] = ""
-                    start(Input("", asShown = false, keep = emptySet()))
+                    start(typed(""))
                 }
             }
         }
+
+        private fun typed(text: String) = input.value.copy(text = text, asShown = false, keep = emptySet())
 
         private fun start(new: Input) {
             toForm()
@@ -234,6 +238,7 @@ class ShortenViewModel
             val text: String,
             val asShown: Boolean,
             val keep: Set<String>,
+            val handOvers: Int = 0,
         )
 
         private class Choice(

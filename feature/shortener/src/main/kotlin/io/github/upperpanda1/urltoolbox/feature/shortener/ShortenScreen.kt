@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -73,14 +74,16 @@ fun ShortenScreen(
         ScreenColumn(padding) {
             header()
             val link = state.link
-            LinkInput(
-                state.input,
-                // What will be sent, not what was pasted.
-                folded = (link as? LinkToShorten.Found)?.link,
-                stringResource(R.string.shorten_field_label),
-                stringResource(R.string.shorten_field_placeholder),
-                onChange = { onEvent(ShortenEvent.InputChanged(it)) },
-            )
+            key(state.handOvers) {
+                LinkInput(
+                    state.input,
+                    // What will be sent, not what was pasted.
+                    folded = (link as? LinkToShorten.Found)?.link,
+                    stringResource(R.string.shorten_field_label),
+                    stringResource(R.string.shorten_field_placeholder),
+                    onChange = { onEvent(ShortenEvent.InputChanged(it)) },
+                )
+            }
             when (link) {
                 LinkToShorten.Nothing ->
                     LinkyMessage(

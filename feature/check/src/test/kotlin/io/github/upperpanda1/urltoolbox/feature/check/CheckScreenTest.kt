@@ -28,6 +28,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
+import io.github.upperpanda1.urltoolbox.core.ui.ToCheck
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceEvent
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -65,6 +66,7 @@ class CheckScreenTest {
     private val shortened = mutableListOf<String>()
     private val made = mutableListOf<String>()
     private var browserAvailable = true
+    private val pending = PendingCheckInput()
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val clipboard get() = context.getSystemService(ClipboardManager::class.java)
 
@@ -88,7 +90,7 @@ class CheckScreenTest {
             )
         val engine = UrlEngineFactory.create()
         val vm =
-            CheckViewModel({ engine }, tracer, settings, PendingCheckInput(), Dispatchers.Default, SavedStateHandle())
+            CheckViewModel({ engine }, tracer, settings, pending, Dispatchers.Default, SavedStateHandle())
         compose.setContent {
             UrlToolboxTheme(dynamicColor = false) {
                 CheckRoute(
@@ -107,6 +109,19 @@ class CheckScreenTest {
 
     @After
     fun tearDown() = storeScope.cancel()
+
+    /** Left while typing, for the browser say, and back with a shared link: the answer shows, not the keyboard. */
+    @Test
+    fun aSharedLink_foldsAFieldThatWasLeftOpen() {
+        compose.onNodeWithTag("link_input").performClick()
+        compose.onNodeWithTag("link_input").performTextInput("https://example.com/")
+        compose.waitForIdle()
+        compose.onNodeWithText("Edit").assertDoesNotExist()
+
+        pending.offer(ToCheck("https://example.org/shared"))
+
+        compose.waitUntil(5_000) { runCatching { compose.onNodeWithText("Edit").assertExists() }.isSuccess }
+    }
 
     private fun type(text: String) {
         compose.onNodeWithTag("link_input").performTextInput(text)

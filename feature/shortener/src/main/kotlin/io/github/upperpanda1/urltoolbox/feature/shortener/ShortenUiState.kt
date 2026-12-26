@@ -12,6 +12,7 @@ import java.time.Instant
  * @property ending what the person typed, kept while a service without endings is chosen.
  * @property noteFor the one-time note is open, about to send to this service.
  * @property restsUntil the chosen service said "too many requests" and gets none until then.
+ * @property handOvers how many links came from results. A new one folds the field, whatever state it was left in.
  */
 data class ShortenUiState(
     val input: String = "",
@@ -21,6 +22,7 @@ data class ShortenUiState(
     val step: ShortenStep = ShortenStep.Form(),
     val noteFor: ShortenerId? = null,
     val restsUntil: Instant? = null,
+    val handOvers: Int = 0,
 )
 
 sealed interface ShortenStep {

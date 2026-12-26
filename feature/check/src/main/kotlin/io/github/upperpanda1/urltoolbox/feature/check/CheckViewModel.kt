@@ -60,6 +60,7 @@ class CheckViewModel
         private val selected = MutableStateFlow(0)
         private val trace = MutableStateFlow<TraceState>(TraceState.Idle)
         private val showNote = MutableStateFlow(false)
+        private val handOvers = MutableStateFlow(0)
         private var traceJob: Job? = null
 
         /** A tap on Trace waiting for the check of the current text, or for the note setting. */
@@ -79,18 +80,20 @@ class CheckViewModel
                     if (!pendingInput.take(pending)) return@collect
                     // Also when it is the text already here: what was picked or put back before doesn't count.
                     start(pending.text, pending.oneLink)
+                    handOvers.update { it + 1 }
                     if (pending.trace) onEvent(CheckEvent.TraceRequested)
                 }
             }
         }
 
         val uiState: StateFlow<CheckUiState> =
-            combine(input, latest, trace, showNote) { input, latest, trace, showNote ->
+            combine(input, latest, trace, showNote, handOvers) { input, latest, trace, showNote, handOvers ->
                 CheckUiState(
                     input.text,
                     if (input.text.isBlank()) CheckResult.Empty else latest.result,
                     trace,
                     showNote,
+                    handOvers,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CheckUiState())
 

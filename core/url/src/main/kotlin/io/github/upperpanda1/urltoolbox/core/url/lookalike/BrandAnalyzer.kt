@@ -141,8 +141,8 @@ class BrandAnalyzer(
     /**
      * One of the brand's own domains in front of someone else's (`apple.com.evil.top`, `apple.com-id.evil.top`), also
      * written with hyphens (`www-apple-com`). Whole names only: `start-ups-community` has `ups-com` in it, too, and
-     * `start-ups.com` is another site. With hyphens the shortest addresses are ordinary words (`plan-g-co`, `x-com-files`,
-     * `pin-it-now`), so those need a `www` or a phishing word beside them.
+     * `start-ups.com` is another site. With hyphens the shortest addresses are ordinary words (`plan-g-co`,
+     * `x-com-files`, `pin-it-now`), so those need a `www` or a phishing word beside them.
      */
     private fun spelledOut(
         entry: BrandIndex.Entry,

@@ -37,7 +37,7 @@ class ScriptRedirectTest {
                 "</p><script>function f(){location.href='/next'}</script>",
         )
 
-    /** `<header>` begins like `<head>`: everything after it was once taken for the head, so most sites showed nothing. */
+    /** `<header>` begins like `<head>`; what came after it was once taken for the head, and the page seemed empty. */
     @Test
     fun ordinaryPageWithAHeader_isADestination() {
         val page =

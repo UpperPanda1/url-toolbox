@@ -197,7 +197,7 @@ class RefreshParserTest {
         }
     }
 
-    /** Each of these led Chromium to real.org, 2026-12-26. Missing one would call the page before it the destination. */
+    /** Each of these led Chromium to real.org, 2026-12-26. Missing one would call the page the destination. */
     @Test
     fun findMetaRefresh_whateverComesBefore_isFound() {
         val tag = "<meta http-equiv=refresh content='0;url=https://real.org/'>"

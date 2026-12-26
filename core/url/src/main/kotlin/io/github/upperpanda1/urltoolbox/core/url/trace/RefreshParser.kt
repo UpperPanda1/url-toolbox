@@ -4,8 +4,8 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
  * Reads a page-level redirect: the `content` of `<meta http-equiv="refresh">` or a `Refresh` header.
- * Follows the WHATWG HTML "shared declarative refresh steps" (M1b plan, fact F6), except when there are several: the
- * standard takes the first, and browsers take the one that is due first (measured in Chromium, 2026-12-26). Never throws.
+ * Follows the WHATWG HTML "shared declarative refresh steps" (M1b plan, fact F6), except when there are several:
+ * the standard takes the first, Chromium the one that is due first (measured, 2026-12-26). Never throws.
  */
 object RefreshParser {
     private val scheme = Regex("^[A-Za-z][A-Za-z0-9+.-]*:")
@@ -70,27 +70,35 @@ object RefreshParser {
         reduceOrNull { first, next -> if (next.seconds <= first.seconds) next else first }
 
     /** Steps 2–11 of the algorithm; null for no refresh at all. */
-    @Suppress("ReturnCount") // Mirrors the specification's early returns one for one.
     private fun refresh(
         input: String,
         base: String,
     ): Refresh? {
         val cursor = Cursor(input)
+        val seconds = seconds(cursor) ?: return null
+        val link = if (cursor.atEnd) "" else linkAfterPrefix(cursor)
+        return if (link.isEmpty()) {
+            Refresh(seconds, link = null)
+        } else {
+            resolve(link.asBrowsersReadIt(), base)?.let { Refresh(seconds, it) }
+        }
+    }
+
+    /** The time and the separator after it; null when either is wrong. */
+    @Suppress("ReturnCount") // Mirrors the specification's early returns one for one.
+    private fun seconds(cursor: Cursor): Int? {
         cursor.skipWhitespace()
         val time = cursor.collect { it.isAsciiDigit() }
         if (time.isEmpty() && cursor.peek() != '.') return null
-        // Too many digits for a number are a very long time.
-        val seconds = if (time.isEmpty()) 0 else time.toIntOrNull() ?: Int.MAX_VALUE
         cursor.collect { it.isAsciiDigit() || it == '.' }
         if (!cursor.atEnd) {
-            if (cursor.peek() != ';' && cursor.peek() != ',' && !cursor.peek().isAsciiWhitespace()) return null
+            if (cursor.peek() !in ";," && !cursor.peek().isAsciiWhitespace()) return null
             cursor.skipWhitespace()
-            if (cursor.peek() == ';' || cursor.peek() == ',') cursor.advance()
+            if (cursor.peek() in ";,") cursor.advance()
             cursor.skipWhitespace()
         }
-        val link = if (cursor.atEnd) "" else linkAfterPrefix(cursor)
-        if (link.isEmpty()) return Refresh(seconds, link = null)
-        return resolve(link.asBrowsersReadIt(), base)?.let { Refresh(seconds, it) }
+        // Too many digits for a number are a very long time.
+        return if (time.isEmpty()) 0 else time.toIntOrNull() ?: Int.MAX_VALUE
     }
 
     /**
@@ -130,7 +138,7 @@ object RefreshParser {
     }
 }
 
-/** Without what the URL standard drops before reading: control characters and spaces around it, tabs and line breaks in it. */
+/** Without what the URL standard drops first: control characters and spaces around it, tabs and line breaks in it. */
 internal fun String.asBrowsersReadIt(): String = trim { it <= ' ' }.filterNot { it == '\t' || it == '\n' || it == '\r' }
 
 /** A position in a string, as the specification's "position" variable. */

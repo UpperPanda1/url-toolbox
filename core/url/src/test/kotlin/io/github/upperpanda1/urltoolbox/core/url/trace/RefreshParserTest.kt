@@ -111,6 +111,22 @@ class RefreshParserTest {
         RefreshParser.findMetaRefresh(html, base) shouldBe "https://example.com/next"
     }
 
+    /** A browser takes the first of two; reading the second would show another destination than the one it opens. */
+    @Test
+    fun findMetaRefresh_sameAttributeTwice_theFirstCounts() {
+        val html = """<meta http-equiv=refresh content="0;url=https://real.org/" content="0;url=https://shown.org/">"""
+        RefreshParser.findMetaRefresh(html, base) shouldBe "https://real.org/"
+    }
+
+    @Test
+    fun findMetaRefresh_bracketInAnotherAttribute_doesNotEndTheTag() {
+        val html = """<meta name="a > b" http-equiv="refresh" content="0;url=https://other.org/">"""
+        RefreshParser.findMetaRefresh(html, base) shouldBe "https://other.org/"
+        // A lone quote is a letter like any other.
+        val lone = """<meta name=it's http-equiv="refresh" content="0;url=https://other.org/"><p>don't</p>"""
+        RefreshParser.findMetaRefresh(lone, base) shouldBe "https://other.org/"
+    }
+
     @Test
     fun findMetaRefresh_decodesHtmlEntitiesInContent() {
         val html = """<meta http-equiv="refresh" content="0;url=https://other.org/?a=1&amp;b=2&#38;c=3">"""
@@ -177,7 +193,8 @@ class RefreshParserTest {
 
     @Test
     fun findMetaRefresh_thousandsOfOpenMetaTags_isFast() {
-        val html = "<meta ".repeat(10_900)
-        measureTimeMillis { RefreshParser.findMetaRefresh(html, base) } shouldBeLessThan 1_000
+        for (html in listOf("<meta ".repeat(10_900), "<meta '\"".repeat(8_000), "<meta " + "'\"\"".repeat(20_000))) {
+            measureTimeMillis { RefreshParser.findMetaRefresh(html, base) } shouldBeLessThan 1_000
+        }
     }
 }

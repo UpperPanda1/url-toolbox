@@ -113,7 +113,7 @@ class UrlCleaner(
             if (target != null && webLink == null) unreadable = unreadable ?: RedirectTarget.fullyDecoded(target)
             stop =
                 when {
-                    provider.completeProvider -> Pass.Blocked(url, provider.name)
+                    provider.completeProvider -> Pass.Blocked(start, provider.name)
                     webLink != null -> Pass.Redirect(webLink)
                     else -> null
                 }

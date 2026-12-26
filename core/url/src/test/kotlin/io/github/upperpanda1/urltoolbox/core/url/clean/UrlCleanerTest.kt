@@ -159,6 +159,23 @@ class UrlCleanerTest {
         result.url shouldBe url
     }
 
+    /** Nothing goes without being listed: a rule that came before the ad host's had already taken a part out. */
+    @Test
+    fun clean_completeProvider_leavesTheLinkWhole() {
+        val rules =
+            RuleSet.parse(
+                "test",
+                """{"providers":{"all":{"urlPattern":".*","rules":["utm_source"]},
+                    "ads":{"urlPattern":"ads\\.example","completeProvider":true}}}""",
+            )
+        val link = (UrlParser.parse("https://ads.example/?utm_source=x&a=1") as ParseResult.Http).url
+
+        val result = UrlCleaner(listOf(rules)).clean(link)
+
+        result.url shouldBe "https://ads.example/?utm_source=x&a=1"
+        result.removed.shouldBeEmpty()
+    }
+
     @Test
     fun clean_fragmentParams_removed() {
         clean("https://ex.com/#utm_source=x&a=1").url shouldBe "https://ex.com/#a=1"

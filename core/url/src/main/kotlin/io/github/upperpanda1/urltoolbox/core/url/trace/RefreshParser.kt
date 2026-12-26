@@ -7,7 +7,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  * Follows the WHATWG HTML "shared declarative refresh steps" (M1b plan, fact F6). Never throws.
  */
 object RefreshParser {
-    private val metaTag = Regex("<meta\\b[^<>]*+>", RegexOption.IGNORE_CASE)
+    private val metaStart = Regex("<meta\\b", RegexOption.IGNORE_CASE)
 
     // A name starts only where no name letter precedes it, and its letters are taken possessively, so
     // a long name without "=" is scanned once instead of once per letter (linear, not quadratic).
@@ -43,17 +43,43 @@ object RefreshParser {
         html: String,
         base: String,
     ): String? {
-        for (tag in metaTag.findAll(html)) {
-            val attributes =
-                attribute.findAll(tag.value).associate { match ->
-                    val value = match.groupValues.drop(2).firstOrNull { it.isNotEmpty() } ?: ""
-                    match.groupValues[1].lowercase() to value
-                }
+        for (tag in metaTags(html)) {
+            val attributes = mutableMapOf<String, String>()
+            for (match in attribute.findAll(tag)) {
+                val value = match.groupValues.drop(2).firstOrNull { it.isNotEmpty() } ?: ""
+                // Of two with the same name, a browser takes the first.
+                attributes.putIfAbsent(match.groupValues[1].lowercase(), value)
+            }
             if (attributes["http-equiv"]?.trim().equals("refresh", ignoreCase = true)) {
                 return attributes["content"]?.let { parse(decodeEntities(it), base) }
             }
         }
         return null
+    }
+
+    private fun metaTags(html: String): Sequence<String> =
+        metaStart.findAll(html).mapNotNull { start ->
+            tagEnd(html, start.range.last + 1)?.let { html.substring(start.range.first, it) }
+        }
+
+    /**
+     * Where the tag ends; null when another `<` comes first. A `>` in quotes doesn't end it, and a quote that isn't
+     * closed is a letter like any other. By hand, as a pattern for this can run out of stack on a long tag.
+     */
+    private fun tagEnd(
+        html: String,
+        from: Int,
+    ): Int? {
+        var at = from
+        while (at < html.length && html[at] != '<' && html[at] != '>') {
+            val c = html[at]
+            if (c == '"' || c == '\'') {
+                val close = html.indexOfAny(charArrayOf(c, '<'), at + 1)
+                if (close >= 0 && html[close] == c) at = close
+            }
+            at++
+        }
+        return (at + 1).takeIf { at < html.length && html[at] == '>' }
     }
 
     /** Steps 2–11 of the algorithm: the part of [input] that is the link, or null. */

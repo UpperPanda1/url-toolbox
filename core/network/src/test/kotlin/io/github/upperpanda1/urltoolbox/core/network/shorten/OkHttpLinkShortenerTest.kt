@@ -324,8 +324,10 @@ class OkHttpLinkShortenerTest {
             Made("https://t.ly/OYXL")
         for (code in listOf(401, 402, 403)) {
             outcomeOf(T_LY, code, """{"message":"Unauthenticated."}""") shouldBe KeyRefused
-            outcomeOf(T_LY, code, "<html>") shouldBe KeyRefused
         }
+        outcomeOf(T_LY, 401, "<html>") shouldBe KeyRefused
+        // A wall in front of the site, as t.ly's pages have one, says nothing about the key.
+        outcomeOf(T_LY, 403, "<html>") shouldBe ServiceDown
         outcomeOf(T_LY, 422, """{"message":"The long url is invalid.","errors":{"long_url":["Invalid"]}}""") shouldBe
             LinkRefused("The long url is invalid.")
         outcomeOf(T_LY, 400, "<html>") shouldBe LinkRefused(null)
@@ -345,7 +347,8 @@ class OkHttpLinkShortenerTest {
         tiny(200, TINY_MADE) shouldBe Made("https://tinyurl.com/lemon")
         tiny(401, """{"code":1,"data":[],"errors":["Unauthenticated."]}""") shouldBe KeyRefused
         tiny(405, """{"code":4,"data":[],"errors":["Permission denied"]}""") shouldBe KeyRefused
-        tiny(403, "<html>") shouldBe KeyRefused
+        tiny(401, "<html>") shouldBe KeyRefused
+        tiny(403, "<html>") shouldBe ServiceDown
         tiny(200, """{"code":3,"data":[],"errors":["Forbidden"]}""") shouldBe KeyRefused
         tiny(422, """{"code":5,"data":[],"errors":["Alias is not available."]}""") shouldBe EndingUnavailable
         tiny(422, """{"code":5,"data":[],"errors":["Invalid URL"]}""") shouldBe LinkRefused("Invalid URL")
@@ -365,6 +368,8 @@ class OkHttpLinkShortenerTest {
         ) = outcomeOf(SPOO_ME, code, body, key = KEY)
         spoo(201, SPOO_MADE) shouldBe Made("https://spoo.me/mylink")
         spoo(401, """{"error":"Invalid or expired API key","code":"unauthorized"}""") shouldBe KeyRefused
+        spoo(401, "<html>") shouldBe KeyRefused
+        spoo(403, "<html>") shouldBe ServiceDown
         spoo(403, """{"error":"API key missing required scope","code":"forbidden"}""") shouldBe KeyRefused
         spoo(403, """{"error":"Blocked URL","code":"forbidden","field":"long_url"}""") shouldBe
             LinkRefused("Blocked URL")

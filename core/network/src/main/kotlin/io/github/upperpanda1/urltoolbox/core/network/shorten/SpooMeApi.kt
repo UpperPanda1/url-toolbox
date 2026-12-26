@@ -35,22 +35,23 @@ internal class SpooMeApi(
         status: Int,
         body: String,
     ): ShortenOutcome? {
+        if (withKey && status == Status.UNAUTHORIZED) return ShortenOutcome.KeyRefused
         val answer = jsonObject(body) ?: return null
         val made = answer["short_url"].text()
         return when {
             made != null -> ShortenOutcome.Made(made)
             status == Status.CONFLICT -> ShortenOutcome.EndingUnavailable
-            withKey && refusesKey(status, answer) -> ShortenOutcome.KeyRefused
+            withKey && lacksPermission(status, answer) -> ShortenOutcome.KeyRefused
             status !in REFUSALS -> null
             else -> refusal(answer)
         }
     }
 
     /** A 403 about the link or its ending names the `field` it is about. */
-    private fun refusesKey(
+    private fun lacksPermission(
         status: Int,
         answer: JsonObject,
-    ) = status == Status.UNAUTHORIZED || (status == Status.FORBIDDEN && answer["field"].text() == null)
+    ) = status == Status.FORBIDDEN && answer["field"].text() == null
 
     /** 400 and 403 name one `field`; 422 has a list of details, each with the place it is about. */
     private fun refusal(answer: JsonObject): ShortenOutcome {

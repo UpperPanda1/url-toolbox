@@ -32,16 +32,17 @@ internal object TlyApi : ServiceApi {
         status: Int,
         body: String,
     ): ShortenOutcome? {
-        if (status in KEY_REFUSED) return ShortenOutcome.KeyRefused
         val answer = jsonObject(body)
         val made = answer?.get("short_url").text()
         return when {
+            // 403 with a web page is the wall that t.ly's site has, and says nothing about the key.
+            status in KEY_REFUSED || (status == Status.FORBIDDEN && answer != null) -> ShortenOutcome.KeyRefused
             made != null -> ShortenOutcome.Made(made)
             status in REFUSALS -> ShortenOutcome.LinkRefused(answer?.get("message").text())
             else -> null
         }
     }
 
-    private val KEY_REFUSED = setOf(Status.UNAUTHORIZED, Status.PAYMENT_REQUIRED, Status.FORBIDDEN)
+    private val KEY_REFUSED = setOf(Status.UNAUTHORIZED, Status.PAYMENT_REQUIRED)
     private val REFUSALS = setOf(Status.BAD_REQUEST, Status.UNPROCESSABLE)
 }

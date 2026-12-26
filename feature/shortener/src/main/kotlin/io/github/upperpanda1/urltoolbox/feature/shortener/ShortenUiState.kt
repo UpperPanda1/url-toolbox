@@ -144,8 +144,10 @@ sealed interface ShortenEvent {
 
     data object Cancelled : ShortenEvent
 
-    /** The link was copied and the chosen service's website opened. */
-    data object HandedOff : ShortenEvent
+    /** @property link was copied, and the chosen service's website opened. */
+    data class HandedOff(
+        val link: String,
+    ) : ShortenEvent
 
     /** What was brought back from there, as pasted or typed. */
     data class ShortLinkChanged(

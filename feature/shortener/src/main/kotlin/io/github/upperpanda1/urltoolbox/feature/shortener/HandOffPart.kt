@@ -34,7 +34,7 @@ internal fun HandOffPart(
     val copyAndOpen = {
         actions.copy(link)
         actions.open("https://${service.host}/")
-        onEvent(ShortenEvent.HandedOff)
+        onEvent(ShortenEvent.HandedOff(link))
     }
     if (step !is ShortenStep.HandedOff) {
         PixelButton(

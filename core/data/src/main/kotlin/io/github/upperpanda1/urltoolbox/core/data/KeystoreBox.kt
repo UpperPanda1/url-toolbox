@@ -7,8 +7,10 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.security.GeneralSecurityException
+import java.security.InvalidKeyException
 import java.security.KeyStore
 import java.security.ProviderException
+import java.security.UnrecoverableKeyException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -31,7 +33,7 @@ class KeystoreBox(
         guarded {
             val cipher = Cipher.getInstance(CIPHER)
             // The key store makes the random start value itself and refuses one from the app.
-            cipher.init(Cipher.ENCRYPT_MODE, existingKey() ?: newKey())
+            cipher.initWithSoundKey()
             cipher.updateAAD(owner.encodeToByteArray())
             cipher.iv + cipher.doFinal(plain)
         }.getOrElse { throw IOException("The phone's key store failed", it) }
@@ -48,6 +50,25 @@ class KeystoreBox(
             cipher.updateAAD(owner.encodeToByteArray())
             cipher.doFinal(sealed, IV_BYTES, sealed.size - IV_BYTES)
         }.getOrNull()
+
+    /**
+     * With the phone's key, or a new one when there is none or it is broken for good; what was sealed with that one
+     * can't be opened anyway. Any other failure may pass, and a new key would then cost every key that is saved.
+     */
+    private fun Cipher.initWithSoundKey() {
+        val sound =
+            try {
+                existingKey()?.also { init(Cipher.ENCRYPT_MODE, it) }
+            } catch (_: UnrecoverableKeyException) {
+                null
+            } catch (_: InvalidKeyException) {
+                null
+            }
+        if (sound == null) {
+            KeyStore.getInstance(ANDROID).apply { load(null) }.deleteEntry(ALIAS)
+            init(Cipher.ENCRYPT_MODE, newKey())
+        }
+    }
 
     /** Phones' key stores fail with either kind of error, and some makers' with an [IOException]. */
     private suspend fun <T> guarded(block: () -> T): Result<T> =

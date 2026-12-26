@@ -2,11 +2,15 @@ package io.github.upperpanda1.urltoolbox.core.testing
 
 import java.io.InputStream
 import java.io.OutputStream
+import java.security.GeneralSecurityException
 import java.security.Key
 import java.security.KeyStoreSpi
+import java.security.NoSuchAlgorithmException
 import java.security.Provider
+import java.security.ProviderException
 import java.security.SecureRandom
 import java.security.Security
+import java.security.UnrecoverableKeyException
 import java.security.cert.Certificate
 import java.security.spec.AlgorithmParameterSpec
 import java.util.Collections
@@ -25,8 +29,12 @@ object MadeUpAndroidKeyStore {
     private const val NAME = "AndroidKeyStore"
     private val keys = ConcurrentHashMap<String, SecretKey>()
 
+    /** What [KeyStoreSpi.engineGetKey] throws instead of giving a key it has. */
+    var failure: GeneralSecurityException? = null
+
     fun install() {
         keys.clear()
+        failure = null
         if (Security.getProvider(NAME) == null) Security.addProvider(MadeUpProvider())
     }
 
@@ -70,12 +78,20 @@ object MadeUpAndroidKeyStore {
         override fun engineGetKey(
             alias: String,
             password: CharArray?,
-        ): Key? = keys[alias]
+        ): Key? =
+            keys[alias]?.also {
+                when (val problem = failure) {
+                    is UnrecoverableKeyException, is NoSuchAlgorithmException -> throw problem
+                    null -> Unit
+                    else -> throw ProviderException(problem)
+                }
+            }
 
         override fun engineContainsAlias(alias: String) = keys.containsKey(alias)
 
         override fun engineDeleteEntry(alias: String) {
             keys.remove(alias)
+            failure = null
         }
 
         override fun engineAliases(): Enumeration<String> = Collections.enumeration(keys.keys)

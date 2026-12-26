@@ -161,7 +161,7 @@ class KeysAndWebsitesTest : ShortenViewModelHarness() {
         type(vm)
         vm.onEvent(ShortenEvent.ServiceChosen(SMARTLNKS))
         settle()
-        vm.onEvent(ShortenEvent.HandedOff)
+        vm.onEvent(ShortenEvent.HandedOff(LEMON))
         settle()
         return vm
     }
@@ -217,6 +217,27 @@ class KeysAndWebsitesTest : ShortenViewModelHarness() {
             stored.map { it.shortUrl } shouldNotContain "https://go.example/a"
         }
 
+    /** Tapped in the pause after typing: the link from before was copied, so nothing may be kept as the new one's. */
+    @Test
+    fun smartLnks_aLinkThatIsNoLongerInTheField_isNotHandedOff() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            type(vm)
+            vm.onEvent(ShortenEvent.ServiceChosen(SMARTLNKS))
+            settle()
+            vm.onEvent(ShortenEvent.InputChanged("https://example.net/"))
+            vm.onEvent(ShortenEvent.HandedOff(LEMON))
+            vm.state.step shouldBe ShortenStep.Form()
+            settle()
+            vm.onEvent(ShortenEvent.HandedOff(LEMON))
+            settle()
+            vm.state.step shouldBe ShortenStep.Form()
+
+            vm.onEvent(ShortenEvent.HandedOff("https://example.net/"))
+            settle()
+            vm.returned shouldBe Returned.Nothing
+        }
+
     /** M5b review focus 4: the browser is on show meanwhile, and Android may end the app behind it. */
     @Test
     fun smartLnks_isStillWaitingAfterARestart() =
@@ -246,7 +267,7 @@ class KeysAndWebsitesTest : ShortenViewModelHarness() {
 
             vm.onEvent(ShortenEvent.ServiceChosen(SMARTLNKS))
             settle()
-            vm.onEvent(ShortenEvent.HandedOff)
+            vm.onEvent(ShortenEvent.HandedOff(LEMON))
             type(vm, "https://example.net/")
             vm.state.step shouldBe ShortenStep.Form()
             restarted().state.step shouldBe ShortenStep.Form()

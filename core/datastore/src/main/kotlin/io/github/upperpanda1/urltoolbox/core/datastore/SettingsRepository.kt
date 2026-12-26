@@ -15,10 +15,8 @@ import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.retryWhen
 import java.io.File
 import java.io.IOException
 
@@ -30,15 +28,7 @@ class SettingsRepository(
      * The app reads some settings before it shows anything, so while they can't be read it goes by [UNREADABLE], and
      * looks again now and then.
      */
-    private val data: Flow<Preferences> =
-        store.data.retryWhen { cause, _ ->
-            (cause is IOException).also {
-                if (it) {
-                    emit(UNREADABLE)
-                    delay(LOOK_AGAIN_MS)
-                }
-            }
-        }
+    private val data: Flow<Preferences> = store.lookingAgain(meanwhile = UNREADABLE)
 
     /** True once the reader has seen the one-time note before tracing (ui-build-plan.md §4.4). */
     val tracerNoteSeen: Flow<Boolean> = data.map { it[TRACER_NOTE_SEEN] ?: false }
@@ -108,7 +98,6 @@ class SettingsRepository(
     companion object {
         /** The defaults, but nothing is kept that the person may have asked not to keep. */
         private val UNREADABLE get() = preferencesOf(SAVE_SCANS to false)
-        private const val LOOK_AGAIN_MS = 2_000L
 
         /** The settings in [file]. A damaged one is replaced, so it only costs the choices in it. */
         fun of(

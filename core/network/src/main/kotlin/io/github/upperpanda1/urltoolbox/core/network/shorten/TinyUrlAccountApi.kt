@@ -33,7 +33,7 @@ internal object TinyUrlAccountApi : ServiceApi {
         val answer = jsonObject(body)
         val made = (answer?.get("data") as? JsonObject)?.get("tiny_url").text()
         return when {
-            status in KEY_REFUSED || answer?.get("code").text() in KEY_REFUSED_CODES -> ShortenOutcome.KeyRefused
+            refusesKey(status, answer) -> ShortenOutcome.KeyRefused
             made != null -> ShortenOutcome.Made(made)
             status == Status.UNPROCESSABLE ->
                 refusal(
@@ -43,6 +43,14 @@ internal object TinyUrlAccountApi : ServiceApi {
         }
     }
 
+    /** 403 with a web page is a wall in front of the service, and says nothing about the key. */
+    private fun refusesKey(
+        status: Int,
+        answer: JsonObject?,
+    ) = status in KEY_REFUSED ||
+        (status == Status.FORBIDDEN && answer != null) ||
+        answer?.get("code").text() in KEY_REFUSED_CODES
+
     /** Only sentences say what was wrong; one about the ending calls it the alias. */
     private fun refusal(errors: List<String?>): ShortenOutcome =
         if (errors.any { it?.contains("alias", ignoreCase = true) == true }) {
@@ -51,7 +59,7 @@ internal object TinyUrlAccountApi : ServiceApi {
             ShortenOutcome.LinkRefused(errors.firstOrNull())
         }
 
-    private val KEY_REFUSED = setOf(Status.UNAUTHORIZED, Status.FORBIDDEN, Status.NOT_ALLOWED)
+    private val KEY_REFUSED = setOf(Status.UNAUTHORIZED, Status.NOT_ALLOWED)
 
     /** Not authorized, forbidden, permission denied. */
     private val KEY_REFUSED_CODES = setOf("1", "3", "4")

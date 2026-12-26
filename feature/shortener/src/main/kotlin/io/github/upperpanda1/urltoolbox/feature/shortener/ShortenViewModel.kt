@@ -140,8 +140,9 @@ class ShortenViewModel
                 }
                 ShortenEvent.NoteDismissed -> noteFor.value = null
                 ShortenEvent.Cancelled -> toForm()
-                ShortenEvent.HandedOff ->
-                    if (step.value !is ShortenStep.HandedOff) {
+                is ShortenEvent.HandedOff ->
+                    // Right after typing, the link that was copied may be the one from before.
+                    if (step.value !is ShortenStep.HandedOff && event.link == checkedLink?.link) {
                         toForm()
                         step.value = ShortenStep.HandedOff()
                         savedState[SAVED_RETURNED] = ""
@@ -236,7 +237,11 @@ class ShortenViewModel
             step.value = done
         }
 
-        /** The link in the field once it has been checked as it is now. */
+        /** The link in the field, if it has been checked as it is now. */
+        private val checkedLink
+            get() = latest.value.takeIf { it.first == input.value }?.second as? LinkToShorten.Found
+
+        /** The same, once it has been. */
         private suspend fun linkNow() = latest.first { it.first == input.value }.second as? LinkToShorten.Found
 
         private suspend fun saveAgain() {

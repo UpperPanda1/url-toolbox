@@ -11,9 +11,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.produceIn
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -192,6 +194,19 @@ class ApiKeyStoreTest {
             keys.saved.first() shouldBe emptySet()
             keys.read(T_LY) shouldBe StoredKey.None
             keys.save(T_LY, key) shouldBe false
+        }
+    }
+
+    /** Storage that fails for a moment: what is saved after that has to show. */
+    @Test
+    fun aFileThatCanBeReadAgain_isFollowed() {
+        val inTheWay = folder.newFolder("later.preferences_pb")
+        withKeys(file = inTheWay) { keys ->
+            val told = keys.saved.produceIn(this)
+            told.receive() shouldBe emptySet()
+            inTheWay.delete()
+            keys.save(T_LY, key) shouldBe true
+            withTimeout(20_000) { told.consumeAsFlow().first { it == setOf(T_LY) } }
         }
     }
 

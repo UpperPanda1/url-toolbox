@@ -4,8 +4,8 @@ package io.github.upperpanda1.urltoolbox.core.model
  * The services that shorten a link (M5a plan, F1 to F6; M5b plan, F1 to F6). Stored by name (data-model.md §2,
  * `provider`): never rename an entry.
  *
- * @property host the service by name, and the host of every short link it makes. With a key, the link goes to its
- *   `api.` address.
+ * @property host the service by name, and the host of every short link it makes. With a key, T.LY and TinyURL get
+ *   the link at their `api.` address.
  * @property ending the rule for an ending of the person's own, or null when the service documents none.
  * @property maxLink the longest link it takes, when it says so.
  * @property key what a key of the person's own is for, or null when the service has no such thing.

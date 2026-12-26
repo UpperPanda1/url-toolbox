@@ -68,6 +68,10 @@ def main() -> int:
         tried += 1
         try:
             status, body = ask(address, sent, key)
+        except ValueError:
+            # Its text would hold the key.
+            print(f"{name}: {variable} can't be a key, it has a line break or an odd letter in it")
+            continue
         except OSError as problem:
             print(f"{name}: not reached ({type(problem).__name__})")
             continue

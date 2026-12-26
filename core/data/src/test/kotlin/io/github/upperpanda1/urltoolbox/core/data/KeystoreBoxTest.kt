@@ -14,7 +14,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.IOException
+import java.security.GeneralSecurityException
 import java.security.Security
+import java.security.UnrecoverableKeyException
 
 /** The app's own part, with a stand-in for the phone's key store; `KeystoreBoxDeviceTest` has the real one. */
 @RunWith(RobolectricTestRunner::class)
@@ -63,6 +65,31 @@ class KeystoreBoxTest {
             val after = box.seal(secret, "T_LY")
             box.open(after, "T_LY")?.decodeToString() shouldBe "made-up-key"
             box.open(before, "T_LY").shouldBeNull()
+        }
+
+    /** The phone says its key is broken for good: without a new one, no key could ever be saved again. */
+    @Test
+    fun aBrokenKeyOfThePhone_isReplacedWhenSealing() =
+        runBlocking<Unit> {
+            val before = box.seal(secret, "T_LY")
+            MadeUpAndroidKeyStore.failure = UnrecoverableKeyException("made up")
+            box.open(before, "T_LY").shouldBeNull()
+
+            val after = box.seal(secret, "T_LY")
+
+            box.open(after, "T_LY")?.decodeToString() shouldBe "made-up-key"
+        }
+
+    /** A key store that only fails for a moment keeps its key, or every other saved key would be lost with it. */
+    @Test
+    fun aKeyStoreThatFailsForAMoment_keepsItsKey() =
+        runBlocking<Unit> {
+            val before = box.seal(secret, "T_LY")
+            MadeUpAndroidKeyStore.failure = GeneralSecurityException("busy")
+            shouldThrow<IOException> { box.seal(secret, "TINYURL") }
+
+            MadeUpAndroidKeyStore.failure = null
+            box.open(before, "T_LY")?.decodeToString() shouldBe "made-up-key"
         }
 
     @Test

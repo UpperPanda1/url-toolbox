@@ -14,7 +14,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.io.File
@@ -40,16 +39,7 @@ class ApiKeyStore(
     private val store: DataStore<Preferences>,
     private val box: SecretBox,
 ) {
-    private val data: Flow<Preferences> =
-        store.data.catch {
-            if (it is IOException) {
-                emit(
-                    emptyPreferences(),
-                )
-            } else {
-                throw it
-            }
-        }
+    private val data: Flow<Preferences> = store.lookingAgain(meanwhile = emptyPreferences())
 
     /** Who has a key here, without opening any. Tells again after every change, also when a key was only replaced. */
     val saved: Flow<Set<KeyOwner>> = data.map { prefs -> KeyOwner.entries.filter { it.entry() in prefs }.toSet() }

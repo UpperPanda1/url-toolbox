@@ -75,6 +75,14 @@ class LiveShortenTest(unittest.TestCase):
         self.assertEqual(1, code)
         self.assertEqual(1, len(self.asked))
 
+    def test_a_key_that_can_not_be_sent_is_not_printed(self):
+        for odd in (f"{KEY}\n{KEY}", f"{KEY}\u20ac"):
+            code, out = self.run_main("t.ly", TLY_KEY=odd)
+            self.assertEqual(1, code)
+            self.assertIn("TLY_KEY", out)
+            self.assertNotIn(KEY, out)
+        self.assertEqual([], self.asked)
+
     def test_without_a_key_nobody_is_asked(self):
         code, out = self.run_main("t.ly")
         self.assertEqual(0, code)

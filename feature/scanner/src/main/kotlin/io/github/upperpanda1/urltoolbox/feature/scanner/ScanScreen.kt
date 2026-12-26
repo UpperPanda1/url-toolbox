@@ -31,6 +31,7 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.ui.LinkyMessage
 import io.github.upperpanda1.urltoolbox.core.ui.ScreenBar
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
+import io.github.upperpanda1.urltoolbox.core.ui.R as UiR
 
 /** What fills the space between the top bar and the tabs. */
 enum class ScanView {
@@ -98,6 +99,7 @@ private fun Messages(
         when (message) {
             ScanMessage.NoCodeInPicture -> stringResource(R.string.scan_no_code)
             ScanMessage.PictureUnreadable -> stringResource(R.string.scan_picture_unreadable)
+            ScanMessage.NoPictureApp -> stringResource(UiR.string.result_no_app)
             null -> return
         }
     LaunchedEffect(message) {

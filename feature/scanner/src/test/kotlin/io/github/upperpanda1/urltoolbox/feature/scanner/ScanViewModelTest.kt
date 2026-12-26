@@ -265,6 +265,16 @@ class ScanViewModelTest {
         }
 
     @Test
+    fun noAppToPickAPictureWith_isSaid() =
+        runTest(main) {
+            val vm = viewModel()
+
+            vm.onEvent(ScanEvent.NoPictureApp)
+
+            vm.uiState.value.message shouldBe ScanMessage.NoPictureApp
+        }
+
+    @Test
     fun pictureWithoutACode_andOneThatWontOpen_sayDifferentThings() =
         runTest(main) {
             val vm = viewModel()

@@ -1,10 +1,14 @@
 package io.github.upperpanda1.urltoolbox.feature.scanner
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.core.app.ActivityOptionsCompat
@@ -67,5 +71,26 @@ class CameraPermissionTest {
         asksAgain = false
         compose.runOnIdle { permission.ask() }
         compose.runOnIdle { permission.access shouldBe CameraAccess.Off }
+    }
+
+    /** A phone cleared of Google's and Android's own picture apps has nothing to answer the picker. */
+    @Test
+    fun picker_withNoAppForIt_saysSo_insteadOfStopping() {
+        val launcher =
+            object : ActivityResultLauncher<PickVisualMediaRequest>() {
+                override val contract = PickVisualMedia()
+
+                override fun launch(
+                    input: PickVisualMediaRequest,
+                    options: ActivityOptionsCompat?,
+                ) = throw ActivityNotFoundException()
+
+                override fun unregister() = Unit
+            }
+        val events = mutableListOf<ScanEvent>()
+
+        launcher.pickPicture { events += it }
+
+        events shouldBe listOf(ScanEvent.NoPictureApp)
     }
 }

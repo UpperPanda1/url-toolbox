@@ -92,6 +92,7 @@ class ScanViewModel
         fun onEvent(event: ScanEvent) {
             when (event) {
                 is ScanEvent.PicturePicked -> readPicture(event.picture)
+                ScanEvent.NoPictureApp -> state.update { it.copy(message = ScanMessage.NoPictureApp) }
                 is ScanEvent.CodePicked -> show(event.code.code, state.value.sheet as? ScanSheet.Choice)
                 ScanEvent.SnapFinished -> snapped.value = true
                 ScanEvent.Save -> save()

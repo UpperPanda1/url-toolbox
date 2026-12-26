@@ -38,12 +38,15 @@ data class PictureCode(
     val payload: Payload,
 )
 
-enum class ScanMessage { NoCodeInPicture, PictureUnreadable }
+enum class ScanMessage { NoCodeInPicture, PictureUnreadable, NoPictureApp }
 
 sealed interface ScanEvent {
     data class PicturePicked(
         val picture: Uri,
     ) : ScanEvent
+
+    /** The phone has no app to pick a picture with. */
+    data object NoPictureApp : ScanEvent
 
     data class CodePicked(
         val code: PictureCode,

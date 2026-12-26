@@ -1,6 +1,7 @@
 package io.github.upperpanda1.urltoolbox.feature.scanner
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -9,6 +10,7 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
@@ -60,7 +62,7 @@ fun ScanRoute(
         failed = false
         onPauseOrDispose {}
     }
-    val pickPicture = { picker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
+    val pickPicture = { picker.pickPicture(viewModel::onEvent) }
     ScanScreen(
         state = state,
         view = scanView(permission.access, failed),
@@ -80,6 +82,13 @@ fun ScanRoute(
         LiveCamera(state, viewModel, onFailure = { failed = true }, pickPicture)
     }
 }
+
+internal fun ActivityResultLauncher<PickVisualMediaRequest>.pickPicture(onEvent: (ScanEvent) -> Unit) =
+    try {
+        launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
+    } catch (_: ActivityNotFoundException) {
+        onEvent(ScanEvent.NoPictureApp)
+    }
 
 internal fun scanView(
     access: CameraAccess,

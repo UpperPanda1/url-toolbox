@@ -266,6 +266,28 @@ class BrandAnalyzerTest {
         }
     }
 
+    /** Short addresses (ups.com, t.co, me.com) are the beginning of many ordinary names. */
+    @Test
+    fun brandAddressThatOnlyBeginsAnotherName_isNotSpelledOut() {
+        for (url in listOf(
+            "https://start-ups-community.example.com/",
+            "https://my-x-company.example.com/",
+            "https://about-me-comics.example.com/",
+            "https://the-apple-community.example.com/",
+            "https://a.ups.community.example.com/",
+        )) {
+            withClue(url) { findings(url).shouldBeEmpty() }
+        }
+        // Whole, at the end or in the middle, it still is.
+        for (url in listOf(
+            "https://www.ups.com.example.net/",
+            "https://my-ups-com.example.net/",
+            "https://track-ups-com-id.example.net/",
+        )) {
+            withClue(url) { only(url).severity shouldBe Severity.DANGER }
+        }
+    }
+
     @Test
     fun softwarePeopleHostThemselves_noFindingAsASubdomain() {
         for (url in listOf(

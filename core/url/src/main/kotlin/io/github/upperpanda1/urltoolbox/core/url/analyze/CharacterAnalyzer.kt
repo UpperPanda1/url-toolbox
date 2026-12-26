@@ -8,12 +8,15 @@ import io.github.upperpanda1.urltoolbox.core.url.text.HiddenCharacters
 
 /**
  * Checks on the link as written ([ParsedHttpUrl.raw]): hidden and direction-changing characters,
- * encoding tricks in the authority, double encoding, and unusual length.
+ * encoding tricks in the authority, double encoding in the path, and unusual length.
  */
 object CharacterAnalyzer : Analyzer {
     private const val MAX_LENGTH = 200
 
-    /** `%25` followed by an escape for `/`, `\`, `.`, `@` or `:` is a second layer of encoding. */
+    /**
+     * `%25` followed by an escape for `/`, `\`, `.`, `@` or `:` is a second layer of encoding. In the path it can hide
+     * where a link leads. After `?` or `#` it is how a link inside a link has to be written, as sign-in pages do.
+     */
     private val doubleEncoded = Regex("%25(?:2f|5c|2e|40|3a)", RegexOption.IGNORE_CASE)
 
     override fun analyze(url: ParsedHttpUrl): List<Finding> =
@@ -23,11 +26,12 @@ object CharacterAnalyzer : Analyzer {
                 add(Finding(FindingKind.INVISIBLE_OR_BIDI_CHARS, Severity.DANGER, hidden.joinToString { describe(it) }))
             }
             val authority = rawAuthority(url.raw)
+            val doubled = doubleEncoded.find(url.raw.takeWhile { it != '?' && it != '#' })
             val trick =
                 when {
                     '\\' in authority -> "\\ in the address"
                     '%' in authority -> "encoded characters in the address: $authority"
-                    doubleEncoded.containsMatchIn(url.raw) -> "double encoding: ${doubleEncoded.find(url.raw)!!.value}"
+                    doubled != null -> "double encoding: ${doubled.value}"
                     else -> null
                 }
             trick?.let { add(Finding(FindingKind.ENCODED_HOST_OR_PATH_TRICKS, Severity.CAUTION, it)) }

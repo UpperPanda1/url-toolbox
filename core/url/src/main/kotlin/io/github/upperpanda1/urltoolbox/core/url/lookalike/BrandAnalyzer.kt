@@ -110,8 +110,7 @@ class BrandAnalyzer(
         val named = sub.labels.any { it.text == brand.brand }
         val severity =
             when {
-                named && (!ordinary || spelledOut(entry, sub.text)) -> Severity.DANGER
-                sub.labels.any { spelledOut(entry, it.text.replace('-', '.')) } -> Severity.DANGER
+                (named && !ordinary) || spelledOut(entry, sub.text) -> Severity.DANGER
                 brand.brand.length < MIN_BRAND_LENGTH -> null
                 sub.labels.any { it.whole.looksLike(entry) } -> Severity.DANGER
                 ordinary -> null
@@ -139,14 +138,17 @@ class BrandAnalyzer(
         (label.hasPhishingWord && label.parts.any { it.text == brand.brand }) ||
             PhishingWords.joinedTo(brand, label.text)
 
-    /** One of the brand's own domains in front of someone else's (`apple.com.evil.top`). */
+    /**
+     * One of the brand's own domains in front of someone else's (`apple.com.evil.top`), also written with hyphens
+     * (`www-apple-com`). Whole names only: `ups.com` is the beginning of `start-ups-community`, too.
+     */
     private fun spelledOut(
         entry: BrandIndex.Entry,
         subdomain: String,
-    ): Boolean =
-        entry.officialDomains.any { domain ->
-            subdomain == domain || subdomain.startsWith("$domain.") || subdomain.contains(".$domain")
-        }
+    ): Boolean {
+        val names = ".${subdomain.replace('-', '.')}."
+        return entry.officialDomains.any { ".$it." in names }
+    }
 
     private fun misspelledPart(
         label: Label,

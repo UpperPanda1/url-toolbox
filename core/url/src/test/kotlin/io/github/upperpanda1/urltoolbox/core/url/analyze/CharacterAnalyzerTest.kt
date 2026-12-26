@@ -61,7 +61,6 @@ class CharacterAnalyzerTest {
                     "https://ex.com/a%252Fb",
                     "https://ex.com/%255C..",
                     "https://evil.com\\@paypal.com/",
-                    "https://ex.com/?u=%2540x",
                     "https://%65x.com/",
                     "https://ex.com/%252e%252e/",
                 ),
@@ -71,6 +70,9 @@ class CharacterAnalyzerTest {
                     "https://ex.com/?q=100%25",
                     "https://ex.com/a%20b",
                     "https://ex.com/",
+                    // A link inside a link inside a parameter is written like this: sign-in pages are full of them.
+                    "https://ex.com/login?continue=https%3A%2F%2Fex.com%2Fgo%3Fto%3Dhttps%253A%252F%252Fex.org%252F",
+                    "https://ex.com/app#next=%252Fhome",
                 ),
         )
 

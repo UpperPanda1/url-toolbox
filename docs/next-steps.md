@@ -1,11 +1,11 @@
 # Next steps
 
-**Date:** 2026-12-19, updated 2026-12-25 · **Status:** M0 to M2b, M5a, M4a, M4b and M3a done (see [CHANGELOG](../CHANGELOG.md));
+**Date:** 2026-12-19, updated 2026-12-26 · **Status:** M0 to M2b, M5a, M4a, M4b and M3a done (see [CHANGELOG](../CHANGELOG.md));
 next are **your first phone run** (step 6b, with a short list) and **M5b, keys and SmartLnks**, which needs its plan first. A new session starts with the
 [handoff](handoff.md).
 
 The plan has been reviewed eight times. [2026-12-23](reviews/2026-12-23-app-and-plan-review.md) reviewed the app itself and
-changed the order; [M5a to M8](reviews/2026-12-23-plan-review-m5a-m8.md), later that day, kept the order and tightened M5a. [M4 to M8](reviews/2026-12-24-plan-review-m4-m8.md), on 2026-12-24, split M4; [M3 to M8](reviews/2026-12-24-plan-review-m3-m8.md), later that day, split M3; [M3a to M8](reviews/2026-12-24-plan-review-m3a-m8.md), last, moved M3b behind M6. This page has the order and the reasons for it; the
+changed the order; [M5a to M8](reviews/2026-12-23-plan-review-m5a-m8.md), later that day, kept the order and tightened M5a. [M4 to M8](reviews/2026-12-24-plan-review-m4-m8.md), on 2026-12-24, split M4; [M3 to M8](reviews/2026-12-24-plan-review-m3-m8.md), later that day, split M3; [M3a to M8](reviews/2026-12-24-plan-review-m3a-m8.md), last, moved M3b behind M6. On 2026-12-26 the [whole app was reviewed](reviews/2026-12-26-app-review.md): 21 findings fixed, the order unchanged. This page has the order and the reasons for it; the
 [roadmap](roadmap.md) has what each milestone contains.
 
 ## Critical path
@@ -67,6 +67,7 @@ Nothing here blocks the plan of M5b: each open choice has a default that work fo
 | 6h | ✓ M4b planned and built 2026-12-24: forms for Wi-Fi, contact, email, phone and text message; plan of M3 to M8 reviewed (CHANGELOG) | Claude | Done |
 | 6i | ✓ M3a planned 2026-12-24: queries and Undo tried out, UI section with a mock, implementation plan, review of M3a–M8 ([review](reviews/2026-12-24-plan-review-m3a-m8.md)) | Claude | Done |
 | 6j | ✓ M3a built 2026-12-25: labels, folders, tags, search, several items at once (CHANGELOG) | Claude | Done |
+| 6j2 | ✓ Whole app reviewed 2026-12-26, 21 findings fixed; one of them stopped the app on Android 8 to 12 ([review](reviews/2026-12-26-app-review.md)) | Claude | Done |
 | 6k | **Next: plan M5b** ([roadmap](roadmap.md)): the encrypted key store first, then the Services page. SmartLnks starts with a test on your phone (Q17), so your phone run decides how far M5b gets. The decoder settings and the reading rate follow from what you see on your phone | Claude | Plan and mock |
 | 7 | **Owner to decide:** check each of the about 386 "official" domains from M1a in `lists/brands.json` against the brand's own site and add a source note (the list was written from knowledge in M1a, not from a published source; a wrong entry silences a warning, a missing one causes a false one, as `telegra.ph` did). The ones added in M1c have a source (libraries.md). Wikidata's "official website" property would be a citable source, but wikidata.org is blocked from the sandbox, so a script for it would run on your machine | You, then Claude | Each domain confirmed or listed as unconfirmed |
 | 8 | **Open question for M6:** which known-bad lists the optional blocklist download offers. Check each list's terms first: OpenPhish's forbid passing its data on. The feed test (url-safety-engine.md §7) shows why this matters: most phishing on new https sites passes the offline checks | You, then Claude | Lists and their terms recorded in the M6 plan |
@@ -78,7 +79,7 @@ guesses.
 
 ## The short phone list
 
-Seventeen steps out of the long lists in the CHANGELOG: the ones whose answer could change what is built next. Install as step 6b says; have a second screen with a QR code ready.
+Eighteen steps out of the long lists in the CHANGELOG: the ones whose answer could change what is built next. Install as step 6b says; have a second screen with a QR code ready.
 
 1. Open the app, tap Allow camera, scan a QR code, a tiny one, and the barcode on a product. Is it quick?
 2. In the camera's top left corner is a number. Tell me the usual one and the highest.
@@ -97,6 +98,7 @@ Seventeen steps out of the long lists in the CHANGELOG: the ones whose answer co
 15. Make, Kind, Wi-Fi: fill in your own network, and let another phone join with the code. An iPhone, too, if there is one.
 16. Scan something, open Organise on the result: give it a name with a colour, a new folder and a tag. Quick enough while standing there? Then find it in the Library by each of them.
 17. Library: hold a row, tap two more, Folder, Undo. Do you see the five label colours apart?
+18. If you can borrow a phone with Android 8 to 12: check a link copied from Google's search results (it starts with `google.com/url?`). The app stays open and shows the real link.
 
 ## Gates between milestones
 

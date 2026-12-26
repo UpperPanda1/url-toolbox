@@ -1,1 +1,1 @@
-First build: the app frame with Scan, Check, Make and Library, the pixel theme with Material You colours, and the release setup for F-Droid. The tools themselves arrive in the next versions.
+First version: scan codes, check links and see where they go, shorten links, make QR codes in three looks, and keep it all in a library with folders, tags, labels and search. Works offline until you ask for more.

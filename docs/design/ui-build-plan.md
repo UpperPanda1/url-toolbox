@@ -514,7 +514,7 @@ Trace, one closing line.
 | Email | "Email": to, subject, message | Write email, Copy |
 | Phone | "Phone number" | Dial (only fills in the number), Copy |
 | Text message | "Text message": to, message | Write message, Copy |
-| Place | "Place": name, coordinates | Open in maps, Copy |
+| Place | "Place": name, coordinates. An address without coordinates (`geo:0,0?q=…`) shows only the address, and maps look it up | Open in maps, Copy |
 | Event | "Event": what, starts, ends, where, notes | Add to calendar, Copy |
 | Product | "Product code": number, kind; a wrong check digit says "The last digit doesn't fit, so it may be misread." | Copy, Share |
 

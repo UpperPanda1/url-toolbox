@@ -98,7 +98,7 @@ filters; there is no filter by colour, favourite, verdict or date.
 On scan, look up an item with the same `content` (exact, case-sensitive text) and `kind = SCAN`. If
 found: increment `scanCount`, bump `updatedAt`, refresh the engine's snapshot (content type, format,
 cleaned link, verdict, source, since rules may have changed) and keep what the person added; show
-"Scanned before · 3×" in the result sheet. One transaction (`LibraryItemDao.recordScan`). Configurable.
+"Scanned before · 3×" in the result sheet. One transaction (`LibraryItemDao.recordScan`).
 
 ## 5. Retention and privacy
 

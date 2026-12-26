@@ -78,7 +78,7 @@ enum class Verdict { SAFE, LOOKS_OKAY, CAUTION, DANGER }
 | `TYPOSQUAT` | CAUTION→DANGER | Damerau–Levenshtein distance ≤ 1 (len ≤ 8) or ≤ 2 (longer) to a known popular domain's label; also `rn`↔`m`, `vv`↔`w`, `0`↔`o`, `1`↔`l` substitutions, hyphen/added-word variants (`paypal-login.com`) |
 | `BRAND_IN_SUBDOMAIN` | DANGER | a popular brand label appears left of a different registrable domain (`paypal.com.account-verify.xyz`) |
 | `INVISIBLE_OR_BIDI_CHARS` | DANGER | U+200B–U+200F, U+202A–U+202E, U+2066–U+2069, U+FEFF anywhere in the URL |
-| `ENCODED_HOST_OR_PATH_TRICKS` | CAUTION | percent-encoded host bytes, `%2F`/`%5C` in authority, double encoding, backslashes |
+| `ENCODED_HOST_OR_PATH_TRICKS` | CAUTION | percent-encoded host bytes, `%2F`/`%5C` in authority, double encoding in the path (after `?` and `#` it is how a link inside a link is written), backslashes |
 | `EXCESSIVE_SUBDOMAINS` / `VERY_LONG_URL` | INFO | > 4 labels; > 200 chars |
 | `KNOWN_SHORTENER` | INFO | host in bundled shortener list → suggests "Trace" |
 | `HOSTS_LIST_MATCH` | DANGER | (later, opt-in) host in a downloaded hosts/blocklist |
@@ -239,6 +239,17 @@ wins.
 | Fake endings | FAKE_ENDING (caution): a domain that starts with an ending and a hyphen behind another name, such as `usps.com-track.top`. Only `com-`, `org-`, `de-`, `pl-`, `uk-`: the others are mostly honest names (`co-op`, `net-…`) |
 | Wrappers | Own rules beside ClearURLs' (`rules/urltoolbox.json`): Outlook safelinks, Slack, Threads, Bing, Google AMP, Proofpoint, and more click ids. A wrapper is only unwrapped when the wrapper itself is genuine: `google.evil.example/url?q=https://paypal.com` is judged as `evil.example` |
 | Short hosts | 109. `youtu.be`, `t.me`, `linktr.ee` and others that show what they are were removed; a shortener's own front page isn't a short link |
+
+### 4.2 As built on 2026-12-26
+
+Why: [review](../reviews/2026-12-26-app-review.md) R1, R3, R5, R6, R8. Where this differs from anything above, this wins.
+
+| Area | As built |
+|---|---|
+| A brand's address in a subdomain | Only as a whole name: `ups.com.evil.top` and `track-ups-com.evil.top`, not `start-ups-community.example.com` |
+| Double encoding | Only before `?` and `#`. Sign-in links carry links inside links, which have to be encoded twice |
+| Meta refresh | Tags are read by the HTML standard's rules (`HtmlTags`): the first of two attributes counts, `<` and `>` in quotes are letters, and the first tag that says something wins |
+| Certificate | Only a certificate error is one; a connection cut in the handshake is "We couldn't reach the site" |
 
 **Considered, not added** (outside the brief): notes on links to app files (`.apk`), on endings that don't exist, and
 on links carried in other sites' parameters (tracing shows those).

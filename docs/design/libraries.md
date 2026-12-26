@@ -76,7 +76,7 @@ check). Every library below is FOSS and available from a repository F-Droid acce
 | Compose UI tests | ui-test-junit4 | via BOM |
 | Instrumented | androidx.test.ext:junit | 1.3.0 |
 | Static analysis | Android Lint (warnings as errors), ktlint via the ktlint Gradle plugin 15.0.1, detekt 1.23.8 **[measured 2026-12-20: runs on Kotlin 2.4 sources without type resolution and failed correctly on a planted NestedBlockDepth/MagicNumber file]** | — |
-| Leak detection (debug) | LeakCanary | latest stable 2.x |
+| Leak detection (debug) | LeakCanary | not in use (2026-12-26) |
 
 ## Bundled data and assets
 

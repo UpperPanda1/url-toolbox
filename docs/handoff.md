@@ -1,7 +1,8 @@
 # Handoff: start here
 
-**Updated:** 2026-12-25 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
-open one only when the owner asks) · **State:** M0 to M2b, M5a, M4a, M4b and M3a done; next are the owner's
+**Updated:** 2026-12-26 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
+open one only when the owner asks) · **State:** M0 to M2b, M5a, M4a, M4b and M3a done, and the whole app reviewed on
+2026-12-26 ([review](reviews/2026-12-26-app-review.md)); next are the owner's
 first phone run (next-steps.md step 6b, with a short list) and **M5b, keys and SmartLnks**, which needs its plan first.
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
@@ -321,7 +322,7 @@ The conventions are in CLAUDE.md; this is how they look in practice.
   (`core/database/src/androidTest`). Write a migration and its test for every schema change from now on
   (data-model.md §7).
 - **Emulator workflow** (`.github/workflows/emulator.yml`): instrumented tests on API 37.2 and API 26 for pushes
-  that touch the scanner, model, database or build files; a commit message holding `[all images]` runs
+  that touch the scanner, model, database, link engine or build files; a commit message holding `[all images]` runs
   the 16 KB image too. A test that shows a window can only run on API 26: on 37.2 the emulator's graphics crash. Find the run with
   `gh api "repos/UpperPanda1/url-toolbox/actions/runs?head_sha=$(git rev-parse HEAD)"`, then
   `…/runs/<id>/jobs` and `…/jobs/<id>/logs`; the log shows `tests that ran: N` and any failure. Its
@@ -419,6 +420,11 @@ find a direction before building it.
 | A test finds a hidden password on screen | `onNodeWithText` also matches `InputText`, the text before it is turned into dots, which only tests and autofill see. Look at `EditableText` |
 | A field at the bottom of a screen lies under the keyboard | Put the content in `ScreenColumn`, which ends where the keyboard begins. In a test, dispatch the insets to the view `android.R.id.content` (`ScreenColumnTest`); `DeviceConfigurationOverride.WindowInsets` doesn't reach Compose's rulers |
 | After turning the phone the wrong field has the keyboard | A saved "is being edited" is no reason to ask for the focus again. Ask only after a tap (`CodeFormInput`) |
+| Every test is green and the app would still stop on Android 8 to 12 | The pure-Kotlin modules are compiled and tested against JDK 21, and Lint's NewApi check doesn't look at them. `scripts/check_min_api.py` does; `LinkEngineDeviceTest` runs the engine on the Android 8 emulator |
+| An `Error` (`NoSuchMethodError`) gets past every safety net | Ours catch exceptions, on purpose. Only running the code on the old version shows it |
+| A test for a broken TLS connection passes, and once in a while times out | A server without TLS answers or waits depending on random bytes in the greeting. Use `MockResponse.failHandshake()` |
+| A page's HTML read with a regular expression misses what a browser sees | Attributes twice, quotes in odd places, an empty first tag. `HtmlTags` follows the HTML standard's rules; add cases there |
+| A settings file is replaced after damage and a choice for privacy is lost with it | Fall back to the careful value (scans not kept), not to the default |
 | `workflow_dispatch` can't be used on this branch | GitHub runs it only for workflows on the default branch. Until the branch is merged, a pushed commit whose message holds `[all images]` runs every emulator image |
 
 detekt settings changed on purpose (`config/detekt/detekt.yml`): `MagicNumber` ignores property

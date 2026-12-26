@@ -38,5 +38,6 @@ plan, build and test, and a prompt for starting a new session. Then [next steps]
 - [Plan review of M4–M8, 2026-12-24](reviews/2026-12-24-plan-review-m4-m8.md)
 - [Plan review of M4b and M3–M8, 2026-12-24](reviews/2026-12-24-plan-review-m3-m8.md)
 - [Plan review of M3a–M8, 2026-12-24](reviews/2026-12-24-plan-review-m3a-m8.md)
+- [App review, 2026-12-26](reviews/2026-12-26-app-review.md)
 
 Project rules and the owner's requirements live in [CLAUDE.md](../CLAUDE.md).

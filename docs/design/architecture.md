@@ -134,8 +134,8 @@ URL(s) → Check screen.
 - **"Open" must never resolve back to URL Toolbox** (review finding R7). If we are the default
   browser, a plain `ACTION_VIEW` or a Custom Tab without a package would loop. The app queries
   installed browsers (`<queries>` for `VIEW` + `https`, no `QUERY_ALL_PACKAGES`), excludes its own
-  package, and opens the link in the user's chosen browser (setting, default: the first browser that
-  supports Custom Tabs, else a chooser of the apps that open that link, URL Toolbox left out).
+  package, and opens the link in the phone's default browser, or in the only other one there is, as a Custom Tab
+  where the browser has them; otherwise it shows a chooser without URL Toolbox. There is no setting for it.
 
 ### 4.3 Shorten
 
@@ -191,11 +191,11 @@ annotations only.
 
 ## 7. Error handling
 
-- Domain results use a sealed `Outcome<T, E>` (or Kotlin `Result` where enough) with typed
-  errors: `NetworkUnavailable`, `RateLimited(retryAfter)`, `InvalidInput(field)`, `ProviderError(msg)`,
-  `KeyMissing`, `Blocked(reason)`.
-- UI maps errors to friendly copy with a mascot illustration and a single recovery action.
-- No crash reporter (privacy). Debug builds enable StrictMode and LeakCanary.
+- What can go wrong is a sealed type of its own where it matters (`ShortenOutcome`, `TraceStop`, `HopResponse`), or null
+  where there is only "it didn't work" (a full phone, a picture that won't open).
+- UI maps errors to friendly copy and, where there is one, a way to try again.
+- Whatever comes from outside (codes, links, pages, other apps' files, the settings file) may be broken and never stops the app.
+- No crash reporter (privacy). StrictMode and LeakCanary were planned for debug builds and aren't in (2026-12-26).
 
 ## 8. Testing strategy (summary)
 

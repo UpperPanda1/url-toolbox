@@ -60,9 +60,9 @@
     <string name="check_scan_asking">Asking virustotal.com…</string>
     <string name="check_scan_running">virustotal.com is scanning…</string>
     <string name="check_scan_cancel">Cancel</string>
-    <string name="check_scan_none">None of %1$d scanners flags it. New phishing pages are often not known yet.</string>
-    <string name="check_scan_one">1 of %1$d scanners flags it.</string>
-    <string name="check_scan_flagged">%1$d of %2$d scanners flag it.</string>
+    <string name="check_scan_none">None of %1$s scanners flags it. New phishing pages are often not known yet.</string>
+    <string name="check_scan_one">1 of %1$s scanners flags it.</string>
+    <string name="check_scan_flagged">%1$s of %2$s scanners flag it.</string>
     <string name="check_scan_date">Scanned %1$s</string>
     <string name="check_scan_see_report">See the report</string>
     <string name="check_scan_again">Scan again</string>

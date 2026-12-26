@@ -140,9 +140,9 @@ private fun Report(
 ) {
     StateLine(
         when (report.flagged) {
-            0 -> stringResource(R.string.check_scan_none, report.scanners)
-            1 -> stringResource(R.string.check_scan_one, report.scanners)
-            else -> stringResource(R.string.check_scan_flagged, report.flagged, report.scanners)
+            0 -> stringResource(R.string.check_scan_none, "${report.scanners}")
+            1 -> stringResource(R.string.check_scan_one, "${report.scanners}")
+            else -> stringResource(R.string.check_scan_flagged, "${report.flagged}", "${report.scanners}")
         },
     )
     report.scannedAt?.let {

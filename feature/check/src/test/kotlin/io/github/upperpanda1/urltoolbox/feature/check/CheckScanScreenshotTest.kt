@@ -12,6 +12,11 @@ import com.github.takahirom.roborazzi.fontScale
 import io.github.upperpanda1.urltoolbox.core.data.ScanStep
 import io.github.upperpanda1.urltoolbox.core.model.ScanAnswer
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
+import io.github.upperpanda1.urltoolbox.core.url.trace.Hop
+import io.github.upperpanda1.urltoolbox.core.url.trace.LeftBy
+import io.github.upperpanda1.urltoolbox.core.url.trace.TraceResult
+import io.github.upperpanda1.urltoolbox.core.url.trace.TraceStop
+import io.github.upperpanda1.urltoolbox.core.url.trace.assess
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -61,6 +66,11 @@ class CheckScanScreenshotTest {
         link: String = LINK,
     ) = at(ScanStep.Answered(answer), link)
 
+    private val traced by lazy {
+        val hops = listOf(Hop("https://bit.ly/3xYz", 301, LeftBy.REDIRECT), Hop("https://www.example.org/deal", 200))
+        TraceState.Done(TraceResult(hops, TraceStop.Destination).assess(engine), viaProxy = false)
+    }
+
     private val states by lazy {
         mapOf(
             "noKey" to state(ScanUi(hasKey = false)),
@@ -71,11 +81,13 @@ class CheckScanScreenshotTest {
             "danger" to answered(report(5, 2), PARCEL),
             "one" to answered(report(1), PARCEL),
             "few" to answered(report(1, 2), PARCEL),
+            "shortLinkFlagged" to
+                state(ScanUi(true, foundReport = report(7).report), "https://bit.ly/3xYz").copy(trace = traced),
             "none" to answered(report(0)),
             "noReport" to answered(ScanAnswer.NoReport),
             "notReady" to at(ScanStep.NotReady),
-            "minute" to state(ScanUi(true, null, ScanRest(Instant.parse("2026-12-26T10:01:00Z"), today = false))),
-            "day" to state(ScanUi(true, null, ScanRest(Instant.parse("2026-12-27T00:00:00Z"), today = true))),
+            "minute" to state(ScanUi(true, rest = ScanRest(Instant.parse("2026-12-26T10:01:00Z"), today = false))),
+            "day" to state(ScanUi(true, rest = ScanRest(Instant.parse("2026-12-27T00:00:00Z"), today = true))),
             "keyRefused" to answered(ScanAnswer.KeyRefused),
             "keyUnreadable" to at(ScanStep.KeyUnreadable),
             "linkRefused" to answered(ScanAnswer.LinkRefused),

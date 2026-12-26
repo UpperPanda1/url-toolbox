@@ -301,6 +301,8 @@ class AppFlowTest {
 
             waitFor("Look up on virustotal.com")
             compose.onNodeWithText("Looks okay").assertExists()
+            val files = app.dataDir.walk().filter { it.isFile && "made-up-key" in it.readText(Charsets.ISO_8859_1) }
+            check(files.none()) { "the key can be read in ${files.toList()}" }
             check(internet.contacted.isEmpty()) { "contacted ${internet.contacted} before the tap" }
             internet.checkInPlace()
             compose.onNodeWithText("Look up on virustotal.com").performScrollTo().performClick()

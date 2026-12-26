@@ -141,6 +141,14 @@ class AskScannersTest {
                 ScanStep.Answered(ScanAnswer.Unreachable(timedOut = true))
         }
 
+    /** "No report" is about the scan: the link may have an older one, which this must not deny. */
+    @Test
+    fun haveScanned_withNothingFound_isNotReady() =
+        runTest {
+            onTheWay = listOf(ScanAnswer.NoReport)
+            ask().haveScanned(LINK).toList().last() shouldBe ScanStep.NotReady
+        }
+
     @Test
     fun haveScanned_aRefusedKey_endsTheWait() =
         runTest {

@@ -14,6 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.io.File
@@ -43,6 +44,12 @@ class ApiKeyStore(
 
     /** Who has a key here, without opening any. Tells again after every change, also when a key was only replaced. */
     val saved: Flow<Set<KeyOwner>> = data.map { prefs -> KeyOwner.entries.filter { it.entry() in prefs }.toSet() }
+
+    /**
+     * Whether [owner] has a key here. Tells again after every change of that key, also when it was only replaced, and
+     * after no other: the same key never looks the same twice once it is sealed.
+     */
+    fun has(owner: KeyOwner): Flow<Boolean> = data.map { it[owner.entry()] }.distinctUntilChanged().map { it != null }
 
     suspend fun read(owner: KeyOwner): StoredKey {
         val written = data.first()[owner.entry()] ?: return StoredKey.None

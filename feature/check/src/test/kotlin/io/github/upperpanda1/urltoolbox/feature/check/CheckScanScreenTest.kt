@@ -3,7 +3,11 @@ package io.github.upperpanda1.urltoolbox.feature.check
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties.LiveRegion
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -82,6 +86,11 @@ class CheckScanScreenTest {
 
     private fun hasNot(vararg words: String) = words.forEach { compose.onNodeWithText(it).assertDoesNotExist() }
 
+    private fun isSaid(words: String) =
+        compose
+            .onNode(hasText(words) and SemanticsMatcher.expectValue(LiveRegion, LiveRegionMode.Polite))
+            .assertExists()
+
     private fun tap(text: String) = compose.onNodeWithText(text).performScrollTo().performClick()
 
     @Test
@@ -135,6 +144,7 @@ class CheckScanScreenTest {
             events.clear()
             show(ScanUi(true, asked(step)))
             reads(words)
+            isSaid(words)
             hasNot(LOOK_UP)
             tap("Cancel")
             events shouldContainExactly listOf(CheckEvent.ScanCancelled)
@@ -197,6 +207,7 @@ class CheckScanScreenTest {
         for ((step, said) in words) {
             show(ScanUi(true, asked(step)))
             reads(said, LOOK_UP)
+            isSaid(said)
         }
         show(answered(ScanAnswer.LinkRefused))
         reads("VirusTotal can't check this link")
@@ -219,10 +230,10 @@ class CheckScanScreenTest {
     fun aRest_standsInTheKeysPlace() {
         val minute = ScanRest(Instant.parse("2026-12-26T10:01:00Z"), today = false)
         val day = ScanRest(Instant.parse("2026-12-27T00:00:00Z"), today = true)
-        show(ScanUi(true, null, minute))
+        show(ScanUi(true, rest = minute))
         reads("Too many questions at once", "A free key allows 4 a minute.")
         hasNot(LOOK_UP, PUBLIC)
-        show(ScanUi(true, null, day))
+        show(ScanUi(true, rest = day))
         reads("Today's questions are used up", "A free key allows 500 a day. It starts again at 6:00 AM.")
         hasNot(LOOK_UP)
 
@@ -241,6 +252,27 @@ class CheckScanScreenTest {
         show(scan)
         reads("Looks okay", LOOK_UP)
         hasNot("7 of 80 scanners flag it.")
+    }
+
+    @Test
+    fun aFlaggedShortLink_afterATrace_isStillADanger() {
+        val hops = listOf(Hop(SHORT, 301, LeftBy.REDIRECT), Hop(LINK, 200))
+        val traced = TraceState.Done(TraceResult(hops, TraceStop.Destination).assess(engine), false)
+        show(ScanUi(true, foundReport = report(7).report), SHORT, traced)
+
+        reads("Danger", "Scanners flag the link you checked", "7 of 80 scanners on VirusTotal flag the one on bit.ly.")
+        reads("Asks dozens of scanners whether they know this link.", LOOK_UP)
+    }
+
+    @Test
+    fun aLinkThatLeadsHome_hasNoCard() {
+        val nas = "https://nas.example.net/"
+        val stop = TraceStop.PrivateAddress("nas.example.net")
+        val blocked = TraceResult(listOf(Hop(nas, null)), stop).assess(engine)
+        show(ScanUi(hasKey = true), nas)
+        reads("VirusTotal")
+        show(ScanUi(hasKey = true), nas, TraceState.Done(blocked, false))
+        hasNot("VirusTotal")
     }
 
     @Test

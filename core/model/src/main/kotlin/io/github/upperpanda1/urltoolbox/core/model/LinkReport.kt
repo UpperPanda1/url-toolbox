@@ -36,7 +36,7 @@ sealed interface ScanAnswer {
 
     data object KeyRefused : ScanAnswer
 
-    /** Too many questions, or [usedUp]: more than the key allows in a minute, a day or a month; it doesn't say which. */
+    /** Too many questions; or [usedUp], all that the key allows in a minute, a day or a month. It doesn't say which. */
     data class Busy(
         val usedUp: Boolean,
     ) : ScanAnswer

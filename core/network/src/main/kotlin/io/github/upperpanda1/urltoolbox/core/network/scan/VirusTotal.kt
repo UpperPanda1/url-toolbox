@@ -134,16 +134,6 @@ class VirusTotal(
             ?.let { reportId.matchEntire(it) ?: scanOfReport.matchEntire(it) }
             ?.let { "https://www.virustotal.com/gui/url/${it.groupValues[1]}" }
 
-    private fun withoutPersonalParts(link: String): String? =
-        link
-            .toHttpUrlOrNull()
-            ?.newBuilder()
-            ?.username("")
-            ?.password("")
-            ?.fragment(null)
-            ?.build()
-            ?.toString()
-
     private companion object {
         val api = "https://www.virustotal.com/api/v3".toHttpUrl()
         val reportId = Regex("([0-9a-f]{64})")
@@ -162,3 +152,13 @@ class VirusTotal(
         const val TOO_MANY_REQUESTS = 429
     }
 }
+
+private fun withoutPersonalParts(link: String): String? =
+    link
+        .toHttpUrlOrNull()
+        ?.newBuilder()
+        ?.username("")
+        ?.password("")
+        ?.fragment(null)
+        ?.build()
+        ?.toString()

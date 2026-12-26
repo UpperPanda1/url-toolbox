@@ -130,6 +130,23 @@ class ApiKeyStoreTest {
         }
     }
 
+    /** Each service's screen hears of its own key only, and of a new one in its place. */
+    @Test
+    fun has_tellsAgainForThatServiceOnly() {
+        withKeys { keys ->
+            val told = keys.has(T_LY).produceIn(this)
+            told.receive() shouldBe false
+            keys.save(SPOO_ME, key)
+            keys.save(T_LY, key)
+            withTimeout(5_000) { told.receive() } shouldBe true
+            keys.save(T_LY, key)
+            withTimeout(5_000) { told.receive() } shouldBe true
+            keys.remove(T_LY)
+            withTimeout(5_000) { told.receive() } shouldBe false
+            told.cancel()
+        }
+    }
+
     @Test
     fun theFile_doesNotHoldTheKey() {
         withKeys { it.save(T_LY, key) }

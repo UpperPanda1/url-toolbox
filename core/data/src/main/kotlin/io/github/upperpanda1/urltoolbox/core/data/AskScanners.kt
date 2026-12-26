@@ -77,7 +77,9 @@ class AskScanners(
                 else -> Unit
             }
         }
-        return if (last is ScanAnswer.Scanning) ScanStep.NotReady else ScanStep.Answered(last)
+        // "No report" is about this scan, not about the link: there may be one from an earlier scan.
+        val without = last is ScanAnswer.Scanning || last == ScanAnswer.NoReport
+        return if (without) ScanStep.NotReady else ScanStep.Answered(last)
     }
 
     companion object {

@@ -113,9 +113,10 @@ private fun Checked(
         Text(stringResource(R.string.check_partial), style = MaterialTheme.typography.bodyMedium)
     }
     if (result.links.size > 1) LinkPicker(result, onEvent)
-    val checked = present(result.inspection, state.trace.assessment)
-    val scan = state.scan.about(checked.actionLink)
-    val view = present(result.inspection, state.trace.assessment, scan.asked?.report)
+    val assessment = state.trace.assessment
+    val asksAbout = present(result.inspection, assessment).linkForScanners(assessment)
+    val scan = state.scan.about(asksAbout)
+    val view = present(result.inspection, assessment, scan.asked?.report, scan.foundReport)
     LinkAnswer(view, actions, Modifier.testTag("check_card")) {
         MakeWords(view, onShorten, onMakeCode)
     }
@@ -124,6 +125,8 @@ private fun Checked(
     if (view.removed.isNotEmpty()) CleanedCard(view.removed) { onEvent(CheckEvent.PutBack(it)) }
     view.traceHost?.let { host ->
         TraceSection(host, state.trace, onEvent)
+    }
+    if (asksAbout != null) {
         ScanSection(scan, view.context == CardContext.HidesDestination, onEvent, actions.open, onOpenKeys)
     }
 }

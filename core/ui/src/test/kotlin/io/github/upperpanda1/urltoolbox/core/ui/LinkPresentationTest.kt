@@ -41,7 +41,8 @@ class LinkPresentationTest {
         text: String,
         trace: TraceAssessment? = null,
         report: LinkReport? = null,
-    ) = present(engine.inspectOffline(text), trace, report)
+        foundReport: LinkReport? = null,
+    ) = present(engine.inspectOffline(text), trace, report, foundReport)
 
     private fun report(
         harmful: Int,
@@ -386,6 +387,24 @@ class LinkPresentationTest {
         view.reasons
             .first()
             .finding.kind shouldBe FindingKind.SCANNERS_FLAG_IT
+    }
+
+    /** A page can look harmless to a tracer and not to a person, so scanners' word on the short link still counts. */
+    @Test
+    fun present_aFlaggedShortLink_isntMadeSafeByATrace() {
+        val trace = done("https://bit.ly/abc" to 301, "https://www.example.org/p" to 200)
+        present("https://bit.ly/abc", trace).verdict shouldBe Verdict.SAFE
+
+        val view = present("https://bit.ly/abc", trace, foundReport = report(7))
+
+        view.verdict shouldBe Verdict.DANGER
+        view.open shouldBe OpenAction.OpenAnyway
+        view.reasons.first().let { it.finding.evidence to it.host } shouldBe ("7/80" to "bit.ly")
+        present("https://bit.ly/abc", trace, report(0), report(1)).verdict shouldBe Verdict.CAUTION
+        present("https://bit.ly/abc", trace, report(2), report(1)).let { both ->
+            both.verdict shouldBe Verdict.DANGER
+            both.reasons.map { it.host } shouldBe listOf(null, "bit.ly")
+        }
     }
 
     /** Still a short link nobody looked behind, and now one with a warning. */

@@ -8,6 +8,7 @@ import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
 import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.ui.present
 import io.github.upperpanda1.urltoolbox.core.url.MAX_INPUT_CHARS
+import io.github.upperpanda1.urltoolbox.core.url.trace.TraceAssessment
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceEvent
 import io.github.upperpanda1.urltoolbox.core.url.trace.assess
 import kotlinx.coroutines.FlowPreview
@@ -149,9 +150,7 @@ class CheckViewModel
             return (fresh.result as? CheckResult.Checked)?.inspection
         }
 
-        /** What Open, Copy and Share act on: after a trace the page it found. None where there is no card, either. */
-        private suspend fun linkForScanners(): String? =
-            freshCheck()?.let { present(it, trace.value.assessment) }?.takeIf { it.traceHost != null }?.actionLink
+        private suspend fun linkForScanners(): String? = freshCheck()?.linkForScanners(trace.value.assessment)
 
         private fun requestTrace() =
             whenNotBusy {
@@ -183,7 +182,8 @@ class CheckViewModel
                                     TraceState.Done(offline.assess(event.result), viaProxy)
                                 }
                             }
-                        if (event is TraceEvent.Finished) scan.keepOnly(linkForScanners())
+                        // The way there is the link as found again, also when it was traced before.
+                        freshCheck()?.let { scan.follow(linkForScanners(), found = it.linkForScanners(null)) }
                     }
                 }
         }
@@ -213,3 +213,5 @@ class CheckViewModel
             const val SAVED_ONE_LINK = "oneLink"
         }
     }
+
+private fun UrlInspection.linkForScanners(trace: TraceAssessment?) = present(this, trace).linkForScanners(trace)

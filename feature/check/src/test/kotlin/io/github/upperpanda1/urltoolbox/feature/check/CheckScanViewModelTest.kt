@@ -23,7 +23,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -57,6 +58,7 @@ class CheckScanViewModelTest {
     private val engine by lazy { UrlEngineFactory.create() }
     private val scanners = MadeUpScanners()
     private lateinit var keys: ApiKeyStore
+    private lateinit var scan: LinkScan
     private lateinit var vm: CheckViewModel
 
     /** Goes with the test's time, from [START] on. */
@@ -72,16 +74,16 @@ class CheckScanViewModelTest {
     private val tracer =
         object : TraceRunner {
             var stop: TraceStop = TraceStop.Destination
+            var oneHop = false
+            var hold: CompletableDeferred<Unit>? = null
 
             override fun trace(url: String): Flow<TraceEvent> =
-                flowOf(
-                    TraceEvent.Finished(
-                        TraceResult(
-                            listOf(Hop(url, 301, LeftBy.REDIRECT), Hop("https://example.org/p?gclid=1", 200)),
-                            stop,
-                        ),
-                    ),
-                )
+                flow {
+                    emit(TraceEvent.HopStarted(url, "bit.ly"))
+                    hold?.await()
+                    val hops = listOf(Hop(url, 301, LeftBy.REDIRECT), Hop("https://example.org/p?gclid=1", 200))
+                    emit(TraceEvent.Finished(TraceResult(if (oneHop) hops.take(1) else hops, stop)))
+                }
 
             override fun usesProxy(url: String) = false
         }
@@ -110,11 +112,12 @@ class CheckScanViewModelTest {
             PreferenceDataStoreFactory.create(scope = backgroundScope) { folder.root.resolve("s.preferences_pb") }
         val settings = SettingsRepository(store)
         settings.markTracerNoteSeen()
+        scan = scanners.scan(keys, clock)
         vm =
             CheckViewModel(
                 OfflineCheck({ engine }, dispatcher),
                 tracer,
-                scanners.scan(keys, clock),
+                scan,
                 settings,
                 PendingCheckInput(),
                 SavedStateHandle(),
@@ -240,7 +243,7 @@ class CheckScanViewModelTest {
             tap(CheckEvent.LookUpRequested)
             tap(CheckEvent.ScanRequested)
             // Being scanned again takes nothing back from the verdict.
-            ui.scan.asked shouldBe Asked(LINK, ScanStep.Scanning, report(7).report)
+            ui.scan.asked shouldBe Asked(LINK, ScanStep.Scanning, report(7).report, before = answered(report(7)))
             tap(CheckEvent.ScanCancelled)
             step shouldBe answered(report(7))
 
@@ -269,12 +272,11 @@ class CheckScanViewModelTest {
     @Test
     fun aTraceToAnotherPage_emptiesTheCard_andTheNextQuestionIsAboutThatPage() =
         scanning("https://bit.ly/abc") {
-            scanners.known = report(1)
             tap(CheckEvent.LookUpRequested)
-            step shouldBe answered(report(1))
+            step shouldBe answered(ScanAnswer.NoReport)
 
             tap(CheckEvent.TraceRequested)
-            ui.scan.asked.shouldBeNull()
+            ui.scan shouldBe ScanUi(hasKey = true)
             tap(CheckEvent.LookUpRequested)
 
             scanners.asked shouldContainExactly listOf("look up https://bit.ly/abc", "look up https://example.org/p")
@@ -289,6 +291,69 @@ class CheckScanViewModelTest {
             tap(CheckEvent.TraceRequested)
 
             step shouldBe answered(report(1))
+        }
+
+    /** What scanners say about the short link counts on after a trace, and is the card's again on the next one. */
+    @Test
+    fun aFlaggedShortLink_isStillFlaggedAfterATrace() =
+        scanning("https://bit.ly/abc") {
+            scanners.known = report(7)
+            tap(CheckEvent.LookUpRequested)
+            tap(CheckEvent.TraceRequested)
+            ui.scan shouldBe ScanUi(hasKey = true, foundReport = report(7).report)
+
+            scanners.known = report(1)
+            tap(CheckEvent.LookUpRequested)
+            step shouldBe answered(report(1))
+            ui.scan.foundReport shouldBe report(7).report
+
+            tracer.hold = CompletableDeferred()
+            tap(CheckEvent.TraceRequested)
+            ui.scan.foundReport.shouldBeNull()
+            ui.scan.asked shouldBe Asked("https://bit.ly/abc", answered(report(7)), report(7).report)
+
+            type("https://bit.ly/other")
+            ui.scan shouldBe ScanUi(hasKey = true)
+        }
+
+    @Test
+    fun aShortLinkNobodyFlags_leavesNothingBehindAfterATrace() =
+        scanning("https://bit.ly/abc") {
+            scanners.known = report(0)
+            tap(CheckEvent.LookUpRequested)
+            tap(CheckEvent.TraceRequested)
+            ui.scan shouldBe ScanUi(hasKey = true)
+        }
+
+    /** A page that answers 403 can be traced again. Meanwhile the card is about the link as found, and works. */
+    @Test
+    fun tracingAgainDuringAScan_stopsIt_andTheKeyStillWorks() =
+        scanning("https://bit.ly/abc") {
+            tracer.stop = TraceStop.ServerAnswered(403)
+            tap(CheckEvent.TraceRequested)
+            tap(CheckEvent.ScanRequested)
+            ui.scan.asked?.link shouldBe "https://example.org/p"
+            step shouldBe ScanStep.Scanning
+
+            tracer.hold = CompletableDeferred()
+            tap(CheckEvent.TraceRequested)
+            tap(CheckEvent.TraceCancelled)
+            ui.scan.asked.shouldBeNull()
+            tap(CheckEvent.LookUpRequested)
+            scanners.asked.last() shouldBe "look up https://bit.ly/abc"
+            advanceTimeBy(200_000)
+            scanners.asked.count { it.startsWith("progress") } shouldBe 0
+        }
+
+    /** Its name looks public, but the trace found the home network behind it. */
+    @Test
+    fun aLinkInTheHomeNetwork_isntAskedAboutOnceThatIsKnown() =
+        scanning("https://nas.example.net/") {
+            tracer.oneHop = true
+            tracer.stop = TraceStop.PrivateAddress("nas.example.net")
+            tap(CheckEvent.TraceRequested)
+            tap(CheckEvent.LookUpRequested)
+            scanners.asked.shouldBeEmpty()
         }
 
     @Test
@@ -325,12 +390,19 @@ class CheckScanViewModelTest {
             ui.scan.rest?.today shouldBe true
             advanceTimeBy(4 * HOUR_MS)
             ui.scan.rest.shouldBeNull()
+
+            // A new day: refused once is only too fast again.
+            tap(CheckEvent.LookUpRequested)
+            ui.scan.rest?.today shouldBe false
+            advanceTimeBy(61_000)
+            tap(CheckEvent.LookUpRequested)
+            ui.scan.rest shouldBe ScanRest(MIDNIGHT.plusSeconds(86_400), today = true)
         }
 
     @Test
     fun anAnswerInBetween_orOnlyTooFast_isNotTheDay() =
         scanning {
-            for (between in listOf(report(0), ScanAnswer.NoReport)) {
+            for (between in listOf(report(0), ScanAnswer.NoReport, ScanAnswer.LinkRefused)) {
                 scanners.known = ScanAnswer.Busy(usedUp = true)
                 tap(CheckEvent.LookUpRequested)
                 advanceTimeBy(61_000)
@@ -350,6 +422,39 @@ class CheckScanViewModelTest {
                 ui.scan.rest?.today shouldBe false
                 advanceTimeBy(61_000)
             }
+        }
+
+    /** The scan was accepted, so there were questions left; only its last look came too soon after others. */
+    @Test
+    fun aScanThatWasAccepted_isNotTheDayEither() =
+        scanning {
+            scanners.known = ScanAnswer.Busy(usedUp = true)
+            tap(CheckEvent.LookUpRequested)
+            advanceTimeBy(61_000)
+            scanners.result = ScanAnswer.Busy(usedUp = true)
+            tap(CheckEvent.ScanRequested)
+            advanceTimeBy(121_000)
+
+            ui.scan.asked.shouldBeNull()
+            ui.scan.rest?.today shouldBe false
+        }
+
+    /** The way to a scan is there again after the rest, or a Cancel, without another look-up. */
+    @Test
+    fun noReport_staysAfterARest_andAfterCancel() =
+        scanning {
+            tap(CheckEvent.LookUpRequested)
+            scanners.sentIn = ScanAnswer.Busy(usedUp = false)
+            tap(CheckEvent.ScanRequested)
+            step shouldBe answered(ScanAnswer.NoReport)
+            ui.scan.rest?.today shouldBe false
+
+            advanceTimeBy(61_000)
+            scanners.sentIn = ScanAnswer.Scanning("scan-1")
+            tap(CheckEvent.ScanRequested)
+            step shouldBe ScanStep.Scanning
+            tap(CheckEvent.ScanCancelled)
+            step shouldBe answered(ScanAnswer.NoReport)
         }
 
     @Test
@@ -393,11 +498,45 @@ class CheckScanViewModelTest {
             keys.save(KeyOwner.T_LY, ApiKey.of("made-up-key-4")!!)
             runCurrent()
             step shouldBe answered(report(7))
+            scanners.sentIn = ScanAnswer.Busy(usedUp = true)
+            tap(CheckEvent.ScanRequested)
+            keys.save(KeyOwner.T_LY, ApiKey.of("made-up-key-5")!!)
+            runCurrent()
+            ui.scan.rest?.today shouldBe false
 
             keys.remove(KeyOwner.VIRUSTOTAL)
             runCurrent()
             ui.scan shouldBe ScanUi(hasKey = false)
         }
+
+    /** The old key may be deleted by now, and its refusal would be blamed on the new one. */
+    @Test
+    fun aNewKeyDuringAScan_stopsIt() =
+        scanning {
+            tap(CheckEvent.LookUpRequested)
+            tap(CheckEvent.ScanRequested)
+            newKey("made-up-key-2")
+            step shouldBe answered(ScanAnswer.NoReport)
+            advanceTimeBy(200_000)
+            scanners.asked.count { it.startsWith("progress") } shouldBe 0
+        }
+
+    /** Refused with a report from before: the report is there again with a new key. */
+    @Test
+    fun aRefusedKeyIsForgotten_theReportIsNot() =
+        scanning {
+            scanners.known = report(7)
+            tap(CheckEvent.LookUpRequested)
+            scanners.sentIn = ScanAnswer.KeyRefused
+            tap(CheckEvent.ScanRequested)
+            step shouldBe answered(ScanAnswer.KeyRefused)
+            newKey("made-up-key-2")
+            step shouldBe answered(report(7))
+        }
+
+    /** The screen looks again after some time elsewhere: the card must not go and come. */
+    @Test
+    fun lookingAgain_theKeyIsKnownAtOnce() = scanning { scan.state.first().hasKey shouldBe true }
 
     private suspend fun TestScope.newKey(key: String) {
         keys.save(KeyOwner.VIRUSTOTAL, ApiKey.of(key)!!)

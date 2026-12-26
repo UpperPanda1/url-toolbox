@@ -45,8 +45,8 @@ class VirusTotalTest {
         date: String = "1591715484",
         id: String = SHA,
         more: String = "",
-    ) =
-        """{"data":{"attributes":{$more"last_analysis_date":$date,"last_analysis_stats":$stats},"id":"$id","type":"url"}}"""
+    ) = """{"data":{"attributes":{$more"last_analysis_date":$date,"last_analysis_stats":$stats},""" +
+        """"id":"$id","type":"url"}}"""
 
     private fun scan(
         status: String,

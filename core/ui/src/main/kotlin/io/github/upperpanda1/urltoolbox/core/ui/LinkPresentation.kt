@@ -92,18 +92,21 @@ data class LinkView(
 /**
  * @param assessment what a finished trace found; null when the link hasn't been traced.
  * @param report what security scanners say about the link this gives as [LinkView.actionLink]; null when nobody asked.
+ * @param foundReport what they say about the link as found, when a trace has led to another page.
  */
 fun present(
     inspection: UrlInspection,
     assessment: TraceAssessment? = null,
     report: LinkReport? = null,
+    foundReport: LinkReport? = null,
 ): LinkView {
     val url = requireNotNull(inspection.url) { "present() needs an inspection that found a link" }
     val offlineVerdict = requireNotNull(inspection.verdict)
     val nonWeb = nonWebOf(inspection)
     val destination = assessment?.destination
     val destinationInspection = assessment?.hopInspections?.lastOrNull()?.takeIf { destination != null }
-    val scanners = report?.finding()
+    val scanners =
+        listOfNotNull(report.asReason(host = null), foundReport.asReason(inspection.unicodeHost))
     val checked =
         when {
             assessment == null -> offlineVerdict
@@ -112,7 +115,7 @@ fun present(
             // Stopped early: a trace can add a warning but never improve the offline answer.
             else -> maxOf(offlineVerdict, assessment.verdict, compareBy { it.ordinal })
         }
-    val verdict = checked.with(scanners)
+    val verdict = scanners.fold(checked) { verdict, reason -> verdict.with(reason.finding) }
     // Nothing about a mailto: link was checked, so it gets neither the green card nor a warning.
     val shown = if (nonWeb != null && !nonWeb.dangerous) Verdict.UNKNOWN else verdict
     val actionLink = destinationInspection?.cleanedUrl ?: inspection.cleanedUrl ?: url
@@ -129,7 +132,7 @@ fun present(
                 else -> OpenAction.OpenAnyway
             },
         reasons =
-            (reasonsOf(inspection, assessment) + listOfNotNull(scanners?.let { Reason(it, host = null, null) }))
+            (reasonsOf(inspection, assessment) + scanners)
                 // The card itself says that the destination is hidden, or shows it once the trace found it.
                 .filterNot {
                     (destination != null || shown == Verdict.UNKNOWN) && it.finding.kind in HIDDEN_DESTINATION
@@ -147,6 +150,10 @@ fun present(
         nonWeb = nonWeb,
     )
 }
+
+/** @param host of the link it is about, when that isn't the one on the card. */
+private fun LinkReport?.asReason(host: String?): Reason? =
+    this?.finding()?.let { Reason(it, host, registrableDomain = null) }
 
 /** Two findings that would tell the reader the same thing become the clearer one; the home network comes first. */
 private fun List<Reason>.withoutRepeats(): List<Reason> {

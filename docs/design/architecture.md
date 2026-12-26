@@ -146,10 +146,21 @@ Make tab, or "Shorten" on a link's result (used exactly as shown there)
    → offline check: cleaned with Put back; short, home-network and non-web links stop here
    → tap "Shorten · sends to is.gd" (the only place a request starts)
    → ShortenLink (:core:data): the same link made before with this service is reused, nothing is sent
+   → with a key, if the service's line on the screen says so: read from ApiKeyStore only now; can't it be read, nothing is sent
    → LinkShortener (:core:model) → OkHttpLinkShortener (:core:network): one HTTPS request, no redirects, no retry;
         an answer counts only if it is a link on the service's own host
    → saved as a SHORT_LINK item, also when the person has left; shown even if saving fails
 ```
+
+With the person's own keys since M5b ([plan](../superpowers/plans/2026-12-26-m5b-keys-smartlnks.md)):
+
+```
+Settings, Keys → ApiKeyStore (:core:datastore, pure Kotlin): one sealed entry per service in files/datastore/api_keys.preferences_pb
+   → SecretBox ← KeystoreBox (:core:data): AES-256 in GCM, the key never leaves Android's key store
+```
+
+SmartLnks has no interface for apps: Make copies the link and opens the website in the browser; what the person brings back is checked offline
+(`Returned.kt`) and saved like any other short link. The app itself contacts nobody.
 
 ### 4.4 Make a QR code (M4a)
 

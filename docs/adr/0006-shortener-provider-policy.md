@@ -1,6 +1,6 @@
 # ADR-0006: Shortener provider policy — official APIs first, scraping within limits, spoo.me default
 
-**Status:** Accepted (owner, 2026-12-19); amended 2026-12-23: scraping allowed; 2026-12-26: SmartLnks is a hand-off again (default, Q17 is open)
+**Status:** Accepted (owner, 2026-12-19); amended 2026-12-23: scraping allowed; 2026-12-26: SmartLnks is a hand-off again (owner, Q17)
 **Date:** 2026-12-19
 **Deciders:** Project owner
 
@@ -32,7 +32,7 @@ The owner lifted the ban on scraping. This replaces points 1, 4 and 5 of the Dec
   gets the link.
 
 ## Amendment, 2026-12-26: SmartLnks as a hand-off, and what a key changes
-Claude's defaults while planning M5b; the owner can change them (Q17, Q18).
+The owner agreed to point 1 on 2026-12-26 (Q17); point 4 is Claude's default (Q18).
 
 1. **SmartLnks is a hand-off,** as in point 5 of the Decision, and point 4 above waits for SmartLnks' written permission or the owner's wish. Their terms: "Without prior approval and
    written permission, you may not create frames around our Webpages that alter in any way the visual presentation or appearance of our Website" (read 2026-12-26).
@@ -76,6 +76,6 @@ clients undermines it. BYOK costs the user a one-time setup only for the service
 
 ## Action Items
 1. [x] M5a: spoo.me, is.gd, v.gd, keyless TinyURL (built 2026-12-23; the live services are the owner's phone test).
-   [ ] M5b: T.LY, TinyURL and spoo.me with a key ([plan](../superpowers/plans/2026-12-26-m5b-keys-smartlnks.md)).
+   [x] M5b: T.LY, TinyURL and spoo.me with a key, built 2026-12-26 ([plan](../superpowers/plans/2026-12-26-m5b-keys-smartlnks.md)).
 2. [x] Owner decision on SmartLnks: hand-off (decisions log Q1, 2026-12-19).
-3. [ ] M5b: SmartLnks as a hand-off (amendment of 2026-12-26).
+3. [x] M5b: SmartLnks as a hand-off, built 2026-12-26.

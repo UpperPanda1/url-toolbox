@@ -8,7 +8,7 @@
 |---|---|---|
 | Saved scans, generated codes, shortened links, folders, tags | **Room 3** (SQLite) | Relational (folders, many-to-many tags), full-text search, migrations |
 | Settings (theme, toggles, default provider, auto-actions) | **Preferences DataStore** | Small key/value, Flow-based |
-| API keys (TinyURL, T.LY, spoo.me, VirusTotal) | **DataStore + Android Keystore AES-GCM** | Encrypted at rest; excluded from backup |
+| API keys (T.LY, TinyURL, spoo.me since M5b; VirusTotal in M6) | **DataStore + Android Keystore AES-GCM**, `api_keys.preferences_pb` | One sealed entry per service, by the name in `KeyOwner`; excluded from backup and from moving to a new phone. `provider` of a short link now also holds `T_LY` and `SMARTLNKS`; no change to the database |
 | Cleaning rules snapshot (downloaded) | App files dir (`files/rules/…json`) | Large JSON blob, atomically swapped |
 
 ## 2. Unified "library item"

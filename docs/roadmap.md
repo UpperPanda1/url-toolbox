@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-19, updated 2026-12-24 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a built the same day; M4 split, M4a and M4b built, M3 split and M3b moved behind M6 on 2026-12-24; M3a built 2026-12-25 (reviews: [M4](reviews/2026-12-24-plan-review-m4-m8.md), [M3](reviews/2026-12-24-plan-review-m3-m8.md), [M3a](reviews/2026-12-24-plan-review-m3a-m8.md))
 
-**Build order: M1c (done) → M2b (done) → M5a (done) → M4a (done) → M4b (done) → M3a (done) → M5b → M6 → M5c → M3b → M7 → M8.** The numbers are names, kept so links in older
+**Build order: M1c (done) → M2b (done) → M5a (done) → M4a (done) → M4b (done) → M3a (done) → M5b (done) → M6 → M5c → M3b → M7 → M8.** The numbers are names, kept so links in older
 documents still work; they no longer give the order ([review, 2026-12-23](reviews/2026-12-23-app-and-plan-review.md) P1–P5).
 
 Milestones are ordered by dependency and risk, not by the numbering in the owner's brief. The URL
@@ -41,7 +41,7 @@ N1, N3): scans are saved automatically (Q8), so the database comes with the scan
 [M1b](superpowers/plans/2026-12-20-m1b-check-screen-tracer.md), [M2a](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md),
 [M1c](superpowers/plans/2026-12-23-m1c-trust-identity.md), [M2b](superpowers/plans/2026-12-23-m2b-scanner-screen.md); see [next-steps.md](next-steps.md).
 **Public beta (v0.5):** + M5a, M4a, M4b, M3a.
-**1.0 on F-Droid:** + M5b, M6, M5c, M3b, M7, M8.
+**1.0 on F-Droid:** + M6, M5c, M3b, M7, M8.
 
 ## M0 · Foundation
 
@@ -207,6 +207,7 @@ right after M4a (Q19).
   An in-app page only with SmartLnks' written permission or if the owner asks for it ([review](reviews/2026-12-26-fixes-and-m5b-review.md) P1, Q17).
 - **M5c:** one's own spoo.me server. Its docs don't say where its interface is or whether plain HTTP works, so it starts with a look at its source.
 - **After 1.0, if the owner wants them:** expiry date, password and click limit (Q18). The brief names none.
+- **M5b status:** built 2026-12-26 ([plan, As built](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md)). The live services, with real keys, are on the owner's list.
 - TinyURL contract confirmed from its OpenAPI 2.4.2 spec (Bearer token, error codes). Live smoke tests are opt-in scripts the owner runs with tokens in environment variables; tokens never go into the repo, CI or chat.
 - No client-side limiter: one request per tap. A service that says "too many requests" rests until the time it names.
 - **M5b exit:** recorded-response tests for every provider + one live smoke test each (manual, documented).

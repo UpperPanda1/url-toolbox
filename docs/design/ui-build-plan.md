@@ -1005,7 +1005,7 @@ The sections above say what is built; this is what changed on the way and why.
 - **A labelled short link** begins its second line with where it goes: with the short link first, the destination was cut off.
 - **A phone that is full** could stop the app when something was deleted or put back, since M2b. Now it is said.
 
-## 10. M5b: keys, T.LY and SmartLnks (planned 2026-12-26)
+## 10. M5b: keys, T.LY and SmartLnks (built 2026-12-26)
 
 Look: [mock](mockups/services.png) ([source](mockups/services.html)). Rules: [ui-ux.md §3.6](ui-ux.md), and §6, whose screen this extends. Facts and tasks:
 [M5b plan](../superpowers/plans/2026-12-26-m5b-keys-smartlnks.md).
@@ -1076,12 +1076,20 @@ Above the cards: "Keys stay on this phone, encrypted and out of every backup. Ea
 
 ### 10.6 Accessibility and motion
 
-The field says "Key for t.ly, hidden". Problems and "Key saved." are live regions. After Save the focus returns to the card. Buttons that look alike on three cards name their service to TalkBack: "Add key for t.ly". No new motion.
+The field says "Key for t.ly, hidden". Problems and "Key saved." are live regions. Buttons that look alike on three cards name their service to TalkBack: "Add key for t.ly". No new motion.
 
 ### 10.7 Checks
 
 Screenshots, light and dark: Settings with the card; Keys without, with and with an unreadable key; the dialog empty, filled, shown, refused; Make for every row of 10.5. Plus blue wallpaper colours, Android 8, font scale 2.0,
 360 dp wide, landscape for the dialog, tablet. Each opened. The shown key in screenshots is made up.
+
+### 10.8 As built, where it differs from the plan above
+
+- **A key that can't be read** is said above the button, like a refused one, with **Change key** below. In the button's place it would have stayed after the key was replaced.
+- **What was pasted back from SmartLnks has a Save key,** "Save to Library". Saving as soon as a link shows would have kept half a link when someone types it.
+- **Back from Keys** returns to Make when it was opened there, and to Settings when it was opened there.
+- **TalkBack** hears whose key a button is about ("Add key for t.ly"). The field isn't announced as hidden beyond what Android does for passwords.
+- **Get a key** for t.ly opens their documentation, which says where the key is; the address of the page itself isn't known, because t.ly can't be read from here.
 
 ## 11. Later screens
 

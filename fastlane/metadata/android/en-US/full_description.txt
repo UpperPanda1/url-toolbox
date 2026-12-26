@@ -1,11 +1,10 @@
 A friendly pocket toolbox for links and codes. It works offline by default and never contacts a server without you asking first.
 
-<b>Works now</b>: scan QR codes and barcodes with the camera or from a picture, and keep them with names, colours, folders and tags, and find them again by any word; check a link (also shared from another app, tapped, or selected in text), clean the tracking parts out of it, trace where it goes, and get warned about lookalike domains, plain HTTP and unusual characters; make a short link with spoo.me, is.gd, v.gd or TinyURL, no account needed; make a QR code from a link or any text, or fill in a form for your Wi-Fi, a contact, an email, a phone number or a text message, in three looks, and share, save or show it. The button names the service that gets your link.
+<b>Works now</b>: scan QR codes and barcodes with the camera or from a picture, and keep them with names, colours, folders and tags, and find them again by any word; check a link (also shared from another app, tapped, or selected in text), clean the tracking parts out of it, trace where it goes, and get warned about lookalike domains, plain HTTP and unusual characters; make a short link with spoo.me, is.gd, v.gd or TinyURL, no account needed, or with T.LY, TinyURL or spoo.me and your own key, which stays encrypted on your phone, or on the SmartLnks website; make a QR code from a link or any text, or fill in a form for your Wi-Fi, a contact, an email, a phone number or a text message, in three looks, and share, save or show it. The button names the service that gets your link.
 
 <b>The plan</b>:
 
 <ul>
-<li><b>Shorten</b> links with T.LY too, and with your own keys.</li>
 <li>Optional VirusTotal lookups with your own key.</li>
 </ul>
 

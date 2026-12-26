@@ -56,7 +56,7 @@ check). Every library below is FOSS and available from a repository F-Droid acce
 | Retrofit / Ktor | Only ~6 endpoints; OkHttp + serialization is smaller and gives full redirect control |
 | ICU4J (≈13 MB) | Too heavy; `java.net.IDN` + our UTS #39 skeleton table cover lookalike detection |
 | Guava | Size; OkHttp already provides public-suffix lookups |
-| androidx.security-crypto | Deprecated; use Android Keystore AES-GCM directly (small wrapper in `:core:datastore`) |
+| androidx.security-crypto | Deprecated; use Android Keystore AES-GCM directly (`KeystoreBox` in `:core:data`, M5b) |
 | `sqlite-bundled` | ~1 MB native per ABI; platform SQLite is enough (FTS4) |
 | Firebase / Crashlytics / any analytics | Tracking anti-feature; privacy promise |
 | Downloadable Google Fonts | Goes through Play Services; bundle OFL fonts instead |

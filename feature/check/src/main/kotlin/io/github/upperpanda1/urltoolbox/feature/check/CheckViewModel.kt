@@ -150,7 +150,8 @@ class CheckViewModel
             return (fresh.result as? CheckResult.Checked)?.inspection
         }
 
-        private suspend fun linkForScanners(): String? = freshCheck()?.linkForScanners(trace.value.assessment)
+        private suspend fun linkForScanners(): String? =
+            freshCheck()?.linkForScanners(trace.value.assessment)?.takeIf(scan::mayAskAbout)
 
         private fun requestTrace() =
             whenNotBusy {

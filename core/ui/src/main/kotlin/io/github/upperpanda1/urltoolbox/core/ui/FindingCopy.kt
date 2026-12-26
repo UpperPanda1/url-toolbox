@@ -87,15 +87,9 @@ private fun Finding.scannersCopy(foundHost: String?): FindingCopy {
     val (title, text) =
         when {
             // Of the link as found, while the card shows the page a trace led to.
-            foundHost != null ->
-                R.string.finding_scanners_found_title to
-                    if (numbers.first() ==
-                        "1"
-                    ) {
-                        R.string.finding_scanner_found_text
-                    } else {
-                        R.string.finding_scanners_found_text
-                    }
+            foundHost != null && numbers.first() == "1" ->
+                R.string.finding_scanner_found_title to R.string.finding_scanner_found_text
+            foundHost != null -> R.string.finding_scanners_found_title to R.string.finding_scanners_found_text
             severity == Severity.DANGER -> R.string.finding_scanners_title to R.string.finding_scanners_text
             numbers.first() == "1" -> R.string.finding_scanner_title to R.string.finding_scanner_text
             else -> R.string.finding_scanners_unsure_title to R.string.finding_scanners_unsure_text

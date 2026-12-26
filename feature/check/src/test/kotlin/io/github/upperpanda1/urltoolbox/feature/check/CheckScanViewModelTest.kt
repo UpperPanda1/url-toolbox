@@ -312,6 +312,12 @@ class CheckScanViewModelTest {
             ui.scan.foundReport.shouldBeNull()
             ui.scan.asked shouldBe Asked("https://bit.ly/abc", answered(report(7)), report(7).report)
 
+            // The same page again: what was found about it before is still true.
+            tracer.hold?.complete(Unit)
+            runCurrent()
+            step shouldBe answered(report(1))
+            ui.scan.foundReport shouldBe report(7).report
+
             type("https://bit.ly/other")
             ui.scan shouldBe ScanUi(hasKey = true)
         }
@@ -353,7 +359,44 @@ class CheckScanViewModelTest {
             tracer.stop = TraceStop.PrivateAddress("nas.example.net")
             tap(CheckEvent.TraceRequested)
             tap(CheckEvent.LookUpRequested)
+            ui.scan.home shouldBe "https://nas.example.net/"
+
+            // Traced once more, and that stopped halfway: it is still the home network.
+            tracer.hold = CompletableDeferred()
+            tap(CheckEvent.TraceRequested)
+            tap(CheckEvent.TraceCancelled)
+            tap(CheckEvent.LookUpRequested)
             scanners.asked.shouldBeEmpty()
+
+            type("https://example.org/")
+            tap(CheckEvent.LookUpRequested)
+            scanners.asked shouldContainExactly listOf("look up https://example.org/")
+        }
+
+    /** "Check your connection" is out of date once there was an answer, if only "too many". */
+    @Test
+    fun whatWentWrongBefore_doesntComeBack() =
+        scanning {
+            for (trouble in listOf(ScanAnswer.Unreachable(false), ScanAnswer.ServiceDown, ScanAnswer.KeyRefused)) {
+                scanners.known = trouble
+                tap(CheckEvent.LookUpRequested)
+                step shouldBe answered(trouble)
+                scanners.known = ScanAnswer.Busy(usedUp = false)
+                tap(CheckEvent.LookUpRequested)
+                withClue(trouble) { ui.scan.asked.shouldBeNull() }
+                advanceTimeBy(61_000)
+            }
+        }
+
+    /** What is known about the link isn't lost with a refused key. */
+    @Test
+    fun noReport_isThereAgainWithANewKey() =
+        scanning {
+            tap(CheckEvent.LookUpRequested)
+            scanners.sentIn = ScanAnswer.KeyRefused
+            tap(CheckEvent.ScanRequested)
+            newKey("made-up-key-2")
+            step shouldBe answered(ScanAnswer.NoReport)
         }
 
     @Test

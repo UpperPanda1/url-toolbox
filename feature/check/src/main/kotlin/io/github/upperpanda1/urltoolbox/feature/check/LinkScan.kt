@@ -40,13 +40,18 @@ class LinkScan
         private val hasKey = MutableStateFlow<Boolean?>(null)
         private val asked = MutableStateFlow<Asked?>(null)
         private val foundReport = MutableStateFlow<LinkReport?>(null)
+        private val home = MutableStateFlow<String?>(null)
         private val rest = MutableStateFlow<ScanRest?>(null)
+
+        /** What was found about the links of this check that aren't on the card just now, by link. */
+        private val others = mutableMapOf<String, Asked>()
 
         /** When a question was refused because the key's are used up, with no answer since. */
         private var usedUpAt: Instant? = null
         private var job: Job? = null
 
-        val state: Flow<ScanUi> = combine(hasKey, asked, foundReport, rest.flatMapLatest(::whileItLasts), ::ScanUi)
+        val state: Flow<ScanUi> =
+            combine(hasKey, asked, foundReport, home, rest.flatMapLatest(::whileItLasts), ::ScanUi)
 
         /** Asks about [link] in [scope], unless a question is still open. No link, no question. */
         fun ask(
@@ -63,38 +68,42 @@ class LinkScan
                 }
         }
 
-        /** Stops asking. What stood there before the question is there again. */
+        /** Stops asking. The last answer is there again. */
         fun cancel() {
             job?.cancel()
-            asked.value = asked.value?.settled()
+            asked.value = asked.value?.lastAnswer()
         }
 
         fun clear() {
             job?.cancel()
+            others.clear()
             asked.value = null
             foundReport.value = null
+            home.value = null
         }
 
         /**
-         * A trace leads from the link as [found] to [now], and a new one back again. The card is empty then, but a
-         * warning about the link as found still counts: a page can look harmless to a tracer and not to a person.
+         * A trace leads the card from the link as [found] to [now], or to none when that is in the home network, and a
+         * new trace back again. Each link keeps what was found about it. A warning about the link as found counts all
+         * the time: a page can look harmless to a tracer and not to a person.
          */
         fun follow(
             now: String?,
             found: String?,
         ) {
             val before = asked.value
-            if (before != null && before.link != now) {
-                job?.cancel()
-                asked.value = null
-                if (before.link == found) foundReport.value = before.report?.takeIf { it.flagged > 0 }
+            if (before?.link != now) {
+                // Without an answer yet, a tap still waits for its link, and will get the right one.
+                if (before != null) job?.cancel()
+                before?.lastAnswer()?.let { others[it.link] = it }
+                asked.value = others.remove(now)
             }
-            val warning = foundReport.value
-            if (now != null && now == found && warning != null) {
-                asked.value = Asked(now, warning.asStep(), warning)
-                foundReport.value = null
-            }
+            if (now == null) home.value = found
+            foundReport.value = others[found]?.report?.takeIf { it.flagged > 0 }
         }
+
+        /** A home network stays one while the link is traced again. */
+        fun mayAskAbout(link: String): Boolean = link != home.value
 
         /** A new key has questions of its own, and what was wrong with the old one doesn't matter any more. */
         suspend fun followKeys() =
@@ -103,10 +112,7 @@ class LinkScan
                 usedUpAt = null
                 if (has) {
                     // An open question goes on with the key it began with, which may be gone.
-                    cancel()
-                    asked.value?.takeIf { it.step.isAboutKey() }?.let { old ->
-                        asked.value = old.report?.let { Asked(old.link, it.asStep(), it) }
-                    }
+                    if (asked.value?.step.let { it == null || it.isOpen() || it.isAboutKey() }) cancel()
                 } else {
                     clear()
                 }
@@ -121,17 +127,17 @@ class LinkScan
             val answer = (step as? ScanStep.Answered)?.answer
             if (answer is ScanAnswer.Busy) {
                 rest.value = restAfter(answer)
-                asked.value = before?.settled()
+                asked.value = before?.lastAnswer()
                 return
             }
-            if (step.isAnAnswer()) usedUpAt = null
+            if (step == ScanStep.Scanning || step.isAnAnswer()) usedUpAt = null
             val report =
                 when (answer) {
                     is ScanAnswer.Report -> answer.report
                     ScanAnswer.NoReport -> null
                     else -> before?.report
                 }
-            asked.value = Asked(link, step, report, before = before?.settled()?.step)
+            asked.value = Asked(link, step, report, before = before?.lastAnswer()?.step)
         }
 
         /**
@@ -144,14 +150,8 @@ class LinkScan
             val today = now.dayStart()
             val again = busy.usedUp && usedUpAt?.let { it >= today } == true
             if (busy.usedUp) usedUpAt = now
-            return if (again) {
-                ScanRest(
-                    today + Duration.ofDays(1),
-                    today = true,
-                )
-            } else {
-                ScanRest(now + MINUTE, today = false)
-            }
+            val until = if (again) today + Duration.ofDays(1) else now + MINUTE
+            return ScanRest(until, today = again)
         }
 
         private fun Instant.dayStart(): Instant = truncatedTo(ChronoUnit.DAYS)
@@ -178,7 +178,7 @@ class LinkScan
  * What was asked about a link.
  *
  * @property report the newest that is known. It stays while the link is scanned again, and so does its verdict.
- * @property before what stood there when the question was asked, or null when nothing did.
+ * @property before the last answer before this question, when [step] is none itself.
  */
 data class Asked(
     val link: String,
@@ -186,13 +186,11 @@ data class Asked(
     val report: LinkReport?,
     val before: ScanStep? = null,
 ) {
-    /** Without an open question: what stood there before it, or nothing. */
-    fun settled(): Asked? =
-        if (step == ScanStep.Asking || step == ScanStep.Scanning) {
-            before?.let { copy(step = it, before = null) }
-        } else {
-            copy(before = null)
-        }
+    /** Without an open question, and without what went wrong with one. */
+    fun lastAnswer(): Asked? {
+        val answer = if (step.isAnAnswer()) step else before
+        return answer?.let { copy(step = it, before = null) }
+    }
 }
 
 /** @property today the questions of the whole day are used up, not only those of a minute. */
@@ -204,11 +202,13 @@ data class ScanRest(
 /**
  * @property hasKey null until the keys were read.
  * @property foundReport what flags the link as found, once a trace has led to another page and [asked] is about that.
+ * @property home the link, when a trace found that it leads into the home network.
  */
 data class ScanUi(
     val hasKey: Boolean? = null,
     val asked: Asked? = null,
     val foundReport: LinkReport? = null,
+    val home: String? = null,
     val rest: ScanRest? = null,
 ) {
     /** The same without what isn't about [link], so that a result never stands beside another link. */
@@ -224,16 +224,16 @@ internal fun LinkView.linkForScanners(trace: TraceAssessment?): String? {
     return actionLink.takeIf { traceHost != null && !leadsHome }
 }
 
-private fun LinkReport.asStep() = ScanStep.Answered(ScanAnswer.Report(this))
-
 private fun ScanStep.isAboutKey() = this == ScanStep.KeyUnreadable || this == ScanStep.Answered(ScanAnswer.KeyRefused)
 
-/** The question was taken, so the key still had one left. */
+private fun ScanStep.isOpen() = this == ScanStep.Asking || this == ScanStep.Scanning
+
+/** Something about the link, not about the way there or the key. */
 private fun ScanStep.isAnAnswer() =
     when (this) {
-        ScanStep.Scanning, ScanStep.NotReady -> true
+        ScanStep.NotReady -> true
         is ScanStep.Answered ->
             answer is ScanAnswer.Report ||
                 answer in setOf(ScanAnswer.NoReport, ScanAnswer.LinkRefused)
-        ScanStep.Asking, ScanStep.KeyUnreadable -> false
+        ScanStep.Asking, ScanStep.Scanning, ScanStep.KeyUnreadable -> false
     }

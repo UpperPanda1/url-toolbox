@@ -114,7 +114,7 @@ private fun Checked(
     }
     if (result.links.size > 1) LinkPicker(result, onEvent)
     val assessment = state.trace.assessment
-    val asksAbout = present(result.inspection, assessment).linkForScanners(assessment)
+    val asksAbout = present(result.inspection, assessment).linkForScanners(assessment)?.takeIf { it != state.scan.home }
     val scan = state.scan.about(asksAbout)
     val view = present(result.inspection, assessment, scan.asked?.report, scan.foundReport)
     LinkAnswer(view, actions, Modifier.testTag("check_card")) {

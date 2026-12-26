@@ -121,8 +121,8 @@ class FindingCopyTest {
         val found = Finding(FindingKind.SCANNERS_FLAG_IT, Severity.DANGER, "7/80").copy("bit.ly", null).read()
         found shouldBe
             ("Scanners flag the link you checked" to "7 of 80 scanners on VirusTotal flag the one on bit.ly.")
-        Finding(FindingKind.SCANNERS_FLAG_IT, Severity.CAUTION, "1/80").copy("bit.ly", null).read().second shouldBe
-            "1 of 80 scanners on VirusTotal flags the one on bit.ly."
+        Finding(FindingKind.SCANNERS_FLAG_IT, Severity.CAUTION, "1/80").copy("bit.ly", null).read() shouldBe
+            ("One scanner flags the link you checked" to "1 of 80 scanners on VirusTotal flags the one on bit.ly.")
         read(Severity.CAUTION, "3/80") shouldBe
             (
                 "Some scanners doubt this link" to

@@ -66,6 +66,11 @@ class ContentLinesTest {
     }
 
     @Test
+    fun quotedPrintable_emojiWrittenAsItIsBesideAnEscape_staysWhole() {
+        ContentLines.read("NOTE;QUOTED-PRINTABLE:\uD83D\uDE00=20hi\n").single().text() shouldBe "\uD83D\uDE00 hi"
+    }
+
+    @Test
     fun quotedPrintable_badEscape_isKeptAsWritten() {
         ContentLines.read("NOTE;ENCODING=QUOTED-PRINTABLE:100=ZZ%\n").single().text() shouldBe "100=ZZ%"
     }

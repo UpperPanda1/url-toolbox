@@ -28,6 +28,13 @@ class PercentTest {
     }
 
     @Test
+    fun decode_emojiWrittenAsItIsBesideAnEscape_staysWhole() {
+        // Two UTF-16 characters, one letter: encoded one by one they become question marks.
+        Percent.decode("See you \uD83D\uDE00%20there") shouldBe "See you \uD83D\uDE00 there"
+        Percent.decode("\uD83D\uDE00+%41", plusIsSpace = true) shouldBe "\uD83D\uDE00 A"
+    }
+
+    @Test
     fun encode_keepsUnreservedAndEncodesTheRest() {
         Percent.encode("a b&c=d?e#f%g+h,é") shouldBe "a%20b%26c%3Dd%3Fe%23f%25g%2Bh%2C%C3%A9"
         Percent.encode("Az09-._~") shouldBe "Az09-._~"

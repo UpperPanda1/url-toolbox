@@ -165,14 +165,13 @@ internal object ContentLines {
         val bytes = java.io.ByteArrayOutputStream(value.length)
         var i = 0
         while (i < value.length) {
-            val c = value[i]
-            if (c == '=') {
-                val byte = Percent.hexByte(value, i + 1) ?: return value
-                bytes.write(byte)
+            if (value[i] == '=') {
+                bytes.write(Percent.hexByte(value, i + 1) ?: return value)
                 i += ESCAPE_LENGTH
             } else {
-                bytes.write(c.toString().toByteArray(Charsets.UTF_8))
-                i++
+                val run = with(Percent) { value.runUntil('=', from = i) }
+                bytes.write(run.toByteArray(Charsets.UTF_8))
+                i += run.length
             }
         }
         return Utf8.decodeStrict(bytes.toByteArray()) ?: value

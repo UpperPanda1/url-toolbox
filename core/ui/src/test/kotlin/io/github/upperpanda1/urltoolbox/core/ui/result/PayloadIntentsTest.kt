@@ -109,6 +109,13 @@ class PayloadIntentsTest {
         named.data.toString() shouldBe "geo:48.8584,2.2945?q=48.8584%2C2.2945(Tower%20%26%20Co)"
     }
 
+    /** Android's form for an address without coordinates. Sent on as 0,0 it would open the sea off Africa. */
+    @Test
+    fun placeThatIsAnAddress_isLookedUp() {
+        intent("geo:0,0?q=1600+Amphitheatre+Parkway%2C+CA").data.toString() shouldBe
+            "geo:0,0?q=1600%20Amphitheatre%20Parkway%2C%20CA"
+    }
+
     @Test
     fun event_fillsInTheTimes() {
         val intent = intent("BEGIN:VEVENT\nSUMMARY:Party\nDTSTART:20270101T200000Z\nDTEND:20270101T230000Z\nEND:VEVENT")

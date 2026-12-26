@@ -198,6 +198,14 @@ class PayloadParserTest {
             )
     }
 
+    /** Calendar apps add an alarm inside the event, with a text of its own. */
+    @Test
+    fun parse_vevent_alarmInsideIt_isNotTheEvent() {
+        val alarm = "BEGIN:VALARM\nACTION:DISPLAY\nSUMMARY:Alarm\nDESCRIPTION:Reminder\nEND:VALARM"
+        parse("BEGIN:VEVENT\n$alarm\nSUMMARY:Party\nLOCATION:Home\nEND:VEVENT") shouldBe
+            Event(summary = "Party", start = null, location = "Home")
+    }
+
     @Test
     fun parse_vevent_floatingTimeAndBareDate() {
         val e = parse("BEGIN:VEVENT\nSUMMARY:x\nDTSTART:20250101T090000\nDTEND:20250102\nEND:VEVENT") as Event
@@ -298,6 +306,17 @@ class PayloadParserTest {
     @Test
     fun parse_geo_androidQueryLabel() {
         parse("geo:0,0?q=1600+Amphitheatre+Parkway") shouldBe Geo(0.0, 0.0, label = "1600 Amphitheatre Parkway")
+    }
+
+    /** Android's own form for a pin with a name: the place is in the question, whatever comes before it. */
+    @Test
+    fun parse_geo_androidQueryWithAPlaceInIt() {
+        parse("geo:0,0?q=34.99,-106.61(Treasure)") shouldBe Geo(34.99, -106.61, label = "Treasure")
+        parse("geo:0,0?q=34.99,-106.61%28My%20Treasure%29&z=11") shouldBe Geo(34.99, -106.61, label = "My Treasure")
+        parse("geo:47.6,-122.3?q=47.6,-122.3") shouldBe Geo(47.6, -122.3)
+        // Not a place on Earth, so it is a name.
+        parse("geo:1,2?q=91,0(x)") shouldBe Geo(1.0, 2.0, label = "91,0(x)")
+        parse("geo:1,2?q=10,20 Main Street") shouldBe Geo(1.0, 2.0, label = "10,20 Main Street")
     }
 
     @Test

@@ -18,6 +18,7 @@ import io.github.upperpanda1.urltoolbox.core.payload.EventTime
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.payload.WifiSecurity
 import io.github.upperpanda1.urltoolbox.core.payload.coordinates
+import io.github.upperpanda1.urltoolbox.core.payload.isSearch
 import java.time.ZoneId
 
 /**
@@ -115,7 +116,12 @@ private fun emailIntent(email: Payload.Email): Intent =
 /** The `q` form puts a pin with the name on the map; without it most map apps only move there. */
 private fun mapUri(place: Payload.Geo): Uri {
     val at = place.coordinates.replace(" ", "")
-    val pin = if (place.label == null) at else "$at(${place.label})"
+    val pin =
+        when {
+            place.isSearch -> place.label
+            place.label == null -> at
+            else -> "$at(${place.label})"
+        }
     return "geo:$at?q=${Uri.encode(pin)}".toUri()
 }
 

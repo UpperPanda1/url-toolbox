@@ -5,6 +5,7 @@ import io.github.upperpanda1.urltoolbox.core.payload.EventTime
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.payload.WifiSecurity
 import io.github.upperpanda1.urltoolbox.core.payload.coordinates
+import io.github.upperpanda1.urltoolbox.core.payload.isSearch
 import io.github.upperpanda1.urltoolbox.core.ui.R
 
 internal fun wifi(wifi: Payload.Wifi): PayloadView {
@@ -82,9 +83,9 @@ internal fun geo(place: Payload.Geo) =
         rows =
             listOfNotNull(
                 place.label?.let { plain(R.string.result_name, it) },
-                PayloadRow(R.string.result_coordinates, RowValue.Code(place.coordinates)),
+                PayloadRow(R.string.result_coordinates, RowValue.Code(place.coordinates)).takeIf { !place.isSearch },
             ),
-        copy = CopyText(place.coordinates),
+        copy = CopyText(if (place.isSearch) place.label.orEmpty() else place.coordinates),
     )
 
 internal fun event(event: Payload.Event): PayloadView {

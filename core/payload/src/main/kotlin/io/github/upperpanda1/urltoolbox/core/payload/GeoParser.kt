@@ -5,26 +5,35 @@ import io.github.upperpanda1.urltoolbox.core.payload.Payload.Geo.Companion.MAX_L
 import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser.orNull
 
 /**
- * `geo:lat,lon[,alt][;crs=…][;u=…]` (RFC 5870 §3.3) plus Android's `?q=label`. Numbers must be plain
+ * `geo:lat,lon[,alt][;crs=…][;u=…]` (RFC 5870 §3.3) plus Android's `?q=`: a name or an address, or
+ * `lat,lon(label)`, which is then the place that is meant ("Common intents", Maps). Numbers must be plain
  * decimals (`num = [ "-" ] 1*DIGIT [ "." 1*DIGIT ]`); latitude −90..90 and longitude −180..180, or the
  * code is invalid and stays text.
  */
 internal object GeoParser {
     fun parse(rest: String): Payload.Geo? {
-        val numbers =
-            rest
-                .substringBefore('?')
-                .substringBefore(';')
-                .split(',')
-                .takeIf { it.size in MIN_COORDINATES..MAX_COORDINATES }
-                ?.map { number(it.trim()) }
-                ?.takeIf { n -> n.all { it != null } }
-                ?.filterNotNull()
-                ?.takeIf { (lat, lon) -> lat in -MAX_LATITUDE..MAX_LATITUDE && lon in -MAX_LONGITUDE..MAX_LONGITUDE }
-        return numbers?.let { Payload.Geo(it[0], it[1], it.getOrNull(2), label(rest)) }
+        val place = place(rest.substringBefore('?').substringBefore(';')) ?: return null
+        val query = query(rest) ?: return place
+        return pin(query) ?: place.copy(label = query)
     }
 
-    private fun label(rest: String): String? {
+    private fun place(text: String): Payload.Geo? =
+        text
+            .split(',')
+            .takeIf { it.size in MIN_COORDINATES..MAX_COORDINATES }
+            ?.map { number(it.trim()) }
+            ?.takeIf { n -> n.all { it != null } }
+            ?.filterNotNull()
+            ?.takeIf { (lat, lon) -> lat in -MAX_LATITUDE..MAX_LATITUDE && lon in -MAX_LONGITUDE..MAX_LONGITUDE }
+            ?.let { Payload.Geo(it[0], it[1], it.getOrNull(2)) }
+
+    /** `34.99,-106.61(Treasure)`, with or without the name. */
+    private fun pin(query: String): Payload.Geo? {
+        val label = if (query.endsWith(')')) query.substringAfter('(', "").removeSuffix(")") else ""
+        return place(query.substringBefore('('))?.copy(label = label.orNull())
+    }
+
+    private fun query(rest: String): String? {
         val query = if ('?' in rest) rest.substringAfter('?') else ""
         return query
             .split('&')

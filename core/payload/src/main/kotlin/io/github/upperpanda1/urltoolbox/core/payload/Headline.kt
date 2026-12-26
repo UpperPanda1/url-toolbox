@@ -20,6 +20,9 @@ fun Payload.headline(): String? =
         is Payload.Product -> code
     }
 
+/** Only an address or a name to look up: Android writes such a place as 0, 0 (`geo:0,0?q=Main+Street+5`). */
+val Payload.Geo.isSearch: Boolean get() = latitude == 0.0 && longitude == 0.0 && label != null
+
 /** "48.8584, 2.2945": never in the 1.0E-5 form, which map apps don't read. */
 val Payload.Geo.coordinates: String get() = "${latitude.plain()}, ${longitude.plain()}"
 

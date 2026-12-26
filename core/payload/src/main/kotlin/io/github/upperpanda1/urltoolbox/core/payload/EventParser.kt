@@ -26,14 +26,24 @@ internal object EventParser {
         return found.takeIf { summary != null || start != null }
     }
 
-    /** The lines between the first `BEGIN:VEVENT` and its `END:VEVENT`; empty when there's none. */
+    /**
+     * The lines between the first `BEGIN:VEVENT` and its `END:VEVENT`; empty when there's none. What stands inside
+     * another part of the event, such as an alarm, has a text of its own and is left out.
+     */
     private fun vevent(lines: List<ContentLines.Line>): List<ContentLines.Line> {
         fun isMarker(
             line: ContentLines.Line,
             name: String,
         ) = line.name == name && line.raw.trim().equals("VEVENT", ignoreCase = true)
         val begin = lines.indexOfFirst { isMarker(it, "BEGIN") }
-        return if (begin < 0) emptyList() else lines.drop(begin + 1).takeWhile { !isMarker(it, "END") }
+        if (begin < 0) return emptyList()
+        var inside = 0
+        return lines.drop(begin + 1).takeWhile { !isMarker(it, "END") }.filter { line ->
+            if (line.name == "BEGIN") inside++
+            val own = inside == 0
+            if (line.name == "END" && inside > 0) inside--
+            own
+        }
     }
 
     /** DATE (`YYYYMMDD`) or DATE-TIME (`YYYYMMDDTHHMMSS`, `…Z`, or with `TZID`), RFC 5545 §3.3.4–3.3.5. */

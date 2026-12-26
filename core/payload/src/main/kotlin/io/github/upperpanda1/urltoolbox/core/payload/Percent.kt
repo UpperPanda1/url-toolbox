@@ -30,21 +30,24 @@ internal object Percent {
         val bytes = ByteArrayOutputStream(text.length)
         var i = 0
         while (i < text.length) {
-            val c = text[i]
-            when {
-                c == '%' -> {
-                    val byte = hexByte(text, i + 1) ?: return text
-                    bytes.write(byte)
-                    i += ContentLines.ESCAPE_LENGTH
-                    continue
-                }
-                c == '+' && plusIsSpace -> bytes.write(' '.code)
-                else -> bytes.write(c.toString().toByteArray(Charsets.UTF_8))
+            if (text[i] == '%') {
+                bytes.write(hexByte(text, i + 1) ?: return text)
+                i += ContentLines.ESCAPE_LENGTH
+            } else {
+                val asWritten = text.runUntil('%', from = i)
+                val run = if (plusIsSpace) asWritten.replace('+', ' ') else asWritten
+                bytes.write(run.toByteArray(Charsets.UTF_8))
+                i += run.length
             }
-            i++
         }
         return Utf8.decodeStrict(bytes.toByteArray()) ?: text
     }
+
+    /** Everything before the next [stop]. Encoded in one piece, so the two halves of an emoji stay together. */
+    fun String.runUntil(
+        stop: Char,
+        from: Int,
+    ): String = substring(from, indexOf(stop, from).takeIf { it >= 0 } ?: length)
 
     /** The byte written as two hex digits at [at], or null when there aren't two hex digits there. */
     fun hexByte(

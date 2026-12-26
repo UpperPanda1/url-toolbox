@@ -53,6 +53,16 @@ class PayloadViewTest {
         view.copy.text shouldBe "Ada Lovelace\n123\n456\nada@example.com"
     }
 
+    @Test
+    fun placeThatIsAnAddress_hasNoPosition() {
+        val view = view("geo:0,0?q=Main+Street+5")
+
+        view.rows.map { it.label } shouldBe listOf(R.string.result_name)
+        view.copy.text shouldBe "Main Street 5"
+        // The real place at 0, 0 still has one.
+        view("geo:0,0").copy.text shouldBe "0, 0"
+    }
+
     /** A code can add people to an email; the reader must see all of them. */
     @Test
     fun email_showsEveryRecipient() {

@@ -31,6 +31,7 @@ class ScriptRedirectTest {
             "<script>if (location.href == '/x') go()</script>",
             "<script>var here = location.href;</script>",
             "<!-- <script>location.href='/x'</script> -->",
+            "<template><script>location.href='/x'</script></template>",
             // A page with something to read: its script reacts to a button, say.
             "<p>" + "A real article with words in it. ".repeat(20) +
                 "</p><script>function f(){location.href='/next'}</script>",

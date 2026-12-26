@@ -144,6 +144,12 @@ class RefreshParserTest {
         // One without a link loads the page again. It counts like the others.
         RefreshParser.findMetaRefresh(refresh("30") + real, base) shouldBe "https://real.org/"
         RefreshParser.findMetaRefresh(real + refresh("0"), base).shouldBeNull()
+        // A wait too long to count isn't no wait.
+        RefreshParser.findMetaRefresh(
+            refresh("99999999999;url=https://other.org/") + refresh("5;url=/b"),
+            base,
+        ) shouldBe
+            "https://example.com/b"
         // These say nothing.
         for (nothing in listOf("", "soon", "0;url=javascript:x()")) {
             RefreshParser.findMetaRefresh(real + refresh(nothing), base) shouldBe "https://real.org/"
@@ -171,6 +177,7 @@ class RefreshParserTest {
             "<p title=\"$tag\">x</p>",
             "</p title=\"$tag\">",
             "<title>$tag</title>",
+            "<title></titles>$tag</title>",
             "<textarea>$tag</textarea>",
             "<style>$tag</style>",
             "<iframe>$tag</iframe>",

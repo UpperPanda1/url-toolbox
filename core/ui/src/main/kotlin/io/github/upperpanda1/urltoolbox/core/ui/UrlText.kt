@@ -56,6 +56,9 @@ fun UrlText(
     val text = remember(display, verdictColors) { display.annotated(verdictColors) }
     var expanded by rememberSaveable(url) { mutableStateOf(false) }
     var canExpand by remember(url) { mutableStateOf(false) }
+
+    // Folded, the domain would be cut off, so there is nothing to choose: the link stays whole.
+    var staysWhole by remember(url) { mutableStateOf(false) }
     var readFull by remember(url) { mutableStateOf(false) }
     val shortDescription =
         if (display.domain != null && registrableDomain != null) {
@@ -70,11 +73,11 @@ fun UrlText(
             text = text,
             style = UrlTextStyle,
             color = color,
-            maxLines = if (expanded) Int.MAX_VALUE else collapsedLines,
+            maxLines = if (expanded || staysWhole) Int.MAX_VALUE else collapsedLines,
             overflow = TextOverflow.Ellipsis,
             onTextLayout = { layout ->
                 canExpand = layout.hasVisualOverflow || layout.lineCount > collapsedLines
-                if (!expanded && cutsOffDomain(layout, display, collapsedLines)) expanded = true
+                if (!expanded && cutsOffDomain(layout, display, collapsedLines)) staysWhole = true
             },
             modifier =
                 Modifier.semantics {
@@ -89,15 +92,17 @@ fun UrlText(
                         )
                 },
         )
-        if (canExpand) {
-            TextButton(
-                onClick = { expanded = !expanded },
-                colors = ButtonDefaults.textButtonColors(contentColor = color),
-            ) {
-                Text(stringResource(if (expanded) R.string.url_text_show_less else R.string.url_text_show_all))
-            }
-        }
+        if (canExpand && !staysWhole) ShowAll(expanded, color) { expanded = !expanded }
     }
+}
+
+@Composable
+private fun ShowAll(
+    expanded: Boolean,
+    color: Color,
+    onClick: () -> Unit,
+) = TextButton(onClick, colors = ButtonDefaults.textButtonColors(contentColor = color)) {
+    Text(stringResource(if (expanded) R.string.url_text_show_less else R.string.url_text_show_all))
 }
 
 const val DEFAULT_COLLAPSED_LINES = 4

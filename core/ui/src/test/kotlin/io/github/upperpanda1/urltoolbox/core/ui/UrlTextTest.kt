@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
+import io.kotest.matchers.floats.shouldBeGreaterThan
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -93,7 +95,12 @@ class UrlTextTest {
         val deep = "https://" + "a1b2c3d4e5.".repeat(20) + "example.com/x"
         show(deep, "example.com")
 
-        compose.onNodeWithText("Show less").assertIsDisplayed()
+        val text = compose.onNodeWithContentDescription("Link to example.com").getUnclippedBoundsInRoot()
+        // More than four lines of 22 sp.
+        (text.bottom - text.top).value shouldBeGreaterThan 100f
+        // It can't be folded without cutting the domain, so nothing offers to.
+        compose.onNodeWithText("Show less").assertDoesNotExist()
+        compose.onNodeWithText("Show all").assertDoesNotExist()
     }
 
     @Test

@@ -2,8 +2,8 @@
 
 **Updated:** 2026-12-26 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
 open one only when the owner asks) · **State:** M0 to M2b, M5a, M4a, M4b and M3a done, and the whole app reviewed on
-2026-12-26 ([review](reviews/2026-12-26-app-review.md)); next are the owner's
-first phone run (next-steps.md step 6b, with a short list) and **M5b, keys and SmartLnks**, which needs its plan first.
+2026-12-26 ([review](reviews/2026-12-26-app-review.md), [its fixes checked](reviews/2026-12-26-fixes-and-m5b-review.md)); next are the owner's
+first phone run (next-steps.md step 6b, with a short list) and **building M5b, keys, T.LY and SmartLnks** ([plan](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md), [mock](design/mockups/services.png)).
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
 is, which files to read in which order, how we research, plan, build, test and verify, and what we
@@ -13,7 +13,7 @@ Current numbers (tests, coverage, APK size) live only in [CHANGELOG.md](../CHANG
 ## 1. Prompt for a new session
 
 Paste this as the first message of a new session, with its last line replaced by the task. The next task,
-planning M5b, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching.
+building M5b, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching.
 
 ```text
 You are continuing URL Toolbox, a FOSS Android app for F-Droid (Kotlin, Jetpack Compose, Material You,
@@ -67,13 +67,13 @@ Task: <the task>
 **The next task (M5b), ready to paste as the last line:**
 
 ```text
-Task: Plan M5b, keys and SmartLnks (docs/roadmap.md, M5b; ADR-0006; decisions log Q17, Q18), then build what doesn't need my phone.
+Task: Build M5b, keys, T.LY and SmartLnks (docs/superpowers/plans/2026-12-26-m5b-keys-smartlnks.md; screens: docs/design/ui-build-plan.md §10; mock: docs/design/mockups/services.png).
 0. My phone notes (the short list in docs/next-steps.md), if any, come first: <paste them here, or "none yet">.
-1. Check the services' pages again: T.LY and TinyURL with a key, spoo.me with a key and on one's own server. Say what changed since 02-shortener-services.md.
-2. Plan the key store first (Android Keystore, never in a backup, a log, an export or a screenshot), because VirusTotal (M6) needs it, too. Then the Services page: its section in ui-build-plan.md, a mock, the plan with its facts table.
-   No new kind of control, keys 40 dp. Show me the mock before you build the screen.
-3. SmartLnks needs a build I can try on my phone first (Q17). Prepare that build as its own small step; until I report, the hand-off is the default.
-4. Never ask me for a key. Keyed services are tested with answers built from their documentation; the live test is mine.
+1. My answer to the mock: <"yes", or what to change>. Without one, build Tasks 1 to 4, which have no screen, and stop there.
+2. My answers to Q17 (SmartLnks: hand-off) and Q18 (own server and expiry later), if any: <"defaults">.
+3. Task by task, test first, one commit each. No key is reused, shown again, logged or sent without its row in Make saying so (the plan's review focus).
+4. Never ask me for a key. Services are tested with answers built from their documentation; the live test is mine, with scripts/live_shorten.py or in the app.
+5. At the end: gate, emulators, every new screenshot opened, a fresh read-only review, docs and phone list.
 ```
 
 ## 2. The project in one page
@@ -107,11 +107,12 @@ scraping within limits (allowed since 2026-12-23, ADR-0006; T.LY stays bring-you
 | M4a QR maker | Done | `:core:qr` (encoder, three measured looks), `:feature:generator` (QR half of Make), sharing and saving the picture, "Make QR code" on every result, made codes in the Library; built 2026-12-24 ([plan, As built](superpowers/plans/2026-12-24-m4a-qr-maker.md)) |
 | M4b Forms for QR codes | Done | Kind card and five forms in `:feature:generator` (`CodeForms`, `CodeFormInput`), read back by ZXing in `:core:payload`'s `OtherReadersTest`; built 2026-12-24 ([plan, As built](superpowers/plans/2026-12-24-m4b-qr-forms.md)) |
 | M3a Folders, tags, labels, search | Done | Card Organise on every saved result, folders and tags as places, search that says why, several items at once; `LibraryBrowser` and `OrganiseRepository` in `:core:data`; built 2026-12-25 ([plan, As built](superpowers/plans/2026-12-24-m3a-library.md), [review of M3a–M8](reviews/2026-12-24-plan-review-m3a-m8.md)) |
-| M5b, M6, M3b, M7, M8 | Next, in this order | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
+| M5b Keys, T.LY, SmartLnks | Planned 2026-12-26 | [plan](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md), [ui-build-plan.md §10](design/ui-build-plan.md) |
+| M6, M5c, M3b, M7, M8 | After it, in this order | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
 
 **Settled by the owner:** the library never goes into Android's cloud backup (Q13), the look (Q15), the
 repository is public (Q12). **Open**, each with a default that work follows meanwhile: Q14 F-Droid APK shape, Q16
-the order, Q17 SmartLnks, Q18 what M5a leaves for later, Q20 favourites ([decisions log](open-questions.md)). Scans are saved automatically (Q8), which is why the
+the order, Q17 SmartLnks, Q18 own server and expiry, Q20 favourites ([decisions log](open-questions.md)). Scans are saved automatically (Q8), which is why the
 database came before the scanner screen.
 
 Known gaps carried forward: brand names under four letters (dhl, ups) aren't checked; the tracer reports script
@@ -140,7 +141,7 @@ fixed, not harmonised (ui-build-plan.md §4.1).
 | Module layout, flows, DI | [architecture.md](design/architecture.md), [ADR-0008](adr/0008-modularization.md) | `settings.gradle.kts`, `build-logic/convention/` |
 | Libraries, versions, licences | [libraries.md](design/libraries.md) | `gradle/libs.versions.toml` |
 | Scanner, payloads, library, folders/tags | [ui-build-plan.md §5](design/ui-build-plan.md) (scanner, results, list, settings), for M3a its [plan](superpowers/plans/2026-12-24-m3a-library.md) and [ui-build-plan.md §9](design/ui-build-plan.md), [M2b plan, As built](superpowers/plans/2026-12-23-m2b-scanner-screen.md), [M2a plan, As built](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md) (what the scanner gets, the table "What M2a hands to the M2b screens", deviations), [architecture.md](design/architecture.md) §4 (scan flow), [data-model.md](design/data-model.md), [plan review 2026-12-22](reviews/2026-12-22-plan-review-m2-m8.md) (why M2 is split), [ADR-0002](adr/0002-barcode-engine.md), [ADR-0004](adr/0004-storage-room3.md) | `core/payload/…/PayloadParser.kt` and `PayloadWriter.kt`, `core/barcode/…/BarcodeDecoder.kt`, `core/database/…/LibraryDaos.kt`, `core/data/…/ProcessScannedCode.kt`, `core/ui/…/FindingCopy.kt`, `app/…/di/LibraryModule.kt`, `app/…/navigation/NavKeys.kt` (where "Trace redirects" hands a scanned link to Check) |
-| Shorteners | [M5a plan](superpowers/plans/2026-12-23-m5a-shortener.md), [ui-build-plan.md §6](design/ui-build-plan.md), [02-shortener-services.md](research/02-shortener-services.md), [ADR-0006](adr/0006-shortener-provider-policy.md) | `core/model/…/Shortening.kt` (the contract), `core/network/…/shorten/` (a new service is one `ServiceApi`), `core/data/…/ShortenLink.kt`, `feature/shortener/`, `core/ui/…/ShortenBlock.kt` (what can't be shortened), `core/ui/…/result/ShortLinkAnswer.kt` |
+| Shorteners | [M5a plan](superpowers/plans/2026-12-23-m5a-shortener.md), [ui-build-plan.md §6](design/ui-build-plan.md), for keys the [M5b plan](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md) and §10, [02-shortener-services.md](research/02-shortener-services.md), [ADR-0006](adr/0006-shortener-provider-policy.md) | `core/model/…/Shortening.kt` (the contract), `core/network/…/shorten/` (a new service is one `ServiceApi`), `core/data/…/ShortenLink.kt`, `feature/shortener/`, `core/ui/…/ShortenBlock.kt` (what can't be shortened), `core/ui/…/result/ShortLinkAnswer.kt` |
 | QR maker and its forms | [M4a](superpowers/plans/2026-12-24-m4a-qr-maker.md) and [M4b](superpowers/plans/2026-12-24-m4b-qr-forms.md) plans, [ui-build-plan.md §7, §8](design/ui-build-plan.md) with §6 for the parts it shares, [ADR-0002](adr/0002-barcode-engine.md) | `feature/generator/` (`CodeForms.kt`: from fields to a payload), `feature/shortener/` (the other half of Make), `core/ui/…/result/ResultSheet.kt`, `core/payload/…/PayloadWriter.kt`, `core/data/…/ShortLinkRepository.kt`, `app/…/ui/ShellScreens.kt` |
 | VirusTotal, privacy, permissions | [03-requirements.md](research/03-requirements.md) §2–4, [ADR-0007](adr/0007-privacy-and-network-policy.md) | (not built yet) |
 | CI, release, F-Droid | [03-requirements.md §1](research/03-requirements.md), testing.md layer 7 | `.github/workflows/`, `scripts/check_apk.py`, `scripts/repro_check.sh`, `fastlane/` |
@@ -240,6 +241,7 @@ method that worked for M0 and M1a:
 | M4a QR maker (read 2026-12-24, facts in its plan) | ZXing's `Encoder` source and release notes, FileProvider reference, Sharing simple data, Documents and files, Keep the screen on, Android 17 behaviour changes, qrcode.com |
 | M4b forms (read 2026-12-24, facts in its plan) | ZXing's Barcode Contents page, RFC 2426, 6350, 3966, 5724 and 6068, AOSP's Wi-Fi and vCard readers (android.googlesource.com, `?format=TEXT` gives base64) |
 | M5 shorteners | Each provider's API page listed in [02-shortener-services.md](research/02-shortener-services.md) (spoo.me docs, is.gd API reference, TinyURL OpenAPI, T.LY docs) and their terms |
+| M5b keys (read 2026-12-26, facts in its plan) | spoo.me/docs (`llms.txt` lists the pages), TinyURL's OpenAPI file, SmartLnks' terms; Android: Keystore, KeyGenParameterSpec.Builder, Cryptography, Auto Backup, copy and paste |
 | M6 VirusTotal | docs.virustotal.com: URL object, URL info, public vs premium API limits |
 | M8 F-Droid | f-droid.org docs: Inclusion Policy, Anti-Features, Submitting quick start, reproducible builds |
 
@@ -424,8 +426,10 @@ find a direction before building it.
 | An `Error` (`NoSuchMethodError`) gets past every safety net | Ours catch exceptions, on purpose. Only running the code on the old version shows it |
 | A test for a broken TLS connection passes, and once in a while times out | A server without TLS answers or waits depending on random bytes in the greeting. Use `MockResponse.failHandshake()` |
 | A check passes here and fails in CI, or the other way round | GitHub's machine has more Android platforms installed than ours. Name the one that is meant, never "the last one" |
-| A screenshot test fails in CI only, now and then (`shorten_homeNetwork_light`, 2 of 4 runs on 2026-12-26) | Not settled. Read the step "Where screenshots differ" first: a few pixels by a few steps is the machine, a whole area is the screen |
-| A page's HTML read with a regular expression misses what a browser sees | Attributes twice, quotes in odd places, an empty first tag. `HtmlTags` follows the HTML standard's rules; add cases there |
+| A screenshot test fails in CI only, now and then (`shorten_homeNetwork_light`, 2 of 6 runs on 2026-12-26; never here, also not on one slow processor) | Not settled. Read the step "Where screenshots differ" first: a few pixels by a few steps is the machine, a whole area is the screen |
+| A page's HTML is searched for `<meta`, `<script` or `<head`, and the app sees another page than a browser | Whether that is a tag depends on all that comes before it, and `<header>` begins like `<head>`. `HtmlPage` goes through the page once; add cases there, never a search beside it |
+| A fix follows the standard, its test follows the standard, and browsers do something else | Ask a browser. Chromium is in the sandbox (`require('playwright')`): serve a made-up page with `context.route`, note the first navigation, compare. 50 pages take 6 seconds, 400 random ones 30. Test one trick per page: with a second refresh behind it, the wrong cases looked right |
+| A finding is fixed for the example it was found with, and its neighbours stay | Look for the kind of mistake, not the case. R3 was tested with ups.com, and x.com and g.co stayed wrong |
 | A settings file is replaced after damage and a choice for privacy is lost with it | Fall back to the careful value (scans not kept), not to the default |
 | `workflow_dispatch` can't be used on this branch | GitHub runs it only for workflows on the default branch. Until the branch is merged, a pushed commit whose message holds `[all images]` runs every emulator image |
 

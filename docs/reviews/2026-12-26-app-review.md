@@ -2,6 +2,8 @@
 
 **Status:** R1 to R21 fixed the same day, each with a test that failed first unless its row says otherwise ([CHANGELOG](../../CHANGELOG.md)). §3 lists what is left, §4 what the app doesn't do yet.
 
+**Checked again the same day:** R3 and R6 weren't enough, and an older fault was found; see the [check of these fixes](2026-12-26-fixes-and-m5b-review.md).
+
 **Asked:** as a critical senior engineer, review the app top to bottom: implementation, code quality, bugs, whether every feature works as intended, and whether the UI/UX so far is sound and complete (owner, 2026-12-26).
 
 **Scope:** the code on `62eccb0` (M0 to M2b, M5a, M4a, M4b, M3a).

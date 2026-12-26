@@ -242,13 +242,15 @@ wins.
 
 ### 4.2 As built on 2026-12-26
 
-Why: [review](../reviews/2026-12-26-app-review.md) R1, R3, R5, R6, R8. Where this differs from anything above, this wins.
+Why: [review](../reviews/2026-12-26-app-review.md) R1, R3, R5, R6, R8, and the [check of its fixes](../reviews/2026-12-26-fixes-and-m5b-review.md) V1 to V4. Where this differs from anything above, this wins.
 
 | Area | As built |
 |---|---|
-| A brand's address in a subdomain | Only as a whole name: `ups.com.evil.top` and `track-ups-com.evil.top`, not `start-ups-community.example.com` |
+| A brand's address in a subdomain | Only as a whole name: `ups.com.evil.top` and `track-ups-com.evil.top`, not `start-ups-community.example.com`. With hyphens, addresses of up to six characters (`g.co`, `x.com`, `pin.it`) count only beside `www` or a phishing word, because `plan-g-co` is an ordinary name |
 | Double encoding | Only before `?` and `#`. Sign-in links carry links inside links, which have to be encoded twice |
-| Meta refresh | Tags are read by the HTML standard's rules (`HtmlTags`): the first of two attributes counts, `<` and `>` in quotes are letters, and the first tag that says something wins |
+| Meta refresh | The page is read once from start to end, as a browser does (`HtmlPage`). What looks like a tag in a title, a style, a comment, a script, a `<template>` or another tag's attribute isn't one. Of several refreshes, the `Refresh` header among them, the one due first counts, in whole seconds, and of equal ones the last: measured in Chromium, where the HTML standard says the first. On 400 random pages both agree on 396; the rest is the `<noscript>` rule of §4.1 |
+| Script redirect | "Next to nothing to read" leaves out what isn't shown: title, style, template, `<noscript>`. A page with a `<header>` is no longer taken for empty |
+| What stays open | A page can name one target in a tag and go to another with a script, which is never run; inside `<svg>`, titles and styles are read differently by browsers |
 | Certificate | Only a certificate error is one; a connection cut in the handshake is "We couldn't reach the site" |
 
 **Considered, not added** (outside the brief): notes on links to app files (`.apk`), on endings that don't exist, and

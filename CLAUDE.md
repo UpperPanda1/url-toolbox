@@ -15,8 +15,8 @@ Current phase: **M0 to M2b, M5a, M4a, M4b and M3a built** (build, F-Droid releas
 shell, CI; the offline link engine; the Check screen, redirect tracer and share / "Open with" /
 text-selection entry points; the scan engine and storage: native decoder, payload parsers and builders,
 library database, CI emulator job; corrected verdicts and the app's own look, M1c; the scanner, results for every kind of code, the Library list and
-Settings, M2b; the shortener without keys, M5a; the QR maker, M4a, and its forms, M4b; folders, tags, labels and search in the Library, M3a; the whole app reviewed 2026-12-26); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: the owner's first
-phone run, then **M5b, keys and SmartLnks**, which needs its plan first. The order of all milestones is in [docs/next-steps.md](docs/next-steps.md).
+Settings, M2b; the shortener without keys, M5a; the QR maker, M4a, and its forms, M4b; folders, tags, labels and search in the Library, M3a; the whole app reviewed 2026-12-26, and its fixes checked); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: the owner's first
+phone run, then **building M5b, keys, T.LY and SmartLnks** ([plan](docs/superpowers/plans/2026-12-26-m5b-keys-smartlnks.md)). The order of all milestones is in [docs/next-steps.md](docs/next-steps.md).
 
 ## Owner's requirements (from the original brief, 2026-12-19)
 
@@ -68,7 +68,7 @@ What this means in practice:
 | Network | OkHttp 5 + kotlinx.serialization, no Retrofit/Ktor ([ADR-0003](docs/adr/0003-networking-okhttp.md)) |
 | Storage | Room 3 on platform SQLite (FTS4), DataStore, Keystore-encrypted API keys ([ADR-0004](docs/adr/0004-storage-room3.md)) |
 | DI | Hilt with KSP ([ADR-0005](docs/adr/0005-dependency-injection-hilt.md)) |
-| Shorteners | Scraping allowed where a service has no usable API (owner, 2026-12-23), within the limits below; spoo.me default; is.gd/v.gd anonymous; TinyURL without a key or with your own; T.LY bring-your-own-key; SmartLnks as a hand-off until an in-app page passes a phone test ([ADR-0006](docs/adr/0006-shortener-provider-policy.md)) |
+| Shorteners | Scraping allowed where a service has no usable API (owner, 2026-12-23), within the limits below; spoo.me default; is.gd/v.gd anonymous; TinyURL without a key or with your own; T.LY bring-your-own-key; SmartLnks as a hand-off: copy, their website, paste back ([ADR-0006](docs/adr/0006-shortener-provider-policy.md)) |
 | Privacy | Offline by default; network only on user action or opt-in setting; no analytics/crash reporting ([ADR-0007](docs/adr/0007-privacy-and-network-policy.md)) |
 | Library items | Folder = one per item (1 nesting level), tags = many, label = custom title + colour label; scans auto-saved; redirects traced only on tap ([decisions log](docs/open-questions.md)) |
 | Modules | `:app`, `:feature:{check,scanner,library,generator,shortener,settings}`, `:core:{designsystem,ui,data,database,datastore,network,barcode,qr,payload,url,model,testing}` ([ADR-0008](docs/adr/0008-modularization.md)); created only when a milestone needs them |
@@ -173,7 +173,7 @@ minutes are free.
 | [docs/roadmap.md](docs/roadmap.md) | Milestones M0–M8 with exit criteria, risks |
 | [docs/next-steps.md](docs/next-steps.md) | Critical path, immediate steps, milestone gates |
 | [docs/open-questions.md](docs/open-questions.md) | Decisions log (owner's answers, 2026-12-19) |
-| [docs/superpowers/plans/](docs/superpowers/plans/) | Task-by-task implementation plans (M0, M1a, M1b, M2a, M1c, M2b, M5a, M4a, M4b, M3a) |
+| [docs/superpowers/plans/](docs/superpowers/plans/) | Task-by-task implementation plans (M0, M1a, M1b, M2a, M1c, M2b, M5a, M4a, M4b, M3a, M5b) |
 | [docs/reviews/](docs/reviews/2026-12-19-plan-review.md) | Plan and code reviews and their fixes |
 | [docs/adr/](docs/adr/README.md) | Architecture decision records |
 

@@ -11,8 +11,17 @@ KEYS = ("file", "datastore/api_keys.preferences_pb")
 LIBRARY = ("database", ".")
 
 
+ROOT = Path(__file__).resolve().parent.parent
+STORE = ROOT / "core/datastore/src/main/kotlin/io/github/upperpanda1/urltoolbox/core/datastore/ApiKeyStore.kt"
+
+
 def excludes(element):
     return {(e.get("domain"), e.get("path")) for e in element.findall("exclude")}
+
+
+class KeyFileTest(unittest.TestCase):
+    def test_the_app_writes_its_keys_where_the_rules_say(self):
+        self.assertIn(f'const val FILE = "{KEYS[1]}"', STORE.read_text())
 
 
 class DataExtractionRulesTest(unittest.TestCase):

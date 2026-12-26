@@ -150,7 +150,7 @@ jobs:
             adb logcat -b crash -d | tail -n 80
       - name: Check that the tests ran
         # AGP reported success when the test APKs failed to install and nothing ran (2026-12-22), so the
-        # job counts the results itself: 4 decode tests, 1 test of our own codes, 4 database tests, 3 link engine tests, 3 picture tests and, on API 26, 1 camera test.
+        # job counts the results itself: 4 decode tests, 1 test of our own codes, 4 database tests, 3 link engine tests, 2 key store tests, 3 picture tests and, on API 26, 1 camera test.
         env:
           IMAGE: ${{ matrix.image }}
         run: |
@@ -159,7 +159,7 @@ jobs:
           ran = sum(1 for path in glob.glob("*/*/build/outputs/androidTest-results/connected/**/*.xml", recursive=True)
                     for _ in ET.parse(path).getroot().iter("testcase"))
           print(f"tests that ran: {ran}")
-          sys.exit(0 if ran >= (16 if os.environ["IMAGE"] == "API 26" else 15) else 1)
+          sys.exit(0 if ran >= (18 if os.environ["IMAGE"] == "API 26" else 17) else 1)
           EOF
       - name: Print failed tests
         if: always()

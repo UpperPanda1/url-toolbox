@@ -3,6 +3,37 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-26 — Blank screenshots in CI explained, the Trace button 40 dp, M6 planned
+
+**Request:** find out why the last CI run failed and prove it; analyse the next steps critically, plan them step by step and align the docs and the handoff; keep the look consistent: pixel art but sleek, buttons and pills not too big; the gate only
+after the changes (owner, 2026-12-26). [What was found](docs/reviews/2026-12-26-plan-review-m6-m8.md) · [plan of M6](docs/superpowers/plans/2026-12-26-m6-virustotal.md) · [mock](docs/design/mockups/virustotal.png) · [screens](docs/design/ui-build-plan.md) §11.
+
+**What changed**
+
+1. **CI no longer fails by chance on a blank screenshot.** The fault was in Robolectric, the tool that draws the screens for the tests, not in the app: its made-up clock ran ahead, and on a quick machine Android left the second frame of a simple screen out. One setting prevents it.
+2. **"Trace redirects" is as small as every other button.** With a long site name it was two lines high and as wide as the card, and deceptive links have long names. The name now stands above the button, whole: "Tracing contacts shop.example.co.uk." On Check, on a scan's result and in Make.
+
+**What changed in the plan** (you can turn each back, [Q16, Q18, Q21, Q22](docs/open-questions.md))
+
+3. **M6 is VirusTotal alone,** and planned to the last word and test. Rule updates and lists of bad sites, which your brief doesn't name, are out of it.
+4. **A look-up isn't private.** Our plan said it was. VirusTotal may keep every link it is asked about and show it to others, so the card says so before every look-up.
+5. **A shorter way to F-Droid:** M6, then export and import, then release 1.0. Your own spoo.me server, tiles, shortcuts and rule updates come after it, if you want them.
+6. **The first phone run** has to come before export and import. M6 can be built without it.
+
+**How it was verified:**
+- **The cause, not only the cure:** the blank picture was made to happen here with the same numbers as in CI; 66 cases with chosen times came out as the theory says; and the frame that was left out was seen in the failing test itself. That test in a loop: 30 of 48 rounds failed before, 0 of 33 after.
+- **CI on the fix alone** (run 51897884633): every job passed, and the emulator run, too. No recorded picture changed by it.
+- Gate on the last change to the app: **1,439 Gradle tests, 0 failures** (`core/designsystem` 60, `core/ui` 149, the other modules as before), 64 script tests, no lint issues, coverage above 90 % where required. The three new tests were seen failing first.
+- Release APK arm64 3,912,580 bytes (was 3,911,760), universal 6,741,884 (was 6,741,064). `check_apk.py` and `check_min_api.py` OK: no new permission, no new library.
+- **Screenshots:** 30 re-recorded because of the Trace button, looked at; the others are the same. Buttons measured on them: 40 dp, the chosen word in Make and Library 32 dp.
+- The mock is drawn with the app's own parts, so its sizes are the app's.
+
+**Not verified:** nothing ran on a phone. `www.virustotal.com` can't be reached from here, so the plan of M6 rests on its documentation. One green CI run doesn't prove that a failure by chance is gone; the loop and the new test do. No second reviewer read the review and the plan.
+
+**What to test on your phone:**
+1. Check a link with a long name, for example `https://accounts.google.com.example.net`: the name stands above "Trace redirects", and the button is as high as Open and Copy.
+2. Look at the [mock](docs/design/mockups/virustotal.png) and say what to change before M6 is built.
+
 ## 2026-12-26 — M5b: your own keys, T.LY and SmartLnks
 
 **Request:** build M5b as in the mock, with SmartLnks opening in the browser: check that the plan is sound, build and verify it step by step, check the UI/UX logic, get a second, independent review, update the docs, then commit and push (owner, 2026-12-26).

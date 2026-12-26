@@ -45,6 +45,7 @@ import io.github.upperpanda1.urltoolbox.core.ui.Reasons
 import io.github.upperpanda1.urltoolbox.core.ui.SectionTitle
 import io.github.upperpanda1.urltoolbox.core.ui.TakenOutOf
 import io.github.upperpanda1.urltoolbox.core.ui.ToCheck
+import io.github.upperpanda1.urltoolbox.core.ui.TraceKey
 import io.github.upperpanda1.urltoolbox.core.ui.canBeRemade
 import io.github.upperpanda1.urltoolbox.core.ui.present
 import io.github.upperpanda1.urltoolbox.core.ui.rememberLinkActions
@@ -244,9 +245,7 @@ private fun LinkPart(
     TakenOutOf(view)
     Column {
         view.traceHost?.let { host ->
-            PixelButton(onClick = { actions.check(source.copy(trace = true)) }, style = PixelButtonStyle.Tonal) {
-                Text(stringResource(R.string.link_trace, host))
-            }
+            TraceKey(host) { actions.check(source.copy(trace = true)) }
         }
         // A link inside a text has its QR code offered above, for the whole text.
         MakeWords(view, actions.shorten, actions.makeCode.takeIf { source.oneLink }) {

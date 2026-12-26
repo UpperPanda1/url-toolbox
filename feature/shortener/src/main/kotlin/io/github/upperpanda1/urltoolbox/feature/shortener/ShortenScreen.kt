@@ -17,8 +17,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.upperpanda1.urltoolbox.core.data.ShortenResult
-import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
-import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButtonStyle
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.ui.CleanedCard
@@ -31,6 +29,7 @@ import io.github.upperpanda1.urltoolbox.core.ui.ScreenBar
 import io.github.upperpanda1.urltoolbox.core.ui.ScreenColumn
 import io.github.upperpanda1.urltoolbox.core.ui.ShortenBlock
 import io.github.upperpanda1.urltoolbox.core.ui.ToCheck
+import io.github.upperpanda1.urltoolbox.core.ui.TraceKey
 import io.github.upperpanda1.urltoolbox.core.ui.present
 import io.github.upperpanda1.urltoolbox.core.ui.rememberLinkActions
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultFooter
@@ -146,10 +145,7 @@ private fun Blocked(
     ShortenBlock.AlreadyShort -> {
         NoteRow(stringResource(R.string.shorten_already_short), stringResource(R.string.shorten_already_short_text))
         val host = present(link.inspection).traceHost.orEmpty()
-        PixelButton(
-            onClick = { navigation.check(ToCheck(link.link, trace = true, oneLink = true)) },
-            style = PixelButtonStyle.Tonal,
-        ) { Text(stringResource(UiR.string.link_trace, host)) }
+        TraceKey(host) { navigation.check(ToCheck(link.link, trace = true, oneLink = true)) }
     }
 }
 

@@ -161,7 +161,7 @@ class LibraryScreenTest {
 
         compose.onNodeWithText("bit.ly").performClick()
         waitFor("Can't tell yet")
-        compose.onNodeWithText("Trace redirects \u00B7 contacts bit.ly").performScrollTo().performClick()
+        compose.onNodeWithText("Trace redirects").performScrollTo().performClick()
 
         calls shouldBe listOf("check https://bit.ly/3xYz true")
         // Back in the Library, the list shows and not the sheet again.

@@ -198,7 +198,8 @@ Why                                                  ← titleMedium
     Trace it to see where it goes.
 Cleaned (3 removed)                     [Show]      ← expandable; each row has "Put back"
 Where it goes
-  [ Trace redirects · contacts bit.ly ]             ← tonal button, host named
+  Tracing contacts bit.ly.
+  [ Trace redirects ]                               ← tonal button, host named above it
   stepping-stone list of hops after tracing
 ```
 
@@ -238,7 +239,7 @@ Verdict words: **No warnings found** (SAFE, after a clean trace), **Looks okay**
 
 Actions: **Open** (verdict okay or better), **Open anyway** (caution or danger; outlined, not filled),
 **Copy** (copies the cleaned link; snackbar "Link copied"), **Share** (cleaned link), **Put back**
-(restores one removed part), **Trace redirects · contacts {host}**, **Cancel**.
+(restores one removed part), **Trace redirects** below "Tracing contacts {host}.", **Cancel**.
 
 Reasons, one title and one sentence each (evidence shown under it in `UrlTextStyle` where it helps):
 
@@ -414,8 +415,8 @@ Built to the mock the owner approved on 2026-12-23. What came out differently is
 5. **Why**, when there are reasons.
 6. **Cleaned (n removed)**, as built: Show/Hide, a row per part with Put back, the ClearURLs footnote. It stays
    as well as the crossed-out link on the card (owner, 2026-12-23).
-7. **Where it goes**, always below Cleaned, with its own Show/Hide, open at first: the tonal key
-   "Trace redirects · contacts bit.ly", then the redirect list as built. The trace key is not repeated under the
+7. **Where it goes**, always below Cleaned, with its own Show/Hide, open at first: "Tracing contacts bit.ly." and the tonal key
+   "Trace redirects", then the redirect list as built. The trace key is not repeated under the
    card (owner, 2026-12-23).
 
 **New copy**
@@ -467,7 +468,7 @@ it again later.
 2. **Point.** A code inside the frame is read within a moment. The phone ticks, the frame's corners snap in, the result rises.
 3. **Read the answer:** a link gets the Check screen's card; any other code gets a card with its type and content.
 4. **Act:** the main button is always first, in the same place. Copy is always there.
-5. **Go deeper (links):** "Trace redirects · contacts bit.ly" opens Check with the trace running. "See in Check" opens it
+5. **Go deeper (links):** "Trace redirects", below "Tracing contacts bit.ly.", opens Check with the trace running. "See in Check" opens it
    without contacting anyone. Back returns to the scanner.
 6. **Close the sheet** (swipe, Back, tap outside): the camera starts again. The same code in view doesn't pop up again.
 7. **Later:** Library lists everything by day. Tap opens the same sheet. Swipe deletes, with Undo.
@@ -616,7 +617,7 @@ keys 40 dp, never stretched; no chips, no segmented control, no dropdown.
 | No link in the text | "No link found in that text." |
 | Several links in the text | The first one; the line at the top shows which |
 | Ready | The parts above |
-| Already short | "This link is already short", "Services refuse these. Trace it to see the link behind it, then shorten that.", the tonal key "Trace redirects · contacts bit.ly", which opens Check already tracing |
+| Already short | "This link is already short", "Services refuse these. Trace it to see the link behind it, then shorten that.", "Tracing contacts bit.ly." and the tonal key "Trace redirects", which opens Check already tracing |
 | Home network | "This only works on your own network", "Nobody else could open the short link." No button |
 | Not a web link | "Only web links can be shortened." No button |
 | Too long | "This link is too long for is.gd. Pick another service." Over 5,000 characters, is.gd and v.gd only |
@@ -683,8 +684,10 @@ Measured on the app's own screenshots, 2026-12-23 (3 px = 1 dp):
 | Column width 640 dp written three times, touch target 48 dp twice, wide-screen edge only on Check | [code] | One set of names in `:core:designsystem`; Settings then gets the 24 dp edge on tablets, too |
 | Title bar written out in five places | [code] | One `ScreenBar` in `:core:ui`; Make would be the sixth |
 
-A two-line key can still appear when a host name is very long ("Trace redirects · contacts usps.com-trackgst.top"). It stays: cutting a
-host name short is worse in this app.
+~~A two-line key can still appear when a host name is very long. It stays: cutting a host name short is worse in this app.~~
+**Changed 2026-12-26:** the host is written above the key, whole, and the key says only "Trace redirects" (`TraceKey` in `:core:ui`; TalkBack says both).
+The long key was the one button of the app that wasn't 40 dp: 56 dp and as wide as the card. It wasn't rare either: at 411 dp a name of about 20 letters
+was enough, which 10 of the 90 honest links in our test list have and 14 of the 24 real phishing links, so it was biggest just where it mattered.
 
 ### 6.10 Accessibility and motion
 

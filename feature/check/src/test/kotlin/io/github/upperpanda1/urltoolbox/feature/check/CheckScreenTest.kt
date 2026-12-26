@@ -220,7 +220,7 @@ class CheckScreenTest {
         compose.onNodeWithText("utm_source = a").assertExists()
 
         compose.onNodeWithContentDescription("Hide Where it goes").performScrollTo().performClick()
-        compose.onNodeWithText("Trace redirects · contacts example.com").assertDoesNotExist()
+        compose.onNodeWithText("Trace redirects").assertDoesNotExist()
     }
 
     @Test
@@ -273,7 +273,7 @@ class CheckScreenTest {
     fun trace_firstTime_asksAndCancelContactsNothing() {
         type("https://bit.ly/abc")
 
-        compose.onNodeWithText("Trace redirects · contacts bit.ly").performScrollTo().performClick()
+        compose.onNodeWithText("Trace redirects").performScrollTo().performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithTextCount("Tracing visits the link") > 0 }
         compose.onNodeWithText("Cancel").performClick()
         compose.waitForIdle()

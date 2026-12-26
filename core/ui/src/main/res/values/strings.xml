@@ -102,7 +102,9 @@
     <string name="link_make_code">Make QR code</string>
     <string name="link_copied">Link copied</string>
     <string name="link_no_browser">No browser found. Copy the link instead?</string>
-    <string name="link_trace">Trace redirects · contacts %1$s</string>
+    <string name="link_trace">Trace redirects</string>
+    <string name="link_trace_spoken">Trace redirects, contacts %1$s</string>
+    <string name="link_contacts">Tracing contacts %1$s.</string>
     <string name="link_unwrapped">Taken out of a redirect through %1$s</string>
     <!-- Its reasons. TalkBack reads the last three before a reason, where the eye sees a glyph. -->
     <string name="link_why">Why</string>

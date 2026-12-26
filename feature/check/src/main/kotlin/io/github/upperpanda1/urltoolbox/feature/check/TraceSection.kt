@@ -23,14 +23,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
-import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButtonStyle
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.ui.FoldCard
+import io.github.upperpanda1.urltoolbox.core.ui.TraceKey
 import io.github.upperpanda1.urltoolbox.core.ui.UrlText
 import io.github.upperpanda1.urltoolbox.core.url.trace.FailReason
 import io.github.upperpanda1.urltoolbox.core.url.trace.LeftBy
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceStop
-import io.github.upperpanda1.urltoolbox.core.ui.R as LinkR
 
 @Composable
 internal fun TraceSection(
@@ -54,7 +53,7 @@ private fun Trace(
     onEvent: (CheckEvent) -> Unit,
 ) {
     when (trace) {
-        TraceState.Idle -> TraceButton(host, onEvent)
+        TraceState.Idle -> TraceKey(host) { onEvent(CheckEvent.TraceRequested) }
         is TraceState.Running -> {
             Text(
                 stringResource(R.string.check_contacting, trace.contacting),
@@ -104,19 +103,9 @@ private fun Trace(
             if (result.stop != TraceStop.Destination ||
                 trace.assessment.destination == null
             ) {
-                TraceButton(host, onEvent)
+                TraceKey(host) { onEvent(CheckEvent.TraceRequested) }
             }
         }
-    }
-}
-
-@Composable
-private fun TraceButton(
-    host: String,
-    onEvent: (CheckEvent) -> Unit,
-) {
-    PixelButton(onClick = { onEvent(CheckEvent.TraceRequested) }, style = PixelButtonStyle.Tonal) {
-        Text(stringResource(LinkR.string.link_trace, host))
     }
 }
 

@@ -151,7 +151,7 @@ class ScanScreenTest {
         show(ScanUiState(sheet = result("https://bit.ly/3xYz")))
 
         compose.onNodeWithText("Can't tell yet").assertIsDisplayed()
-        tap("Trace redirects \u00B7 contacts bit.ly")
+        tap("Trace redirects")
         tap("See in Check")
         calls shouldBe listOf("check https://bit.ly/3xYz true true", "check https://bit.ly/3xYz false true")
         events shouldBe listOf(ScanEvent.SheetClosed, ScanEvent.SheetClosed)

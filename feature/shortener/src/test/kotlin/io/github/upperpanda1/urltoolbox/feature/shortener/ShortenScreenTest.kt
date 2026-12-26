@@ -286,7 +286,7 @@ class ShortenScreenTest {
         waitFor("This link is already short")
 
         compose.onNodeWithTag("shorten_send").assertDoesNotExist()
-        compose.onNodeWithText("Trace redirects \u00B7 contacts bit.ly").performClick()
+        compose.onNodeWithText("Trace redirects").performClick()
 
         checked shouldContainExactly listOf(ToCheck("https://bit.ly/3xYz", trace = true, oneLink = true))
         sent.shouldBeEmpty()

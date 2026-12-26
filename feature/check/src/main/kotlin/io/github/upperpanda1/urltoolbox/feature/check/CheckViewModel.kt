@@ -3,17 +3,13 @@ package io.github.upperpanda1.urltoolbox.feature.check
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.Lazy
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.upperpanda1.urltoolbox.core.data.DefaultDispatcher
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
 import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
+import io.github.upperpanda1.urltoolbox.core.ui.present
 import io.github.upperpanda1.urltoolbox.core.url.MAX_INPUT_CHARS
-import io.github.upperpanda1.urltoolbox.core.url.UrlInspector
-import io.github.upperpanda1.urltoolbox.core.url.trace.Hop
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceEvent
 import io.github.upperpanda1.urltoolbox.core.url.trace.assess
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,7 +23,6 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /** How long typing must pause before the link is checked (ui-build-plan.md §4.3). */
@@ -37,20 +32,18 @@ internal const val DEBOUNCE_MS = 150L
  * The Check screen's state (ui-build-plan.md §4.12). Checking runs offline as the text changes; tracing
  * contacts servers only after the reader taps Trace and, the first time, confirms the note (PR-2,
  * PR-3). The trace runs in [viewModelScope], so leaving the screen cancels it.
- *
- * The engine is a [Lazy] first touched on [defaultDispatcher]: building it loads the bundled rules,
- * which shouldn't happen on the main thread when the screen opens.
+ * What VirusTotal knows is asked for only with its own key, in [LinkScan].
  */
 @OptIn(FlowPreview::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class CheckViewModel
     @Inject
     constructor(
-        private val inspector: Lazy<UrlInspector>,
+        private val offline: OfflineCheck,
         private val tracer: TraceRunner,
+        private val scan: LinkScan,
         private val settings: SettingsRepository,
         private val pendingInput: PendingCheckInput,
-        @param:DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
         private val savedState: SavedStateHandle,
     ) : ViewModel() {
         /** Kept in saved state, so a link typed before Android stopped the app is still there afterwards. */
@@ -72,9 +65,10 @@ class CheckViewModel
         init {
             viewModelScope.launch {
                 combine(input.debounce { if (it.text.isBlank()) 0 else DEBOUNCE_MS }, keep, selected, ::Request)
-                    .mapLatest { Latest(it, check(it)) }
+                    .mapLatest { Latest(it, offline.check(it)) }
                     .collect { latest.value = it }
             }
+            viewModelScope.launch { scan.followKeys() }
             viewModelScope.launch {
                 pendingInput.text.filterNotNull().collect { pending ->
                     if (!pendingInput.take(pending)) return@collect
@@ -95,7 +89,8 @@ class CheckViewModel
                     showNote,
                     handOvers,
                 )
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CheckUiState())
+            }.combine(scan.state) { state, scan -> state.copy(scan = scan) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CheckUiState())
 
         fun onEvent(event: CheckEvent) {
             when (event) {
@@ -104,12 +99,12 @@ class CheckViewModel
                     start(event.text, oneLink = false)
                 }
                 is CheckEvent.PutBack -> {
-                    stopTrace()
+                    stopAsking()
                     keep.update { it + event.name }
                 }
                 is CheckEvent.LinkSelected -> {
                     if (event.index == selected.value) return
-                    stopTrace()
+                    stopAsking()
                     keep.value = emptySet()
                     selected.value = event.index
                 }
@@ -123,6 +118,9 @@ class CheckViewModel
                 }
                 CheckEvent.TracerNoteDismissed -> showNote.value = false
                 CheckEvent.TraceCancelled -> stopTrace()
+                CheckEvent.LookUpRequested -> scan.ask(viewModelScope, scanNow = false, ::linkForScanners)
+                CheckEvent.ScanRequested -> scan.ask(viewModelScope, scanNow = true, ::linkForScanners)
+                CheckEvent.ScanCancelled -> scan.cancel()
             }
         }
 
@@ -131,7 +129,7 @@ class CheckViewModel
             text: String,
             oneLink: Boolean,
         ) {
-            stopTrace()
+            stopAsking()
             keep.value = emptySet()
             selected.value = 0
             input.value = Input(text, oneLink)
@@ -140,41 +138,20 @@ class CheckViewModel
             savedState[SAVED_ONE_LINK] = oneLink
         }
 
-        private suspend fun check(request: Request): CheckResult =
-            if (request.input.text.isBlank()) {
-                CheckResult.Empty
-            } else {
-                withContext(defaultDispatcher) {
-                    val links = links(request)
-                    if (links.isEmpty()) {
-                        CheckResult.NoLink
-                    } else {
-                        CheckResult.Checked(
-                            links,
-                            request.selected.coerceAtMost(links.lastIndex),
-                            partial = !UrlInspector.readsAllOf(request.input.text),
-                        )
-                    }
-                }
-            }
-
-        private fun links(request: Request): List<UrlInspection> {
-            val text = request.input.text
-            return if (request.input.oneLink) {
-                listOf(inspector.get().inspectUrl(text, request.keep)).filter { it.url != null }
-            } else {
-                inspector.get().inspectAll(text, request.keep)
-            }
-        }
-
         /**
          * The link a trace would contact, from the check of the text as it is now: a tap during the
          * debounce waits for that check instead of tracing the link the card still shows.
          */
-        private suspend fun currentTarget(): String? {
+        private suspend fun currentTarget(): String? = freshCheck()?.cleanedUrl
+
+        private suspend fun freshCheck(): UrlInspection? {
             val fresh = latest.first { it.request == Request(input.value, keep.value, selected.value) }
-            return (fresh.result as? CheckResult.Checked)?.inspection?.cleanedUrl
+            return (fresh.result as? CheckResult.Checked)?.inspection
         }
+
+        /** What Open, Copy and Share act on: after a trace the page it found. None where there is no card, either. */
+        private suspend fun linkForScanners(): String? =
+            freshCheck()?.let { present(it, trace.value.assessment) }?.takeIf { it.traceHost != null }?.actionLink
 
         private fun requestTrace() =
             whenNotBusy {
@@ -198,22 +175,24 @@ class CheckViewModel
                             when (event) {
                                 is TraceEvent.HopStarted -> TraceState.Running(hops.toList(), event.host, viaProxy)
                                 is TraceEvent.HopDone -> {
-                                    hops += onTheWay(event.hop)
+                                    hops += offline.onTheWay(event.hop)
                                     (trace.value as? TraceState.Running)?.copy(hops = hops.toList())
                                         ?: TraceState.Running(hops.toList(), "", viaProxy)
                                 }
                                 is TraceEvent.Finished -> {
-                                    val assessment =
-                                        withContext(defaultDispatcher) { event.result.assess(inspector.get()) }
-                                    TraceState.Done(assessment, viaProxy)
+                                    TraceState.Done(offline.assess(event.result), viaProxy)
                                 }
                             }
+                        if (event is TraceEvent.Finished) scan.keepOnly(linkForScanners())
                     }
                 }
         }
 
-        private suspend fun onTheWay(hop: Hop): HopOnTheWay =
-            withContext(defaultDispatcher) { HopOnTheWay(hop, inspector.get().inspectUrl(hop.url).registrableDomain) }
+        /** For another link, or the same one with other parts: nothing found before is about it. */
+        private fun stopAsking() {
+            stopTrace()
+            scan.clear()
+        }
 
         private fun stopTrace() {
             requestJob?.cancel()
@@ -222,18 +201,6 @@ class CheckViewModel
             traceJob = null
             trace.value = TraceState.Idle
         }
-
-        private data class Input(
-            val text: String,
-            val oneLink: Boolean,
-        )
-
-        /** Everything a check depends on. */
-        private data class Request(
-            val input: Input,
-            val keep: Set<String>,
-            val selected: Int,
-        )
 
         private data class Latest(
             val request: Request,

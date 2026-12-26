@@ -16,6 +16,7 @@ data class CheckUiState(
     val trace: TraceState = TraceState.Idle,
     val showTracerNote: Boolean = false,
     val handOvers: Int = 0,
+    val scan: ScanUi = ScanUi(),
 )
 
 sealed interface CheckResult {
@@ -92,4 +93,11 @@ sealed interface CheckEvent {
     data object TracerNoteDismissed : CheckEvent
 
     data object TraceCancelled : CheckEvent
+
+    /** Ask VirusTotal what it knows about the link (ui-build-plan.md §11). */
+    data object LookUpRequested : CheckEvent
+
+    data object ScanRequested : CheckEvent
+
+    data object ScanCancelled : CheckEvent
 }

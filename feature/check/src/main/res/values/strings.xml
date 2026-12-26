@@ -48,6 +48,41 @@
     <string name="check_stop_script">The page redirects with a script, and we don\'t run scripts.</string>
     <string name="check_stop_own_page">The short link answered with a page of its own instead of sending us on.</string>
 
+    <!-- The card VirusTotal (ui-build-plan.md §11) -->
+    <string name="check_scan_title" translatable="false">VirusTotal</string>
+    <string name="check_scan_what">Asks dozens of scanners whether they know this link.</string>
+    <string name="check_scan_short_link">This is a short link. Trace it first to ask about the page behind it.</string>
+    <string name="check_scan_public">VirusTotal keeps the link and others can see it. Don\'t ask about links meant only for you, like a password reset.</string>
+    <string name="check_scan_look_up">Look up on virustotal.com</string>
+    <string name="check_scan_needs_key">Needs your own free key.</string>
+    <string name="check_scan_add_key">Add key</string>
+    <string name="check_scan_change_key">Change key</string>
+    <string name="check_scan_asking">Asking virustotal.com…</string>
+    <string name="check_scan_running">virustotal.com is scanning…</string>
+    <string name="check_scan_cancel">Cancel</string>
+    <string name="check_scan_none">None of %1$d scanners flags it. New phishing pages are often not known yet.</string>
+    <string name="check_scan_one">1 of %1$d scanners flags it.</string>
+    <string name="check_scan_flagged">%1$d of %2$d scanners flag it.</string>
+    <string name="check_scan_date">Scanned %1$s</string>
+    <string name="check_scan_see_report">See the report</string>
+    <string name="check_scan_again">Scan again</string>
+    <string name="check_scan_no_report">VirusTotal has no report on this link.</string>
+    <string name="check_scan_visits">A scan visits the page and can take a few minutes.</string>
+    <string name="check_scan_send_in">Have it scanned</string>
+    <string name="check_scan_not_ready">The scan isn\'t ready yet. Look again later.</string>
+    <string name="check_scan_minute">Too many questions at once</string>
+    <string name="check_scan_minute_text">A free key allows 4 a minute.</string>
+    <string name="check_scan_day">Today\'s questions are used up</string>
+    <string name="check_scan_day_text">A free key allows 500 a day. It starts again at %1$s.</string>
+    <string name="check_scan_key_refused">VirusTotal didn\'t accept your key</string>
+    <string name="check_scan_key_refused_text">It may be mistyped or deleted.</string>
+    <string name="check_scan_key_unreadable">The key for virustotal.com can\'t be read any more</string>
+    <string name="check_scan_key_again">Nothing was sent. Add the key again.</string>
+    <string name="check_scan_link_refused">VirusTotal can\'t check this link</string>
+    <string name="check_scan_unreachable">We couldn\'t reach virustotal.com. Check your connection.</string>
+    <string name="check_scan_timed_out">virustotal.com took too long to answer. Try again.</string>
+    <string name="check_scan_down">virustotal.com isn\'t working right now. Try again later.</string>
+
     <!-- First trace note -->
     <string name="check_note_title">Tracing visits the link</string>
     <string name="check_note_body">URL Toolbox will visit %1$s and every site it redirects to, without cookies. The sender of the link may be able to see that it was opened.</string>

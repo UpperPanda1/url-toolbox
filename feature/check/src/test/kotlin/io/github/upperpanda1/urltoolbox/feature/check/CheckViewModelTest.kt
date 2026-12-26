@@ -77,6 +77,7 @@ class CheckViewModelTest {
     private val pending = PendingCheckInput()
     private val savedState = SavedStateHandle()
     private lateinit var settings: SettingsRepository
+    private lateinit var scan: LinkScan
 
     @Before
     fun setUp() {
@@ -93,7 +94,8 @@ class CheckViewModelTest {
                 folder.newFile("s.preferences_pb").also { it.delete() }
             })
         settings = SettingsRepository(store)
-        return CheckViewModel({ engine }, tracer, settings, pending, dispatcher, savedState)
+        scan = MadeUpScanners().scan(keysIn(folder.root, backgroundScope))
+        return CheckViewModel(OfflineCheck({ engine }, dispatcher), tracer, scan, settings, pending, savedState)
     }
 
     private suspend fun ReceiveTurbine<CheckUiState>.awaitResult(test: (CheckUiState) -> Boolean): CheckUiState {
@@ -451,7 +453,14 @@ class CheckViewModelTest {
             viewModel().onEvent(CheckEvent.InputChanged("https://example.com/kept"))
 
             // A new ViewModel with the state Android kept, as after process death.
-            CheckViewModel({ engine }, tracer, settings, pending, dispatcher, savedState).uiState.test {
+            CheckViewModel(
+                OfflineCheck({ engine }, dispatcher),
+                tracer,
+                scan,
+                settings,
+                pending,
+                savedState,
+            ).uiState.test {
                 val state = awaitResult { it.result is CheckResult.Checked }
                 state.input shouldBe "https://example.com/kept"
             }

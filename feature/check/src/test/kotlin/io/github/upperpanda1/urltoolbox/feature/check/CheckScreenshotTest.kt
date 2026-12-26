@@ -196,12 +196,20 @@ class CheckScreenshotTest {
 }
 
 @Composable
-private fun Screen(
+internal fun Screen(
     state: CheckUiState,
     darkTheme: Boolean,
     dynamicColor: Boolean,
 ) = UrlToolboxTheme(darkTheme = darkTheme, dynamicColor = dynamicColor) {
-    CheckScreen(state, onEvent = {}, onOpenSettings = {}, onOpenLink = { true }, onShorten = {}, onMakeCode = {})
+    CheckScreen(
+        state,
+        onEvent = {},
+        onOpenSettings = {},
+        onOpenLink = { true },
+        onShorten = {},
+        onMakeCode = {},
+        onOpenKeys = {},
+    )
 }
 
 private const val SEVERAL =

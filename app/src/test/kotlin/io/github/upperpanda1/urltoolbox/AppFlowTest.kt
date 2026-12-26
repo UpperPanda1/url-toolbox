@@ -274,6 +274,50 @@ class AppFlowTest {
         }
     }
 
+    /**
+     * VirusTotal from "needs your own free key" to a verdict: the way to the keys and back, one question to the server
+     * the button names, and a report that goes when the link changes.
+     */
+    @Test
+    fun addAKey_askVirusTotal_changeTheLink() {
+        MadeUpAndroidKeyStore.install()
+        launch()
+        waitFor("Allow camera")
+        MadeUpInternet().use { internet ->
+            internet.answers(
+                """{"data":{"type":"url","id":"abc","attributes":{"last_analysis_date":1798106400,
+                "last_analysis_stats":{"malicious":5,"suspicious":2,"harmless":60,"undetected":13,"timeout":4}}}}""",
+            )
+            pasteIn("Check", "https://www.example.org/parcel?utm_source=x")
+            waitFor("Looks okay")
+            compose.onNodeWithContentDescription("Show VirusTotal").performScrollTo().performClick()
+            compose.onNodeWithText("Add key").performScrollTo().performClick()
+            waitFor("Free, for private use only. With one, Check can ask VirusTotal about a link.")
+            compose.onNodeWithContentDescription("Add key for virustotal.com").performScrollTo().performClick()
+            compose.onNodeWithTag("key_field").performTextInput("made-up-key-1")
+            tap("Save")
+            waitFor("Key saved.")
+            compose.onNodeWithContentDescription("Back").performClick()
+
+            waitFor("Look up on virustotal.com")
+            compose.onNodeWithText("Looks okay").assertExists()
+            check(internet.contacted.isEmpty()) { "contacted ${internet.contacted} before the tap" }
+            internet.checkInPlace()
+            compose.onNodeWithText("Look up on virustotal.com").performScrollTo().performClick()
+
+            waitFor("7 of 80 scanners flag it.")
+            compose.onNodeWithText("Danger").assertExists()
+            compose.onNodeWithText("Scanners flag this link").assertExists()
+            check(internet.contacted == listOf("www.virustotal.com:443")) { "contacted ${internet.contacted}" }
+            check(internet.lastKey() == "made-up-key-1") { "sent another key" }
+
+            compose.onNodeWithText("Put back").performScrollTo().performClick()
+            waitFor("Looks okay")
+            waitFor("Look up on virustotal.com")
+            check(internet.contacted.size == 1) { "contacted ${internet.contacted}" }
+        }
+    }
+
     /** SmartLnks: their website opens in the browser, and the app itself contacts nobody. */
     @Test
     fun shortenOnAWebsite_andBringTheLinkBack_offline() {

@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.upperpanda1.urltoolbox.core.ui.CardContext
 import io.github.upperpanda1.urltoolbox.core.ui.CleanedCard
 import io.github.upperpanda1.urltoolbox.core.ui.LinkActions
 import io.github.upperpanda1.urltoolbox.core.ui.LinkAnswer
@@ -33,7 +34,7 @@ import io.github.upperpanda1.urltoolbox.core.ui.rememberLinkActions
 
 /**
  * The Check tab, wired to its ViewModel. [onOpenLink] returns false when no browser can open it; [onShorten] and
- * [onMakeCode] take a link to the Make tab.
+ * [onMakeCode] take a link to the Make tab; [onOpenKeys] leads to the page where the key for VirusTotal is kept.
  */
 @Composable
 fun CheckRoute(
@@ -41,14 +42,15 @@ fun CheckRoute(
     onOpenLink: (String) -> Boolean,
     onShorten: (String) -> Unit,
     onMakeCode: (String) -> Unit,
+    onOpenKeys: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CheckViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    CheckScreen(state, viewModel::onEvent, onOpenSettings, onOpenLink, onShorten, onMakeCode, modifier)
+    CheckScreen(state, viewModel::onEvent, onOpenSettings, onOpenLink, onShorten, onMakeCode, onOpenKeys, modifier)
 }
 
-/** The Check screen (ui-build-plan.md §4.12): input, verdict, actions, reasons, cleaned parts, trace. */
+/** The Check screen (ui-build-plan.md §4.12): input, verdict, actions, reasons, cleaned parts, trace, VirusTotal. */
 @Composable
 fun CheckScreen(
     state: CheckUiState,
@@ -57,6 +59,7 @@ fun CheckScreen(
     onOpenLink: (String) -> Boolean,
     onShorten: (String) -> Unit,
     onMakeCode: (String) -> Unit,
+    onOpenKeys: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -85,7 +88,7 @@ fun CheckScreen(
                     )
                 CheckResult.NoLink ->
                     Text(stringResource(R.string.check_no_link), style = MaterialTheme.typography.bodyLarge)
-                is CheckResult.Checked -> Checked(result, state.trace, onEvent, actions, onShorten, onMakeCode)
+                is CheckResult.Checked -> Checked(result, state, onEvent, actions, onShorten, onMakeCode, onOpenKeys)
             }
         }
     }
@@ -99,24 +102,30 @@ fun CheckScreen(
 @Composable
 private fun Checked(
     result: CheckResult.Checked,
-    trace: TraceState,
+    state: CheckUiState,
     onEvent: (CheckEvent) -> Unit,
     actions: LinkActions,
     onShorten: (String) -> Unit,
     onMakeCode: (String) -> Unit,
+    onOpenKeys: () -> Unit,
 ) {
     if (result.partial) {
         Text(stringResource(R.string.check_partial), style = MaterialTheme.typography.bodyMedium)
     }
     if (result.links.size > 1) LinkPicker(result, onEvent)
-    val view = present(result.inspection, trace.assessment)
+    val checked = present(result.inspection, state.trace.assessment)
+    val scan = state.scan.about(checked.actionLink)
+    val view = present(result.inspection, state.trace.assessment, scan.asked?.report)
     LinkAnswer(view, actions, Modifier.testTag("check_card")) {
         MakeWords(view, onShorten, onMakeCode)
     }
     Reasons(view.reasons)
     TakenOutOf(view)
     if (view.removed.isNotEmpty()) CleanedCard(view.removed) { onEvent(CheckEvent.PutBack(it)) }
-    view.traceHost?.let { host -> TraceSection(host, trace, onEvent) }
+    view.traceHost?.let { host ->
+        TraceSection(host, state.trace, onEvent)
+        ScanSection(scan, view.context == CardContext.HidesDestination, onEvent, actions.open, onOpenKeys)
+    }
 }
 
 @Composable

@@ -66,6 +66,9 @@ class CheckScreenTest {
     private val shortened = mutableListOf<String>()
     private val made = mutableListOf<String>()
     private var browserAvailable = true
+    private var keysOpened = 0
+    private val scanners = MadeUpScanners()
+    private val keys by lazy { keysIn(folder.root, storeScope) }
     private val pending = PendingCheckInput()
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val clipboard get() = context.getSystemService(ClipboardManager::class.java)
@@ -90,7 +93,14 @@ class CheckScreenTest {
             )
         val engine = UrlEngineFactory.create()
         val vm =
-            CheckViewModel({ engine }, tracer, settings, pending, Dispatchers.Default, SavedStateHandle())
+            CheckViewModel(
+                OfflineCheck({ engine }, Dispatchers.Default),
+                tracer,
+                scanners.scan(keys),
+                settings,
+                pending,
+                SavedStateHandle(),
+            )
         compose.setContent {
             UrlToolboxTheme(dynamicColor = false) {
                 CheckRoute(
@@ -101,6 +111,7 @@ class CheckScreenTest {
                     },
                     onShorten = { shortened += it },
                     onMakeCode = { made += it },
+                    onOpenKeys = { keysOpened++ },
                     viewModel = vm,
                 )
             }

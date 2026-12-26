@@ -37,6 +37,7 @@ class MadeUpInternet : AutoCloseable {
             .Builder()
             .addSubjectAlternativeName("spoo.me")
             .addSubjectAlternativeName("api.t.ly")
+            .addSubjectAlternativeName("www.virustotal.com")
             .build()
     private val trustStore =
         File.createTempFile("trust", ".p12").apply {
@@ -58,7 +59,7 @@ class MadeUpInternet : AutoCloseable {
                 object : Dispatcher() {
                     override fun dispatch(request: RecordedRequest): MockResponse {
                         bodies += request.body?.utf8().orEmpty()
-                        keys += request.headers["Authorization"].orEmpty()
+                        keys += (request.headers["Authorization"] ?: request.headers["x-apikey"]).orEmpty()
                         return answer
                     }
                 }
@@ -103,7 +104,7 @@ class MadeUpInternet : AutoCloseable {
 
     fun lastBody(): String = bodies.lastOrNull().orEmpty()
 
-    /** The last request's `Authorization`. */
+    /** The last request's key, whichever header it came in. */
     fun lastKey(): String = keys.lastOrNull().orEmpty()
 
     override fun close() {

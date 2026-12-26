@@ -41,9 +41,15 @@ class ShellScreens(
         // Saved items are the Library's; its card is lent to a scan's result.
         ScanRoute(links.openSettings, links.result, organise = { OrganiseCard(it) })
     },
-    val check: @Composable (
-        ShellLinks,
-    ) -> Unit = { CheckRoute(it.openSettings, it.result.openLink, it.result.shorten, it.result.makeCode) },
+    val check: @Composable (ShellLinks) -> Unit = { links ->
+        CheckRoute(
+            links.openSettings,
+            links.result.openLink,
+            links.result.shorten,
+            links.result.makeCode,
+            links.openKeys,
+        )
+    },
     val make: @Composable (MakeHalf, ShellLinks) -> Unit = { half, links -> MakeTab(half, links) },
     val library: @Composable (ShellLinks) -> Unit = { LibraryRoute(it.openSettings, it.scan, it.result) },
     /** Settings, and what opens from there. */

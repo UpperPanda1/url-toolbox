@@ -25,7 +25,8 @@ internal fun percentDecode(text: String): String {
             i = next
         }
     }
-    return out.toString(Charsets.UTF_8)
+    // Not out.toString(charset): Android has that only since 13 (scripts/check_min_api.py).
+    return String(out.toByteArray(), Charsets.UTF_8)
 }
 
 private fun nextPercentOrEnd(

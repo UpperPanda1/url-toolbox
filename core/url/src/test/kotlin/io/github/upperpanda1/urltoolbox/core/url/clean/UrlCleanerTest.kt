@@ -88,6 +88,15 @@ class UrlCleanerTest {
         result.removed.map { it.name } shouldBe listOf("/ref=sr_1_1")
     }
 
+    /** ClearURLs gave up on it on 2026-12-21: Google's own pages need it now and then (their issue 554). */
+    @Test
+    fun clean_googlesSa_staysWhereItIsNoWrapper() {
+        val result = clean("https://www.google.com/search?q=lemon&sa=X&ved=abc&utm_source=x")
+
+        result.url shouldBe "https://www.google.com/search?q=lemon&sa=X"
+        result.removed.map { it.name } shouldBe listOf("ved", "utm_source")
+    }
+
     @Test
     fun clean_googleRedirect_unwraps() {
         val wrapper = "https://www.google.com/url?q=https%3A%2F%2Fexample.com%2Fp%3Futm_source%3Dx&sa=D"

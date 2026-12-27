@@ -82,7 +82,7 @@ check). Every library below is FOSS and available from a repository F-Droid acce
 
 | Asset | License | Notes |
 |---|---|---|
-| ClearURLs rules snapshot | LGPL-3.0 | `core/url/src/main/resources/rules/clearurls.min.json` from ClearURLs/Rules commit dd46755, with SHA-256, licence and source note **[measured 2026-12-20: 206 providers, all compile in Java regex]** |
+| ClearURLs rules snapshot | LGPL-3.0 | `core/url/src/main/resources/rules/clearurls.min.json` from ClearURLs/Rules commit 0024e16 (2026-12-21), with SHA-256, licence and source note **[measured 2026-12-28: 206 providers, all compile in Java regex]** |
 | Unicode confusables (trimmed) | Unicode License v3 | `core/url/src/main/resources/unicode/confusables-ascii.txt`: 1,520 mappings to ASCII letters and digits from Unicode 17.0.0 (unicodetools commit 2e3bb50), by `scripts/gen_confusables.py` |
 | Top-level domains | MPL-2.0 (Public Suffix List) | `core/url/src/main/resources/lists/tlds.txt`: 1,446 TLDs from the PSL's ICANN section (commit 12c041c), by `scripts/gen_tlds.py` |
 | Brand and shortener lists | GPL-3.0 (ours) | `lists/brands.json` (203 brands, 928 official domains, 3 official addresses on shared suffixes) and `lists/shorteners.txt` (109 hosts), curated in the repo. Domains: M1a's 386 from knowledge (not yet confirmed one by one); Google's country domains from its published `google.com/supported_domains`; other country sites added in M1c only when the site's own certificate also names the brand's main domain (245 of 268 candidates passed) **[measured 2026-12-23]** |

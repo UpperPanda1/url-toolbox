@@ -32,13 +32,22 @@ import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
 import io.github.upperpanda1.urltoolbox.core.ui.NoteRow
 import io.github.upperpanda1.urltoolbox.core.ui.RadioRow
 import io.github.upperpanda1.urltoolbox.core.ui.SwitchRow
+import io.github.upperpanda1.urltoolbox.core.ui.rememberLinkActions
 
-/** Settings, wired to its ViewModel. */
+/** Where the source is and questions are asked, in the open. The app itself sends nothing there. */
+private const val PROJECT_PAGE = "https://github.com/UpperPanda1/url-toolbox"
+
+/**
+ * Settings, wired to its ViewModel.
+ *
+ * @param onOpenLink opens a link in a real browser; false when there is none.
+ */
 @Composable
 fun SettingsRoute(
     onBack: () -> Unit,
     onOpenLicences: () -> Unit,
     onOpenKeys: () -> Unit,
+    onOpenLink: (String) -> Boolean,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
     transfer: TransferViewModel = hiltViewModel(),
@@ -57,6 +66,7 @@ fun SettingsRoute(
         onBack,
         onOpenLicences,
         onOpenKeys,
+        onOpenLink,
         modifier,
         snackbar,
     ) { LibraryCard(library, transfer::onEvent, windows, snackbar) }
@@ -75,6 +85,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onOpenLicences: () -> Unit,
     onOpenKeys: () -> Unit,
+    onOpenLink: (String) -> Boolean,
     modifier: Modifier = Modifier,
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
     library: @Composable () -> Unit,
@@ -102,6 +113,12 @@ fun SettingsScreen(
     }
     SettingsCard(stringResource(R.string.settings_about)) {
         TextRow(stringResource(R.string.settings_version), version)
+        val links = rememberLinkActions(onOpenLink, snackbar)
+        TextRow(
+            stringResource(R.string.settings_questions),
+            stringResource(R.string.settings_questions_hint),
+            onClick = { links.open(PROJECT_PAGE) },
+        )
         TextRow(
             stringResource(R.string.settings_licences),
             stringResource(R.string.settings_licences_hint),

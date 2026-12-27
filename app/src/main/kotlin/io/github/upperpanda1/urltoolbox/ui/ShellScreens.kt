@@ -55,7 +55,7 @@ class ShellScreens(
     /** Settings, and what opens from there. */
     val above: @Composable (NavKey, ShellLinks) -> Unit = { key, links ->
         when (key) {
-            SettingsKey -> SettingsRoute(links.back, links.openLicences, links.openKeys)
+            SettingsKey -> SettingsRoute(links.back, links.openLicences, links.openKeys, links.result.openLink)
             LicencesKey -> LicencesScreen(links.back)
             KeysKey -> KeysRoute(links.back, links.result.openLink)
         }

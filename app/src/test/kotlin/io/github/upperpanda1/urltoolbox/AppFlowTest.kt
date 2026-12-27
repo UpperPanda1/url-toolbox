@@ -143,6 +143,20 @@ class AppFlowTest {
         waitFor("Allow camera")
     }
 
+    /** The one way to reach the people who make this. It opens the browser and sends nothing. */
+    @Test
+    fun settings_leadToWhereQuestionsCanBeAsked() {
+        installABrowser()
+        launch()
+        waitFor("Allow camera")
+        compose.onNodeWithContentDescription("Settings").performClick()
+
+        compose.onNodeWithText("Source code and questions").performScrollTo().performClick()
+
+        val opened = checkNotNull(shadowOf(app).nextStartedActivity) { "nothing opened" }
+        check(opened.dataString == "https://github.com/UpperPanda1/url-toolbox") { "opened $opened" }
+    }
+
     @Test
     fun aSharedLink_opensInCheck() {
         val share =

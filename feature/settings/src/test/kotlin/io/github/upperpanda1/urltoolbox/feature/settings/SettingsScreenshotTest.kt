@@ -4,9 +4,9 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.fontScale
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
+import io.github.upperpanda1.urltoolbox.core.screenshots.recordScreen
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -25,14 +25,17 @@ class SettingsScreenshotTest {
         content: @Composable () -> Unit = {
             SettingsWithLibrary(SettingsUiState(clearable = 12))
         },
-    ) = captureRoboImage("src/test/screenshots/$name.png", roborazziComposeOptions = options) {
+    ) = recordScreen("src/test/screenshots/$name.png", options = options) {
         UrlToolboxTheme(darkTheme = dark, dynamicColor = dynamicColor, content = content)
     }
 
+    /** High enough for all of it, down to the last row. */
     @Test
+    @Config(qualifiers = "w411dp-h1150dp-xhdpi")
     fun settings_light() = capture("settings_light", dark = false)
 
     @Test
+    @Config(qualifiers = "w411dp-h1150dp-xhdpi")
     fun settings_dark() = capture("settings_dark", dark = true)
 
     /** A full phone: the scans are still there, and so is the way to try again. */
@@ -54,6 +57,7 @@ class SettingsScreenshotTest {
     fun settings_tablet() = capture("settings_tablet", dark = false)
 
     @Test
+    @Config(qualifiers = "w411dp-h1900dp-xhdpi")
     fun settings_fontScale2() =
         capture("settings_fontScale2", false, options = RoborazziComposeOptions.Builder().fontScale(2f).build())
 
@@ -71,7 +75,7 @@ internal fun SettingsWithLibrary(
     library: TransferUiState = TransferUiState(items = 42),
 ) {
     val snackbar = remember { SnackbarHostState() }
-    SettingsScreen(state, "0.0.1", {}, {}, {}, {}, snackbar = snackbar) {
+    SettingsScreen(state, "1.0.0", {}, {}, {}, {}, { true }, snackbar = snackbar) {
         LibraryCard(library, {}, FileWindows({}, {}), snackbar)
     }
 }

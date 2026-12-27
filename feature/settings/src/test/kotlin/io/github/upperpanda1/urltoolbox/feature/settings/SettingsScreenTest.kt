@@ -77,12 +77,15 @@ class SettingsScreenTest {
     @After
     fun tearDown() = storeScope.cancel()
 
-    private fun show() {
+    private val opened = mutableListOf<String>()
+
+    private fun show(hasBrowser: Boolean = true) {
         val vm = SettingsViewModel(settings, library)
         compose.setContent {
             UrlToolboxTheme(dynamicColor = false) {
                 val state by vm.uiState.collectAsState()
-                SettingsScreen(state, "0.0.1", vm::onEvent, onBack = {}, onOpenLicences = {}, onOpenKeys = {}) {}
+                val openLink = { link: String -> hasBrowser.also { opened += link } }
+                SettingsScreen(state, "1.0.0", vm::onEvent, {}, onOpenLicences = {}, onOpenKeys = {}, openLink) {}
             }
         }
         compose.waitUntil(5_000) {
@@ -173,6 +176,24 @@ class SettingsScreenTest {
         show()
 
         compose.onNodeWithText("Use my wallpaper's colours").assertDoesNotExist()
+    }
+
+    @Test
+    fun questions_openTheProjectsPage() {
+        show()
+
+        compose.onNodeWithText("Source code and questions").performScrollTo().performClick()
+
+        opened shouldBe listOf("https://github.com/UpperPanda1/url-toolbox")
+    }
+
+    @Test
+    fun questions_withoutABrowser_offerToCopyTheLink() {
+        show(hasBrowser = false)
+
+        compose.onNodeWithText("Source code and questions").performScrollTo().performClick()
+
+        compose.onNodeWithText("No browser found. Copy the link instead?").assertIsDisplayed()
     }
 
     /** A licence whose text is missing would only show when someone opens it. */

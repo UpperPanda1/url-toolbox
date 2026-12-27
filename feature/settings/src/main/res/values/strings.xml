@@ -29,6 +29,8 @@
     <string name="settings_keys_hint">Your own keys for shortening links and for VirusTotal</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Version</string>
+    <string name="settings_questions">Source code and questions</string>
+    <string name="settings_questions_hint">Opens github.com. Report a fault or a false alarm there.</string>
     <string name="settings_licences">Licences</string>
     <string name="settings_licences_hint">What URL Toolbox is made of</string>
     <!-- The card Library (ui-build-plan.md §12.4) -->

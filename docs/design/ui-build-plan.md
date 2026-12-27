@@ -1283,7 +1283,7 @@ No button, no icon, no new kind of control. The app sends nothing: what is writt
 
 ### 13.3 What every recorded picture is checked for, from now on
 
-By a program, in the gate: every control has a name; at least 48 dp to the touch; no two controls that sound the same or cover each other; text at 4.5 : 1 or more, 3 : 1 from 24 px on; an order of reading that ends. Left out on purpose, each with its reason in the code.
+By a program, in the gate, for pictures of Android 14 and newer: every control has a name; at least 48 dp to the touch; no two controls that sound the same or cover each other; text at 4.5 : 1 or more, 3 : 1 from 24 sp on, or 18.66 sp in bold; of a text in two colours the stronger one counts; an order of reading that ends. Left out on purpose, each with its reason in the code.
 
 ## 14. Later screens
 

@@ -11,11 +11,11 @@ session with, the reading order, the workflow (research, plan, build, test, veri
 **URL Toolbox** is an Android app: a one-stop shop for URL-related tools.
 Target store: **F-Droid** (so everything must be FOSS). License: **GPL-3.0** (see `LICENSE`).
 
-Current phase: **M0 to M2b, M5a, M4a, M4b, M3a, M5b, M6 and M3b built** (build, F-Droid release setup, design system, navigation
+Current phase: **M0 to M2b, M5a, M4a, M4b, M3a, M5b, M6, M3b and M8a built** (build, F-Droid release setup, design system, navigation
 shell, CI; the offline link engine; the Check screen, redirect tracer and share / "Open with" /
 text-selection entry points; the scan engine and storage: native decoder, payload parsers and builders,
 library database, CI emulator job; corrected verdicts and the app's own look, M1c; the scanner, results for every kind of code, the Library list and
-Settings, M2b; the shortener without keys, M5a; the QR maker, M4a, and its forms, M4b; folders, tags, labels and search in the Library, M3a; the whole app reviewed 2026-12-26, and its fixes checked; the person's own keys, T.LY and SmartLnks, M5b; what VirusTotal knows about a link, M6; export and import, M3b); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: **M8a, ready for the store**. The owner's first **phone run** can happen any day and is needed before the release (M8b). The order of all milestones is in [docs/next-steps.md](docs/next-steps.md).
+Settings, M2b; the shortener without keys, M5a; the QR maker, M4a, and its forms, M4b; folders, tags, labels and search in the Library, M3a; the whole app reviewed 2026-12-26, and its fixes checked; the person's own keys, T.LY and SmartLnks, M5b; what VirusTotal knows about a link, M6; export and import, M3b; everything for the store that needs no phone, M8a); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: **the owner's first phone run**, then **M8b, release 1.0**; most of its steps are the owner's ([checklist](docs/fdroid-checklist.md)). The order of all milestones is in [docs/next-steps.md](docs/next-steps.md).
 
 ## Owner's requirements (from the original brief, 2026-12-19)
 
@@ -70,7 +70,7 @@ What this means in practice:
 | Shorteners | Scraping allowed where a service has no usable API (owner, 2026-12-23), within the limits below; spoo.me default; is.gd/v.gd anonymous; TinyURL without a key or with your own; T.LY bring-your-own-key; SmartLnks as a hand-off: copy, their website, paste back ([ADR-0006](docs/adr/0006-shortener-provider-policy.md)) |
 | Privacy | Offline by default; network only on user action or opt-in setting; no analytics/crash reporting ([ADR-0007](docs/adr/0007-privacy-and-network-policy.md)) |
 | Library items | Folder = one per item (1 nesting level), tags = many, label = custom title + colour label; scans auto-saved; redirects traced only on tap ([decisions log](docs/open-questions.md)) |
-| Modules | `:app`, `:feature:{check,scanner,library,generator,shortener,settings}`, `:core:{designsystem,ui,data,database,datastore,network,barcode,qr,payload,url,model,testing}` ([ADR-0008](docs/adr/0008-modularization.md)); created only when a milestone needs them |
+| Modules | `:app`, `:feature:{check,scanner,library,generator,shortener,settings}`, `:core:{designsystem,ui,data,database,datastore,network,barcode,qr,payload,url,model,testing,screenshots}` ([ADR-0008](docs/adr/0008-modularization.md)); created only when a milestone needs them |
 
 ## Hard rules
 
@@ -117,7 +117,7 @@ Method and commands: [docs/testing.md](docs/testing.md).
 1. Plan written before code (a plan in `docs/superpowers/plans/` with a facts table; claims tagged
    [verified: source] / [measured] / [code] / [inference]).
 2. Tests first for rule classes; mutation-checked; Compose UI and **Roborazzi screenshot** tests for
-   visible changes, and every new or changed screenshot opened and looked at (light, dark, dynamic
+   visible changes (`recordScreen`, which also looks at accessibility), and every new or changed screenshot opened and looked at (light, dark, dynamic
    colour off, font scale 2.0, phone and tablet width).
 3. The gate passes (testing.md §1) and its evidence is read: test counts from the XML, lint categories,
    APK size, F-Droid APK checks.
@@ -147,7 +147,8 @@ scripts/repro_check.sh                  # two clean release builds must match
 ```
 
 Instrumented tests (`connectedDebugAndroidTest`) need an emulator, which the sandbox lacks; they start
-in CI from M2a, in their own path-filtered workflow (testing.md layer 3b). The repository was found private and
+in CI from M2a, in their own path-filtered workflow (testing.md layer 3b). The release build itself is started and used on emulators
+by `start.yml` (layer 7). The repository was found private and
 public again on 2026-12-27 (Q12); F-Droid needs it public, and only then are CI minutes free.
 
 ## Documentation map
@@ -173,7 +174,7 @@ public again on 2026-12-27 (Q12); F-Droid needs it public, and only then are CI 
 | [docs/roadmap.md](docs/roadmap.md) | Milestones M0–M8 with exit criteria, risks |
 | [docs/next-steps.md](docs/next-steps.md) | Critical path, immediate steps, milestone gates |
 | [docs/open-questions.md](docs/open-questions.md) | Decisions log (owner's answers, 2026-12-19) |
-| [docs/superpowers/plans/](docs/superpowers/plans/) | Task-by-task implementation plans (M0, M1a, M1b, M2a, M1c, M2b, M5a, M4a, M4b, M3a, M5b, M6, M3b) |
+| [docs/superpowers/plans/](docs/superpowers/plans/) | Task-by-task implementation plans (M0, M1a, M1b, M2a, M1c, M2b, M5a, M4a, M4b, M3a, M5b, M6, M3b, M8a) |
 | [docs/reviews/](docs/reviews/2026-12-19-plan-review.md) | Plan and code reviews and their fixes |
 | [docs/adr/](docs/adr/README.md) | Architecture decision records |
 

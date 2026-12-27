@@ -25,9 +25,9 @@ plan, build and test, and a prompt for starting a new session. Then [next steps]
 ## Planning
 - [Roadmap](roadmap.md)
 - [Next steps](next-steps.md)
-- [F-Droid checklist](fdroid-checklist.md): its rules, what is met, every step and who takes it
+- [F-Droid checklist](fdroid-checklist.md): its rules, what is met, every step and who takes it; the [recipe](fdroid/io.github.upperpanda1.urltoolbox.yml) for them
 - [Decisions log](open-questions.md)
-- Implementation plans: [M0 foundation](superpowers/plans/2026-12-19-m0-foundation.md), [M1a URL engine core](superpowers/plans/2026-12-19-m1a-url-engine-core.md), [M1b Check screen and tracer](superpowers/plans/2026-12-20-m1b-check-screen-tracer.md), [M2a scan engine and storage](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md), [M1c trust and identity](superpowers/plans/2026-12-23-m1c-trust-identity.md), [M2b scanner screen](superpowers/plans/2026-12-23-m2b-scanner-screen.md), [M5a shortener](superpowers/plans/2026-12-23-m5a-shortener.md), [M4a QR maker](superpowers/plans/2026-12-24-m4a-qr-maker.md), [M4b forms](superpowers/plans/2026-12-24-m4b-qr-forms.md), [M3a folders, tags, labels, search](superpowers/plans/2026-12-24-m3a-library.md), [M5b keys, T.LY and SmartLnks](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md), [M6 VirusTotal](superpowers/plans/2026-12-26-m6-virustotal.md), [M3b export and import](superpowers/plans/2026-12-27-m3b-export-import.md)
+- Implementation plans: [M0 foundation](superpowers/plans/2026-12-19-m0-foundation.md), [M1a URL engine core](superpowers/plans/2026-12-19-m1a-url-engine-core.md), [M1b Check screen and tracer](superpowers/plans/2026-12-20-m1b-check-screen-tracer.md), [M2a scan engine and storage](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md), [M1c trust and identity](superpowers/plans/2026-12-23-m1c-trust-identity.md), [M2b scanner screen](superpowers/plans/2026-12-23-m2b-scanner-screen.md), [M5a shortener](superpowers/plans/2026-12-23-m5a-shortener.md), [M4a QR maker](superpowers/plans/2026-12-24-m4a-qr-maker.md), [M4b forms](superpowers/plans/2026-12-24-m4b-qr-forms.md), [M3a folders, tags, labels, search](superpowers/plans/2026-12-24-m3a-library.md), [M5b keys, T.LY and SmartLnks](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md), [M6 VirusTotal](superpowers/plans/2026-12-26-m6-virustotal.md), [M3b export and import](superpowers/plans/2026-12-27-m3b-export-import.md), [M8a ready for the store](superpowers/plans/2026-12-28-m8a-ready-for-the-store.md)
 - [Plan review, 2026-12-19](reviews/2026-12-19-plan-review.md)
 - [Code review of M0 and M1a, 2026-12-20](reviews/2026-12-20-m0-m1a-code-review.md)
 - [Plan review of M1b–M8, 2026-12-20](reviews/2026-12-20-plan-review-m1b-m8.md)
@@ -43,5 +43,6 @@ plan, build and test, and a prompt for starting a new session. Then [next steps]
 - [Its fixes checked, and M5b to M8, 2026-12-26](reviews/2026-12-26-fixes-and-m5b-review.md)
 - [The failed CI run, and the plan from M6 to 1.0, 2026-12-26](reviews/2026-12-26-plan-review-m6-m8.md)
 - [The plan from export and import to 1.0, 2026-12-27](reviews/2026-12-27-plan-review-m3b-m8.md)
+- [The plan of the release, 2026-12-28](reviews/2026-12-28-plan-review-m8.md)
 
 Project rules and the owner's requirements live in [CLAUDE.md](../CLAUDE.md).

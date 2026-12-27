@@ -14,7 +14,7 @@
 | S4 | Med | **Nobody can tell you about a fault.** The app names no address. The roadmap's answer to false alarms was "'Not suspicious? Tell us' via issue link", which was never built, and F-Droid takes questions from others as the sign that an app has users ([checklist](../fdroid-checklist.md) E2) | [code: no link to the project in `:feature:settings`], [roadmap, risks] | One more row in the card About (Task 4). Nothing is sent by the app |
 | S5 | Med | **The dry run of the release needn't wait for the merge.** `release.yml` also starts for a pull request that touches it or `app/build.gradle.kts`, and ours does. GitHub runs a pull request on its merge commit, so opening the request is the dry run, with a throw-away key and before anything reaches `main` | [code: `release.yml`], [verified: [GitHub, events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)] | M8b: the dry run is the pull request itself. It is still yours to ask for |
 | S6 | Med | **Store pictures get old without anybody noticing.** Copied by hand they show the app of that day | [inference] | They are made by a test from the app's own screens and compared in the gate, like every other picture (Task 6) |
-| S7 | Low | The store text is one paragraph of 150 words | [code: `full_description.txt`] | A list. F-Droid shows `ul` and `li` [verified: [F-Droid, texts and pictures](https://f-droid.org/docs/All_About_Descriptions_Graphics_and_Screenshots/), 2026-12-27] |
+| S7 | Low | The store text is one paragraph of 150 words | [code: `full_description.txt`] | A list of short lines, each with a "•". `ul` and `li` are allowed, but every line break becomes a `br`, which would pull such a list apart [verified: [F-Droid, texts and pictures](https://f-droid.org/docs/All_About_Descriptions_Graphics_and_Screenshots/), 2026-12-27] |
 | S8 | Low | Texts and pictures count from the tag: "F-Droid will only use metadata files from the latest release" | [verified: same page] | Said in the checklist: they have to be right before the tag, not before the request |
 | S9 | Low | `testing.md` still called the repository private | [measured 2026-12-28: GitHub's API says public] | Corrected |
 
@@ -56,5 +56,5 @@ No screen gets a new button or pill. The one new thing people see is a row of te
 
 - `gh api`: the last run on the branch was green, the repository is public. ClearURLs' rules compared with ours by a script: one difference, Google's `sa` is no longer removed.
 - F-Droid's and GitHub's pages read on 2026-12-27 and 28, some from a copy a day old.
-- Not checked: whether the emulator with Android 16 can show windows; the one with Android 17 can't. Task 1 finds out.
+- Not known then: whether the emulator with Android 16 can show windows; the one with Android 17 can't. Task 1 found out: it can.
 - This review and the plan have the same author.

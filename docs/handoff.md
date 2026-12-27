@@ -1,10 +1,9 @@
 # Handoff: start here
 
-**Updated:** 2026-12-27 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
-open one only when the owner asks) · **State:** M0 to M2b, M5a, M4a, M4b, M3a, M5b, M6 and M3b done, and the whole app reviewed on
-2026-12-26 ([review](reviews/2026-12-26-app-review.md), [its fixes checked](reviews/2026-12-26-fixes-and-m5b-review.md)); all five features of the brief are built. Next is
-**M8a, ready for the store**, then M8b, the release. The owner's **first phone run** (next-steps.md step 6b, with a short list) can happen any day;
-only M8b waits for it ([review](reviews/2026-12-27-plan-review-m3b-m8.md)).
+**Updated:** 2026-12-28 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
+open one only when the owner asks) · **State:** M0 to M2b, M5a, M4a, M4b, M3a, M5b, M6, M3b and M8a done, and the whole app reviewed on
+2026-12-26 ([review](reviews/2026-12-26-app-review.md), [its fixes checked](reviews/2026-12-26-fixes-and-m5b-review.md)); all five features of the brief are built, and so is all a release needs
+that Claude can do alone ([review](reviews/2026-12-28-plan-review-m8.md)). Next is the owner's **first phone run** (next-steps.md step 6b, with a short list), then **M8b, the release**.
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
 is, which files to read in which order, how we research, plan, build, test and verify, and what we
@@ -14,7 +13,7 @@ Current numbers (tests, coverage, APK size) live only in [CHANGELOG.md](../CHANG
 ## 1. Prompt for a new session
 
 Paste this as the first message of a new session, with its last line replaced by the task. The next task,
-M8a, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching and asks for the gate at the start.
+the phone run's findings and M8b, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching and asks for the gate at the start.
 
 ```text
 You are continuing URL Toolbox, a FOSS Android app for F-Droid (Kotlin, Jetpack Compose, Material You,
@@ -65,16 +64,17 @@ claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
 Task: <the task>
 ```
 
-**The next task (M8a), ready to paste as the last line:**
+**The next task (phone notes, then M8b), ready to paste as the last line:**
 
 ```text
-Task: Build M8a, ready for the store (docs/roadmap.md, phase B of docs/fdroid-checklist.md).
-0. My phone notes, if I have any: <paste them here>. Fix what they show first, each with a test that fails first.
-1. Plan it first: the newest ClearURLs rules with the corpus run again, an accessibility check of every screen, store pictures and text, version 1.0.0, F-Droid's recipe checked with their own tool. Read F-Droid's pages again before you rely on them.
-2. Build it step by step, test first; look at every picture. The gate runs at the end.
-3. Verify the work, get a second, independent review, check each finding. Then the gate and the emulators.
-4. Update the docs and this handoff, and tick off docs/fdroid-checklist.md; it lists what only I can do.
-5. Q12, Q14, Q16, Q18 and Q20 to Q25 in docs/open-questions.md: <your answers, or "as recommended">.
+Task: Fix what my phone run found, then prepare the release (M8b in docs/roadmap.md, phases A, C and D of docs/fdroid-checklist.md).
+1. My phone notes, by the numbers of the short list in docs/next-steps.md: <paste them here>. Find the cause of each, then fix it with a test that fails first. Say which numbers I left out.
+2. If a fix changes a screen, record its pictures again and look at them; the store pictures are among them.
+3. Compare the ClearURLs rules with the newest once more; take them if they differ.
+4. Verify the work, get a second, independent review, check each finding. The gate and the emulators run at the end.
+5. Release: I <allow / don't allow yet> a pull request to main. Opening it is the dry run of release.yml: read its log and fix what fails. Don't merge and don't set a tag before I say so.
+6. Tell me step by step what only I can do: the key, the three secrets, the tag.
+7. Q12, Q14, Q16, Q18 and Q20 to Q25 in docs/open-questions.md: <your answers, or "as recommended">.
 ```
 
 ## 2. The project in one page
@@ -111,7 +111,8 @@ scraping within limits (allowed since 2026-12-23, ADR-0006; T.LY stays bring-you
 | M5b Keys, T.LY, SmartLnks | Done | `ApiKeyStore` (`:core:datastore`) and `KeystoreBox` (`:core:data`), page Keys in `:feature:settings`, T.LY and TinyURL's own interface in `:core:network/shorten`, `ServiceChoice` and the hand-off in `:feature:shortener`; built 2026-12-26 ([plan, As built](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md)). The live services are untried |
 | M6 VirusTotal | Done | `VirusTotal` in `:core:network/scan`, `AskScanners` in `:core:data`, `ReportFinding` in `:core:url`, `LinkScan` and the card in `:feature:check`, a fourth card on the page Keys; built 2026-12-26 ([plan, As built](superpowers/plans/2026-12-26-m6-virustotal.md#as-built-2026-12-26)). No real answer was ever seen |
 | M3b Export, import | Done | `transfer/` in `:core:data` (`LibraryTransfer`, the file, the rules), `ChosenPlace` in `:core:ui`, the card Library in `:feature:settings`; built 2026-12-27 ([plan, As built](superpowers/plans/2026-12-27-m3b-export-import.md#as-built-2026-12-27)). Android's own window was only played in tests |
-| M8a Ready for the store, M8b Release 1.0 | **M8a is next**; M8b needs the phone run | [F-Droid checklist](fdroid-checklist.md): its rules checked against the app, every step and who takes it, the recipe as a draft; [roadmap.md](roadmap.md); a plan is written when each starts |
+| M8a Ready for the store | Done | The release build started and used on emulators (`start.yml`, `scripts/start_release.py`), `:core:screenshots` (accessibility of every recorded picture), a way to ask questions in Settings, version 1.0.0, store text and six store pictures made by a test, the [recipe](fdroid/io.github.upperpanda1.urltoolbox.yml); built 2026-12-28 ([plan, As built](superpowers/plans/2026-12-28-m8a-ready-for-the-store.md#as-built-2026-12-28)) |
+| M8b Release 1.0 | **Next**, after the phone run | [F-Droid checklist](fdroid-checklist.md), phases A, C and D, most of them the owner's; [roadmap.md](roadmap.md) |
 | M5c, M7, M9 | After 1.0, each only if the owner wants it | [roadmap.md](roadmap.md) |
 
 **Settled by the owner:** the library never goes into Android's cloud backup (Q13), the look (Q15).
@@ -150,7 +151,7 @@ fixed, not harmonised (ui-build-plan.md §4.1).
 | Keys for services (VirusTotal has one, too) | [M5b plan](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md), [ui-build-plan.md §10](design/ui-build-plan.md) | `core/model/…/ApiKey.kt`, `core/datastore/…/ApiKeyStore.kt`, `core/data/…/KeystoreBox.kt`, `feature/settings/…/KeysScreen.kt` (a new service is a `KeyOwner` and its `KeyLook`), `core/testing/…/MadeUpAndroidKeyStore.kt` |
 | VirusTotal, privacy, permissions | [M6 plan](superpowers/plans/2026-12-26-m6-virustotal.md), [ui-build-plan.md §11](design/ui-build-plan.md), [03-requirements.md](research/03-requirements.md) §2–4, [ADR-0007](adr/0007-privacy-and-network-policy.md) | `core/network/…/scan/VirusTotal.kt`, `core/data/…/AskScanners.kt`, `core/url/…/ReportFinding.kt`, `feature/check/…/LinkScan.kt` (state, rests, what happens after a trace) and `ScanSection.kt`; tests with `MadeUpScanners.kt` |
 | Export and import (M3b) | [plan](superpowers/plans/2026-12-27-m3b-export-import.md) (the file, the rules, facts), [ui-build-plan.md §12](design/ui-build-plan.md), [data-model.md §6](design/data-model.md) | `core/data/…/OrganiseRepository.kt` and `Names.kt` (rules for names, `stored { }`), `core/database/…/LibraryDaos.kt` (`putBack`: how two items become one), `core/ui/…/picture/` (Android's file window), `feature/settings/…/KeysScreen.kt` (a card with keys and dialogs) |
-| CI, release, F-Droid | [03-requirements.md §1](research/03-requirements.md) with §1.2 on Google's check, [roadmap.md](roadmap.md) M8a and M8b, testing.md layer 7 | `.github/workflows/`, `scripts/check_apk.py`, `scripts/repro_check.sh`, `fastlane/` |
+| CI, release, F-Droid | [F-Droid checklist](fdroid-checklist.md), [03-requirements.md §1](research/03-requirements.md) with §1.2 on Google's check, [roadmap.md](roadmap.md) M8a and M8b, testing.md layer 7 | `.github/workflows/`, `scripts/start_release.py`, `scripts/test_store_entry.py`, `app/src/test/…/store/StorePicturesTest.kt`, `scripts/check_apk.py`, `scripts/repro_check.sh`, `fastlane/` |
 | What other apps do | [01-competitive-analysis.md](research/01-competitive-analysis.md) | — |
 
 **Worked examples of the expected depth:** the [M0 plan](superpowers/plans/2026-12-19-m0-foundation.md)
@@ -196,6 +197,7 @@ core/url/                 Pure Kotlin link engine (entry: UrlEngineFactory.creat
   src/main/resources/     Bundled data with SOURCE/LICENSE files: rules/, unicode/, lists/
 core/testing/             Shared fixtures: corpus/phishing_like.tsv (made up), phishing_public.tsv (20 real,
                           never opened) and benign.tsv
+core/screenshots/         For tests only: `recordScreen` records a picture and looks at it for accessibility
 feature/check/            The Check screen: UI state, view model, sections
 feature/scanner/          The Scan tab. camera/ holds everything that knows CameraX, and the rules for what is read
 feature/library/          The Library tab: everything saved, by day, folder or tag; organise/ is the card and its dialogs
@@ -204,12 +206,13 @@ feature/shortener/        The Make tab: short links, with keys and by way of a w
 feature/generator/        The Make tab: QR codes (:app joins the two halves, ui/MakeTab.kt)
 config/detekt/            detekt rules (tuned, see §8)
 scripts/                  check_apk.py, test_summary.py, repro_check.sh, gen_tlds.py, gen_confusables.py,
-                          gen_barcode_samples.py (each Python script has a test_*.py); test_backup_rules.py
+                          gen_barcode_samples.py (each Python script has a test_*.py); test_backup_rules.py;
+                          start_release.py (uses the release build on an emulator); test_store_entry.py
 tools/design/             One-off generators: fallback colour scheme, font subsetting; how well QR looks scan
-fastlane/                 F-Droid store metadata
+fastlane/                 F-Droid store metadata; its pictures are recorded by :app's StorePicturesTest
 .claude/hooks/            session-start.sh: Android SDK, Maven mirror, warm-up (cloud sessions only)
 .github/workflows/        ci.yml (gate, APK checks, reproducibility), emulator.yml (instrumented tests on
-                          emulators, path-filtered), release.yml (sign outside Gradle)
+                          emulators, path-filtered), start.yml (the release build used on emulators), release.yml (sign outside Gradle)
 docs/                     Research, design, ADRs, plans, reviews, this handoff
 ```
 
@@ -459,6 +462,10 @@ find a direction before building it.
 | A file saved over a longer one can't be read | `openOutputStream(uri)` "may or may not truncate". Ask for `wt`, read back and compare |
 | One saved row stops the whole Library | Android can't read back a row over about 2 MB. Limit what comes from outside before it is stored |
 | The docs say one thing about the project on GitHub and GitHub another | `gh api repos/UpperPanda1/url-toolbox --jq .visibility`. It was private on 2026-12-22, public on 12-23, private on 12-27 in the morning and public a few hours later. Look before you rely on it |
+| The release build may be broken and every test is green | R8 changes only the release build, and tests run the debug build. `start.yml` starts it on Android 8 and 16 and uses it; read its log after every push that touches the app. A new feature gets a step in `scripts/start_release.py` |
+| A script can't find a button on the emulator | Its screen is only 320 × 640. Scroll by the size `wm size` gives, and expect half of a page to be further down |
+| A picture's accessibility check finds something | It names the text or the two controls. Fix the screen, not the rule. Parts that are scrolled half away are left out on purpose; a sheet of samples says `oneScreen = false` |
+| Google's accessibility checks say a contrast is bad and it isn't | They guess the colours from pixels (26 of 26 wrong here). `ContrastRule` measures the strongest pixel against the most frequent one |
 | `workflow_dispatch` can't be used on this branch | GitHub runs it only for workflows on the default branch. Until the branch is merged, a pushed commit whose message holds `[all images]` runs every emulator image |
 
 detekt settings changed on purpose (`config/detekt/detekt.yml`): `MagicNumber` ignores property

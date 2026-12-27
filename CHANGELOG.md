@@ -3,6 +3,41 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-28 — M8a: ready for the store, version 1.0.0
+
+**Request:** critically analyse the roadmap, check the plan for the next steps, plan step by step and build it; align the docs and the handoff; keep the look consistent: pixel art but sleek, buttons and pills not too big; the gate only after the building (owner, 2026-12-28).
+[Review of the plan](docs/reviews/2026-12-28-plan-review-m8.md) · [plan and what came of it](docs/superpowers/plans/2026-12-28-m8a-ready-for-the-store.md#as-built-2026-12-28).
+
+**What changed**
+
+1. **The app that people will install is now started and used with every change,** on emulators with Android 8 and 16. Until today only its parts and the test build had ever run.
+2. **Settings, About has a new row:** "Source code and questions" opens the project's page in your browser, to report a fault or a false alarm. The app sends nothing.
+3. **Version 1.0.0.** The test build on your phone calls itself "1.0.0-test", so the two can't be mixed up.
+4. **For screen readers:** screen titles are headings now, and a scanned text with a link in it has "Copy text" and "Share text" beside the link's own Copy and Share. They look the same as before.
+5. **Newest cleaning rules:** one change, a part of Google's links that is no longer taken out.
+6. **For the store:** the text as a list, "what's new", six pictures, and F-Droid's recipe as a file.
+
+No new button or pill, no new permission, no new library in the APK.
+
+**How it was verified:**
+- Gate on commit `3d30dcf`: **1,693 Gradle tests, 0 failures** (was 1,657; `core/url` 305, `core/ui` 190, `core/data` 153, `feature/library` 150, `core/payload` 110, `feature/check` 104, `feature/generator` 103, `core/network` 91, `app` 83, `feature/settings` 82, `feature/scanner` 75, `feature/shortener` 67, `core/designsystem` 61, `core/database` 35, `core/datastore` 26, new `core/screenshots` 22, `core/qr` 14, `core/barcode` 12, `core/model` 10), 88 script tests, no lint issues, coverage above 90 % where required.
+- Release APK arm64 3,999,396 bytes (was 3,997,704), universal 6,828,700 (was 6,827,008). `check_apk.py` and `check_min_api.py` OK.
+- **The release build, used by a script** that goes by the words on the screen: first start; a link from the share sheet, cleaned; a QR code made and saved; exported and imported through Android's own window; a licence read; the app ended and opened again with everything still there; the camera opened and held, by Android's own word; a code read from a picture. All eight steps passed on Android 8 and on Android 16. The first tries failed on mistakes in the script, never on the app.
+- **Accessibility of every recorded picture** from Android 14 on, now part of the gate: names, 48 dp to the touch, nothing on top of another, no two buttons that sound alike, contrast. Of 425 pictures 9 are new and 7 re-recorded, all looked at. One of the old ones had been cut off at the bottom since M2b; the app itself was right.
+- **Mutation checks:** 16 deliberate breakages of the new rules, 15 caught at once, one test added. A black square painted into a store picture stops the gate.
+- **F-Droid's own tools** (fdroidserver 2.4.6): 0 problems in the source, version 1.0.0 found, the recipe passes; one with two planted mistakes doesn't.
+- **An independent review:** eight findings, no fault in the app, all fixed. The one that mattered: the store text promised a little more than is true when a link is followed.
+- **Emulators** with Android 8 and 17: the tests of the single modules passed on commit `b820c3f`.
+
+**Not verified:** nothing ran on a phone. The emulator shows no code to its camera, and it is no measure of speed or battery. How the app sounds with TalkBack is for your ears. The live services and F-Droid's own machine were not tried, and `release.yml` has still never run on GitHub.
+
+**What to test on your phone:**
+1. Install the new test build over the old one; what you saved is still there. Settings, About says "1.0.0-test".
+2. Tap "Source code and questions": your browser opens the project's page on github.com.
+3. Scan or share a text with a link in it. The two rows of Copy and Share look as before; the upper one copies the text, the lower one the link.
+4. Turn on TalkBack (Android's Settings, Accessibility) and swipe through Check, a result and the Library. Every button says what it does, and the title is read as a heading.
+5. Then the [short phone list](docs/next-steps.md#the-short-phone-list): it is the last thing before the release.
+
 ## 2026-12-27 — F-Droid's rules checked, step by step to the request
 
 **Request:** analyse what F-Droid asks for and write a step-by-step checklist of what needs to be done, as a file (owner, 2026-12-27).

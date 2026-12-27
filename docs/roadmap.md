@@ -1,8 +1,8 @@
 # Roadmap
 
-**Date:** 2026-12-19, updated 2026-12-27 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a built the same day; M4 split, M4a and M4b built, M3 split and M3b moved behind M6 on 2026-12-24; M3a built 2026-12-25; M5b and M6 built 2026-12-26; M3b built and M8 split 2026-12-27 (reviews: [M3b to 1.0](reviews/2026-12-27-plan-review-m3b-m8.md), [M4](reviews/2026-12-24-plan-review-m4-m8.md), [M3](reviews/2026-12-24-plan-review-m3-m8.md), [M3a](reviews/2026-12-24-plan-review-m3a-m8.md))
+**Date:** 2026-12-19, updated 2026-12-27 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a built the same day; M4 split, M4a and M4b built, M3 split and M3b moved behind M6 on 2026-12-24; M3a built 2026-12-25; M5b and M6 built 2026-12-26; M3b built and M8 split 2026-12-27; M8a built 2026-12-28 (reviews: [the release](reviews/2026-12-28-plan-review-m8.md), [M3b to 1.0](reviews/2026-12-27-plan-review-m3b-m8.md), [M4](reviews/2026-12-24-plan-review-m4-m8.md), [M3](reviews/2026-12-24-plan-review-m3-m8.md), [M3a](reviews/2026-12-24-plan-review-m3a-m8.md))
 
-**Build order: M1c (done) → M2b (done) → M5a (done) → M4a (done) → M4b (done) → M3a (done) → M5b (done) → M6 (done) → M3b (done) → M8a → M8b, release 1.0.** The first phone run fits in anywhere before M8b. After 1.0, each only if the owner wants it: M5c, M7, M9. The numbers are names, kept so links in older
+**Build order: M1c (done) → M2b (done) → M5a (done) → M4a (done) → M4b (done) → M3a (done) → M5b (done) → M6 (done) → M3b (done) → M8a (done) → M8b, release 1.0.** The first phone run fits in anywhere before M8b. After 1.0, each only if the owner wants it: M5c, M7, M9. The numbers are names, kept so links in older
 documents still work; they no longer give the order ([review, 2026-12-23](reviews/2026-12-23-app-and-plan-review.md) P1–P5).
 
 Milestones are ordered by dependency and risk, not by the numbering in the owner's brief. The URL
@@ -248,12 +248,14 @@ Split on 2026-12-27 ([review](reviews/2026-12-27-plan-review-m3b-m8.md) T11): ha
 - APK size against the budget. No Baseline Profile in 1.0: it would put the reproducible build at risk for a start nobody has timed yet.
 - **Exit:** gate green; phase B of the [F-Droid checklist](fdroid-checklist.md) ticked off, which also lists what only the owner can do, each with its steps.
 
+- **M8a status:** built 2026-12-28 ([As built](superpowers/plans/2026-12-28-m8a-ready-for-the-store.md#as-built-2026-12-28)).
+
 **M8b, the owner, with what M8a prepared:**
 
 1. The findings of the phone run are fixed, and the long lists in the CHANGELOG gone through once.
 2. The repository stays public (Q12: private on some days in December, public again on 2026-12-27). F-Droid builds from public source only.
 3. A release key, with a copy in a safe place, as GitHub secrets. Losing it means no update can ever be installed over 1.0.
-4. The branch on `main`, then **a dry run of `release.yml`**: it has never run on GitHub (T5).
+4. **A dry run of `release.yml`**, which has never run on GitHub (T5): opening the pull request to `main` starts it by itself, because the version changed ([review](reviews/2026-12-28-plan-review-m8.md) S5). Then the merge.
 5. Whether the app is registered with Google (Q23), and universal or per-processor APKs (Q14).
 6. Tag `v1.0.0`: 1.0 comes out on GitHub.
 7. The request to F-Droid with the recipe, saying plainly which services aren't free software and that the code was written with AI. **Not before 2027-06-19** unless an exception fits: F-Droid wants six months of public development first (Q25, [checklist](fdroid-checklist.md) §2).
@@ -274,10 +276,10 @@ Split on 2026-12-27 ([review](reviews/2026-12-27-plan-review-m3b-m8.md) T11): ha
 | Someone looks a private link up on VirusTotal, where others can see it | Med | High | Said on the card before every look-up; never automatic; `#…`, name and password cut off (M6) |
 | F-Droid labels app NonFreeNet | Med | Low | Disclose honestly; FOSS default provider; offline core |
 | Native zxing-cpp breaks reproducible builds | Low–Med | Med | M2a spike builds twice with the library and keeps its already-stripped `.so` unstripped by AGP; ZXing-Java fallback flavour |
-| Lookalike false positives annoy users | Med | Med | Conservative thresholds, clear wording, "Not suspicious? Tell us" via issue link, curated lists |
+| Lookalike false positives annoy users | Med | Med | Conservative thresholds, clear wording, a place to report one (Settings, About, since M8a), curated lists |
 | Pixel style hurts readability/accessibility | Med | Med | Pixel font only for large display text, verdict words chosen for its clear letters; pixel keys keep Material's button semantics and 48 dp; accessibility checks each milestone |
 | F-Droid declines a request before six months of public development | High before 2027-06-19 | Med | 1.0 on GitHub first; ask when the six months are over or an exception fits (Q25) |
 | Google's check of who makes an app makes installing from F-Droid harder | High, from 2027 | Med | Own signing key and reproducible builds keep every choice open; the owner decides on registering (Q23) |
-| The first run of the release workflow is the real release | — | Med | Dry run right after the merge (M8b) |
+| The first run of the release workflow is the real release | — | Med | A dry run starts with the pull request, before the merge (M8b) |
 | An imported file is damaged or made to deceive | Low | High | Limits; all or nothing; verdicts are worked out on the phone, never read from a file (M3b) |
 | Scope creep (product lookup, frontends, widgets) | Med | Med | Roadmap gate: new features only after 1.0 unless the owner reprioritises |

@@ -1,6 +1,6 @@
 # F-Droid: what it asks for, and what is left to do
 
-**Date:** 2026-12-27 · **Status:** the app itself is in good shape; what is missing is time in public, store pictures, a signed release and the request.
+**Date:** 2026-12-27, phase B done 2026-12-28 · **Status:** the app and its store entry are ready; what is missing is time in public, a signed release and the request.
 Rules read on f-droid.org the same day. Evidence tags as in [testing.md §5](testing.md#5-evidence-tags).
 
 ## 1. The short version
@@ -38,7 +38,7 @@ It says "should", so a reviewer may decide otherwise. Asking early costs a refus
 
 | F-Droid asks for | Now | How we know |
 |---|---|---|
-| Free licence, file in the repository | ✓ GPL-3.0 | `LICENSE`. Whether "only" or "or later" isn't written anywhere: step B6 |
+| Free licence, file in the repository | ✓ GPL-3.0 | `LICENSE`; the README says version 3 only (B6) |
 | Public source, up to date | ◐ public, but `main` is empty | [measured: GitHub's API] |
 | Six months in public | ✗ from 2027-06-19 | §2 |
 | Only free libraries, from known sources | ✓ Google Maven and Maven Central only | [measured: F-Droid's scanner 2.4.6 on a clean copy: 0 problems] |
@@ -48,13 +48,13 @@ It says "should", so a reviewer may decide otherwise. Asking early costs a refus
 | No trackers, ads, or programs loaded later | ✓ | [ADR-0007](adr/0007-privacy-and-network-policy.md) |
 | No borrowed service keys | ✓ people enter their own | [ADR-0006](adr/0006-shortener-provider-policy.md) |
 | An app ID from an address you own | ✓ `io.github.upperpanda1.urltoolbox` | It can never change later |
-| Version readable without running the build | ✓ found 0.0.1 and 1 | [measured: F-Droid's own reader] |
-| Title up to 50 characters, short text up to 80, long one up to 4,000 | ✓ 11, 55, about 1,300 | [measured] |
-| "What's new" per version, up to 500 characters | ✓ for version code 1 | [measured: 213]. To be read again at 1.0.0 |
+| Version readable without running the build | ✓ found 1.0.0 and 1 | [measured: F-Droid's own reader] |
+| Title up to 50 characters, short text up to 80, long one up to 4,000 | ✓ 11, 64, about 1,450 | [measured: `test_store_entry.py`, in the gate] |
+| "What's new" per version, up to 500 characters | ✓ for version code 1, written for 1.0.0 | [measured: the same test] |
 | Icon | ✓ 512 × 512 | [measured] |
-| Pictures of the app | ✗ none | Step B3. Their "Latest" page also wants at least one translation: optional, step B7 |
+| Pictures of the app | ✓ six | Made by a test from the app's own screens, so they can't get old. Their "Latest" page also wants at least one translation: optional, step B7 |
 | A tag for each release, same as the version | ✗ no tag yet | `release.yml` checks that they match |
-| A recipe in their format | ◐ drafted in §5 | [measured: `fdroid lint` and `fdroid rewritemeta` find nothing; a planted mistake is found] |
+| A recipe in their format | ◐ [written](fdroid/io.github.upperpanda1.urltoolbox.yml), two values come with the release (§5) | [measured: `fdroid lint` and `fdroid rewritemeta` find nothing; a planted mistake is found] |
 | Same APK when rebuilt (recommended, not required) | ✓ so far | [measured: commit `b242d95` built here and on GitHub, different computers, folders and numbers of parallel tasks, same SHA-256 `3c512113…`]. F-Droid's own machine hasn't tried it |
 | "Useful to end users", "some unique value" | ✓ | [Comparison with other apps](research/01-competitive-analysis.md) |
 
@@ -65,20 +65,20 @@ It says "should", so a reviewer may decide otherwise. Asking early costs a refus
 **A. Now: start the clock properly**
 
 - [ ] **A1 · You:** leave the repository public. It was private on some days in December; every such day can be held against the six months ([Q12](open-questions.md)).
-- [ ] **A2 · You say yes, Claude does it:** bring the branch to `main`, so that visitors see the app and not only a licence. The dry run in D4 needs it, too: GitHub starts a workflow by hand only from `main`.
+- [ ] **A2 · You say yes, Claude does it:** bring the branch to `main`, so that visitors see the app and not only a licence. The pull request for it is the dry run of D4 at the same time.
 - [ ] **A3 · You:** say whether you already look after an app on F-Droid ([Q25](open-questions.md)). It decides whether phase E is needed.
 - [ ] **A4 · You, two minutes:** read [F-Droid's guide for contributors](https://gitlab.com/fdroid/fdroiddata/-/blob/master/CONTRIBUTING.md), mainly for a rule on AI-written code. GitLab doesn't let Claude's reader open it, so this page can't rule one out.
 
-**B. Get the store entry ready (M8a, Claude alone)**
+**B. Get the store entry ready (M8a, Claude alone; done 2026-12-28)**
 
-- [ ] **B1** Newest ClearURLs rules, all link tests run again.
-- [ ] **B2** Accessibility: every screen checked for screen readers, touch size, contrast and double font size.
-- [ ] **B3** 4 to 6 pictures in `fastlane/metadata/android/en-US/images/phoneScreenshots/`, named `1.png`, `2.png` and so on: Check, Scan, Make, Library, Settings, one of them dark. Made from the app's own screenshot tests, looked at one by one.
-- [ ] **B4** Store text and "what's new" read again for 1.0.0. If the version code stays 1, `1.txt` is the one that counts.
-- [ ] **B5** `versionName` 1.0.0 in `app/build.gradle.kts`.
-- [ ] **B6** One sentence on the licence in the README: "GPL-3.0-only" as long as you don't choose "or later".
+- [x] **B1** Newest ClearURLs rules, all link tests run again.
+- [x] **B2** Accessibility: every recorded picture from Android 14 on checked by a program, on every push. How it sounds is on the [phone list](next-steps.md#the-short-phone-list), step 25.
+- [x] **B3** Six pictures in `fastlane/metadata/android/en-US/images/phoneScreenshots/`, named `1.png`, `2.png` and so on: Check twice, a scan's result, Make, Library, a short link in the dark. Made by `StorePicturesTest`, looked at one by one.
+- [x] **B4** Store text and "what's new" written for 1.0.0. The version code stays 1, so `1.txt` is the one that counts. F-Droid takes texts and pictures as they are **at the tag**, so later corrections show only with the next version.
+- [x] **B5** `versionName` 1.0.0 in `app/build.gradle.kts`. The test build calls itself 1.0.0-test.
+- [x] **B6** One sentence on the licence in the README: "GPL-3.0-only" as long as you don't choose "or later".
 - [ ] **B7** Optional: the store text in a second language, Bangla for example, if you read it over.
-- [ ] **B8** The recipe of §5 with the real values that are known by then; lint again.
+- [x] **B8** The recipe of §5 with the values known so far; lint again.
 - **Done when:** gate green, F-Droid's scanner at 0 problems, everything pushed.
 
 **C. The first phone run (you)**
@@ -90,7 +90,7 @@ It says "should", so a reviewer may decide otherwise. Asking early costs a refus
 - [ ] **D1 · You:** make the release key on your own computer. Claude writes out the command; the key and its password never go into a chat, a commit or a document.
 - [ ] **D2 · You:** two copies in two safe places. **Without the key nobody can ever update the app;** they would have to delete it and start over.
 - [ ] **D3 · You:** store the key as three secrets on GitHub: `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`.
-- [ ] **D4 · Claude:** a dry run of `release.yml`. It has never run on GitHub. It signs with a throw-away key and publishes nothing.
+- [ ] **D4 · Claude:** read the dry run of `release.yml`. It has never run on GitHub. The pull request of A2 starts it, because the version changed; it signs with a throw-away key and publishes nothing.
 - [ ] **D5 · You decide:** one APK for all phones or one per processor ([Q14](open-questions.md); recommended: one, 6.8 MB), and whether to register with Google ([Q23](open-questions.md)).
 - [ ] **D6 · You say yes:** tag `v1.0.0`. The workflow tests, builds, signs and publishes `url-toolbox-1.0.0.apk`.
 - [ ] **D7 · You:** install that file on your phone. Export from the test build first, then import: the test build can't be updated to it.
@@ -114,44 +114,12 @@ It says "should", so a reviewer may decide otherwise. Asking early costs a refus
 
 **G. After that, for each version**
 
-- [ ] **G1** Raise `versionCode` and `versionName`, write `changelogs/<versionCode>.txt`, set the tag. F-Droid finds it by itself, usually within a few days.
+- [ ] **G1** Raise `versionCode` and `versionName`, write `changelogs/<versionCode>.txt`, add the version to the [recipe](fdroid/io.github.upperpanda1.urltoolbox.yml) (a test compares them), set the tag. F-Droid finds it by itself, usually within a few days.
 - [ ] **G2** If a version doesn't show up, look at F-Droid's build log first. A version whose rebuild differs is skipped, not published.
 
-## 5. The recipe, drafted
+## 5. The recipe
 
-Checked with F-Droid's tools (fdroidserver 2.4.6) with made-up values where `<…>` stands. Which categories exist was read off their site; their list in the data repository has the last word.
-
-```yaml
-Categories:
-  - Internet
-License: GPL-3.0-only
-AuthorName: UpperPanda1
-SourceCode: https://github.com/UpperPanda1/url-toolbox
-IssueTracker: https://github.com/UpperPanda1/url-toolbox/issues
-Changelog: https://github.com/UpperPanda1/url-toolbox/blob/HEAD/CHANGELOG.md
-
-AutoName: URL Toolbox
-
-RepoType: git
-Repo: https://github.com/UpperPanda1/url-toolbox.git
-Binaries: https://github.com/UpperPanda1/url-toolbox/releases/download/v%v/url-toolbox-%v.apk
-
-Builds:
-  - versionName: 1.0.0
-    versionCode: 1
-    commit: <full 40-character commit of tag v1.0.0>
-    subdir: app
-    gradle:
-      - yes
-    output: build/outputs/apk/release/app-universal-release-unsigned.apk
-
-AllowedAPKSigningKeys: <SHA-256 of the release certificate, 64 characters, lower case>
-
-AutoUpdateMode: Version
-UpdateCheckMode: Tags ^v[0-9.]+$
-CurrentVersion: 1.0.0
-CurrentVersionCode: 1
-```
+[io.github.upperpanda1.urltoolbox.yml](fdroid/io.github.upperpanda1.urltoolbox.yml), checked with F-Droid's tools (fdroidserver 2.4.6). Two values are rows of zeros until the release: `commit`, the full 40-character commit of the tag, and `AllowedAPKSigningKeys`, the SHA-256 of your release certificate in lower case (D8). `test_store_entry.py` holds its version, title and file names against the app and `release.yml`. Which categories exist was read off their site; their list in the data repository has the last word.
 
 - `output` is needed because our build makes five APKs and F-Droid has to know which one to compare.
 - `Binaries` and `AllowedAPKSigningKeys` make F-Droid publish **our** signed file once its own build matches. So the app from GitHub and the one from F-Droid can update each other, and there is one key, yours. Changing to this later would force everybody to reinstall.

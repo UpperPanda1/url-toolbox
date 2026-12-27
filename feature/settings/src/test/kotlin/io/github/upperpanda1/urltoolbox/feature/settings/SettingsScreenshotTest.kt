@@ -1,6 +1,8 @@
 package io.github.upperpanda1.urltoolbox.feature.settings
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.fontScale
@@ -21,7 +23,7 @@ class SettingsScreenshotTest {
         dynamicColor: Boolean = false,
         options: RoborazziComposeOptions = RoborazziComposeOptions.Builder().build(),
         content: @Composable () -> Unit = {
-            SettingsScreen(SettingsUiState(clearable = 12), "0.0.1", {}, {}, {}, {})
+            SettingsWithLibrary(SettingsUiState(clearable = 12))
         },
     ) = captureRoboImage("src/test/screenshots/$name.png", roborazziComposeOptions = options) {
         UrlToolboxTheme(darkTheme = dark, dynamicColor = dynamicColor, content = content)
@@ -37,7 +39,7 @@ class SettingsScreenshotTest {
     @Test
     fun settings_clearFailed() =
         capture("settings_clearFailed_light", dark = false) {
-            SettingsScreen(SettingsUiState(clearable = 12, clearFailed = true), "0.0.1", {}, {}, {}, {})
+            SettingsWithLibrary(SettingsUiState(clearable = 12, clearFailed = true))
         }
 
     @Test
@@ -60,4 +62,16 @@ class SettingsScreenshotTest {
 
     @Test
     fun licences_dark() = capture("licences_dark", dark = true) { LicencesScreen({}) }
+}
+
+/** The screen as it is on a phone with 42 items, or in another state of the card Library. */
+@Composable
+internal fun SettingsWithLibrary(
+    state: SettingsUiState = SettingsUiState(clearable = 12),
+    library: TransferUiState = TransferUiState(items = 42),
+) {
+    val snackbar = remember { SnackbarHostState() }
+    SettingsScreen(state, "0.0.1", {}, {}, {}, {}, snackbar = snackbar) {
+        LibraryCard(library, {}, FileWindows({}, {}), snackbar)
+    }
 }

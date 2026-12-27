@@ -31,6 +31,82 @@
     <string name="settings_version">Version</string>
     <string name="settings_licences">Licences</string>
     <string name="settings_licences_hint">What URL Toolbox is made of</string>
+    <!-- The card Library (ui-build-plan.md §12.4) -->
+    <string name="transfer_title">Library</string>
+    <string name="transfer_about">It is only on this phone. Keep a copy in a file, or take it to another phone.</string>
+    <string name="transfer_empty">Nothing to export yet. A file from another phone can be imported.</string>
+    <string name="transfer_export">Export</string>
+    <string name="transfer_import">Import</string>
+    <string name="transfer_exporting">Exporting…</string>
+    <string name="transfer_reading">Reading the file…</string>
+    <string name="transfer_importing">Importing…</string>
+    <string name="transfer_export_title">Export your library?</string>
+    <plurals name="transfer_export_items">
+        <item quantity="one">%1$d item goes into the file in plain text. Anyone who has the file can read it.</item>
+        <item quantity="other">%1$d items go into the file in plain text. Anyone who has the file can read it.</item>
+    </plurals>
+    <!-- %2$s is transfer_passwords -->
+    <plurals name="transfer_export_items_and_passwords">
+        <item quantity="one">%1$d item goes into the file in plain text, with %2$s. Anyone who has the file can read it.</item>
+        <item quantity="other">%1$d items go into the file in plain text, %2$s among them. Anyone who has the file can read it.</item>
+    </plurals>
+    <plurals name="transfer_passwords">
+        <item quantity="one">%1$d Wi-Fi password</item>
+        <item quantity="other">%1$d Wi-Fi passwords</item>
+    </plurals>
+    <string name="transfer_export_keys">Your keys for services aren\'t in it.</string>
+    <string name="transfer_choose_place">Choose a place</string>
+    <plurals name="transfer_exported">
+        <item quantity="one">Exported %1$d item.</item>
+        <item quantity="other">Exported %1$d items.</item>
+    </plurals>
+    <string name="transfer_import_title">Import these items?</string>
+    <plurals name="transfer_file">
+        <item quantity="one">%1$d item is in the file.</item>
+        <item quantity="other">%1$d items are in the file.</item>
+    </plurals>
+    <!-- %2$s is a date -->
+    <plurals name="transfer_file_from">
+        <item quantity="one">%1$d item, exported on %2$s.</item>
+        <item quantity="other">%1$d items, exported on %2$s.</item>
+    </plurals>
+    <plurals name="transfer_new">
+        <item quantity="one">%1$d is new.</item>
+        <item quantity="other">%1$d are new.</item>
+    </plurals>
+    <plurals name="transfer_completed">
+        <item quantity="one">%1$d item you already have gets a name, colour, folder or tags from it.</item>
+        <item quantity="other">%1$d items you already have get a name, colour, folder or tags from it.</item>
+    </plurals>
+    <plurals name="transfer_expired">
+        <item quantity="one">%1$d old scan is left out, because you keep scans for %2$d days.</item>
+        <item quantity="other">%1$d old scans are left out, because you keep scans for %2$d days.</item>
+    </plurals>
+    <plurals name="transfer_unreadable">
+        <item quantity="one">%1$d can\'t be read and is left out.</item>
+        <item quantity="other">%1$d can\'t be read and are left out.</item>
+    </plurals>
+    <string name="transfer_own_files">Only import files you made yourself.</string>
+    <plurals name="transfer_imported">
+        <item quantity="one">%1$d item imported.</item>
+        <item quantity="other">%1$d items imported.</item>
+    </plurals>
+    <string name="transfer_all_here">Everything in this file is in your library already.</string>
+    <string name="transfer_nothing">Nothing to import</string>
+    <string name="transfer_not_written">The file couldn\'t be written</string>
+    <string name="transfer_not_written_text">Try another place.</string>
+    <string name="transfer_not_opened">This file couldn\'t be opened</string>
+    <string name="transfer_not_opened_text">Try another copy.</string>
+    <string name="transfer_not_ours">This isn\'t an export from URL Toolbox</string>
+    <string name="transfer_damaged">This file is damaged</string>
+    <string name="transfer_damaged_text">Nothing was imported. Try another copy.</string>
+    <string name="transfer_newer">This file is from a newer URL Toolbox</string>
+    <string name="transfer_newer_text">Update the app, then import it.</string>
+    <string name="transfer_too_big">This file is too big</string>
+    <string name="transfer_nothing_imported">Nothing was imported.</string>
+    <string name="transfer_not_saved">The items couldn\'t be saved</string>
+    <string name="transfer_not_saved_text">The phone may be full. Nothing was imported.</string>
+
     <!-- What each licence covers -->
     <string name="licence_app">URL Toolbox itself, its icons and Linky</string>
     <string name="licence_apache">AndroidX, Jetpack Compose, CameraX, Room, Kotlin, OkHttp, Hilt, zxing-cpp, which reads the codes, and ZXing, which makes them</string>

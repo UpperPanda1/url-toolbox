@@ -20,11 +20,15 @@ import io.github.upperpanda1.urltoolbox.core.data.RoomLibraryBrowser
 import io.github.upperpanda1.urltoolbox.core.data.RoomLibraryRepository
 import io.github.upperpanda1.urltoolbox.core.data.RoomMadeCodeRepository
 import io.github.upperpanda1.urltoolbox.core.data.RoomOrganiseRepository
+import io.github.upperpanda1.urltoolbox.core.data.transfer.LibraryTransfer
+import io.github.upperpanda1.urltoolbox.core.data.transfer.RoomLibraryTransfer
 import io.github.upperpanda1.urltoolbox.core.database.LibraryDatabase
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
+import io.github.upperpanda1.urltoolbox.core.ui.file.ChosenPlace
 import io.github.upperpanda1.urltoolbox.core.url.UrlInspector
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import java.time.Clock
 import javax.inject.Singleton
 
@@ -85,4 +89,19 @@ object LibraryModule {
         library: LibraryRepository,
         settings: SettingsRepository,
     ): ProcessScannedCode = ProcessScannedCode(read, library, settings)
+
+    @Provides
+    fun libraryTransfer(
+        database: LibraryDatabase,
+        read: ReadCode,
+        settings: SettingsRepository,
+        clock: Clock,
+        @DefaultDispatcher dispatcher: CoroutineDispatcher,
+    ): LibraryTransfer =
+        RoomLibraryTransfer(database, read, { settings.historyRetention.first() }, clock, dispatcher)
+
+    @Provides
+    fun chosenPlace(
+        @ApplicationContext context: Context,
+    ): ChosenPlace = ChosenPlace(context)
 }

@@ -82,7 +82,7 @@ class SettingsScreenTest {
         compose.setContent {
             UrlToolboxTheme(dynamicColor = false) {
                 val state by vm.uiState.collectAsState()
-                SettingsScreen(state, "0.0.1", vm::onEvent, onBack = {}, onOpenLicences = {}, onOpenKeys = {})
+                SettingsScreen(state, "0.0.1", vm::onEvent, onBack = {}, onOpenLicences = {}, onOpenKeys = {}) {}
             }
         }
         compose.waitUntil(5_000) {

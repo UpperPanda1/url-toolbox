@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -40,8 +41,12 @@ fun SettingsRoute(
     onOpenKeys: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
+    transfer: TransferViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val library by transfer.uiState.collectAsStateWithLifecycle()
+    val windows = rememberFileWindows(transfer::onEvent)
+    val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
     SettingsScreen(
         state,
@@ -53,10 +58,15 @@ fun SettingsRoute(
         onOpenLicences,
         onOpenKeys,
         modifier,
-    )
+        snackbar,
+    ) { LibraryCard(library, transfer::onEvent, windows, snackbar) }
 }
 
-/** The first Settings screen (ui-build-plan.md §5.6). Later features add their own cards. */
+/**
+ * The first Settings screen (ui-build-plan.md §5.6). Later features add their own cards.
+ *
+ * @param library the card of that name, which has a view model of its own.
+ */
 @Composable
 fun SettingsScreen(
     state: SettingsUiState?,
@@ -66,9 +76,12 @@ fun SettingsScreen(
     onOpenLicences: () -> Unit,
     onOpenKeys: () -> Unit,
     modifier: Modifier = Modifier,
-) = SettingsPage(stringResource(R.string.settings_title), "screen_Settings", onBack, modifier) {
+    snackbar: SnackbarHostState = remember { SnackbarHostState() },
+    library: @Composable () -> Unit,
+) = SettingsPage(stringResource(R.string.settings_title), "screen_Settings", onBack, modifier, snackbar) {
     if (state != null) {
         Scans(state, onEvent)
+        library()
         // Older Android versions have no wallpaper colours to take.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             SettingsCard(stringResource(R.string.settings_look)) {

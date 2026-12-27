@@ -1,0 +1,218 @@
+package io.github.upperpanda1.urltoolbox.feature.settings
+
+import android.net.Uri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.upperpanda1.urltoolbox.core.data.transfer.FileReading
+import io.github.upperpanda1.urltoolbox.core.data.transfer.ImportSummary
+import io.github.upperpanda1.urltoolbox.core.data.transfer.LibraryContents
+import io.github.upperpanda1.urltoolbox.core.data.transfer.LibraryTransfer
+import io.github.upperpanda1.urltoolbox.core.data.transfer.MAX_FILE_BYTES
+import io.github.upperpanda1.urltoolbox.core.ui.file.ChosenPlace
+import io.github.upperpanda1.urltoolbox.core.ui.file.PlaceReading
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/**
+ * The card Library (ui-build-plan.md §12.4).
+ *
+ * @property items how many the library has.
+ * @property doing what is going on; it can be cancelled.
+ * @property problem why the last try came to nothing.
+ */
+data class TransferUiState(
+    val items: Int = 0,
+    val doing: Doing? = null,
+    val question: Question? = null,
+    val problem: Problem? = null,
+    val message: TransferMessage? = null,
+)
+
+enum class Doing { EXPORTING, READING, IMPORTING }
+
+sealed interface Question {
+    data class Export(
+        val contents: LibraryContents,
+    ) : Question
+
+    data class Import(
+        val about: ImportSummary,
+    ) : Question
+}
+
+sealed interface Problem {
+    data object NotWritten : Problem
+
+    data object NotOpened : Problem
+
+    data object NotOurs : Problem
+
+    data object Damaged : Problem
+
+    data object Newer : Problem
+
+    data object TooBig : Problem
+
+    data object NotSaved : Problem
+
+    /** Nothing in the file can come in, for the reasons that [about] counts. */
+    data class NothingToImport(
+        val about: ImportSummary,
+    ) : Problem
+}
+
+/** @property number tells one message from the next, which may say the same. */
+data class TransferMessage(
+    val what: TransferDone,
+    val number: Int,
+)
+
+sealed interface TransferDone {
+    data class Exported(
+        val items: Int,
+    ) : TransferDone
+
+    data class Imported(
+        val items: Int,
+    ) : TransferDone
+
+    data object AllHere : TransferDone
+
+    /** The phone has no app that shows files. */
+    data object NoApp : TransferDone
+}
+
+sealed interface TransferEvent {
+    data object ExportTapped : TransferEvent
+
+    /** Android's window is about to open: what the last try came to is no longer of interest. */
+    data object ImportTapped : TransferEvent
+
+    /** Where the new file goes. Can arrive in a new app, when Android ended the old one meanwhile. */
+    data class PlaceChosen(
+        val place: Uri,
+    ) : TransferEvent
+
+    data class FileChosen(
+        val place: Uri,
+    ) : TransferEvent
+
+    data object ImportConfirmed : TransferEvent
+
+    data object QuestionGone : TransferEvent
+
+    data object Cancelled : TransferEvent
+
+    data object NoApp : TransferEvent
+
+    data object MessageGone : TransferEvent
+}
+
+/** Ends with the screen, and with it whatever is going on; an import is then as if it had never begun. */
+@HiltViewModel
+class TransferViewModel
+    @Inject
+    constructor(
+        private val transfer: LibraryTransfer,
+        private val places: ChosenPlace,
+    ) : ViewModel() {
+        /** All but the number of items. */
+        private val card = MutableStateFlow(TransferUiState())
+        private var job: Job? = null
+        private var messages = 0
+
+        /** What the question before an import is about. */
+        private var file: FileReading.Ready? = null
+
+        /** Null until the library is counted. */
+        val uiState: StateFlow<TransferUiState?> =
+            combine(transfer.size, card) { size, card -> card.copy(items = size) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+        fun onEvent(event: TransferEvent) {
+            when (event) {
+                TransferEvent.ExportTapped ->
+                    work(doing = null) { TransferUiState(question = Question.Export(transfer.contents())) }
+                TransferEvent.ImportTapped -> card.update { it.copy(problem = null) }
+                is TransferEvent.PlaceChosen -> work(Doing.EXPORTING) { export(event.place) }
+                is TransferEvent.FileChosen -> work(Doing.READING) { look(event.place) }
+                TransferEvent.ImportConfirmed -> file?.let { work(Doing.IMPORTING) { import(it) } }
+                TransferEvent.QuestionGone -> {
+                    file = null
+                    card.update { it.copy(question = null) }
+                }
+                TransferEvent.Cancelled -> {
+                    job?.cancel()
+                    card.value = TransferUiState()
+                }
+                TransferEvent.NoApp -> card.value = done(TransferDone.NoApp)
+                TransferEvent.MessageGone -> card.update { it.copy(message = null) }
+            }
+        }
+
+        /** One thing at a time: a second tap while the first is at work does nothing. */
+        private fun work(
+            doing: Doing?,
+            block: suspend () -> TransferUiState,
+        ) {
+            if (job?.isActive == true) return
+            card.value = TransferUiState(doing = doing)
+            job = viewModelScope.launch { card.value = block() }
+        }
+
+        private suspend fun export(place: Uri): TransferUiState {
+            val file = transfer.export()
+            return if (file != null && places.writeChecked(place, file.bytes)) {
+                done(TransferDone.Exported(file.items))
+            } else {
+                TransferUiState(problem = Problem.NotWritten)
+            }
+        }
+
+        private suspend fun look(place: Uri): TransferUiState =
+            when (val file = places.read(place, MAX_FILE_BYTES)) {
+                is PlaceReading.Bytes -> look(transfer.read(file.bytes))
+                PlaceReading.TooMuch -> TransferUiState(problem = Problem.TooBig)
+                PlaceReading.Failed -> TransferUiState(problem = Problem.NotOpened)
+            }
+
+        private fun look(file: FileReading): TransferUiState =
+            when (file) {
+                is FileReading.Ready -> {
+                    val about = file.about
+                    when {
+                        about.added + about.completed > 0 -> {
+                            this.file = file
+                            TransferUiState(question = Question.Import(about))
+                        }
+                        about.expired + about.unreadable > 0 ->
+                            TransferUiState(problem = Problem.NothingToImport(about))
+                        else -> done(TransferDone.AllHere)
+                    }
+                }
+                FileReading.NotOurs -> TransferUiState(problem = Problem.NotOurs)
+                FileReading.Damaged -> TransferUiState(problem = Problem.Damaged)
+                FileReading.Newer -> TransferUiState(problem = Problem.Newer)
+                FileReading.TooBig -> TransferUiState(problem = Problem.TooBig)
+            }
+
+        private suspend fun import(file: FileReading.Ready): TransferUiState {
+            this.file = null
+            val imported = file.import() ?: return TransferUiState(problem = Problem.NotSaved)
+            return done(if (imported.items == 0) TransferDone.AllHere else TransferDone.Imported(imported.items))
+        }
+
+        private fun done(what: TransferDone) = TransferUiState(message = TransferMessage(what, ++messages))
+
+        private companion object {
+            const val STOP_TIMEOUT_MS = 5_000L
+        }
+    }

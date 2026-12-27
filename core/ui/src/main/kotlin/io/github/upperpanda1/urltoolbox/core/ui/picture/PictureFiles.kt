@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.core.content.FileProvider
 import io.github.upperpanda1.urltoolbox.core.qr.QrPicture
+import io.github.upperpanda1.urltoolbox.core.ui.file.ChosenPlace
 import java.io.File
 import java.io.IOException
 import java.io.OutputStream
@@ -22,6 +23,8 @@ internal class PictureFiles(
     private val context: Context,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
+    private val place = ChosenPlace(context)
+
     /**
      * Puts [picture] where one other app can read it, under a new name each time: the app it was shared with before
      * may still be sending the last one. Pictures over an hour old go first, since they can hold a password; the
@@ -41,10 +44,7 @@ internal class PictureFiles(
     fun write(
         picture: QrPicture,
         to: Uri,
-    ) {
-        val stream = context.contentResolver.openOutputStream(to) ?: throw IOException("nothing to write to")
-        stream.use { picture.writePng(it) }
-    }
+    ) = place.write(to) { picture.writePng(it) }
 
     /** Android's share sheet for a [picture] from [shareable], with a preview named [title]. */
     fun shareIntent(

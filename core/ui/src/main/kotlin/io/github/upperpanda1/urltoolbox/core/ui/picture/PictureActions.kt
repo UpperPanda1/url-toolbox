@@ -19,6 +19,7 @@ import io.github.upperpanda1.urltoolbox.core.qr.QrEncoder
 import io.github.upperpanda1.urltoolbox.core.qr.QrPainter
 import io.github.upperpanda1.urltoolbox.core.qr.QrPicture
 import io.github.upperpanda1.urltoolbox.core.ui.R
+import io.github.upperpanda1.urltoolbox.core.ui.file.onDisk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -55,7 +56,7 @@ fun rememberPictureActions(snackbar: SnackbarHostState): PictureActions {
             // Closing the window is an answer, too: nothing to say about it.
             if (place == null || chosen == null) return@rememberLauncherForActivityResult
             scope.launch {
-                val done = onDisk { files.write(pictureOf(chosen, look), place) } != null
+                val done = written { files.write(pictureOf(chosen, look), place) } != null
                 snackbar.showSnackbar(if (done) saved else notSaved)
             }
         }
@@ -65,7 +66,7 @@ fun rememberPictureActions(snackbar: SnackbarHostState): PictureActions {
             if (sharing?.isActive != true) {
                 sharing =
                     scope.launch {
-                        val picture = onDisk { files.shareable(pictureOf(shared, inLook)) }
+                        val picture = written { files.shareable(pictureOf(shared, inLook)) }
                         if (picture == null) {
                             // On its own: another try mustn't wait until the message has gone.
                             scope.launch { snackbar.showSnackbar(notShared) }
@@ -97,21 +98,8 @@ private fun pictureOf(
     return QrPainter.paint(code, look, QrPainter.squareToFill(code, MIN_SIDE))
 }
 
-/**
- * Runs [block] off the main thread; null when it failed. The place the reader chose can belong to any app, a cloud
- * storage say, whose errors arrive here as all kinds of RuntimeException. None of them is a reason to stop.
- */
-@Suppress("TooGenericExceptionCaught", "SwallowedException")
-private suspend fun <T : Any> onDisk(block: () -> T): T? =
-    withContext(Dispatchers.IO) {
-        try {
-            block()
-        } catch (e: IOException) {
-            null
-        } catch (e: RuntimeException) {
-            null
-        }
-    }
+/** Off the main thread; null when it failed. */
+private suspend fun <T : Any> written(block: () -> T): T? = withContext(Dispatchers.IO) { onDisk(block) }
 
 private const val FILE_NAME = "qr-code.png"
 private const val MIN_SIDE = 1024

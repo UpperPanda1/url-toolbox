@@ -54,7 +54,9 @@ def read_window(dump: str) -> list[Node]:
 
 
 def find(window: list[Node], words: str, part: bool = False) -> Node | None:
-    return next((n for n in window if (words in n.words if part else words == n.words)), None)
+    if not part:
+        return next((n for n in window if words == n.words), None)
+    return min((n for n in window if words in n.words), key=lambda n: not n.words.startswith(words), default=None)
 
 
 def our_crash(log: str) -> str:
@@ -214,18 +216,24 @@ def come_back(phone: Phone) -> None:
 
 
 def use_the_camera(phone: Phone) -> None:
-    """Frames of the emulator's made-up camera go through the native reader. It shows no code."""
+    """
+    The emulator's made-up camera opens and stays open; a fault would replace the hint by "The camera isn't available". Whether
+    frames reach the reader doesn't show. That the reader works does, in the next step.
+    """
     phone.adb("shell", "pm", "grant", APP, "android.permission.CAMERA")
     phone.tap("Scan")
     phone.wait("Point at a QR code or barcode")
     phone.pause(5)
+    phone.wait("Point at a QR code or barcode", seconds=6)
 
 
 def scan_a_picture(phone: Phone, picture: str) -> None:
     """The native reader finds a code and hands it back to Java, whose classes it knows by name."""
-    phone.adb("push", picture, "/sdcard/Pictures/code.png")
-    phone.adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
-              "-d", "file:///sdcard/Pictures/code.png")
+    # Newer versions show all pictures, Android 8 a window for files that begins with Downloads.
+    for folder in ("Pictures", "Download"):
+        phone.adb("push", picture, f"/sdcard/{folder}/code.png")
+        phone.adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
+                  "-d", f"file:///sdcard/{folder}/code.png")
     phone.tap("Scan a picture")
     phone.tap("code.png", "Photo taken", part=True)
     phone.reach("See in Check")

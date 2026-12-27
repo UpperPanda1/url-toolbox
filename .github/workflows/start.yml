@@ -11,6 +11,7 @@ on:
       - "feature/**"
       - "gradle/**"
       - "build-logic/**"
+      - "build.gradle.kts"
       - "gradle.properties"
       - "settings.gradle.kts"
       - "scripts/start_release.py"

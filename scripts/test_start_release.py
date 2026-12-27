@@ -21,6 +21,12 @@ class ReadingTheScreen(unittest.TestCase):
     def test_a_part_is_found_only_when_asked_for(self):
         self.assertEqual("Save & go", sr.find(sr.read_window(WINDOW), "Save", part=True).words)
 
+    def test_what_begins_with_the_part_comes_first(self):
+        """Android's file window has a button "Preview the file x.json" above the file x.json itself."""
+        window = [sr.Node("Preview the file x.json", (1, 1)), sr.Node("x.json", (2, 2))]
+        self.assertEqual((2, 2), sr.find(window, "x", part=True).centre)
+        self.assertEqual((1, 1), sr.find(window, "file x", part=True).centre)
+
     def test_what_has_no_size_is_not_on_the_screen(self):
         self.assertIsNone(sr.find(sr.read_window(WINDOW), "gone"))
 

@@ -65,8 +65,8 @@ class Recipe(unittest.TestCase):
 
     def test_it_names_this_version_and_app(self):
         name, code = gradle(r'versionName = "(.+)"'), gradle(r"versionCode = (\d+)")
-        self.assertEqual([name], self.value("versionName"))
-        self.assertEqual([code], self.value("versionCode"))
+        self.assertEqual(name, self.value("versionName")[-1])  # one build for each release, the newest last
+        self.assertEqual(code, self.value("versionCode")[-1])
         self.assertEqual([name], self.value("CurrentVersion"))
         self.assertEqual([code], self.value("CurrentVersionCode"))
         self.assertEqual("io.github.upperpanda1.urltoolbox", gradle(r'applicationId = "(.+)"'))
@@ -74,7 +74,7 @@ class Recipe(unittest.TestCase):
 
     def test_it_takes_the_file_that_the_release_workflow_builds_and_publishes(self):
         workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
-        self.assertIn(f"UNSIGNED_APK: app/{self.value('output')[0]}", workflow)
+        self.assertIn(f"UNSIGNED_APK: app/{self.value('output')[-1]}", workflow)
         self.assertIn("url-toolbox-", workflow)
         self.assertTrue(self.value("Binaries")[0].endswith("/v%v/url-toolbox-%v.apk"))
 

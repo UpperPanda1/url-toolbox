@@ -147,6 +147,14 @@ class ChosenPlaceTest {
         files.file.length() shouldBe 0
     }
 
+    /** While a slow place still says what it has. */
+    @Test
+    fun cancelledAtTheFirstLook_aNewFileGoes() {
+        files.file.writeText("")
+        cancelAtOpening("r")
+        files.isDeleted shouldBe true
+    }
+
     @Test
     fun cancelledBeforeThereIsAnythingToWrite_aNewFileGoes() {
         files.file.writeText("")

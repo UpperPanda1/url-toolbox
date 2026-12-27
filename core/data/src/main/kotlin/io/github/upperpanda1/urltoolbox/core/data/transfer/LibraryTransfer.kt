@@ -125,6 +125,8 @@ class RoomLibraryTransfer(
     override suspend fun export(): Export? =
         attempt {
             val file = db.withReadTransaction { asFile() }
+            // Better no file than one that can't come in again.
+            if (file.names > MAX_NAMES) return@attempt null
             Export(file.encode(), file.items.size).takeIf { it.bytes.size <= MAX_FILE_BYTES }
         }
 
@@ -160,6 +162,7 @@ class RoomLibraryTransfer(
         } ?: FileReading.LibraryUnreadable
 
     private suspend fun prepare(file: LibraryFile): FileReading {
+        if (file.names > MAX_NAMES) return FileReading.TooBig
         val now = clock.instant()
         val keep = retention()
         val library = items.all()
@@ -197,8 +200,19 @@ class RoomLibraryTransfer(
                 contents.folders.forEach { names.folder(it) }
                 contents.tags.forEach { names.tag(it) }
                 val plan = contents.entries.plannedFor(items.all(), cutoff)
-                plan.added.forEach { entry ->
-                    val item = check.workOut(entry).item.copy(folderId = names.folder(entry.folder))
+                // What was here at the first look, and isn't any more, is checked now.
+                val added =
+                    plan.added.mapNotNull {
+                        if (it.isWorkedOut) {
+                            it
+                        } else {
+                            check.links(it)?.let { e ->
+                                check.workOut(e)
+                            }
+                        }
+                    }
+                added.forEach { entry ->
+                    val item = entry.item.copy(folderId = names.folder(entry.folder))
                     val id = items.insert(item)
                     entry.tags.forEach { items.link(id, names.tag(it)) }
                 }
@@ -207,7 +221,7 @@ class RoomLibraryTransfer(
                     if (after != here.item) items.update(after)
                     newTags.forEach { items.link(here.item.id, names.tag(it)) }
                 }
-                Imported(plan.added.size + plan.completed)
+                Imported(added.size + plan.completed)
             }
         }
 
@@ -248,15 +262,17 @@ class RoomLibraryTransfer(
 
 /**
  * A code with a password, also where a phone wouldn't use it: it goes into the file. After a backslash the semicolon
- * belongs to the name before it.
+ * belongs to the name before it, after two it doesn't.
  */
-private val WIFI_PASSWORD = Regex("(?<!\\\\)[:;]P:[^;]", RegexOption.IGNORE_CASE)
+private val WIFI_PASSWORD = Regex("""(?<!\\)(?:\\\\)*[:;]\s*P:[^;]""", RegexOption.IGNORE_CASE)
 
 /** More folders and tags than anyone makes, and few enough for the lists that show them all. */
 private const val MAX_NAMES = 10_000
 
 /** How far the clock of the phone that wrote the file may be ahead of this one's. */
 private val AHEAD: Duration = Duration.ofDays(1)
+
+private val LibraryFile.names get() = folders.size + tags.size
 
 private fun OrganisedItem.asFileItem(paths: Map<Long, List<String>>): FileItem {
     val isMade = item.kind == ItemKind.GENERATED.name

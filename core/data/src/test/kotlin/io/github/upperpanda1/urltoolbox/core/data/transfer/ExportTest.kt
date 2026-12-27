@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import io.github.upperpanda1.urltoolbox.core.data.NewMadeCode
 import io.github.upperpanda1.urltoolbox.core.data.NewShortLink
 import io.github.upperpanda1.urltoolbox.core.database.LibraryItemEntity
+import io.github.upperpanda1.urltoolbox.core.database.TagEntity
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.LabelColor
 import io.github.upperpanda1.urltoolbox.core.model.QrLook
@@ -125,6 +126,10 @@ class ExportTest {
             phone.scan("wifi:t:nopass;p:made-up;s:Lower;;", ContentType.WIFI)
             phone.scan("WIFI:T:nopass;S:a\\;P:b;;", ContentType.WIFI)
             phone.transfer.contents() shouldBe LibraryContents(items = 7, passwords = 3)
+            // Two backslashes are one that belongs to the name, and the semicolon ends it.
+            phone.scan("WIFI:S:net\\\\;P:made-up;;", ContentType.WIFI)
+            phone.scan("WIFI:T:WPA; P:made-up;;", ContentType.WIFI)
+            phone.transfer.contents() shouldBe LibraryContents(items = 9, passwords = 5)
         }
 
     @Test
@@ -165,6 +170,14 @@ class ExportTest {
     fun moreThanAFileMayHold_givesNoFile() =
         runTest {
             repeat(9) { insert(text("$it" + "x".repeat(1_000_000))) }
+            phone.transfer.export() shouldBe null
+        }
+
+    @Test
+    fun moreNamesThanAFileMayHold_giveNoFile() =
+        runTest {
+            phone.scan("a")
+            repeat(10_001) { phone.db.tags().insert(TagEntity(name = "t$it")) }
             phone.transfer.export() shouldBe null
         }
 }

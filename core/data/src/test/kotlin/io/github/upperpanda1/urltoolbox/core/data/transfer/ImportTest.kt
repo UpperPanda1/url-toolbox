@@ -459,6 +459,10 @@ class ImportTest {
         runTest {
             val tags = LibraryFile(APP, VERSION, tags = List(10_001) { "t$it" }, items = listOf(item("a")))
             new.transfer.read(tags.encode()) shouldBe FileReading.TooBig
+            // Also when they are all the same: each one is work.
+            new.transfer.read(tags.copy(tags = List(10_001) { "t" }).encode()) shouldBe FileReading.TooBig
+            val many = item("a").copy(tags = List(5_000) { "t$it" })
+            new.look(file(many)).about.names shouldBe 1_000
         }
 
     /** A file can't call a link safe: the row's warning comes from this phone's own check. */
@@ -563,6 +567,21 @@ class ImportTest {
             items.map { it.content }.sorted() shouldContainExactly listOf("b", "https://www.example.org/?utm_source=x")
             // The one that is new only now was still checked.
             items.first { it.content != "b" }.cleanedUrl shouldBe "https://www.example.org/"
+        }
+
+    /** It wasn't checked at the first look, because the one that was here would have kept its own links. */
+    @Test
+    fun aShortLinkThatWentMeanwhile_isCheckedBeforeItComesIn() =
+        runTest {
+            val saved = { link: String -> NewShortLink(ShortenerId.IS_GD, link, LONG, null, null) }
+            val ids = listOf("https://is.gd/x", "https://is.gd/y").map { new.links.save(saved(it)).id }
+            val bad = item("https://is.gd/x", "SHORT_LINK").copy(longUrl = "javascript:alert(1)", tags = listOf("t"))
+            val import = new.look(file(bad, bad.copy(content = "https://is.gd/y", longUrl = LONG)))
+            import.about.completed shouldBe 2
+            ids.forEach { new.db.items().delete(it) }
+
+            import.import() shouldBe Imported(1)
+            new.only().content shouldBe "https://is.gd/y"
         }
 
     @Test

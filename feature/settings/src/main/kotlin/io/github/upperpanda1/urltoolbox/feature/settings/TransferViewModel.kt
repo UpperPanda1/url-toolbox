@@ -14,6 +14,7 @@ import io.github.upperpanda1.urltoolbox.core.ui.file.ChosenPlace
 import io.github.upperpanda1.urltoolbox.core.ui.file.PlaceReading
 import io.github.upperpanda1.urltoolbox.core.ui.file.Written
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /**
@@ -70,6 +72,9 @@ sealed interface Problem {
     data object TooBig : Problem
 
     data object NotSaved : Problem
+
+    /** Without it, nobody can say what is new in the file. */
+    data object LibraryUnreadable : Problem
 
     /** Nothing in the file can come in, for the reasons that [about] counts. */
     data class NothingToImport(
@@ -153,7 +158,8 @@ class TransferViewModel
         fun onEvent(event: TransferEvent) {
             when (event) {
                 TransferEvent.ExportTapped ->
-                    work(doing = null) {
+                    // Asking takes no time, unless a cancelled one is still at work.
+                    work(if (job?.isCompleted == false) Doing.EXPORTING else null) {
                         transfer.contents()?.let { TransferUiState(question = Question.Export(it)) }
                             ?: TransferUiState(problem = Problem.NotExported)
                     }
@@ -185,7 +191,8 @@ class TransferViewModel
             job =
                 viewModelScope.launch {
                     // One that was cancelled may still wait for a slow place, and then tidy up there.
-                    before?.join()
+                    // This one waits for it even when it is cancelled itself, so that the next one waits for both.
+                    withContext(NonCancellable) { before?.join() }
                     card.value = block()
                 }
         }
@@ -226,7 +233,7 @@ class TransferViewModel
                 FileReading.Damaged -> TransferUiState(problem = Problem.Damaged)
                 FileReading.Newer -> TransferUiState(problem = Problem.Newer)
                 FileReading.TooBig -> TransferUiState(problem = Problem.TooBig)
-                FileReading.LibraryUnreadable -> TransferUiState(problem = Problem.NotSaved)
+                FileReading.LibraryUnreadable -> TransferUiState(problem = Problem.LibraryUnreadable)
             }
 
         private suspend fun import(file: FileReading.Ready): TransferUiState {

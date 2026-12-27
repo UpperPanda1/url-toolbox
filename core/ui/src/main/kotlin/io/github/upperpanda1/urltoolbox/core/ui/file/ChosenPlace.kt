@@ -62,12 +62,13 @@ class ChosenPlace(
         make: suspend () -> ByteArray?,
     ): Written {
         var written = Written.FAILED
-        // Asked to the end even when cancelled meanwhile, or nobody would know whether to tidy up.
-        val isNew =
-            withContext(NonCancellable + Dispatchers.IO) {
-                onDisk { readUpTo(place, limit = 0) { true } } is PlaceReading.Bytes
-            }
+        var isNew = false
         try {
+            // Asked to the end even when cancelled meanwhile, or nobody would know whether to tidy up. The answer is
+            // kept in here, because a cancelled caller never gets what `withContext` returns.
+            withContext(NonCancellable + Dispatchers.IO) {
+                isNew = onDisk { readUpTo(place, limit = 0) { true } } is PlaceReading.Bytes
+            }
             val bytes = make()
             if (bytes != null) written = withContext(Dispatchers.IO) { replace(place, bytes) { isActive } }
         } finally {

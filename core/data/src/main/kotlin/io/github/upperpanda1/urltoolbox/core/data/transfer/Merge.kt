@@ -26,6 +26,9 @@ private const val MAX_SCANS = 1_000_000L
 /** Of a name, before anything is done with it. The app itself keeps 40 letters. */
 private const val MAX_NAME_GIVEN = 1_000
 
+/** Of one item. */
+private const val MAX_TAGS = 1_000
+
 /** A folder is in one other at most (Q3). */
 private const val MAX_DEPTH = 2
 
@@ -83,7 +86,7 @@ internal fun FileItem.toEntry(now: Instant): Entry? {
                 )
         },
         folder?.toPath(),
-        tags.toNames(),
+        tags.take(MAX_TAGS).toNames(),
     )
 }
 

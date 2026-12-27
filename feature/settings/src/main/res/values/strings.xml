@@ -106,7 +106,7 @@
     <string name="transfer_not_checked">The file may not be complete</string>
     <string name="transfer_not_checked_text">Import it once to check it: nothing comes in twice. Or try another place.</string>
     <string name="transfer_not_written">The file couldn\'t be written</string>
-    <string name="transfer_not_written_text">Try another place.</string>
+    <string name="transfer_not_written_text">Try another place. If you replaced a file, that one may be damaged now.</string>
     <string name="transfer_not_opened">This file couldn\'t be opened</string>
     <string name="transfer_not_opened_text">Try another copy.</string>
     <string name="transfer_not_ours">This isn\'t an export from URL Toolbox</string>
@@ -116,6 +116,7 @@
     <string name="transfer_newer_text">Update the app, then import it.</string>
     <string name="transfer_too_big">This file is too big</string>
     <string name="transfer_nothing_imported">Nothing was imported.</string>
+    <string name="transfer_unreadable_library">Your library couldn\'t be read</string>
     <string name="transfer_not_saved">The items couldn\'t be saved</string>
     <string name="transfer_not_saved_text">The phone may be full. Nothing was imported.</string>
 

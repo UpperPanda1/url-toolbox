@@ -219,7 +219,7 @@ class LibraryCardTest {
         confirm("Choose a place")
         windows.answer(Uri.fromFile(File("/nowhere/at/all.json")))
         waitFor("The file couldn't be written")
-        shows("Try another place.", "Export", "Import")
+        shows("Try another place. If you replaced a file, that one may be damaged now.", "Export", "Import")
 
         tap("Import")
         isGone("The file couldn't be written")
@@ -372,8 +372,8 @@ class LibraryCardTest {
             Triple(FileReading.TooBig, "This file is too big", "Nothing was imported."),
             Triple(
                 FileReading.LibraryUnreadable,
-                "The items couldn't be saved",
-                "The phone may be full. Nothing was imported.",
+                "Your library couldn't be read",
+                "Nothing was imported.",
             ),
         )
         ) {
@@ -457,6 +457,37 @@ class LibraryCardTest {
         slow.complete(Unit)
         waitFor("This isn't an export from URL Toolbox")
         order shouldBe listOf("tidied up", "next")
+    }
+
+    /** Also behind one that was cancelled while it waited, and the reader sees that something is going on. */
+    @Test
+    fun afterTwoCancels_theThirdWaitsForBoth_andSaysSo() {
+        val order = mutableListOf<String>()
+        val slow = CompletableDeferred<Unit>()
+        library.read = {
+            try {
+                awaitCancellation()
+            } finally {
+                withContext(NonCancellable) { slow.await() }
+                order += "tidied up"
+            }
+        }
+        library.contents = { LibraryContents(1, 0).also { order += "asked" } }
+        show()
+        choose(file())
+        waitFor("Reading the file…")
+        tap("Cancel")
+        choose(file())
+        waitFor("Reading the file…")
+        tap("Cancel")
+        tap("Export")
+        waitFor("Exporting…")
+        shows("Cancel")
+        order shouldBe emptyList()
+        slow.complete(Unit)
+        waitFor("Export your library?")
+        order.first() shouldBe "tidied up"
+        order.last() shouldBe "asked"
     }
 
     /** Back during an import: it ends with the screen, and the library's own rule makes that all or nothing. */

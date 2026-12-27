@@ -104,6 +104,7 @@ private fun Note(problem: Problem) {
             Problem.Newer -> R.string.transfer_newer to R.string.transfer_newer_text
             Problem.TooBig -> R.string.transfer_too_big to R.string.transfer_nothing_imported
             Problem.NotSaved -> R.string.transfer_not_saved to R.string.transfer_not_saved_text
+            Problem.LibraryUnreadable -> R.string.transfer_unreadable_library to R.string.transfer_nothing_imported
             is Problem.NothingToImport -> R.string.transfer_nothing to null
         }
     val why = if (problem is Problem.NothingToImport) problem.about.leftOut().joinToString(" ") else null

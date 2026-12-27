@@ -26,7 +26,7 @@ place for current numbers (tests, lint, APK size); other docs link here.
 - **Screenshots:** 18 new, 7 re-recorded because Settings has one more card, all looked at: light and dark, wallpaper colours, double font size, small phone, tablet, landscape, Android 8. The buttons measure 40 dp.
 - **Mutation checks:** 88 deliberate breakages. 82 were caught at once; for five a test was missing and is there now; one showed a needless setting, which is gone.
 - **Two independent reviews:** the first found 21 things, the second read only the fixes and found nine more. 29 are fixed, one small one is left on purpose and written down. Neither found a way to lose what you have.
-- **Emulators** with Android 8 and 17: out of one library and into another with Android's own database, and a shorter file over a longer one. Their result is in the workflow of the last commit; the handoff says how to read it.
+- **Emulators** with Android 8 and 17: out of one library and into another with Android's own database, and a shorter file over a longer one. All passed on commit `ec5b69c`: 21 tests on Android 8, 20 on Android 17. The first run failed on a mistake in the new test itself (it compared when a folder was made, which a file doesn't hold). The image with 16 KB pages crashed by itself again, so nothing was shown there.
 
 **Not verified:** nothing ran on a phone. Android's own window, cloud apps and memory cards were never tried, nor how long an import takes on a phone. An export into a cloud that answers late may say "may not be complete" though it is.
 

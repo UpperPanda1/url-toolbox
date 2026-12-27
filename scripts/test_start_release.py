@@ -54,6 +54,17 @@ class ReadingTheLog(unittest.TestCase):
         self.assertEqual("", sr.our_crash(""))
 
 
+class ReadingTheCamera(unittest.TestCase):
+    def test_who_has_the_camera(self):
+        """As Android's camera service writes it, the newest event first."""
+        self.assertTrue(sr.has_camera(f"  12-28 : CONNECT device 0 client for package {sr.APP} (PID 4000)\n"))
+        self.assertTrue(sr.has_camera(f"  Client package: {sr.APP}\n"))
+        self.assertFalse(sr.has_camera(f"  12-28 : REJECT device 0 client for package {sr.APP} (PID 4000), reason: x\n"))
+        self.assertFalse(sr.has_camera("  12-28 : CONNECT device 0 client for package com.android.camera2 (PID 1)\n"))
+        self.assertFalse(sr.has_camera(f"  12-28 : DISCONNECT device 0 client for package {sr.APP} (PID 4000)\n"
+                                       f"  12-28 : CONNECT device 0 client for package {sr.APP} (PID 4000)\n"))
+
+
 class FakePhone(sr.Phone):
     """A phone whose screens follow each other with every look."""
 

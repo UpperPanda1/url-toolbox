@@ -65,6 +65,14 @@ def our_crash(log: str) -> str:
     return log[ours.start():][:4000] if ours else ""
 
 
+def has_camera(service: str) -> bool:
+    """Whether the app holds the camera now, by the camera service's own words: its newest event about us, or its list."""
+    if re.search(rf"Client package: {re.escape(APP)}\b", service, re.I):
+        return True
+    newest = re.search(rf"(\w+) device \S+ client for package {re.escape(APP)}\b", service)
+    return bool(newest) and newest.group(1) == "CONNECT"
+
+
 class Phone:
     def __init__(self, pause=time.sleep):
         self.pause = pause
@@ -217,15 +225,18 @@ def come_back(phone: Phone) -> None:
 
 def use_the_camera(phone: Phone) -> None:
     """
-    The emulator's made-up camera opens and stays open: the buttons for its light and zoom are there only while the camera
-    itself has answered, and a fault takes them away. Whether pictures reach the reader doesn't show. That the reader works
-    does, in the next step.
+    The emulator's made-up camera opens and stays open; a fault would put a sentence in place of the camera's view. Whether
+    pictures reach the reader doesn't show. That the reader works does, in the next step.
     """
     phone.adb("shell", "pm", "grant", APP, "android.permission.CAMERA")
     phone.tap("Scan")
-    phone.wait("Light", "Zoom, 1 times")
+    phone.wait("Camera view")
     phone.pause(5)
-    phone.wait("Light", "Zoom, 1 times", seconds=6)
+    phone.wait("Camera view", seconds=6)
+    service = phone.adb("shell", "dumpsys", "media.camera")
+    if not has_camera(service):
+        about_us = [line.strip() for line in service.splitlines() if APP in line]
+        raise Failed(f"the app doesn't hold the camera. Android says of it: {about_us[:20]}")
 
 
 def scan_a_picture(phone: Phone, picture: str) -> None:

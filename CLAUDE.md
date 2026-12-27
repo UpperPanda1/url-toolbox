@@ -15,8 +15,8 @@ Current phase: **M0 to M2b, M5a, M4a, M4b, M3a, M5b and M6 built** (build, F-Dro
 shell, CI; the offline link engine; the Check screen, redirect tracer and share / "Open with" /
 text-selection entry points; the scan engine and storage: native decoder, payload parsers and builders,
 library database, CI emulator job; corrected verdicts and the app's own look, M1c; the scanner, results for every kind of code, the Library list and
-Settings, M2b; the shortener without keys, M5a; the QR maker, M4a, and its forms, M4b; folders, tags, labels and search in the Library, M3a; the whole app reviewed 2026-12-26, and its fixes checked; the person's own keys, T.LY and SmartLnks, M5b; what VirusTotal knows about a link, M6); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: the owner's first
-**phone run**; export and import (M3b) and the release wait for it. The order of all milestones is in [docs/next-steps.md](docs/next-steps.md).
+Settings, M2b; the shortener without keys, M5a; the QR maker, M4a, and its forms, M4b; folders, tags, labels and search in the Library, M3a; the whole app reviewed 2026-12-26, and its fixes checked; the person's own keys, T.LY and SmartLnks, M5b; what VirusTotal knows about a link, M6); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: **M3b, export and import**
+(planned 2026-12-27, waits for the owner's word on the mock). The owner's first **phone run** can happen any day and is needed before the release (M8b). The order of all milestones is in [docs/next-steps.md](docs/next-steps.md).
 
 ## Owner's requirements (from the original brief, 2026-12-19)
 
@@ -109,7 +109,7 @@ What this means in practice:
 - `:core:url`, `:core:payload`, `:core:qr` (from M4a) and `:core:model` stay pure Kotlin (no Android imports).
 - Prefer fakes over mocks in tests. Name tests `whatIsTested_condition_expectedResult`.
 - Strings in resources (no hard-coded UI text); sentence case; plain, friendly copy (see ui-ux.md §8).
-- Pixel font only for display text ≥ 22 sp; URLs in JetBrains Mono with the registrable domain bold.
+- Pixel font only for display text ≥ 22 sp, without numbers people act on (ui-build-plan.md §12.7); URLs in JetBrains Mono with the registrable domain bold.
 
 ## Definition of done for any change
 
@@ -148,8 +148,8 @@ scripts/repro_check.sh                  # two clean release builds must match
 ```
 
 Instrumented tests (`connectedDebugAndroidTest`) need an emulator, which the sandbox lacks; they start
-in CI from M2a, in their own path-filtered workflow (testing.md layer 3b). The repository is public, so CI
-minutes are free.
+in CI from M2a, in their own path-filtered workflow (testing.md layer 3b). The repository is private again (found
+2026-12-27, Q12): a push takes about 26 of a limited number of CI minutes, with the emulators 39.
 
 ## Documentation map
 
@@ -173,7 +173,7 @@ minutes are free.
 | [docs/roadmap.md](docs/roadmap.md) | Milestones M0–M8 with exit criteria, risks |
 | [docs/next-steps.md](docs/next-steps.md) | Critical path, immediate steps, milestone gates |
 | [docs/open-questions.md](docs/open-questions.md) | Decisions log (owner's answers, 2026-12-19) |
-| [docs/superpowers/plans/](docs/superpowers/plans/) | Task-by-task implementation plans (M0, M1a, M1b, M2a, M1c, M2b, M5a, M4a, M4b, M3a, M5b) |
+| [docs/superpowers/plans/](docs/superpowers/plans/) | Task-by-task implementation plans (M0, M1a, M1b, M2a, M1c, M2b, M5a, M4a, M4b, M3a, M5b, M6, M3b) |
 | [docs/reviews/](docs/reviews/2026-12-19-plan-review.md) | Plan and code reviews and their fixes |
 | [docs/adr/](docs/adr/README.md) | Architecture decision records |
 

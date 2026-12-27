@@ -1,9 +1,10 @@
 # Handoff: start here
 
-**Updated:** 2026-12-26 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
+**Updated:** 2026-12-27 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
 open one only when the owner asks) · **State:** M0 to M2b, M5a, M4a, M4b, M3a, M5b and M6 done, and the whole app reviewed on
-2026-12-26 ([review](reviews/2026-12-26-app-review.md), [its fixes checked](reviews/2026-12-26-fixes-and-m5b-review.md)); all five features of the brief are built. Next is the owner's
-**first phone run** (next-steps.md step 6b, with a short list); **M3b, export and import**, and M8, the release, wait for it.
+2026-12-26 ([review](reviews/2026-12-26-app-review.md), [its fixes checked](reviews/2026-12-26-fixes-and-m5b-review.md)); all five features of the brief are built. Next is
+**M3b, export and import**, [planned](superpowers/plans/2026-12-27-m3b-export-import.md) on 2026-12-27 with a mock that waits for the owner's word. Then M8a and M8b, the release. The owner's **first phone run** (next-steps.md step 6b, with a short list) can happen any day;
+only M8b waits for it ([review](reviews/2026-12-27-plan-review-m3b-m8.md)).
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
 is, which files to read in which order, how we research, plan, build, test and verify, and what we
@@ -13,7 +14,7 @@ Current numbers (tests, coverage, APK size) live only in [CHANGELOG.md](../CHANG
 ## 1. Prompt for a new session
 
 Paste this as the first message of a new session, with its last line replaced by the task. The next task,
-planning M3b after the phone run, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching.
+building M3b, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching and asks for the gate at the start.
 
 ```text
 You are continuing URL Toolbox, a FOSS Android app for F-Droid (Kotlin, Jetpack Compose, Material You,
@@ -33,9 +34,9 @@ claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
 
 2. Check the environment: in a cloud session the session-start hook installs the Android SDK (on
    your own computer, see CONTRIBUTING.md; if the repository was cloned after the session started,
-   run the hook by hand, handoff.md §8). Run the gate from docs/testing.md §1 once and read the
-   evidence (test counts from the XML, not the exit text). If it fails before you changed anything,
-   fix or report that first. Push a few commits at a time (a newer push cancels the CI run before it),
+   run the hook by hand, handoff.md §8). Don't run the gate at the start: read through `gh api` whether CI
+   was green on the branch's last commit, and fix or report it first if it wasn't. The gate (docs/testing.md §1)
+   runs after the implementation; read its evidence (test counts from the XML, not the exit text). Push a few commits at a time (a newer push cancels the CI run before it),
    and read CI and the emulator workflow through `gh api` (handoff.md §7).
 
 3. Work the way CLAUDE.md asks, step by step:
@@ -67,11 +68,12 @@ Task: <the task>
 **The next task (M3b), ready to paste as the last line:**
 
 ```text
-Task: My phone run, then M3b, export and import.
-0. My phone notes (the short list in docs/next-steps.md): <paste them here>. Fix what they show first, each with a test that fails first. Without notes don't start M3b: it waits for them.
-1. Plan M3b as docs/roadmap.md describes it: read the Android documentation again, its section in docs/design/ui-build-plan.md with a mock from the app's own parts, a plan in docs/superpowers/plans/. Check it critically against the code. Keys never go into an exported file.
-2. Show me the mock and wait for my word before you build.
-3. Q16, Q18, Q20, Q21 and Q22 in docs/open-questions.md: <your answers, or "as recommended">.
+Task: Build M3b, export and import, as planned.
+0. The mock docs/design/mockups/export.png: <"as in the mock", or what to change>. My phone notes, if I have any: <paste them here>. Fix what they show first, each with a test that fails first.
+1. Check that docs/superpowers/plans/2026-12-27-m3b-export-import.md still fits the code, then build its seven tasks step by step, test first. The words and sizes are in docs/design/ui-build-plan.md §12.
+2. Verify the work and the UI/UX logic, get a second, independent review, check each finding. Then the gate and the emulators.
+3. Update the docs and this handoff; the next task after it is M8a in docs/roadmap.md.
+4. Q12, Q14, Q16, Q18 and Q20 to Q24 in docs/open-questions.md: <your answers, or "as recommended">.
 ```
 
 ## 2. The project in one page
@@ -107,12 +109,13 @@ scraping within limits (allowed since 2026-12-23, ADR-0006; T.LY stays bring-you
 | M3a Folders, tags, labels, search | Done | Card Organise on every saved result, folders and tags as places, search that says why, several items at once; `LibraryBrowser` and `OrganiseRepository` in `:core:data`; built 2026-12-25 ([plan, As built](superpowers/plans/2026-12-24-m3a-library.md), [review of M3a–M8](reviews/2026-12-24-plan-review-m3a-m8.md)) |
 | M5b Keys, T.LY, SmartLnks | Done | `ApiKeyStore` (`:core:datastore`) and `KeystoreBox` (`:core:data`), page Keys in `:feature:settings`, T.LY and TinyURL's own interface in `:core:network/shorten`, `ServiceChoice` and the hand-off in `:feature:shortener`; built 2026-12-26 ([plan, As built](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md)). The live services are untried |
 | M6 VirusTotal | Done | `VirusTotal` in `:core:network/scan`, `AskScanners` in `:core:data`, `ReportFinding` in `:core:url`, `LinkScan` and the card in `:feature:check`, a fourth card on the page Keys; built 2026-12-26 ([plan, As built](superpowers/plans/2026-12-26-m6-virustotal.md#as-built-2026-12-26)). No real answer was ever seen |
-| M3b, M8 | Next, in this order, and not before the first phone run | [roadmap.md](roadmap.md); each milestone's plan is written when it starts |
+| M3b Export, import | **Next.** Planned 2026-12-27, not built | [plan](superpowers/plans/2026-12-27-m3b-export-import.md), [ui-build-plan.md §12](design/ui-build-plan.md), [mock](design/mockups/export.png) |
+| M8a Ready for the store, M8b Release 1.0 | After M3b; M8b needs the phone run | [roadmap.md](roadmap.md); a plan is written when each starts |
 | M5c, M7, M9 | After 1.0, each only if the owner wants it | [roadmap.md](roadmap.md) |
 
-**Settled by the owner:** the library never goes into Android's cloud backup (Q13), the look (Q15), the
-repository is public (Q12). **Open**, each with a default that work follows meanwhile: Q14 F-Droid APK shape, Q16
-the order, Q18 own server and expiry, Q20 favourites, Q21 rule updates and blocklists, Q22 VirusTotal's verdict ([decisions log](open-questions.md)). Scans are saved automatically (Q8), which is why the
+**Settled by the owner:** the library never goes into Android's cloud backup (Q13), the look (Q15).
+**Open**, each with a default that work follows meanwhile: **Q12 the repository, which is private again** (found 2026-12-27; F-Droid needs it public), Q14 F-Droid APK shape, Q16
+the order, Q18 own server and expiry, Q20 favourites, Q21 rule updates and blocklists, Q22 VirusTotal's verdict, Q23 registering with Google, Q24 CSV and emptying the Library ([decisions log](open-questions.md)). Scans are saved automatically (Q8), which is why the
 database came before the scanner screen.
 
 Known gaps carried forward: brand names under four letters (dhl, ups) aren't checked; the tracer reports script
@@ -145,7 +148,8 @@ fixed, not harmonised (ui-build-plan.md §4.1).
 | QR maker and its forms | [M4a](superpowers/plans/2026-12-24-m4a-qr-maker.md) and [M4b](superpowers/plans/2026-12-24-m4b-qr-forms.md) plans, [ui-build-plan.md §7, §8](design/ui-build-plan.md) with §6 for the parts it shares, [ADR-0002](adr/0002-barcode-engine.md) | `feature/generator/` (`CodeForms.kt`: from fields to a payload), `feature/shortener/` (the other half of Make), `core/ui/…/result/ResultSheet.kt`, `core/payload/…/PayloadWriter.kt`, `core/data/…/ShortLinkRepository.kt`, `app/…/ui/ShellScreens.kt` |
 | Keys for services (VirusTotal has one, too) | [M5b plan](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md), [ui-build-plan.md §10](design/ui-build-plan.md) | `core/model/…/ApiKey.kt`, `core/datastore/…/ApiKeyStore.kt`, `core/data/…/KeystoreBox.kt`, `feature/settings/…/KeysScreen.kt` (a new service is a `KeyOwner` and its `KeyLook`), `core/testing/…/MadeUpAndroidKeyStore.kt` |
 | VirusTotal, privacy, permissions | [M6 plan](superpowers/plans/2026-12-26-m6-virustotal.md), [ui-build-plan.md §11](design/ui-build-plan.md), [03-requirements.md](research/03-requirements.md) §2–4, [ADR-0007](adr/0007-privacy-and-network-policy.md) | `core/network/…/scan/VirusTotal.kt`, `core/data/…/AskScanners.kt`, `core/url/…/ReportFinding.kt`, `feature/check/…/LinkScan.kt` (state, rests, what happens after a trace) and `ScanSection.kt`; tests with `MadeUpScanners.kt` |
-| CI, release, F-Droid | [03-requirements.md §1](research/03-requirements.md), testing.md layer 7 | `.github/workflows/`, `scripts/check_apk.py`, `scripts/repro_check.sh`, `fastlane/` |
+| Export and import (M3b) | [plan](superpowers/plans/2026-12-27-m3b-export-import.md) (the file, the rules, facts), [ui-build-plan.md §12](design/ui-build-plan.md), [data-model.md §6](design/data-model.md) | `core/data/…/OrganiseRepository.kt` and `Names.kt` (rules for names, `stored { }`), `core/database/…/LibraryDaos.kt` (`putBack`: how two items become one), `core/ui/…/picture/` (Android's file window), `feature/settings/…/KeysScreen.kt` (a card with keys and dialogs) |
+| CI, release, F-Droid | [03-requirements.md §1](research/03-requirements.md) with §1.2 on Google's check, [roadmap.md](roadmap.md) M8a and M8b, testing.md layer 7 | `.github/workflows/`, `scripts/check_apk.py`, `scripts/repro_check.sh`, `fastlane/` |
 | What other apps do | [01-competitive-analysis.md](research/01-competitive-analysis.md) | — |
 
 **Worked examples of the expected depth:** the [M0 plan](superpowers/plans/2026-12-19-m0-foundation.md)
@@ -238,13 +242,13 @@ method that worked for M0 and M1a:
 | M2b (done) | Kept for reference: CameraX docs and the `camera-compose` sources jar, Requesting permissions, Photo picker, Common intents; AOSP Settings for how `ACTION_WIFI_ADD_NETWORKS` behaves |
 | M2a (done) | Kept for reference: zxing-cpp's wrapper and AAR, F-Droid's Reproducible Builds page, Android's 16 KB page-size guide, Room 3 docs and sources (`room3-runtime` sources jar on Google Maven), Auto Backup, `reactivecircus/android-emulator-runner` source |
 | M3a library (read 2026-12-24, facts in its plan) | sqlite.org: FTS3 and FTS4, limits, AUTOINCREMENT; Tap and press, Predictive back, Dialogs in Compose; WCAG on colour |
-| M3b export, import | Storage Access Framework, Documents and files |
+| M3b export, import (read 2026-12-27, facts in its plan) | developer.android.com: Access documents and other files. The `ContentResolver` page comes without its methods: read its source at `raw.githubusercontent.com/aosp-mirror/platform_frameworks_base`. OWASP: CSV injection |
 | M4a QR maker (read 2026-12-24, facts in its plan) | ZXing's `Encoder` source and release notes, FileProvider reference, Sharing simple data, Documents and files, Keep the screen on, Android 17 behaviour changes, qrcode.com |
 | M4b forms (read 2026-12-24, facts in its plan) | ZXing's Barcode Contents page, RFC 2426, 6350, 3966, 5724 and 6068, AOSP's Wi-Fi and vCard readers (android.googlesource.com, `?format=TEXT` gives base64) |
 | M5 shorteners | Each provider's API page listed in [02-shortener-services.md](research/02-shortener-services.md) (spoo.me docs, is.gd API reference, TinyURL OpenAPI, T.LY docs) and their terms |
 | M5b keys (read 2026-12-26, facts in its plan) | spoo.me/docs (`llms.txt` lists the pages), TinyURL's OpenAPI file, SmartLnks' terms; Android: Keystore, KeyGenParameterSpec.Builder, Cryptography, Auto Backup, copy and paste |
 | M6 VirusTotal (done; read 2026-12-26, facts in its plan) | docs.virustotal.com: URLs, Scan URL, Get a URL report, URL object, Get an analysis, Errors, Public vs Premium API, consumption quotas, false positives. `virustotal.readme.io/llms.txt` lists the pages. `www.virustotal.com` itself is blocked in the sandbox |
-| M8 F-Droid | f-droid.org docs: Inclusion Policy, Anti-Features, Submitting quick start, reproducible builds |
+| M8 F-Droid | f-droid.org docs: Inclusion Policy (its page refused reading on 2026-12-27), Anti-Features, Submitting quick start, FAQ for developers, reproducible builds; `gitlab.com/fdroid/gradle-transparency-log` for known Gradle versions; developer.android.com/developer-verification |
 
 **Sandbox limits on research** (measured): unicode.org, IANA, openphish.com, wikidata.org and most shortener
 hosts are blocked from the shell. WebFetch did reach is.gd, spoo.me, smartlnks.com and TinyURL's blog (2026-12-23),
@@ -382,7 +386,7 @@ find a direction before building it.
 | A test fails once in many runs, "unreachable" or similar | Don't just run it again: catch the exception and repeat the call a few thousand times. In M5a that found a real fault (HTTP/2 on a connection being closed), which users would have met |
 | A cache step in CI is green but nothing is ever kept | Read its last lines: "Path(s) … do(es) not exist, hence no cache is being saved" is only a warning. The runner keeps `debug.keystore` in a folder of its own, so `ci.yml` sets `ANDROID_USER_HOME`. The first run saves, the second one proves it |
 | CI fails on detekt or lint although the tests passed here | Run the whole gate before pushing, not only the modules you touched; moving a screen can leave unused strings in another module |
-| A CI run shows *cancelled* | A newer push cancelled it (`cancel-in-progress`). Push a few commits at a time and read the last run. The repository is public, so minutes are free |
+| A CI run shows *cancelled* | A newer push cancelled it (`cancel-in-progress`). Push a few commits at a time and read the last run |
 | All tests pass and the app still says the wrong thing | The tests checked the design, and the design was wrong for a real situation. Try real inputs from start to end before calling a feature done (testing.md §3, *Test the joins*) |
 | A stepped shape shows as a plain square | `SteppedCornerShape()` needs 16 dp a side; below that it falls back to a rectangle. Use `steps = 1` (8 dp) for small things |
 | A suspected bug needs proof without touching the branch | `git worktree add --detach <scratch>/probe HEAD`, copy `local.properties`, write a test that prints, run that class, remove the worktree (2026-12-23) |
@@ -442,6 +446,10 @@ find a direction before building it.
 | A good answer is thrown away by a worse one that came later | Ask of every "nothing found" what it is about: a scan without a result says nothing about the report of before (`AskScanners.result`) |
 | A finding is fixed for the example it was found with, and its neighbours stay | Look for the kind of mistake, not the case. R3 was tested with ups.com, and x.com and g.co stayed wrong |
 | A settings file is replaced after damage and a choice for privacy is lost with it | Fall back to the careful value (scans not kept), not to the default |
+| Two letters in a pixel heading look like another one ("this Ale" for "this file") | The font joins ff, fi and fl. `liga 0` stops it (M3b, Task 1). Read every new pixel title enlarged, numbers above all: its 2 looks like an 8 turned over |
+| A file saved over a longer one can't be read | `openOutputStream(uri)` "may or may not truncate". Ask for `wt`, read back and compare |
+| One saved row stops the whole Library | Android can't read back a row over about 2 MB. Limit what comes from outside before it is stored |
+| The docs say one thing about the project on GitHub and GitHub another | `gh api repos/UpperPanda1/url-toolbox --jq .visibility`. It was private on 2026-12-22, public on 12-23, private on 12-27. Ask before you rely on it |
 | `workflow_dispatch` can't be used on this branch | GitHub runs it only for workflows on the default branch. Until the branch is merged, a pushed commit whose message holds `[all images]` runs every emulator image |
 
 detekt settings changed on purpose (`config/detekt/detekt.yml`): `MagicNumber` ignores property

@@ -3,6 +3,35 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-27 — Export and import planned (M3b), the way to 1.0 checked
+
+**Request:** critically analyse the roadmap, check the plan for the next steps and plan step by step how to proceed and what to build; align the docs and the handoff; keep the look consistent: pixel art but sleek, buttons and pills not too big; no gate now, it comes after the building (owner, 2026-12-27).
+[Review](docs/reviews/2026-12-27-plan-review-m3b-m8.md) · [plan](docs/superpowers/plans/2026-12-27-m3b-export-import.md) · [mock](docs/design/mockups/export.png) · [screens](docs/design/ui-build-plan.md) §12.
+
+**What changed** (documents, a drawing and the store text; no app code)
+
+1. **Export and import no longer waits for your phone run.** Nothing in it depends on the run, and it is needed before 1.0: the test build on your phone can't be updated to the released app, so without a file everything saved in it is lost.
+2. **It is planned to the last word and test,** in seven steps: a card "Library" in Settings with two buttons, Export and Import, 40 dp like the others. One file, readable, importable any number of times without doubles. No CSV and no "Clear library" (Q24).
+3. **Found before building:** the old plan would have made two of one code; an entry that is too big would have locked the Library; old scans would have been imported and deleted the next day; a file saved over an older one could have been unreadable; a file could have called a dangerous link fine.
+4. **The release is two steps now:** M8a, which Claude can do alone, and M8b, which needs you.
+5. **Three things in the way of a release,** new to the docs: the repository is private (Q12, F-Droid needs it public); the release workflow has never run on GitHub; and from January 2027 Google checks who makes an app (Q23).
+6. **Two headings that read badly** in the pixel font were found on the mock: "fi" looks like an A, and the 2 like an 8. The fix is step 1 of M3b.
+7. The store text and the README name VirusTotal, T.LY and folders as built. The handoff's prompt no longer asks for the gate at the start.
+
+**How it was verified:**
+- The design was tried out in a throwaway copy with the app's own database, link engine and JSON library: 10,000 items out and in, a second time without doubles, cancelled half way without a trace, 15 broken and hostile files. The numbers are in the plan.
+- Each finding was traced in the code, measured or read at its source; the plan says which.
+- The mock is drawn with the app's own parts and was opened and enlarged; its keys measure 40 dp.
+- Android's, Google's, F-Droid's, GitHub's and OWASP's pages were read today. Links in the documents were checked by a script.
+- **The gate didn't run,** as you asked. The app is unchanged since `f2f58fa`, on which CI and the emulators were green.
+
+**Not verified:** nothing ran on a phone. How file apps other than Android's own behave, how long an import takes on a phone, when Google's check reaches your country and what registering costs. Nobody but the author has read the review and the plan.
+
+**What to do on your side:**
+1. Look at the [mock](docs/design/mockups/export.png) and say "as in the mock", or what to change.
+2. Any day: the first five steps of the [short phone list](docs/next-steps.md#the-short-phone-list). The numbers and the list are unchanged.
+3. Say whether the repository is meant to be private (Q12). Until the release nothing else waits for it.
+
 ## 2026-12-26 — M6: what VirusTotal knows about a link
 
 **Request:** build VirusTotal as in the mock: check that the plan is sound, build and verify it step by step, check the UI/UX logic, get a second, independent review, update the docs, then commit and push (owner, 2026-12-26).

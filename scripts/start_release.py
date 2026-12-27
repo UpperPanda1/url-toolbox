@@ -217,14 +217,15 @@ def come_back(phone: Phone) -> None:
 
 def use_the_camera(phone: Phone) -> None:
     """
-    The emulator's made-up camera opens and stays open; a fault would replace the hint by "The camera isn't available". Whether
-    frames reach the reader doesn't show. That the reader works does, in the next step.
+    The emulator's made-up camera opens and stays open: the buttons for its light and zoom are there only while the camera
+    itself has answered, and a fault takes them away. Whether pictures reach the reader doesn't show. That the reader works
+    does, in the next step.
     """
     phone.adb("shell", "pm", "grant", APP, "android.permission.CAMERA")
     phone.tap("Scan")
-    phone.wait("Point at a QR code or barcode")
+    phone.wait("Light", "Zoom, 1 times")
     phone.pause(5)
-    phone.wait("Point at a QR code or barcode", seconds=6)
+    phone.wait("Light", "Zoom, 1 times", seconds=6)
 
 
 def scan_a_picture(phone: Phone, picture: str) -> None:

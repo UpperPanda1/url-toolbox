@@ -96,18 +96,20 @@ class Phone:
             self.pause(1)
         raise Failed(f"waited for {' or '.join(words)}, and the screen said: {[n.words for n in window]}")
 
-    def tap(self, *words: str, part: bool = False) -> None:
-        """Taps [words], further down on the page if they aren't in sight."""
+    def reach(self, *words: str, part: bool = False) -> Node:
+        """Finds [words], further down on the page if they aren't in sight."""
         for _ in range(10):
             window = self.window()
             found = next(filter(None, (find(window, w, part) for w in words)), None)
             if found:
-                self.adb("shell", "input", "tap", *map(str, found.centre))
-                self.pause(1)
-                return
+                return found
             self.check_alive()
             self.scroll()
-        self.wait(*words, part=part, seconds=2)
+        return self.wait(*words, part=part, seconds=2)
+
+    def tap(self, *words: str, part: bool = False) -> None:
+        self.adb("shell", "input", "tap", *map(str, self.reach(*words, part=part).centre))
+        self.pause(1)
 
     def scroll(self) -> None:
         """A third of the screen, slowly, so that nothing is passed over unseen."""
@@ -161,8 +163,9 @@ def make_and_save_a_code(phone: Phone) -> None:
     phone.tap("Save to Library")
     phone.wait("Saved to Library")
     phone.tap("Library")
-    phone.tap("www.example.org")
-    phone.wait("Save picture")
+    phone.wait("Kind: Everything")
+    phone.tap("www.example.org", part=True)
+    phone.reach("Save picture")
     phone.back()
     phone.wait("Kind: Everything")
 
@@ -195,7 +198,7 @@ def come_back(phone: Phone) -> None:
     phone.wait("Allow camera")
     phone.remember()
     phone.tap("Library")
-    phone.wait("www.example.org")
+    phone.reach("www.example.org", part=True)
 
 
 def use_the_camera(phone: Phone) -> None:
@@ -213,7 +216,7 @@ def scan_a_picture(phone: Phone, picture: str) -> None:
               "-d", "file:///sdcard/Pictures/code.png")
     phone.tap("Scan a picture")
     phone.tap("code.png", "Photo taken", part=True)
-    phone.wait("See in Check")
+    phone.reach("See in Check")
 
 
 def main(apk: str, picture: str, folder: str) -> int:

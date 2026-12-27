@@ -60,6 +60,8 @@ class FakePhone(sr.Phone):
         command = " ".join(args)
         if "uiautomator" in command:
             return self.windows.pop(0) if len(self.windows) > 1 else self.windows[0]
+        if "wm size" in command:
+            return "Physical size: 320x640\nOverride size: 300x600\n"
         if "logcat" in command:
             return self.crash
         if "pidof" in command:
@@ -84,7 +86,10 @@ class Waiting(unittest.TestCase):
     def test_scrolls_to_what_is_further_down(self):
         phone = FakePhone(["", WINDOW, WINDOW])
         phone.tap("Save & go")
-        self.assertIn(("shell", "input", "swipe"), [a[:3] for a in phone.asked])
+        swipe = next(a for a in phone.asked if a[:3] == ("shell", "input", "swipe"))
+        x, start, _, end = map(int, swipe[3:7])
+        self.assertEqual(150, x)  # inside this small screen, above the tabs at its bottom, upwards
+        self.assertTrue(200 < end < start < 480, swipe)
         self.assertIn(("shell", "input", "tap", "200", "240"), phone.asked)
 
     def test_an_app_that_was_started_anew_has_ended_in_between(self):

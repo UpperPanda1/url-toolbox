@@ -77,4 +77,12 @@ jobs:
           # Each line runs on its own. The first waits until the package service answers.
           script: |
             adb shell 'until cmd package list packages > /dev/null 2>&1 && settings get global device_provisioned > /dev/null 2>&1; do sleep 2; done'
-            python3 scripts/start_release.py "$RUNNER_TEMP/app.apk" core/barcode/src/androidTest/assets/samples/qr_link.png
+            python3 scripts/start_release.py "$RUNNER_TEMP/app.apk" core/barcode/src/androidTest/assets/samples/qr_link.png "$RUNNER_TEMP/pictures"
+      - name: Keep what the screen showed after each step
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures-${{ matrix.api }}
+          path: ${{ runner.temp }}/pictures
+          if-no-files-found: ignore
+          retention-days: 7

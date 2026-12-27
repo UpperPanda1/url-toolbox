@@ -5,7 +5,7 @@ Why: the released app is not the one the tests run. R8 has renamed it and taken 
 what it takes out by mistake only shows when that code runs (docs/reviews/2026-12-28-plan-review-m8.md, S1). Everything
 here goes by the words on the screen, because nothing inside a release build can be asked.
 
-Usage: start_release.py SIGNED_APK PICTURE_WITH_A_CODE
+Usage: start_release.py SIGNED_APK PICTURE_WITH_A_CODE FOLDER_FOR_PICTURES
 Needs `adb` and one running emulator without anybody's data on it. Contacts no server. Exits 1 and says what was on the
 screen when a step fails, when the app crashes, or when its process ended in between.
 """
@@ -18,6 +18,7 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
+from pathlib import Path
 
 APP = "io.github.upperpanda1.urltoolbox"
 LINK = "https://www.example.org/lemon"
@@ -97,7 +98,7 @@ class Phone:
 
     def tap(self, *words: str, part: bool = False) -> None:
         """Taps [words], further down on the page if they aren't in sight."""
-        for _ in range(6):
+        for _ in range(10):
             window = self.window()
             found = next(filter(None, (find(window, w, part) for w in words)), None)
             if found:
@@ -105,9 +106,21 @@ class Phone:
                 self.pause(1)
                 return
             self.check_alive()
-            self.adb("shell", "input", "swipe", "500", "1300", "500", "800", "400")
-            self.pause(1)
+            self.scroll()
         self.wait(*words, part=part, seconds=2)
+
+    def scroll(self) -> None:
+        """A third of the screen, slowly, so that nothing is passed over unseen."""
+        width, height = map(int, re.findall(r"(\d+)x(\d+)", self.adb("shell", "wm", "size"))[-1])
+        x, start, end = width // 2, height * 3 // 4, height * 2 // 5
+        self.adb("shell", "input", "swipe", *map(str, (x, start, x, end, 800)))
+        self.pause(1)
+
+    def picture(self, file: Path) -> None:
+        """What a person would see now."""
+        file.parent.mkdir(parents=True, exist_ok=True)
+        with file.open("wb") as out:
+            subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=out, timeout=60, check=False)
 
     def back(self) -> None:
         self.adb("shell", "input", "keyevent", "4")
@@ -203,7 +216,7 @@ def scan_a_picture(phone: Phone, picture: str) -> None:
     phone.wait("See in Check")
 
 
-def main(apk: str, picture: str) -> int:
+def main(apk: str, picture: str, folder: str) -> int:
     phone = Phone()
     phone.adb("uninstall", APP)
     print(phone.adb("install", apk).strip())
@@ -211,18 +224,20 @@ def main(apk: str, picture: str) -> int:
     steps = [first_start, check_a_shared_link, make_and_save_a_code, export_and_import, read_a_licence, come_back,
              use_the_camera, lambda p: scan_a_picture(p, picture)]
     names = [s.__name__ for s in steps[:-1]] + ["scan_a_picture"]
-    for name, step in zip(names, steps):
+    for number, (name, step) in enumerate(zip(names, steps), start=1):
         try:
             step(phone)
             phone.still_the_same()
         except Failed as failure:
             print(f"::error::{name}: {failure}")
             return 1
-        print(f"ok: {name}")
+        finally:
+            phone.picture(Path(folder, f"{number}_{name}.png"))
+        print(f"ok: {name}", flush=True)
     return 0
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) != 4:
         sys.exit(__doc__)
-    sys.exit(main(sys.argv[1], sys.argv[2]))
+    sys.exit(main(*sys.argv[1:]))

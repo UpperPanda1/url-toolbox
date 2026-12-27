@@ -12,8 +12,8 @@ A friendly, privacy-respecting Android toolbox for links and codes, built for F-
 
 Kotlin, Jetpack Compose, Material You, a little pixel art. Offline by default; no analytics.
 
-> **Status:** early development. All of this is built and covered by tests, some of them on emulators, and has not been on a real phone yet. Next comes the first
-> release on F-Droid. See [CHANGELOG.md](CHANGELOG.md), the [roadmap](docs/roadmap.md) and [docs/](docs/README.md).
+> **Status:** early development. All of this is built and covered by tests, some of them on emulators, and has not been on a real phone yet. Version 1.0.0 is
+> being prepared; F-Droid follows later. See [CHANGELOG.md](CHANGELOG.md), the [roadmap](docs/roadmap.md) and [docs/](docs/README.md).
 
 ## Build
 
@@ -29,5 +29,5 @@ Release APKs are built unsigned (`./gradlew assembleRelease`) and signed outside
 
 ## License
 
-GPL-3.0. See [LICENSE](LICENSE). Bundled data keeps its own license (ClearURLs rules: LGPL-3.0;
+URL Toolbox is licensed under the GNU General Public License, version 3 only (GPL-3.0-only). See [LICENSE](LICENSE). Bundled data keeps its own license (ClearURLs rules: LGPL-3.0;
 Unicode data: Unicode License v3; fonts: OFL-1.1).

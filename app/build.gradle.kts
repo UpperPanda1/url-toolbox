@@ -12,10 +12,14 @@ android {
         applicationId = "io.github.upperpanda1.urltoolbox"
         // Static literals: F-Droid reads these with a regex (docs/research/03-requirements.md FD-8).
         versionCode = 1
-        versionName = "0.0.1"
+        versionName = "1.0.0"
     }
 
     buildTypes {
+        debug {
+            // Settings, About shows it, so that nobody takes a test build for the released app.
+            versionNameSuffix = "-test"
+        }
         release {
             // R8 full mode is AGP 9's default. Release APKs stay unsigned here: no signing config or
             // keystore lives in the repository; F-Droid and the release workflow sign them.

@@ -1,1 +1,9 @@
-First version: scan codes, check links and see where they go, shorten links, make QR codes in three looks, and keep it all in a library with folders, tags, labels and search. Works offline until you ask for more.
+The first release.
+
+• Scan QR codes and barcodes and keep them in folders, with names, colours and tags
+• Check where a link really goes, and clean it
+• Make QR codes and short links
+• Ask VirusTotal, with your own key
+• Export everything into one file, and import it
+
+Found a fault or a false alarm? Settings, About leads to where you can say so.

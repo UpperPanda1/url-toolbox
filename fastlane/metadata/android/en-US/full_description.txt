@@ -1,7 +1,25 @@
-A friendly pocket toolbox for links and codes. It works offline by default and never contacts a server without you asking first.
+A friendly pocket toolbox for links and codes. It works offline, and contacts a server only when you tap a button that names it.
 
-<b>Works now</b>: scan QR codes and barcodes with the camera or from a picture, and keep them with names, colours, folders and tags, and find them again by any word; check a link (also shared from another app, tapped, or selected in text), clean the tracking parts out of it, trace where it goes, and get warned about lookalike domains, plain HTTP and unusual characters; make a short link with spoo.me, is.gd, v.gd or TinyURL, no account needed, or with T.LY, TinyURL or spoo.me and your own key, which stays encrypted on your phone, or on the SmartLnks website; make a QR code from a link or any text, or fill in a form for your Wi-Fi, a contact, an email, a phone number or a text message, in three looks, and share, save or show it. The button names the service that gets your link. With your own free key, ask VirusTotal what its scanners say about a link, only when you tap. Take everything you saved along in one file, and import it on another phone.
+<b>Scan</b>
+• QR codes and barcodes, with the camera or from a picture
+• Wi-Fi, contacts, events and places open where they belong
+• Everything is kept, in folders, with names, colours and tags, and found again by any word
 
-<b>Privacy</b>: no analytics, no ads, no crash reporting, no Google Play Services. Anything that contacts a server names the server first.
+<b>Check</b>
+• See where a link really goes before you open it, step by step
+• Get warned about lookalike domains, plain HTTP and unusual characters
+• Tracking parts are taken out, and you see which
+• Ask VirusTotal what its scanners know, with your own free key
 
-Material You colours, a little pixel art. Free software under the GPL-3.0.
+<b>Make</b>
+• QR codes from a link, a text, your Wi-Fi, a contact, an email, a phone number or a text message, in three looks
+• Short links with spoo.me, is.gd, v.gd or TinyURL, no account needed. With T.LY and your own key, or on the website of SmartLnks
+
+<b>Yours</b>
+• No ads, no tracking, no crash reports, no Google Play Services
+• Everything you saved fits in one file, for another phone or as a copy
+• Keys for services are encrypted on your phone, and each is sent only to its own service
+
+TinyURL, is.gd, v.gd, T.LY, SmartLnks and VirusTotal are not free software. The app works without any of them.
+
+Material You colours, a little pixel art. URL Toolbox is free software under the GPL-3.0.

@@ -68,13 +68,13 @@ Task: <the task>
 **The next task (M8a), ready to paste as the last line:**
 
 ```text
-Task: Build M8a, ready for the store (docs/roadmap.md).
+Task: Build M8a, ready for the store (docs/roadmap.md, phase B of docs/fdroid-checklist.md).
 0. My phone notes, if I have any: <paste them here>. Fix what they show first, each with a test that fails first.
 1. Plan it first: the newest ClearURLs rules with the corpus run again, an accessibility check of every screen, store pictures and text, version 1.0.0, F-Droid's recipe checked with their own tool. Read F-Droid's pages again before you rely on them.
 2. Build it step by step, test first; look at every picture. The gate runs at the end.
 3. Verify the work, get a second, independent review, check each finding. Then the gate and the emulators.
-4. Update the docs and this handoff, with a list of what only I can do for M8b, each with its steps.
-5. Q12, Q14, Q16, Q18 and Q20 to Q24 in docs/open-questions.md: <your answers, or "as recommended">.
+4. Update the docs and this handoff, and tick off docs/fdroid-checklist.md; it lists what only I can do.
+5. Q12, Q14, Q16, Q18 and Q20 to Q25 in docs/open-questions.md: <your answers, or "as recommended">.
 ```
 
 ## 2. The project in one page
@@ -111,12 +111,12 @@ scraping within limits (allowed since 2026-12-23, ADR-0006; T.LY stays bring-you
 | M5b Keys, T.LY, SmartLnks | Done | `ApiKeyStore` (`:core:datastore`) and `KeystoreBox` (`:core:data`), page Keys in `:feature:settings`, T.LY and TinyURL's own interface in `:core:network/shorten`, `ServiceChoice` and the hand-off in `:feature:shortener`; built 2026-12-26 ([plan, As built](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md)). The live services are untried |
 | M6 VirusTotal | Done | `VirusTotal` in `:core:network/scan`, `AskScanners` in `:core:data`, `ReportFinding` in `:core:url`, `LinkScan` and the card in `:feature:check`, a fourth card on the page Keys; built 2026-12-26 ([plan, As built](superpowers/plans/2026-12-26-m6-virustotal.md#as-built-2026-12-26)). No real answer was ever seen |
 | M3b Export, import | Done | `transfer/` in `:core:data` (`LibraryTransfer`, the file, the rules), `ChosenPlace` in `:core:ui`, the card Library in `:feature:settings`; built 2026-12-27 ([plan, As built](superpowers/plans/2026-12-27-m3b-export-import.md#as-built-2026-12-27)). Android's own window was only played in tests |
-| M8a Ready for the store, M8b Release 1.0 | **M8a is next**; M8b needs the phone run | [roadmap.md](roadmap.md); a plan is written when each starts |
+| M8a Ready for the store, M8b Release 1.0 | **M8a is next**; M8b needs the phone run | [F-Droid checklist](fdroid-checklist.md): its rules checked against the app, every step and who takes it, the recipe as a draft; [roadmap.md](roadmap.md); a plan is written when each starts |
 | M5c, M7, M9 | After 1.0, each only if the owner wants it | [roadmap.md](roadmap.md) |
 
 **Settled by the owner:** the library never goes into Android's cloud backup (Q13), the look (Q15).
-**Open**, each with a default that work follows meanwhile: **Q12 the repository, which is private again** (found 2026-12-27; F-Droid needs it public), Q14 F-Droid APK shape, Q16
-the order, Q18 own server and expiry, Q20 favourites, Q21 rule updates and blocklists, Q22 VirusTotal's verdict, Q23 registering with Google, Q24 CSV and emptying the Library ([decisions log](open-questions.md)). Scans are saved automatically (Q8), which is why the
+**Open**, each with a default that work follows meanwhile: Q12 whether the repository stays public (it is, since 2026-12-27), Q14 F-Droid APK shape, Q16
+the order, Q18 own server and expiry, Q20 favourites, Q21 rule updates and blocklists, Q22 VirusTotal's verdict, Q23 registering with Google, Q24 CSV and emptying the Library, Q25 how to reach people before F-Droid's six months are over ([decisions log](open-questions.md)). Scans are saved automatically (Q8), which is why the
 database came before the scanner screen.
 
 Known gaps carried forward: brand names under four letters (dhl, ups) aren't checked; the tracer reports script
@@ -458,7 +458,7 @@ find a direction before building it.
 | A cancelled job still does things | `isActive` is false at once, a blocked read isn't. Let the next one wait for it (`join`) |
 | A file saved over a longer one can't be read | `openOutputStream(uri)` "may or may not truncate". Ask for `wt`, read back and compare |
 | One saved row stops the whole Library | Android can't read back a row over about 2 MB. Limit what comes from outside before it is stored |
-| The docs say one thing about the project on GitHub and GitHub another | `gh api repos/UpperPanda1/url-toolbox --jq .visibility`. It was private on 2026-12-22, public on 12-23, private on 12-27. Ask before you rely on it |
+| The docs say one thing about the project on GitHub and GitHub another | `gh api repos/UpperPanda1/url-toolbox --jq .visibility`. It was private on 2026-12-22, public on 12-23, private on 12-27 in the morning and public a few hours later. Look before you rely on it |
 | `workflow_dispatch` can't be used on this branch | GitHub runs it only for workflows on the default branch. Until the branch is merged, a pushed commit whose message holds `[all images]` runs every emulator image |
 
 detekt settings changed on purpose (`config/detekt/detekt.yml`): `MagicNumber` ignores property

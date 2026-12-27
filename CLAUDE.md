@@ -147,8 +147,8 @@ scripts/repro_check.sh                  # two clean release builds must match
 ```
 
 Instrumented tests (`connectedDebugAndroidTest`) need an emulator, which the sandbox lacks; they start
-in CI from M2a, in their own path-filtered workflow (testing.md layer 3b). The repository is private again (found
-2026-12-27, Q12): a push takes about 26 of a limited number of CI minutes, with the emulators 39.
+in CI from M2a, in their own path-filtered workflow (testing.md layer 3b). The repository was found private and
+public again on 2026-12-27 (Q12); F-Droid needs it public, and only then are CI minutes free.
 
 ## Documentation map
 
@@ -169,6 +169,7 @@ in CI from M2a, in their own path-filtered workflow (testing.md layer 3b). The r
 | [docs/design/libraries.md](docs/design/libraries.md) | Libraries, versions, licenses, what we avoid |
 | [CHANGELOG.md](CHANGELOG.md) | Change entries with verification, current numbers and phone-test lists |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Build, test and change rules for contributors |
+| [docs/fdroid-checklist.md](docs/fdroid-checklist.md) | What F-Droid asks for, what is met, every step to the request and who takes it |
 | [docs/roadmap.md](docs/roadmap.md) | Milestones M0–M8 with exit criteria, risks |
 | [docs/next-steps.md](docs/next-steps.md) | Critical path, immediate steps, milestone gates |
 | [docs/open-questions.md](docs/open-questions.md) | Decisions log (owner's answers, 2026-12-19) |

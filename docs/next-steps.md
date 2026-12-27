@@ -26,7 +26,7 @@ done ─▶ M8a ready for the store ─▶ M8b release 1.0 ─▶ if you want th
 | M3b | ✓ Built 2026-12-27. Export and import: two buttons in Settings. Not in your brief, but the test build on your phone can't be updated to the released app, because the two are signed differently: without a file, everything saved in it is lost then. The same when a phone breaks. It touches nothing a phone run could change, so it doesn't wait for it (since 2026-12-27) |
 | Phone run | Ten milestones have never been on a phone. **The release doesn't happen before it**, and the earlier it is, the cheaper what it finds |
 | M8a | What a release needs and Claude can do: newest cleaning rules, accessibility check, store pictures and text, F-Droid's recipe |
-| M8b | What only you can do: repository public, release key, merge, tag, request to F-Droid. Claude prepares each step |
+| M8b | What only you can do: release key, merge, tag, 1.0 on GitHub, then the request to F-Droid when its six months are over ([checklist](fdroid-checklist.md)). Claude prepares each step |
 | M5c, M7, M9 | Your own spoo.me server; tiles and shortcuts; rule updates between releases. Not in your brief, so after 1.0 and only if you want them (Q16, Q18, Q21) |
 
 ## Implementation readiness (checked 2026-12-23)
@@ -46,8 +46,8 @@ CHANGELOG.
 | M5b | Shortener contracts | ✓ spoo.me and is.gd re-read 2026-12-23; T.LY from its docs on 2026-12-19 (the site refused reading on 2026-12-23 and 2026-12-26); SmartLnks as a hand-off needs none; TinyURL [verified] from its OpenAPI 2.4.2 spec. Live smoke tests: owner's machine, tokens in environment variables |
 | M6 | VirusTotal's interface, UI plan | ✓ looking up, sending in, waiting, errors and limits read 2026-12-26 ([plan](superpowers/plans/2026-12-26-m6-virustotal.md)); ✓ built 2026-12-26 ([As built](superpowers/plans/2026-12-26-m6-virustotal.md#as-built-2026-12-26)); ◐ no real answer seen, its host is blocked in the sandbox: for your phone |
 | M3b | File format, Android's file window, UI plan | ✓ tried out with this project's database and engine 2026-12-27: 10,000 items out and in, broken and hostile files ([plan](superpowers/plans/2026-12-27-m3b-export-import.md)); ✓ built 2026-12-27 ([As built](superpowers/plans/2026-12-27-m3b-export-import.md#as-built-2026-12-27)); ◐ real file apps and clouds are for your phone |
-| M8a | Rules, store files | ✓ nothing missing; Gradle 9.9.4 is on F-Droid's list |
-| M8b | Repository, key, release workflow | ✗ **the repository is private** (found 2026-12-27, Q12), F-Droid needs it public; ✗ `release.yml` has never run on GitHub, so a dry run comes first; ○ release key; ○ Q14, Q23 |
+| M8a | Rules, store files | ✓ nothing missing; the app passes F-Droid's own scanner ([checklist](fdroid-checklist.md)) |
+| M8b | Repository, key, release workflow | ✓ the repository is public again (2026-12-27, Q12); ✗ **F-Droid wants six months of public development first**, so from 2027-06-19 unless an exception fits (Q25); ✗ `main` holds only the licence; ✗ `release.yml` has never run on GitHub, so a dry run comes first; ○ release key; ○ Q14, Q23, Q25 |
 
 Nothing stands in the way of M8a. Each open choice has a default that work follows until you answer.
 
@@ -82,7 +82,7 @@ Nothing stands in the way of M8a. Each open choice has a default that work follo
 | 6r | **Next:** M8a, ready for the store ([roadmap](roadmap.md)) | Claude | Everything F-Droid asks for is in the repository |
 | 7 | **Owner to decide:** check each of the about 386 "official" domains from M1a in `lists/brands.json` against the brand's own site and add a source note (the list was written from knowledge in M1a, not from a published source; a wrong entry silences a warning, a missing one causes a false one, as `telegra.ph` did). The ones added in M1c have a source (libraries.md). Wikidata's "official website" property would be a citable source, but wikidata.org is blocked from the sandbox, so a script for it would run on your machine | You, then Claude | Each domain confirmed or listed as unconfirmed |
 | 8 | ✓ Settled as a default 2026-12-26: no blocklists. The free one is about 11 MB and changes every 2 hours, OpenPhish forbids passing its data on, and VirusTotal answers for the link you ask about ([review](reviews/2026-12-26-plan-review-m6-m8.md) N4, Q21) | You can turn it back | Decisions log |
-| 8a | M8b, step by step in the [roadmap](roadmap.md): repository public, release key with a copy in a safe place, merge, a dry run of the release workflow, tag, request to F-Droid. The key can be made any day. F-Droid's review takes its own time | You, Claude prepares | 1.0 on F-Droid |
+| 8a | M8b, step by step in the [F-Droid checklist](fdroid-checklist.md), phases A, D, E and F. Two answers help now: may the branch go to `main`, and do you already look after an app on F-Droid (Q25)? | You, Claude prepares | 1.0 on GitHub, later on F-Droid |
 | 9 | Run `scripts/live_shorten.py` on your computer, with your TinyURL key (free) and your T.LY key, if you have one, in environment variables. Or try both in the app | You | What the script prints; it never prints a key |
 
 Plans for each milestone are written when it starts, so they use the code that exists rather than
@@ -132,7 +132,7 @@ Every milestone so far was built in one session, step by step, with a fresh read
 end ([M0+M1a review](reviews/2026-12-20-m0-m1a-code-review.md), [M1b review](reviews/2026-12-20-m1b-code-review.md))
 and, for M1b, a completion check against the plan. Keep that for later milestones; use subagents for
 independent pieces of work, each with a brief that stands alone. Push a few commits at a time: a newer push
-cancels the CI run of the one before it. The repository is private again (Q12), so CI minutes are limited: a push takes 26, with the emulators 39.
+cancels the CI run of the one before it. CI minutes are free only while the repository is public (Q12): a push takes 26, with the emulators 39.
 
 ## What could change the plan
 

@@ -3,6 +3,27 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-27 — F-Droid's rules checked, step by step to the request
+
+**Request:** analyse what F-Droid asks for and write a step-by-step checklist of what needs to be done, as a file (owner, 2026-12-27).
+[Checklist](docs/fdroid-checklist.md).
+
+**What changed** (documents only, no app code)
+
+1. **New: the F-Droid checklist.** Each rule against the app, seven phases with who does what, and the recipe as a draft.
+2. **New to the plan: F-Droid wants six months of public development first.** The request moves to 2027-06-19 unless an exception fits; 1.0 comes out on GitHub before (Q25).
+3. **The repository is public again;** the docs said private (Q12). `main` still holds only the licence, so visitors see an empty project.
+4. **IzzyOnDroid is no way around it:** it rejects apps with AI-written code.
+
+**How it was verified:**
+- F-Droid's pages were read the same day; the six months and the exceptions are quoted word for word.
+- F-Droid's own tools (fdroidserver 2.4.6): 0 problems in a clean copy of the source, in the universal APK and in the arm64 APK; version found; the recipe passes `fdroid lint`, and a recipe with two planted mistakes doesn't.
+- The release built again here from commit `b242d95`, in another folder and with half the parallel tasks: the same SHA-256 as on GitHub.
+
+**Not verified:** a build on F-Droid's own machine; its guide for contributors, which no automatic reader may open; how strictly reviewers take the six months.
+
+**What to do on your phone:** nothing new. Two answers help: may the branch go to `main`, and do you already look after an app on F-Droid?
+
 ## 2026-12-27 — M3b: your library as a file, out and in
 
 **Request:** build export and import as in the mock: check that the plan is sound, build and verify it step by step, check the UI/UX logic, get a second, independent review, update the docs, then commit and push (owner, 2026-12-27).

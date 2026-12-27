@@ -246,16 +246,17 @@ Split on 2026-12-27 ([review](reviews/2026-12-27-plan-review-m3b-m8.md) T11): ha
 - Store pictures from the app's own screenshots, light and dark; store text and changelog for 1.0.0; `versionCode` and `versionName`.
 - F-Droid's recipe (`metadata/io.github.upperpanda1.urltoolbox.yml`), checked with their `fdroid lint`. Building it their way needs the public repository, so that is in M8b. Gradle 9.9.4 is on their list of known versions [measured 2026-12-27].
 - APK size against the budget. No Baseline Profile in 1.0: it would put the reproducible build at risk for a start nobody has timed yet.
-- **Exit:** gate green; everything a request to F-Droid asks for is in the repository; a list of what only the owner can do, each with its steps.
+- **Exit:** gate green; phase B of the [F-Droid checklist](fdroid-checklist.md) ticked off, which also lists what only the owner can do, each with its steps.
 
 **M8b, the owner, with what M8a prepared:**
 
 1. The findings of the phone run are fixed, and the long lists in the CHANGELOG gone through once.
-2. The repository is public (Q12: private again since some time before 2026-12-27). F-Droid builds from public source only.
+2. The repository stays public (Q12: private on some days in December, public again on 2026-12-27). F-Droid builds from public source only.
 3. A release key, with a copy in a safe place, as GitHub secrets. Losing it means no update can ever be installed over 1.0.
 4. The branch on `main`, then **a dry run of `release.yml`**: it has never run on GitHub (T5).
 5. Whether the app is registered with Google (Q23), and universal or per-processor APKs (Q14).
-6. Tag `v1.0.0`, then the request to F-Droid with the recipe, saying plainly which services aren't free software.
+6. Tag `v1.0.0`: 1.0 comes out on GitHub.
+7. The request to F-Droid with the recipe, saying plainly which services aren't free software and that the code was written with AI. **Not before 2027-06-19** unless an exception fits: F-Droid wants six months of public development first (Q25, [checklist](fdroid-checklist.md) §2).
 - **Exit:** the signed APK and F-Droid's build of the same source are identical but for the signature.
 
 ## M9 · Rule updates (after 1.0, if wanted)
@@ -275,6 +276,7 @@ Split on 2026-12-27 ([review](reviews/2026-12-27-plan-review-m3b-m8.md) T11): ha
 | Native zxing-cpp breaks reproducible builds | Low–Med | Med | M2a spike builds twice with the library and keeps its already-stripped `.so` unstripped by AGP; ZXing-Java fallback flavour |
 | Lookalike false positives annoy users | Med | Med | Conservative thresholds, clear wording, "Not suspicious? Tell us" via issue link, curated lists |
 | Pixel style hurts readability/accessibility | Med | Med | Pixel font only for large display text, verdict words chosen for its clear letters; pixel keys keep Material's button semantics and 48 dp; accessibility checks each milestone |
+| F-Droid declines a request before six months of public development | High before 2027-06-19 | Med | 1.0 on GitHub first; ask when the six months are over or an exception fits (Q25) |
 | Google's check of who makes an app makes installing from F-Droid harder | High, from 2027 | Med | Own signing key and reproducible builds keep every choice open; the owner decides on registering (Q23) |
 | The first run of the release workflow is the real release | — | Med | Dry run right after the merge (M8b) |
 | An imported file is damaged or made to deceive | Low | High | Limits; all or nothing; verdicts are worked out on the phone, never read from a file (M3b) |

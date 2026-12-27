@@ -25,6 +25,9 @@ Source: [Inclusion Policy](https://f-droid.org/en/docs/Inclusion_Policy/),
 | FD-9 | Fastlane metadata (`fastlane/metadata/android/en-US/…`): `short_description.txt` (<80 chars, no trailing dot), `full_description.txt`, `images/icon.png`, `images/phoneScreenshots/`, `changelogs/<versionCode>.txt` (≤500 chars) | Added at M0, kept current per release. |
 | FD-10 | Reproducible builds recommended (hard to adopt later because the signing key can't change) | Target reproducibility from v1.0: pinned toolchain, no build timestamps, no baseline-profile non-determinism, verify with `apksigcopier`/F-Droid verification. |
 | FD-11 | If ABI splits are used, version codes must order armeabi-v7a < arm64-v8a < x86 < x86_64 | Decided in the M2a spike (decisions log Q14). `release.yml` publishes one universal APK; for reproducible-build verification F-Droid's build must match it, so either F-Droid builds the universal APK too, or per-ABI version codes are computed in Gradle (the same values `VercodeOperation` would set) and every split is published. |
+| FD-12 | Developed "for at least 6 months in public", unless it has proven users, its author maintains other apps on F-Droid, or it is for an event (read 2026-12-27) | 1.0 on GitHub first; the request from 2027-06-19 (Q25) |
+
+Every rule against the state of the app, and the steps: [F-Droid checklist](../fdroid-checklist.md).
 
 ### 1.1 The NonFreeNet anti-feature
 

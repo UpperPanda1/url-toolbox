@@ -30,7 +30,10 @@ fun tagNames(typed: String): List<String> =
 fun sameName(
     a: String,
     b: String,
-): Boolean = a.equals(b, ignoreCase = true)
+): Boolean = nameKey(a) == nameKey(b)
+
+/** The same for all clean names that are the [same][sameName], for looking one up among many. */
+fun nameKey(name: String): String = String(CharArray(name.length) { name[it].uppercaseChar().lowercaseChar() })
 
 /** A text without capitals and accents, for comparing what is typed with what is stored in any alphabet. */
 fun foldForSearch(text: String): String =

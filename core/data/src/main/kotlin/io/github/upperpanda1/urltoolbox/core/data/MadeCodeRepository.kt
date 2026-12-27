@@ -54,7 +54,7 @@ class RoomMadeCodeRepository(
                 source = ItemSource.GENERATOR.name,
                 createdAt = now,
                 updatedAt = now,
-                styleJson = JsonObject(mapOf(LOOK to JsonPrimitive(code.look.name))).toString(),
+                styleJson = styleJsonOf(code.look),
             )
         return try {
             items.recordMadeCode(item).toSavedItem()
@@ -63,6 +63,8 @@ class RoomMadeCodeRepository(
         }
     }
 }
+
+internal fun styleJsonOf(look: QrLook): String = JsonObject(mapOf(LOOK to JsonPrimitive(look.name))).toString()
 
 /** What a stored `styleJson` says; Classic when it says nothing this version understands. */
 internal fun lookOf(styleJson: String?): QrLook {

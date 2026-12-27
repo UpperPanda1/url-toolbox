@@ -15,6 +15,7 @@ import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import kotlinx.coroutines.flow.Flow
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
 
 /** A scan to save: the code's text and what the engine found, if it was a link. */
 data class NewScan(
@@ -82,11 +83,14 @@ class RoomLibraryRepository(
         }
 
     override suspend fun applyRetention(retention: HistoryRetention): Int {
-        val days = retention.days ?: return 0
-        val cutoff = clock.instant().minus(Duration.ofDays(days.toLong())).toEpochMilli()
+        val cutoff = retention.cutoff(clock.instant()) ?: return 0
         return items.deleteUnkept(ItemKind.SCAN.name, before = cutoff)
     }
 }
+
+/** Scans last seen before this are deleted, unless the person kept them. Null when none are. */
+internal fun HistoryRetention.cutoff(now: Instant): Long? =
+    days?.let { now.minus(Duration.ofDays(it.toLong())).toEpochMilli() }
 
 /** Unknown stored names (from a newer or older version) fall back instead of failing to load. */
 internal fun LibraryItemEntity.toSavedItem() =

@@ -1,6 +1,6 @@
 # Data model and storage
 
-**Date:** 2026-12-19, updated 2026-12-24 · **Status:** Accepted (owner, 2026-12-19); schema v1 built in M2a, all of it in use since M3a · **Modules:** `:core:database`, `:core:data`, `:core:datastore`
+**Date:** 2026-12-19, updated 2026-12-27 · **Status:** Accepted (owner, 2026-12-19); schema v1 built in M2a, all of it in use since M3a · **Modules:** `:core:database`, `:core:data`, `:core:datastore`
 
 ## 1. What we store
 
@@ -108,7 +108,7 @@ cleaned link, verdict, source, since rules may have changed) and keep what the p
   note or colour label (M2a widened the plan's list with note and colour label, which are also signs
   of keeping).
 - "Clear history" (Settings, built in M2b) asks first, says how many go, and deletes the scans that aren't kept, by the
-  same rule. "Clear library" comes with M3b.
+  same rule. There is no "Clear library" (Q24).
 - Short links never expire and "Clear history" leaves them alone; deleting one here doesn't turn the link off. A link made again with
   the same service is found by `provider` and `longUrl` and given back without asking (M5a), unless an ending was wanted.
 - Codes made here (M4a) are saved on request, never expire, and "Clear history" leaves them alone; the same text saved again updates its look.
@@ -132,11 +132,16 @@ cleaned link, verdict, source, since rules may have changed) and keep what the p
 
 ## 6. Export / import
 
-- **JSON** (lossless, versioned schema `{"version":1, "folders":[], "tags":[], "items":[]}`) and
-  **CSV** (flat, for spreadsheets). Written/read via Storage Access Framework
-  (`CreateDocument`/`OpenDocument`) — no storage permission.
-- Import merges by `(kind, content, createdAt)`; folders/tags matched by name.
-- API keys are never exported. Wi-Fi passwords are, in plain text, as part of a code's content: M3b says so before writing the file.
+Planned 2026-12-27 ([M3b plan](../superpowers/plans/2026-12-27-m3b-export-import.md), [screens](ui-build-plan.md) §12); not built yet.
+
+- One JSON file (`"app":"url-toolbox","version":1`), written and read through Android's own window, no storage permission. Folders and tags by name.
+  It holds what a person saved and added. Type, cleaned link and verdict aren't in it: the app works them out at the import, so a file can't call a link safe. Favourite and note aren't either, because nothing writes them.
+- **An item is the same when `kind` and `content` are**, as in §4. (Until 2026-12-27 this page said `createdAt` as well; that made two rows of one code [measured].)
+- An import only adds: a name, colour or folder where there is none, tags on top, the larger `scanCount`, the earlier and later date. The same file twice changes nothing.
+- Scans older than "Keep scans" allows are left out, and the question before says how many.
+- At most 16 MB, and 20,000 characters an entry: a row over about 2 MB can't be read back by Android, and takes every list down with it [measured].
+- API keys and settings are never exported. Wi-Fi passwords are, in plain text, as part of a code's content: the question before every export says so.
+- No CSV (Q24).
 
 ## 7. Migrations
 

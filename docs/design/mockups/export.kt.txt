@@ -1,0 +1,138 @@
+// How export.png was made: the app's own parts in a throwaway Roborazzi test in :feature:settings, 2026-12-27. Not compiled.
+// SettingsScreen had one more parameter for it, `library: @Composable () -> Unit`, drawn after the card Scans.
+package io.github.upperpanda1.urltoolbox.feature.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.createComposeRule
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
+import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
+import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
+import io.github.upperpanda1.urltoolbox.core.ui.AppDialog
+import io.github.upperpanda1.urltoolbox.core.ui.NoteRow
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The mock of M3b (ui-build-plan.md §12), made from the app's own parts. Not a test of anything. */
+@OptIn(ExperimentalRoborazziApi::class)
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [37], qualifiers = "w411dp-h891dp-xhdpi")
+class ExportMock {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private fun shot(
+        name: String,
+        dark: Boolean = false,
+        fontScale: Float = 1f,
+        dialog: @Composable () -> Unit = {},
+        card: @Composable () -> Unit,
+    ) {
+        RuntimeEnvironment.setFontScale(fontScale)
+        compose.setContent {
+            UrlToolboxTheme(darkTheme = dark, dynamicColor = false) {
+                SettingsScreen(SettingsUiState(clearable = 12), "0.0.1", {}, {}, {}, {}, library = { Library(card) })
+                dialog()
+            }
+        }
+        compose.waitForIdle()
+        captureScreenRoboImage("/tmp/mock/$name.png")
+    }
+
+    @Composable
+    private fun Library(content: @Composable () -> Unit) =
+        SettingsCard("Library") {
+            Column(
+                Modifier.padding(horizontal = Spacing.m, vertical = Spacing.s),
+                verticalArrangement = Arrangement.spacedBy(Spacing.s),
+            ) { content() }
+        }
+
+    @Composable
+    private fun About() = Hint("It is only on this phone. Keep a copy in a file, or take it to another phone.")
+
+    @Composable
+    private fun Keys(vararg words: String) =
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            words.forEach { PixelButton(onClick = {}) { Text(it) } }
+        }
+
+    @Composable
+    private fun Ready() {
+        About()
+        Keys("Export", "Import")
+    }
+
+    @Composable
+    private fun Ask(
+        title: String,
+        action: String,
+        vararg lines: String,
+    ) = AppDialog(title, action, {}, {}) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) { lines.forEach { Text(it) } }
+    }
+
+    @Test
+    fun ready() = shot("1") { Ready() }
+
+    @Test
+    fun export() =
+        shot("2", dialog = {
+            Ask(
+                "Export your library?",
+                "Choose a place",
+                "42 items go into the file in plain text, 2 Wi-Fi passwords among them. Anyone who has the file can read it.",
+                "Your keys for services aren't in it.",
+            )
+        }) { Ready() }
+
+    @Test
+    fun import() =
+        shot("3", dialog = {
+            Ask(
+                "Import these items?",
+                "Import",
+                "38 items, exported on December 27, 2026.",
+                "35 are new. 3 you have already get a name, folder or tags from it.",
+                "Only import files you made yourself.",
+            )
+        }) { Ready() }
+
+    @Test
+    fun working() =
+        shot("4", dark = true) {
+            Hint("Importing…")
+            Keys("Cancel")
+        }
+
+    @Test
+    fun wrong() =
+        shot("5") {
+            About()
+            NoteRow("This isn't an export from URL Toolbox", "Nothing was imported.")
+            Keys("Export", "Import")
+        }
+
+    @Test
+    fun empty() =
+        shot("6", dark = true) {
+            Hint("Nothing to export yet. A file from another phone can be imported.")
+            Keys("Import")
+        }
+
+    @Test
+    fun big() = shot("7", fontScale = 2f) { Ready() }
+}

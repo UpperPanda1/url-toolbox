@@ -107,7 +107,8 @@ owner wants an identity of its own. [Mock](mockups/identity.png) (an HTML drawin
 
 **Verdict words** avoid letters Pixelify Sans draws badly: its "B" reads as 8 or G at every weight [measured:
 rendered at 400 to 700]. "Be careful" becomes **"Careful"**; the new state is **"Can't tell yet"**. The same check
-applies to every new pixel heading and, later, to every translation.
+applies to every new pixel heading and, later, to every translation. Two more rules, for joined letters and numbers, are in
+[ui-build-plan.md §12.7](ui-build-plan.md).
 
 **Colour:** the filled key uses `primary`, the tonal key and the selected tab `secondaryContainer`, Linky
 `primaryContainer`, so all of it follows Material You. The neutral card uses `surfaceContainerHigh` with
@@ -126,7 +127,7 @@ Bottom navigation (navigation rail on wide windows) with four destinations; sett
 | **Scan** (start) | Camera viewfinder, torch, zoom, "Scan an image", recent-scan chip |
 | **Check** | Paste/type a link → verdict, cleaning diff, "Trace redirects", VirusTotal |
 | **Make** | Two halves, *QR code* (text and look) and *Short link* (service and ending), as two words under the title |
-| **Library** | All saved items, folders and tags, as three words under the title; labels, search, export |
+| **Library** | All saved items, folders and tags, as three words under the title; labels, search. Export and import are in Settings (M3b) |
 
 Entry points outside the app: share target, text-selection action ("Check link", "Clean link",
 "Shorten"), "Open with URL Toolbox" for any http(s) link, Quick Settings tiles (Scan, Clean clipboard),
@@ -218,7 +219,7 @@ will show up here."
 3. **Explain, don't scold.** Each warning says what was found and why it matters in one sentence.
    The user can always proceed (except for `javascript:`/`data:`/`file:`/`intent:` links).
 4. **Undo over confirm.** Deleting items, removing tracking parts and moving items offer Undo
-   (snackbar) instead of confirmation dialogs; what can't be undone (clear history, clear library, deleting a folder or tag) asks first.
+   (snackbar) instead of confirmation dialogs; what can't be undone (clear history, import, deleting a folder or tag) asks first.
 5. **Fast paths.** Scan opens instantly; result actions are one tap; frequent actions are reachable
    from the share sheet, tiles and launcher shortcuts.
 

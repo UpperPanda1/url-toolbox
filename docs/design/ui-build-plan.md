@@ -1173,7 +1173,90 @@ The state line is a live region, so TalkBack says the result; focus stays on the
 Screenshots, light and dark, `check_scan_*.png`: every row of 11.4 that has a picture of its own, page Keys with four cards. Plus blue wallpaper colours, Android 8, font scale 2.0, 360 dp wide, tablet. Each opened.
 On each, the keys measured: 40 dp.
 
-## 12. Later screens
+## 12. M3b: export and import (planned 2026-12-27)
 
-Planned here, using the headings above, before each milestone starts: export and import (M3b), and after 1.0 tiles and shortcuts (M7), rule updates (M9), and each settings page with the feature it
+Look: [mock](mockups/export.png), made from the app's own parts ([how](mockups/export.kt.txt)). Facts and tasks:
+[M3b plan](../superpowers/plans/2026-12-27-m3b-export-import.md). Why it looks like this: [review](../reviews/2026-12-27-plan-review-m3b-m8.md).
+
+### 12.1 Job
+
+Not lose the Library with the phone, and take it along to a new one, or from a test build to the released app. Rarely used, so it stays out of the way: one card in Settings, nothing in the Library.
+
+### 12.2 The flow, step by step
+
+1. **Export:** Settings, card Library, Export. A question says how much goes into the file and that it can be read by anyone who has it. "Choose a place" opens Android's own window with a name filled in. Then "Exported 42 items."
+2. **Import:** Import opens Android's window. The app reads the file and changes nothing yet. A question says what would come in. Import, then "38 items imported."
+3. **The same file again** changes nothing, and the app says so. That is also how to check a copy.
+
+### 12.3 Built from what is there
+
+Read from the code and measured on the mock, 2026-12-27. Nothing here is a new kind of control.
+
+| Part | Taken from | Size and rule |
+|---|---|---|
+| The card | `SettingsCard`, between Scans and Look | As the others: 16 dp apart, content 8 dp apart |
+| Export, Import, Cancel | Outlined `PixelButton`, as "Clear history" | **40 dp high, its lip included; as wide as the word; 8 dp apart; 48 dp to the touch.** At most two. None is filled |
+| The line above them | `Hint` | One sentence or two |
+| Questions | `AppDialog`, as "Remove the key" | Title without a number, action, Cancel |
+| Problems | `NoteRow` above the keys | As in §6.4. Goes with the next tap |
+| Done | Snackbar, as "Picture saved." | |
+
+Rejected: a page of its own (two keys don't fill one), a third key "Clear library", a choice of formats (Q24), a bar for the progress (a new kind of control for a few seconds), Export in the Library's bar (rare things don't belong there).
+
+### 12.4 States and words
+
+| State | Shows |
+|---|---|
+| Ready | "It is only on this phone. Keep a copy in a file, or take it to another phone."; **Export**, **Import** |
+| Library empty | "Nothing to export yet. A file from another phone can be imported."; **Import** |
+| Question, export | "Export your library?" · "42 items go into the file in plain text, 2 Wi-Fi passwords among them. Anyone who has the file can read it." Without passwords the middle part is left out · "Your keys for services aren't in it." · **Choose a place**, Cancel |
+| The file's name | `url-toolbox-2026-12-27.json`, today's date; it can be changed in Android's window |
+| Writing, reading, importing | "Exporting…", "Reading the file…", "Importing…" in place of the line; **Cancel** in place of the keys. Shown at once, whatever the size |
+| Exported | Snackbar "Exported 42 items." Only after the file was read back and is the same |
+| Couldn't write | Note "The file couldn't be written", "Try another place."; what was begun is deleted there if Android allows it |
+| Question, import | "Import these items?" · "38 items, exported on December 27, 2026." · "35 are new." and, if there are any, "3 you have already get a name, folder or tags from it." · if any, "12 old scans are left out, because you keep scans for 30 days." · if any, "2 can't be read and are left out." · "Only import files you made yourself." · **Import**, Cancel |
+| Imported | Snackbar "38 items imported." |
+| Nothing to do | Snackbar "Everything in this file is in your library already." No question |
+| Only old scans or unreadable items in it | The same question sentences as a note, without Import: "Nothing to import", then the sentence that applies |
+| Not our file | Note "This isn't an export from URL Toolbox", "Nothing was imported." |
+| Ours, but cut off or damaged | Note "This file is damaged", "Nothing was imported. Try another copy." |
+| From a later version of the app | Note "This file is from a newer URL Toolbox", "Update the app, then import it." |
+| Over 16 MB | Note "This file is too big", "Nothing was imported." |
+| Can't be opened | Note "This file couldn't be opened", "Try another copy." |
+| Phone full | Note "The items couldn't be saved", "The phone may be full. Nothing was imported." |
+| No app for files | Snackbar "No app can do that.", as elsewhere |
+| Cancelled, or left Settings | Back to ready. Nothing half done |
+
+Every number is a plural. The import counts items, not folders: folders and tags come along without a word.
+
+**Clear history, on the way:** its question becomes "Clear history?" with "12 scans are deleted. You can't undo this.", because the pixel font's 2 reads badly (§12.7).
+
+### 12.5 Behaviour
+
+- What you have stays: a name, colour or folder is only filled in where there is none, tags are added, nothing is replaced or deleted.
+- An item is the same when its kind and its text are the same, as everywhere in the app.
+- Items keep the day they were scanned or made, so an import doesn't push today's scans down.
+- What a link is, its cleaned form and its verdict are worked out on this phone with today's rules. A file can't call a link safe.
+- Leaving the screen stops what is going on; turning the phone doesn't.
+- Nobody is contacted by the app. A place in a cloud is that cloud app's doing, chosen by the reader.
+
+### 12.6 Accessibility and motion
+
+The line is a live region, so TalkBack says "Importing…" and the result. After a question focus is back on its key. No new motion.
+
+### 12.7 The pixel font: what a title may hold
+
+Measured 2026-12-27 on the mock. Two rules for every title in Pixelify Sans, beside the one about "B" (ui-ux.md §3.6):
+
+- **Joined letters are off** (`liga 0`, as for links). On, "fi" becomes one shape: "this file" read as "this Ale". Off, it is clear [measured].
+- **No numbers people act on.** The 2 looks like an 8 turned over. Numbers go into the text below. The Library's "3 selected" stays: it counts what is on the screen.
+
+### 12.8 Checks
+
+Screenshots, light and dark, `settings_library_*.png`: every row of 12.4 that has a picture of its own, both questions with every sentence. Plus blue wallpaper colours, Android 8, font scale 2.0, 360 dp wide, landscape for the questions, tablet. Each opened;
+on each, the keys measured: 40 dp. Existing pictures of Settings change by one card, headings with "ff", "fi" or "fl" by those letters.
+
+## 13. Later screens
+
+Planned here, using the headings above, before each milestone starts: after 1.0 tiles and shortcuts (M7), rule updates (M9), and each settings page with the feature it
 belongs to. Each plan is reviewed against ui-ux.md before code is written.

@@ -41,10 +41,10 @@ Gradle multi-module with convention plugins in `build-logic/` (pattern from
 :app                         ← Activity, Navigation 3 graph, DI root, intent entry points
  ├─ :feature:check           ← "Check" destination: verdict card, redirect chain, clean diff
  ├─ :feature:scanner         ← CameraX preview + analysis, image import, result sheet
- ├─ :feature:library         ← Saved items: folders, tags, labels, search, export/import
+ ├─ :feature:library         ← Saved items: folders, tags, labels, search
  ├─ :feature:generator       ← The Make tab's QR codes: text or a form, look, share, save (M4a, M4b)
  ├─ :feature:shortener       ← The Make tab's short links (M5a); `:app` joins it with the QR codes (`MakeTab`)
- ├─ :feature:settings        ← Privacy centre, providers & keys, rules, appearance, licenses
+ ├─ :feature:settings        ← Scans, look, keys, licences; export and import (M3b, planned)
  │
  ├─ :core:designsystem       ← Theme (Material You + pixel accents), components, icons, fonts
  ├─ :core:ui                 ← Shared composables tied to models (UrlText, VerdictCard, finding wording)

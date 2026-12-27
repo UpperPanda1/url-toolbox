@@ -97,8 +97,7 @@ object LibraryModule {
         settings: SettingsRepository,
         clock: Clock,
         @DefaultDispatcher dispatcher: CoroutineDispatcher,
-    ): LibraryTransfer =
-        RoomLibraryTransfer(database, read, { settings.historyRetention.first() }, clock, dispatcher)
+    ): LibraryTransfer = RoomLibraryTransfer(database, read, { settings.historyRetention.first() }, clock, dispatcher)
 
     @Provides
     fun chosenPlace(

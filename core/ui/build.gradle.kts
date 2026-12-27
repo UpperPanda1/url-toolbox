@@ -5,6 +5,9 @@ plugins {
 
 android {
     namespace = "io.github.upperpanda1.urltoolbox.core.ui"
+    defaultConfig {
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
 }
 
 dependencies {
@@ -19,4 +22,8 @@ dependencies {
     testImplementation(projects.core.testing)
     testImplementation(libs.kotest.property)
     testImplementation(libs.okhttp)
+
+    androidTestImplementation(libs.junit4)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
 }

@@ -1,11 +1,13 @@
 package io.github.upperpanda1.urltoolbox
 
+import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.view.WindowManager
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
@@ -40,6 +42,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.File
 
 /**
  * The whole app as it ships: its own dependency graph, database and settings file, with nothing replaced. Checks the
@@ -486,6 +489,73 @@ class AppFlowTest {
             search("visitors")
             waitFor("Tag: visitors", substring = true)
             check(internet.contacted.isEmpty()) { "contacted ${internet.contacted}" }
+        }
+    }
+
+    /**
+     * To another phone and back, as far as one phone can show it: exported, deleted, imported, and found again by its
+     * tag. Only Android's own window is played here. The key of a service stays where it is.
+     */
+    @Test
+    fun export_delete_import_offline() {
+        MadeUpAndroidKeyStore.install()
+        launch()
+        waitFor("Allow camera")
+        MadeUpInternet().use { internet ->
+            pasteIn("Make", "WIFI:S:Pixel-5G;T:WPA;P:lemon-tart;;")
+            waitForCode("Wi-Fi \u00B7 Pixel-5G")
+            compose.onNodeWithText("Save to Library").performScrollTo().performClick()
+            waitFor("Saved to Library")
+            compose.onNodeWithTag("nav_Library").performClick()
+            waitFor("QR code", substring = true)
+            compose.onNodeWithText("QR code", substring = true).performClick()
+            organiseAsOffice()
+            compose.onNodeWithContentDescription("Settings").performClick()
+            compose.onNodeWithText("Keys").performScrollTo().performClick()
+            compose.onNodeWithContentDescription("Add key for t.ly").performClick()
+            compose.onNodeWithTag("key_field").performTextInput("made-up-key-1")
+            tap("Save")
+            waitFor("Key saved.")
+            compose.onNodeWithContentDescription("Back").performClick()
+
+            compose.onNodeWithText("Export").performScrollTo().performClick()
+            waitFor("1 item goes into the file in plain text, with 1 Wi-Fi password.", substring = true)
+            tap("Choose a place")
+            val file = File.createTempFile("export", ".json")
+            choose(file, Intent.ACTION_CREATE_DOCUMENT)
+            waitFor("Exported 1 item.")
+            check("Office" in file.readText() && "made-up" !in file.readText()) { file.readText() }
+
+            compose.onNodeWithContentDescription("Back").performClick()
+            compose.onNodeWithText("Office").performTouchInput { longClick() }
+            compose.onNodeWithText("Delete").performClick()
+            waitFor("Nothing saved yet")
+
+            compose.onNodeWithContentDescription("Settings").performClick()
+            waitFor("Nothing to export yet. A file from another phone can be imported.")
+            compose.onNodeWithText("Import").performScrollTo().performClick()
+            choose(file, Intent.ACTION_OPEN_DOCUMENT)
+            waitFor("1 is new.")
+            compose.onNode(hasText("Import") and hasAnyAncestor(isDialog())).performClick()
+            waitFor("1 item imported.")
+            compose.onNodeWithContentDescription("Back").performClick()
+            tap("All")
+            search("guests")
+            waitFor("Office")
+            check(internet.contacted.isEmpty()) { "contacted ${internet.contacted}" }
+        }
+    }
+
+    /** What the reader does in Android's window for files. */
+    private fun choose(
+        file: File,
+        action: String,
+    ) {
+        compose.waitForIdle()
+        scenario!!.onActivity { activity ->
+            val asked = checkNotNull(shadowOf(activity).nextStartedActivityForResult) { "no window opened" }.intent
+            check(asked.action == action) { "opened $asked" }
+            shadowOf(activity).receiveResult(asked, Activity.RESULT_OK, Intent().setData(Uri.fromFile(file)))
         }
     }
 

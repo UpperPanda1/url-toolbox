@@ -23,10 +23,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 
 /** Out of one library and into another, with Android's own SQLite, dates and regular expressions. */
 @RunWith(AndroidJUnit4::class)
 class LibraryTransferDeviceTest {
+    /** Standing still: when a folder was made isn't in a file, and would differ. */
+    private val clock = Clock.fixed(Instant.parse("2026-12-27T10:00:00Z"), ZoneOffset.UTC)
     private val old = library()
     private val new = library()
     private val engine by lazy { UrlEngineFactory.create() }
@@ -44,9 +48,12 @@ class LibraryTransferDeviceTest {
             this,
             ReadCode({ engine }, Dispatchers.Default),
             { HistoryRetention.FOREVER },
-            Clock.systemUTC(),
+            clock,
             Dispatchers.Default,
         )
+
+    /** Without the control character: the emulator's report can't hold one, and is lost with it. */
+    private suspend fun LibraryDatabase.everything() = items().all().joinToString("\n").replace("\u0001", "(1)")
 
     @After
     fun close() = listOf(old, new).forEach { it.close() }
@@ -57,11 +64,11 @@ class LibraryTransferDeviceTest {
             val link = "https://www.example.org/a?id=1&utm_source=x"
             val cleaned = "https://www.example.org/a?id=1"
             val verdict = engine.inspectOffline(link).verdict
-            val scans = RoomLibraryRepository(old.items(), Clock.systemUTC())
+            val scans = RoomLibraryRepository(old.items(), clock)
             val scan = NewScan(link, ContentType.URL, BarcodeFormat.QR_CODE, ItemSource.CAMERA, verdict, cleaned)
             val id = scans.save(scan).id
             scans.save(scan.copy(content = "বাংলা 🐛 \"\\\u0001", ContentType.TEXT, verdict = null, cleanedUrl = null))
-            with(RoomOrganiseRepository(old, Clock.systemUTC())) {
+            with(RoomOrganiseRepository(old, clock)) {
                 val work = createFolder("Work") as NameResult.Done
                 move(setOf(id), (createFolder("Événements", work.id) as NameResult.Done).id)
                 setLabel(id, "রাতের খাবার", LabelColor.TEAL)
@@ -72,7 +79,7 @@ class LibraryTransferDeviceTest {
             val reading = new.transfer().read(file.bytes) as FileReading.Ready
             assertEquals(Imported(2), reading.import())
             assertEquals(Imported(0), (new.transfer().read(file.bytes) as FileReading.Ready).import())
-            assertEquals(old.items().all(), new.items().all())
+            assertEquals(old.everything(), new.everything())
             assertEquals(old.folders().all().map { it.name }, new.folders().all().map { it.name })
         }
 

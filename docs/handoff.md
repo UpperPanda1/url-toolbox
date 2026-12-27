@@ -454,6 +454,7 @@ find a direction before building it.
 | A list becomes one item in a file and the phone is busy for minutes | Joining lists one after the other inside a loop is quadratic. Collect first, then make them distinct once; test with the same text 9,000 times, not only with 9,000 texts |
 | `Instant.parse` took a date and showing it stopped the app | It takes years up to a billion, `LocalDate` doesn't. Limit every date that comes from outside, also the one that is only shown |
 | An empty file stays although the export failed | Android makes the file when the place is chosen, before the app writes a byte. Tidy up on every way out, cancel included, but never delete what had something in it |
+| A test for the emulator fails there, half an hour after the push | Run it here first: copy it to `src/test` for a moment with `RobolectricTestRunner` and `sdk = [26, 37]`. A mistake in the test itself shows in 15 seconds. Keep control characters out of its messages: the report can't hold them and is lost |
 | A cancelled job still does things | `isActive` is false at once, a blocked read isn't. Let the next one wait for it (`join`) |
 | A file saved over a longer one can't be read | `openOutputStream(uri)` "may or may not truncate". Ask for `wt`, read back and compare |
 | One saved row stops the whole Library | Android can't read back a row over about 2 MB. Limit what comes from outside before it is stored |

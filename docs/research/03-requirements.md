@@ -47,7 +47,7 @@ Not F-Droid's rule, but it decides how easily people install from F-Droid.
 | What | Source |
 |---|---|
 | "Android requires all apps to be registered by verified developers for users to install them on certified Android devices", whatever the download source. In force in Brazil, Indonesia, Singapore and Thailand since 2026-09-30 | [Guide](https://developer.android.com/developer-verification/guides) |
-| "Our global rollout will begin in January 2027" with seven stores, then "gradually expand to all countries to cover all installation sources" | [Android's blog](https://developer.android.com/blog/posts/android-developer-verification-2027) |
+| "Our global rollout will begin in January 2027" with seven stores, then "gradually expand to all countries to cover all installation sources" "over several months". No date for sources other than those stores; the overview page says only "in 2027" (checked again the same day) | [Android's blog](https://developer.android.com/blog/posts/android-developer-verification-2027) |
 | Not registered: installs and updates only after a setting on the phone ("advanced flow"), or by ADB, which stays as it is | [FAQ](https://developer.android.com/developer-verification/guides/faq). That the setting takes a day the first time is from [the press](https://www.androidauthority.com/how-to-bypass-android-developer-verification-sideloading-rules-3718002/) |
 | Registered as an individual: photo ID and proof of address, given to Google. The fee isn't on the pages read | [Full distribution](https://developer.android.com/developer-verification/guides/full-distribution) |
 | Free account without ID: at most 50 devices | [Limited distribution](https://developer.android.com/developer-verification/guides/limited-distribution) |

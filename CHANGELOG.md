@@ -14,7 +14,7 @@ place for current numbers (tests, lint, APK size); other docs link here.
 2. **It is planned to the last word and test,** in seven steps: a card "Library" in Settings with two buttons, Export and Import, 40 dp like the others. One file, readable, importable any number of times without doubles. No CSV and no "Clear library" (Q24).
 3. **Found before building:** the old plan would have made two of one code; an entry that is too big would have locked the Library; old scans would have been imported and deleted the next day; a file saved over an older one could have been unreadable; a file could have called a dangerous link fine.
 4. **The release is two steps now:** M8a, which Claude can do alone, and M8b, which needs you.
-5. **Three things in the way of a release,** new to the docs: the repository is private (Q12, F-Droid needs it public); the release workflow has never run on GitHub; and from January 2027 Google checks who makes an app (Q23).
+5. **Three things in the way of a release,** new to the docs: the repository is private (Q12, F-Droid needs it public); the release workflow has never run on GitHub; and during 2027 Google begins to check who makes an app, for F-Droid without a date so far (Q23).
 6. **Two headings that read badly** in the pixel font were found on the mock: "fi" looks like an A, and the 2 like an 8. The fix is step 1 of M3b.
 7. The store text and the README name VirusTotal, T.LY and folders as built. The handoff's prompt no longer asks for the gate at the start.
 
@@ -25,7 +25,7 @@ place for current numbers (tests, lint, APK size); other docs link here.
 - Android's, Google's, F-Droid's, GitHub's and OWASP's pages were read today. Links in the documents were checked by a script.
 - **The gate didn't run,** as you asked. The app is unchanged since `f2f58fa`, on which CI and the emulators were green.
 
-**Not verified:** nothing ran on a phone. How file apps other than Android's own behave, how long an import takes on a phone, when Google's check reaches your country and what registering costs. Nobody but the author has read the review and the plan.
+**Not verified:** nothing ran on a phone. How file apps other than Android's own behave, how long an import takes on a phone, when Google's check reaches F-Droid and what registering costs. Nobody but the author has read the review and the plan.
 
 **What to do on your side:**
 1. Look at the [mock](docs/design/mockups/export.png) and say "as in the mock", or what to change.

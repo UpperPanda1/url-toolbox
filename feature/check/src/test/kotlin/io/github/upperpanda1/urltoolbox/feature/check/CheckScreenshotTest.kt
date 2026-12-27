@@ -8,9 +8,9 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.fontScale
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
+import io.github.upperpanda1.urltoolbox.core.screenshots.recordScreen
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.github.upperpanda1.urltoolbox.core.url.trace.FailReason
 import io.github.upperpanda1.urltoolbox.core.url.trace.Hop
@@ -133,7 +133,7 @@ class CheckScreenshotTest {
         darkTheme: Boolean,
         dynamicColor: Boolean = false,
         options: RoborazziComposeOptions = RoborazziComposeOptions.Builder().build(),
-    ) = captureRoboImage("src/test/screenshots/check_$name.png", roborazziComposeOptions = options) {
+    ) = recordScreen("src/test/screenshots/check_$name.png", options = options) {
         Screen(state, darkTheme, dynamicColor)
     }
 
@@ -183,7 +183,7 @@ class CheckScreenshotTest {
                 .performSemanticsAction(SemanticsActions.OnClick)
             compose.waitForIdle()
         }
-        compose.onRoot().captureRoboImage("src/test/screenshots/check_careful_folded_light.png")
+        compose.onRoot().recordScreen("src/test/screenshots/check_careful_folded_light.png")
     }
 
     @Test

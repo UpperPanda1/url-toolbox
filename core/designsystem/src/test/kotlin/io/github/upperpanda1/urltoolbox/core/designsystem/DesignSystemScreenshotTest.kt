@@ -34,7 +34,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.fontScale
 import io.github.upperpanda1.urltoolbox.core.designsystem.art.Linky
 import io.github.upperpanda1.urltoolbox.core.designsystem.art.LinkyPose
@@ -47,6 +46,7 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlTextStyle
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.verdictColors
+import io.github.upperpanda1.urltoolbox.core.screenshots.recordScreen
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -131,7 +131,7 @@ class DesignSystemScreenshotTest {
         name: String,
         options: RoborazziComposeOptions = RoborazziComposeOptions.Builder().build(),
         content: @Composable () -> Unit,
-    ) = captureRoboImage("src/test/screenshots/$name.png", roborazziComposeOptions = options, content = content)
+    ) = recordScreen("src/test/screenshots/$name.png", options, oneScreen = false, content)
 }
 
 @OptIn(ExperimentalLayoutApi::class)

@@ -6,11 +6,10 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performScrollTo
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
-import com.github.takahirom.roborazzi.captureScreenRoboImage
 import io.github.upperpanda1.urltoolbox.core.data.transfer.ImportSummary
 import io.github.upperpanda1.urltoolbox.core.data.transfer.LibraryContents
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
+import io.github.upperpanda1.urltoolbox.core.screenshots.recordWindows
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,7 +20,6 @@ import org.robolectric.annotation.GraphicsMode
 import java.time.Instant
 
 /** The card Library in every state that looks different (ui-build-plan.md §12.4). */
-@OptIn(ExperimentalRoborazziApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [37], qualifiers = "w411dp-h891dp-xhdpi")
@@ -49,7 +47,7 @@ class LibraryCardScreenshotTest {
         val isKey = hasText(key) and hasClickAction() and !hasAnyAncestor(isDialog())
         compose.onNode(isKey).performScrollTo()
         compose.waitForIdle()
-        captureScreenRoboImage("src/test/screenshots/settings_library_$name.png")
+        recordWindows("src/test/screenshots/settings_library_$name.png")
     }
 
     private val everything =

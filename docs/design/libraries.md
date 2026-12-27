@@ -72,6 +72,7 @@ check). Every library below is FOSS and available from a repository F-Droid acce
 | HTTP fixtures | OkHttp `mockwebserver3` | 5.5.1 (in use from M1b: the tracer's fetcher tests) |
 | Test TLS certificates | OkHttp `okhttp-tls` | 5.5.1 (Apache-2.0; a self-signed certificate for the TLS-failure test) |
 | Android unit tests | Robolectric | 4.18.1 (runs API 37 **[measured]**). `robolectric.defaultFrameDelayMs=1`, or screenshots are blank now and then (handoff.md §8). 4.19-beta-1 moves its clock only when a frame is finished: with 4.19, take the setting away and see whether `FrameTimeTest` stays green |
+| Accessibility of every recorded picture | Google's Accessibility Test Framework | 4.1.1 (Apache-2.0 **[verified: its POM]**), in `:core:screenshots`, **tests only**, so nothing of it is in the APK. Works on Robolectric from Android 14 on. Its check of contrast guesses the colours and its check of equal names knows no roles, so both are ours instead (`ContrastRule`, `SameNameRule`) |
 | Screenshot tests | Roborazzi (+ `roborazzi-compose`, Gradle plugin) | 1.82.0 (Apache-2.0; rendered a Compose screen on Robolectric in the sandbox **[measured]**) |
 | Compose UI tests | ui-test-junit4 | via BOM |
 | Instrumented | androidx.test.ext:junit | 1.3.0 |

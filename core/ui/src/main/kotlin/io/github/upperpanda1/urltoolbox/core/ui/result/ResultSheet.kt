@@ -31,6 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButtonStyle
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
@@ -208,23 +210,23 @@ internal fun ResultContent(
     actions: ResultActions,
     footer: @Composable () -> Unit,
 ) {
+    val source =
+        when (payload) {
+            is Payload.Link -> ToCheck(payload.url, oneLink = true)
+            is Payload.Text -> ToCheck(payload.text)
+            else -> null
+        }?.takeIf { inspection?.url != null }
     SheetColumn {
         payloadView(payload)?.let { view ->
             PayloadCard(payload.type.look(), view.rows, Modifier.testTag("result_card"), view.note)
             Column {
-                PayloadButtons(view, payload.mainAction(), actions)
+                PayloadButtons(view, payload.mainAction(), actions, sayText = source?.oneLink == false)
                 if (payload.canBeRemade(inspection)) {
                     QuietAction(stringResource(R.string.link_make_code)) { actions.makeCode(text) }
                 }
             }
         }
-        val source =
-            when (payload) {
-                is Payload.Link -> ToCheck(payload.url, oneLink = true)
-                is Payload.Text -> ToCheck(payload.text)
-                else -> null
-            }
-        if (inspection?.url != null && source != null) {
+        if (inspection != null && source != null) {
             if (!source.oneLink) SectionTitle(stringResource(R.string.result_link_inside))
             LinkPart(inspection, source, actions)
         }
@@ -254,12 +256,14 @@ private fun LinkPart(
     }
 }
 
+/** @param sayText whether a link with the same two buttons follows, so that a screen reader says which these are. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PayloadButtons(
     view: PayloadView,
     main: PayloadAction?,
     actions: ResultActions,
+    sayText: Boolean,
 ) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
@@ -273,13 +277,25 @@ private fun PayloadButtons(
         val copy = view.copy
         PixelButton(
             onClick = { if (copy.secret) actions.link.copySecret(copy.text) else actions.link.copy(copy.text) },
+            modifier = Modifier.spokenAs(R.string.result_copy_text_spoken.takeIf { sayText }),
         ) {
             Text(stringResource(copy.label))
         }
         view.share?.let { text ->
-            PixelButton(onClick = { actions.link.share(text) }) { Text(stringResource(R.string.link_share)) }
+            PixelButton(
+                onClick = { actions.link.share(text) },
+                modifier = Modifier.spokenAs(R.string.result_share_text_spoken.takeIf { sayText }),
+            ) { Text(stringResource(R.string.link_share)) }
         }
     }
+}
+
+@Composable
+private fun Modifier.spokenAs(
+    @StringRes name: Int?,
+): Modifier {
+    val words = stringResource(name ?: return this)
+    return semantics { contentDescription = words }
 }
 
 @StringRes

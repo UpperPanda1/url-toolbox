@@ -30,6 +30,10 @@ round-trip tests and a coverage gate instead of living inside the Android `:core
 `:core:qr` planned for M4a: encoding and drawing QR codes is pure logic with three users (the Make tab, the Library and the emulator's
 reading test). As a JVM module every look can be read back by fast tests, with the coverage gate, and its users don't get CameraX with it.
 
+## Amendment, 2026-12-28
+`:core:screenshots` added for M8a, used by tests only: ten modules record pictures, and each picture is held against the same rules for
+accessibility. Not in `:core:testing`, which pure JVM modules use, too, and which must stay free of Android.
+
 ## Consequences
 - Feature modules can't depend on each other; shared navigation keys live in `:app`.
 - Revisit granularity if build times exceed ~1 min incremental.

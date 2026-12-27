@@ -2,7 +2,6 @@ package io.github.upperpanda1.urltoolbox.feature.library
 
 import androidx.compose.runtime.Composable
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.fontScale
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
@@ -10,6 +9,7 @@ import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.LabelColor
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
+import io.github.upperpanda1.urltoolbox.core.screenshots.recordScreen
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import org.junit.Before
 import org.junit.Test
@@ -89,7 +89,7 @@ class LibraryScreenshotTest {
     private fun captureLabels(
         name: String,
         dark: Boolean,
-    ) = captureRoboImage("src/test/screenshots/library_$name.png") { Screen(labelled, dark) }
+    ) = recordScreen("src/test/screenshots/library_$name.png") { Screen(labelled, dark) }
 
     @Test
     fun labels_light() = captureLabels("labels_light", dark = false)
@@ -102,7 +102,7 @@ class LibraryScreenshotTest {
         full: Boolean,
         dark: Boolean,
         options: RoborazziComposeOptions = RoborazziComposeOptions.Builder().build(),
-    ) = captureRoboImage("src/test/screenshots/library_$name.png", roborazziComposeOptions = options) {
+    ) = recordScreen("src/test/screenshots/library_$name.png", options = options) {
         Screen(if (full) items else emptyList(), dark)
     }
 

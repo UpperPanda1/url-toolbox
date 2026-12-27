@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.WindowInsetsRulers
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import io.github.upperpanda1.urltoolbox.core.designsystem.icon.PixelIcons
@@ -44,8 +45,12 @@ fun ScreenBar(
 ) {
     TopAppBar(
         title = {
-            val live = if (onClose == null) Modifier else Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-            Text(title, live, style = MaterialTheme.typography.headlineSmall)
+            val spoken =
+                Modifier.semantics {
+                    heading()
+                    if (onClose != null) liveRegion = LiveRegionMode.Polite
+                }
+            Text(title, spoken, style = MaterialTheme.typography.headlineSmall)
         },
         navigationIcon = {
             onBack?.let {

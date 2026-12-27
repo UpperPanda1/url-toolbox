@@ -5,7 +5,9 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -88,6 +90,23 @@ class ResultSheetTest {
         compose.onNodeWithText("Make QR code").performScrollTo().performClick()
 
         made shouldBe listOf("Order at https://www.example.org/lemon please")
+    }
+
+    /** The text and the link in it each have a Copy. By ear they were the same button twice. */
+    @Test
+    fun copyAndShare_ofATextWithALink_sayWhichOfTheTwo() {
+        show("Order at https://www.example.org/lemon please")
+
+        compose.onNodeWithContentDescription("Copy text").assertTextEquals("Copy")
+        compose.onNodeWithContentDescription("Share text").assertTextEquals("Share")
+    }
+
+    @Test
+    fun copy_ofATextAlone_isJustCopy() {
+        show("Order at the bar please")
+
+        compose.onNodeWithText("Copy").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Copy text").assertDoesNotExist()
     }
 
     @Test

@@ -7,12 +7,11 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.fontScale
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.QrLook
+import io.github.upperpanda1.urltoolbox.core.screenshots.recordScreen
 import io.github.upperpanda1.urltoolbox.core.testing.scannedText
 import io.github.upperpanda1.urltoolbox.core.ui.WordTabs
 import io.github.upperpanda1.urltoolbox.core.ui.code.MadeCode
@@ -34,7 +33,6 @@ import java.io.File
  * Every state in ui-build-plan.md §7.5, from the real engine; each picture is opened and compared with the mock. A
  * picture that holds a whole code is scanned as well: one that looks right and can't be read is worthless.
  */
-@OptIn(ExperimentalRoborazziApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [37], qualifiers = "w411dp-h800dp-xhdpi")
@@ -83,7 +81,7 @@ class MakeCodeScreenshotTest {
         dynamicColor: Boolean = false,
         options: RoborazziComposeOptions = RoborazziComposeOptions.Builder().build(),
     ) {
-        captureRoboImage(path(name), roborazziComposeOptions = options) { Screen(state, darkTheme, dynamicColor) }
+        recordScreen(path(name), options = options) { Screen(state, darkTheme, dynamicColor) }
         shouldScanAs(name, state)
     }
 
@@ -137,7 +135,7 @@ class MakeCodeScreenshotTest {
     @Test
     @Config(qualifiers = "w800dp-h411dp-xhdpi")
     fun ready_landscape() =
-        captureRoboImage(path("ready_landscape")) {
+        recordScreen(path("ready_landscape")) {
             Screen(ready(), darkTheme = false, dynamicColor = false)
         }
 
@@ -163,7 +161,7 @@ class MakeCodeScreenshotTest {
         compose.setContent { Screen(state, darkTheme, dynamicColor = false) }
         compose.onNodeWithContentDescription("Show Look").performSemanticsAction(SemanticsActions.OnClick)
         compose.waitForIdle()
-        compose.onRoot().captureRoboImage(path(name))
+        compose.onRoot().recordScreen(path(name))
         shouldScanAs(name, state)
     }
 

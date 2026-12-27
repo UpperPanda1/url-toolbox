@@ -25,6 +25,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
+    testImplementation(projects.core.screenshots)
     testImplementation(libs.turbine)
     testImplementation(libs.okhttp)
 

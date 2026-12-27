@@ -98,14 +98,15 @@ class OrganiseScreenshotTest(
         fun shots(): List<Array<Any>> =
             Shot
                 .lightAndDark(
-                    "cards" to Shot(content = cards),
+                    "cards" to Shot(oneScreen = false, content = cards),
                     "label" to Shot(content = label),
                     "folder" to Shot(content = folder),
                     "tags" to Shot(content = tagging),
                     "taken" to Shot(content = taken),
                 ).plus(
                     listOf(
-                        "cards_wallpaper_dark" to Shot(dark = true, wallpaper = true, content = cards),
+                        "cards_wallpaper_dark" to
+                            Shot(dark = true, wallpaper = true, oneScreen = false, content = cards),
                         "cards_fontScale2" to
                             Shot(
                                 fontScale = 2f,

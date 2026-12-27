@@ -8,10 +8,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
-import com.github.takahirom.roborazzi.captureRoboImage
-import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.github.takahirom.roborazzi.fontScale
 import io.github.upperpanda1.urltoolbox.core.data.CodeReading
 import io.github.upperpanda1.urltoolbox.core.data.ScanOutcome
@@ -20,6 +17,8 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 import io.github.upperpanda1.urltoolbox.core.model.ItemSource
 import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser
+import io.github.upperpanda1.urltoolbox.core.screenshots.recordScreen
+import io.github.upperpanda1.urltoolbox.core.screenshots.recordWindows
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.github.upperpanda1.urltoolbox.feature.scanner.camera.CameraControls
@@ -118,7 +117,7 @@ class ScanScreenshotTest {
         dark: Boolean,
         dynamicColor: Boolean = false,
         options: RoborazziComposeOptions = RoborazziComposeOptions.Builder().build(),
-    ) = captureRoboImage("src/test/screenshots/scan_$name.png", roborazziComposeOptions = options) {
+    ) = recordScreen("src/test/screenshots/scan_$name.png", options = options) {
         Screen(shot, dark, dynamicColor)
     }
 
@@ -163,8 +162,7 @@ class ScanScreenshotTest {
         captureScreen("src/test/screenshots/scan_$name.png")
     }
 
-    @OptIn(ExperimentalRoborazziApi::class)
-    private fun captureScreen(path: String) = captureScreenRoboImage(path)
+    private fun captureScreen(path: String) = recordWindows(path)
 
     private fun code(
         text: String,

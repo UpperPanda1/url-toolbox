@@ -4,10 +4,9 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performSemanticsAction
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
-import com.github.takahirom.roborazzi.captureScreenRoboImage
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.KeyOwner
+import io.github.upperpanda1.urltoolbox.core.screenshots.recordWindows
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -17,7 +16,6 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** Every state in ui-build-plan.md §10.4. The keys are made up. */
-@OptIn(ExperimentalRoborazziApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [37], qualifiers = "w411dp-h891dp-xhdpi")
@@ -50,7 +48,7 @@ class KeysScreenshotTest {
         }
         then()
         compose.waitForIdle()
-        captureScreenRoboImage("src/test/screenshots/$name.png")
+        recordWindows("src/test/screenshots/$name.png")
     }
 
     private fun adding(

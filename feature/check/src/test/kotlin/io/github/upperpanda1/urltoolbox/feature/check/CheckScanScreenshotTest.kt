@@ -7,10 +7,10 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.fontScale
 import io.github.upperpanda1.urltoolbox.core.data.ScanStep
 import io.github.upperpanda1.urltoolbox.core.model.ScanAnswer
+import io.github.upperpanda1.urltoolbox.core.screenshots.recordScreen
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.github.upperpanda1.urltoolbox.core.url.trace.Hop
 import io.github.upperpanda1.urltoolbox.core.url.trace.LeftBy
@@ -101,7 +101,7 @@ class CheckScanScreenshotTest {
         darkTheme: Boolean = false,
         dynamicColor: Boolean = false,
         options: RoborazziComposeOptions = RoborazziComposeOptions.Builder().build(),
-    ) = captureRoboImage("src/test/screenshots/check_scan_$name.png", roborazziComposeOptions = options) {
+    ) = recordScreen("src/test/screenshots/check_scan_$name.png", options = options) {
         Screen(states.getValue(state), darkTheme, dynamicColor)
     }
 
@@ -141,7 +141,7 @@ class CheckScanScreenshotTest {
             .performScrollTo()
             .performSemanticsAction(SemanticsActions.OnClick)
         compose.waitForIdle()
-        compose.onRoot().captureRoboImage("src/test/screenshots/check_scan_noKeyOpened_light.png")
+        compose.onRoot().recordScreen("src/test/screenshots/check_scan_noKeyOpened_light.png")
     }
 }
 

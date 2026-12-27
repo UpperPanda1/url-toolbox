@@ -6,9 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.fontScale
 import io.github.upperpanda1.urltoolbox.core.data.NewShortLink
 import io.github.upperpanda1.urltoolbox.core.data.ShortenResult
@@ -20,6 +18,7 @@ import io.github.upperpanda1.urltoolbox.core.model.KeyOwner
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.model.ShortenOutcome
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
+import io.github.upperpanda1.urltoolbox.core.screenshots.recordScreen
 import io.github.upperpanda1.urltoolbox.core.ui.WordTabs
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
@@ -35,7 +34,6 @@ import java.util.Locale
 import java.util.TimeZone
 
 /** Every state in ui-build-plan.md §6.4, from the real engine; each picture is opened and compared with the mock. */
-@OptIn(ExperimentalRoborazziApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [37], qualifiers = "w411dp-h800dp-xhdpi")
@@ -143,7 +141,7 @@ class ShortenScreenshotTest {
         darkTheme: Boolean,
         dynamicColor: Boolean = false,
         options: RoborazziComposeOptions = RoborazziComposeOptions.Builder().build(),
-    ) = captureRoboImage("src/test/screenshots/shorten_$name.png", roborazziComposeOptions = options) {
+    ) = recordScreen("src/test/screenshots/shorten_$name.png", options = options) {
         Screen(state, darkTheme, dynamicColor)
     }
 
@@ -206,7 +204,7 @@ class ShortenScreenshotTest {
             compose.onNodeWithContentDescription("Show $card").performSemanticsAction(SemanticsActions.OnClick)
             compose.waitForIdle()
         }
-        compose.onRoot().captureRoboImage("src/test/screenshots/shorten_$name.png")
+        compose.onRoot().recordScreen("src/test/screenshots/shorten_$name.png")
     }
 
     private companion object {

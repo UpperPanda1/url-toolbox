@@ -3,9 +3,9 @@ package io.github.upperpanda1.urltoolbox.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.fontScale
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
+import io.github.upperpanda1.urltoolbox.core.screenshots.recordScreen
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -44,5 +44,5 @@ class UrlToolboxShellScreenshotTest {
         name: String,
         options: RoborazziComposeOptions = RoborazziComposeOptions.Builder().build(),
         content: @Composable () -> Unit,
-    ) = captureRoboImage("src/test/screenshots/$name.png", roborazziComposeOptions = options, content = content)
+    ) = recordScreen("src/test/screenshots/$name.png", options = options, content = content)
 }

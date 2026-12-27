@@ -57,7 +57,8 @@ Gradle multi-module with convention plugins in `build-logic/` (pattern from
  ├─ :core:payload (pure JVM) ← Parse and build code contents: Wi-Fi, contact, event, geo, mailto, tel, sms, product
  ├─ :core:url   (pure JVM)   ← URL parsing, cleaning engine, lookalike analysis, verdict scoring
  ├─ :core:model (pure JVM)   ← Plain data classes shared everywhere
- └─ :core:testing            ← Fakes, fixtures, MockWebServer helpers, test rules
+ ├─ :core:testing            ← Fakes, fixtures, MockWebServer helpers, test rules
+ └─ :core:screenshots        ← Tests only: records a screen and looks at it for accessibility
 ```
 
 Dependency rules (enforced by convention plugins and reviewed in PRs):

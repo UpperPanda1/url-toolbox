@@ -166,6 +166,9 @@
     <string name="result_upc_a">In full</string>
     <string name="result_bad_check_digit">The last digit doesn\'t fit, so it may be misread.</string>
     <!-- Buttons under a card -->
+    <!-- For screen readers, where the text and the link in it each have a Copy and a Share. -->
+    <string name="result_copy_text_spoken">Copy text</string>
+    <string name="result_share_text_spoken">Share text</string>
     <string name="result_connect">Connect</string>
     <string name="result_wifi_settings">Wi-Fi settings</string>
     <string name="result_add_contact">Add contact</string>

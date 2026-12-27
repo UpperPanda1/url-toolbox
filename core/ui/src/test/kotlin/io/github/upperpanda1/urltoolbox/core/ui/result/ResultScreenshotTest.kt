@@ -5,13 +5,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.fontScale
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 import io.github.upperpanda1.urltoolbox.core.model.QrLook
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser
+import io.github.upperpanda1.urltoolbox.core.screenshots.recordScreen
 import io.github.upperpanda1.urltoolbox.core.testing.scannedText
 import io.github.upperpanda1.urltoolbox.core.ui.LinkActions
 import io.github.upperpanda1.urltoolbox.core.ui.code.MadeCode
@@ -32,7 +32,7 @@ import java.util.TimeZone
 /** The result of each kind of code, without the sheet around it, from real code texts. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [37], qualifiers = "w411dp-h700dp-xhdpi")
+@Config(sdk = [37], qualifiers = "w411dp-h900dp-xhdpi")
 class ResultScreenshotTest {
     private val engine by lazy { UrlEngineFactory.create() }
 
@@ -75,7 +75,7 @@ class ResultScreenshotTest {
                 is Payload.Text -> engine.inspectAll(payload.text).firstOrNull()
                 else -> null
             }
-        captureRoboImage("src/test/screenshots/result_$name.png", roborazziComposeOptions = options) {
+        recordScreen("src/test/screenshots/result_$name.png", options = options) {
             UrlToolboxTheme(darkTheme = dark, dynamicColor = false) {
                 Surface { Content(payload) { ResultContent("", payload, inspection, noActions, it) } }
             }
@@ -112,7 +112,7 @@ class ResultScreenshotTest {
         for (dark in listOf(false, true)) {
             val goesTo = if (dark) "https://paypa1.com/login" else "https://www.example.org/spring-recipes/lemon"
             val name = "result_shortLink_${if (dark) "dark" else "light"}"
-            captureRoboImage("src/test/screenshots/$name.png") {
+            recordScreen("src/test/screenshots/$name.png") {
                 UrlToolboxTheme(darkTheme = dark, dynamicColor = false) {
                     Surface {
                         SheetColumn {
@@ -140,7 +140,7 @@ class ResultScreenshotTest {
             val inspection = (payload as? Payload.Link)?.let { engine.inspectUrl(it.url) }
             val made = requireNotNull(MadeCode.of(text, payload, inspection))
             val picture = File("src/test/screenshots/result_madeCode_${if (dark) "dark" else "light"}.png")
-            captureRoboImage(picture.path) {
+            recordScreen(picture.path) {
                 UrlToolboxTheme(darkTheme = dark, dynamicColor = dark) {
                     Surface {
                         SheetColumn {

@@ -6,3 +6,7 @@ plugins {
 android {
     namespace = "io.github.upperpanda1.urltoolbox.core.designsystem"
 }
+
+dependencies {
+    testImplementation(projects.core.screenshots)
+}

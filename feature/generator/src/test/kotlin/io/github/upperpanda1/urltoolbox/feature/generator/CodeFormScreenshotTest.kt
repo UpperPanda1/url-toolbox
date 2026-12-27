@@ -8,11 +8,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.fontScale
 import io.github.upperpanda1.urltoolbox.core.model.QrLook
+import io.github.upperpanda1.urltoolbox.core.screenshots.recordScreen
 import io.github.upperpanda1.urltoolbox.core.testing.scannedText
 import io.github.upperpanda1.urltoolbox.core.ui.code.MadeCode
 import io.kotest.assertions.withClue
@@ -28,7 +27,6 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /** The forms of ui-build-plan.md §8, each picture opened and compared with the mock, and each whole code scanned. */
-@OptIn(ExperimentalRoborazziApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [37], qualifiers = "w411dp-h800dp-xhdpi")
@@ -102,7 +100,7 @@ class CodeFormScreenshotTest {
         darkTheme: Boolean = false,
         options: RoborazziComposeOptions = RoborazziComposeOptions.Builder().build(),
     ) {
-        captureRoboImage(path(name), roborazziComposeOptions = options) { Screen(state, darkTheme) }
+        recordScreen(path(name), options = options) { Screen(state, darkTheme) }
         shouldScanAs(name, state)
     }
 
@@ -117,7 +115,7 @@ class CodeFormScreenshotTest {
         compose.setContent { Screen(state, darkTheme, dynamicColor) }
         tap()
         compose.waitForIdle()
-        compose.onRoot().captureRoboImage(path(name))
+        compose.onRoot().recordScreen(path(name))
         if (name !in CUT_OFF) shouldScanAs(name, state)
     }
 

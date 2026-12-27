@@ -11,13 +11,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.fontScale
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.QrLook
 import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser
 import io.github.upperpanda1.urltoolbox.core.qr.QrEncoder
+import io.github.upperpanda1.urltoolbox.core.screenshots.recordScreen
 import io.github.upperpanda1.urltoolbox.core.ui.picture.PictureActions
 import io.github.upperpanda1.urltoolbox.core.ui.picture.scannedText
 import io.kotest.assertions.withClue
@@ -70,7 +70,7 @@ class MadeCodeScreenshotTest {
         colours: Colours = Colours.Light,
         options: RoborazziComposeOptions = RoborazziComposeOptions.Builder().build(),
     ) {
-        captureRoboImage(path(name), roborazziComposeOptions = options) {
+        recordScreen(path(name), options = options) {
             Answer(text, look, dark = colours != Colours.Light, dynamic = colours == Colours.WallpaperDark)
         }
         shouldScanAs(name, text)
@@ -118,7 +118,7 @@ class MadeCodeScreenshotTest {
         compose.setContent {
             UrlToolboxTheme(darkTheme = dark, dynamicColor = false) { FullScreenCode(made(text), QrLook.CANDY) {} }
         }
-        compose.onNodeWithTag("code_full_screen").captureRoboImage(path(name))
+        compose.onNodeWithTag("code_full_screen").recordScreen(path(name))
         shouldScanAs(name, text)
     }
 

@@ -10,6 +10,7 @@ import io.github.upperpanda1.urltoolbox.core.model.QrLook
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
 import kotlinx.coroutines.test.runTest
@@ -136,8 +137,9 @@ class ExportTest {
     fun manyItems_allComeAlong_inTheOrderTheyCameIn() =
         runTest {
             repeat(2_500) { insert(text("text $it")) }
-            phone
-                .export()
+            val export = phone.transfer.export().shouldNotBeNull()
+            export.items shouldBe 2_500
+            export.bytes
                 .ours()
                 .items
                 .map { it.content } shouldBe List(2_500) { "text $it" }

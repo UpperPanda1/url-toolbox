@@ -71,12 +71,11 @@ internal class Phone {
         parentId: Long? = null,
     ): Long = organise.createFolder(name, parentId).shouldBeInstanceOf<NameResult.Done>().id
 
-    suspend fun export(): ByteArray = transfer.export().shouldNotBeNull()
+    suspend fun export(): ByteArray = transfer.export().shouldNotBeNull().bytes
 
-    suspend fun look(file: ByteArray): PreparedImport =
-        transfer.read(file).shouldBeInstanceOf<FileReading.Ready>().import
+    suspend fun look(file: ByteArray): FileReading.Ready = transfer.read(file).shouldBeInstanceOf<FileReading.Ready>()
 
-    suspend fun import(file: ByteArray): Imported = transfer.import(look(file)).shouldNotBeNull()
+    suspend fun import(file: ByteArray): Imported = look(file).import().shouldNotBeNull()
 
     /** Everything in the library, without the numbers the database gave it. */
     suspend fun everything(): List<String> {

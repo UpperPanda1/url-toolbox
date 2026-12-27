@@ -29,6 +29,12 @@ data class LibraryContents(
     val passwords: Int,
 )
 
+/** @property items how many are in it. */
+class Export(
+    val bytes: ByteArray,
+    val items: Int,
+)
+
 /** Takes the library out of the app as one file, and a file in (data-model.md §6). */
 interface LibraryTransfer {
     /** How many items there are; follows every change. */
@@ -38,23 +44,25 @@ interface LibraryTransfer {
     suspend fun contents(): LibraryContents
 
     /** The whole library as a file. Null when it can't be read, or is more than a file may hold ([MAX_FILE_BYTES]). */
-    suspend fun export(): ByteArray?
+    suspend fun export(): Export?
 
-    /** Looks at a file, which may be anything, and changes nothing. Works everything out, so it can take a while. */
+    /** Looks at a file, which may be anything, and changes nothing. Checks every new link, so it can take a while. */
     suspend fun read(bytes: ByteArray): FileReading
-
-    /**
-     * Adds what is in [file], all of it or nothing: null when the phone couldn't store it. Nothing that is here is
-     * replaced or deleted. Counts again, because a scan may have come in since the file was read.
-     */
-    suspend fun import(file: PreparedImport): Imported?
 }
 
 /** What a chosen file turned out to be. */
 sealed interface FileReading {
-    data class Ready(
-        val import: PreparedImport,
-    ) : FileReading
+    /** @property about what [import] would do now. */
+    class Ready(
+        val about: ImportSummary,
+        private val add: suspend () -> Imported?,
+    ) : FileReading {
+        /**
+         * Adds what is in the file, all of it or nothing: null when the phone couldn't store it. Nothing that is here
+         * is replaced or deleted. Counts again, because a scan may have come in since the file was read.
+         */
+        suspend fun import(): Imported? = add()
+    }
 
     data object NotOurs : FileReading
 
@@ -68,21 +76,21 @@ sealed interface FileReading {
 }
 
 /**
- * A file that was looked at, ready to be imported.
+ * What there is in a file, and what of it would come in.
  *
  * @property total how many entries it has, whatever becomes of them.
  * @property completed how many are here already and get a name, colour, folder or tag from it.
- * @property expired scans that are left out because this phone keeps none that old.
+ * @property expired scans that are left out because this phone keeps none older than [keptDays].
  * @property unreadable entries that are left out because they make no sense.
  */
-class PreparedImport internal constructor(
+data class ImportSummary(
     val exported: Instant?,
     val total: Int,
     val added: Int,
-    val completed: Int,
-    val expired: Int,
-    val unreadable: Int,
-    internal val contents: Contents,
+    val completed: Int = 0,
+    val expired: Int = 0,
+    val keptDays: Int? = null,
+    val unreadable: Int = 0,
 )
 
 /** @property items how many are new or got something. */
@@ -108,10 +116,11 @@ class RoomLibraryTransfer(
             LibraryContents(items.count(), passwords = wifi.count { !(it as? Payload.Wifi)?.password.isNullOrEmpty() })
         }
 
-    override suspend fun export(): ByteArray? =
+    override suspend fun export(): Export? =
         withContext(dispatcher) {
             try {
-                db.withReadTransaction { asFile() }.encode().takeIf { it.size <= MAX_FILE_BYTES }
+                val file = db.withReadTransaction { asFile() }
+                Export(file.encode(), file.items.size).takeIf { it.bytes.size <= MAX_FILE_BYTES }
             } catch (_: SQLException) {
                 null
             }
@@ -120,7 +129,7 @@ class RoomLibraryTransfer(
     override suspend fun read(bytes: ByteArray): FileReading =
         withContext(dispatcher) {
             when (val decoded = decode(bytes)) {
-                is Decoded.Ours -> FileReading.Ready(prepare(decoded.file))
+                is Decoded.Ours -> prepare(decoded.file)
                 Decoded.NotOurs -> FileReading.NotOurs
                 Decoded.Damaged -> FileReading.Damaged
                 Decoded.Newer -> FileReading.Newer
@@ -128,27 +137,30 @@ class RoomLibraryTransfer(
             }
         }
 
-    private suspend fun prepare(file: LibraryFile): PreparedImport {
+    private suspend fun prepare(file: LibraryFile): FileReading.Ready {
         val now = clock.instant()
         val sensible = file.items.mapNotNull { it.toEntry(now) }.filter { it.isNoShortLink() || it.linksAreLinks() }
-        val entries = sensible.joined()
-        val plan = entries.plannedFor(items.all(), retention().cutoff(now))
+        val keep = retention()
+        val plan = sensible.joined().plannedFor(items.all(), keep.cutoff(now))
         // Checking a link is the slow part, so it is only done for what is new.
         val added = plan.added.map { it.workedOut() }
-        return PreparedImport(
-            exported = file.exported?.toInstantOrNull(),
-            total = file.items.size,
-            added = added.size,
-            completed = plan.completed,
-            expired = plan.expired,
-            unreadable = file.items.size - sensible.size,
-            contents =
-                Contents(
-                    file.folders.mapNotNull { it.toPath() },
-                    file.tags.toNames(),
-                    added + plan.known.map { it.entry },
-                ),
-        )
+        val contents =
+            Contents(
+                file.folders.mapNotNull { it.toPath() },
+                file.tags.toNames(),
+                added + plan.known.map { it.entry },
+            )
+        val about =
+            ImportSummary(
+                exported = file.exported?.toInstantOrNull(),
+                total = file.items.size,
+                added = added.size,
+                completed = plan.completed,
+                expired = plan.expired,
+                keptDays = keep.days,
+                unreadable = file.items.size - sensible.size,
+            )
+        return FileReading.Ready(about) { add(contents) }
     }
 
     private fun Entry.isNoShortLink() = item.kind != ItemKind.SHORT_LINK.name
@@ -176,14 +188,14 @@ class RoomLibraryTransfer(
         )
     }
 
-    override suspend fun import(file: PreparedImport): Imported? =
+    private suspend fun add(contents: Contents): Imported? =
         withContext(dispatcher) {
             val cutoff = retention().cutoff(clock.instant())
             db.stored {
                 val names = names()
-                file.contents.folders.forEach { names.folder(it) }
-                file.contents.tags.forEach { names.tag(it) }
-                val plan = file.contents.entries.plannedFor(items.all(), cutoff)
+                contents.folders.forEach { names.folder(it) }
+                contents.tags.forEach { names.tag(it) }
+                val plan = contents.entries.plannedFor(items.all(), cutoff)
                 plan.added.forEach { entry ->
                     val item = entry.workedOut().item.copy(folderId = names.folder(entry.folder))
                     val id = items.insert(item)

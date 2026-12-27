@@ -63,6 +63,8 @@ class NamesTest {
     fun sameName_ignoresCapitals_inEveryAlphabet() {
         sameName("Über", "über") shouldBe true
         sameName("ΑΘΗΝΑ", "αθηνα") shouldBe true
+        // The last letter has a small form of its own.
+        sameName("ΝΊΚΟΣ", "νίκος") shouldBe true
         sameName("Work", "Works") shouldBe false
     }
 }

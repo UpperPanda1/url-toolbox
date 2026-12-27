@@ -98,9 +98,14 @@ class ImportTest {
             val file = old.export()
             val import = new.look(file)
 
-            import.exported shouldBe Instant.parse("2026-12-27T10:00:00Z")
-            listOf(import.total, import.added, import.completed, import.expired, import.unreadable)
-                .shouldContainExactly(5, 5, 0, 0, 0)
+            import.about.exported shouldBe Instant.parse("2026-12-27T10:00:00Z")
+            listOf(
+                import.about.total,
+                import.about.added,
+                import.about.completed,
+                import.about.expired,
+                import.about.unreadable,
+            ).shouldContainExactly(5, 5, 0, 0, 0)
             new.everything() shouldBe emptyList()
             new.import(file) shouldBe Imported(5)
             new.everything() shouldBe old.everything()
@@ -113,9 +118,9 @@ class ImportTest {
             val before = old.everything()
             val import = old.look(old.export())
 
-            import.added shouldBe 0
-            import.completed shouldBe 0
-            old.transfer.import(import) shouldBe Imported(0)
+            import.about.added shouldBe 0
+            import.about.completed shouldBe 0
+            import.import() shouldBe Imported(0)
             old.everything() shouldBe before
         }
 
@@ -196,7 +201,8 @@ class ImportTest {
             new.organise.changeTags(setOf(named), listOf("Mine"), emptySet())
             new.scan("bare")
             new.scan("bare")
-            new.scan("complete already")
+            val complete = new.scan("complete already")
+            new.organise.changeTags(setOf(complete), listOf("Mine"), emptySet())
             val given =
                 item("").copy(
                     name = "File",
@@ -209,12 +215,12 @@ class ImportTest {
                     file(
                         given.copy(content = "named", scans = 9),
                         given.copy(content = "bare"),
-                        item("complete already"),
+                        item("complete already").copy(tags = listOf("MINE"), scans = 2),
                     ),
                 )
 
-            listOf(import.total, import.added, import.completed) shouldContainExactly listOf(3, 0, 2)
-            new.transfer.import(import) shouldBe Imported(2)
+            listOf(import.about.total, import.about.added, import.about.completed) shouldContainExactly listOf(3, 0, 2)
+            import.import() shouldBe Imported(2)
 
             val items =
                 new.db
@@ -302,8 +308,9 @@ class ImportTest {
                 )
             val import = new.look(file(*bad.toTypedArray(), item("x".repeat(20_000)), short))
 
-            listOf(import.total, import.added, import.unreadable) shouldContainExactly listOf(16, 2, 14)
-            new.transfer.import(import) shouldBe Imported(2)
+            listOf(import.about.total, import.about.added, import.about.unreadable) shouldContainExactly
+                listOf(16, 2, 14)
+            import.import() shouldBe Imported(2)
             new.db
                 .items()
                 .all()
@@ -382,8 +389,8 @@ class ImportTest {
                         item("a", "GENERATED"),
                     ),
                 )
-            import.added shouldBe 2
-            new.transfer.import(import) shouldBe Imported(2)
+            listOf(import.about.total, import.about.added, import.about.unreadable) shouldContainExactly listOf(3, 2, 0)
+            import.import() shouldBe Imported(2)
 
             val (scan, folder, tags) =
                 new.db
@@ -422,8 +429,10 @@ class ImportTest {
                     ),
                 )
 
-            listOf(import.added, import.completed, import.expired) shouldContainExactly listOf(6, 1, 1)
-            new.transfer.import(import) shouldBe Imported(7)
+            listOf(import.about.added, import.about.completed, import.about.expired) shouldContainExactly
+                listOf(6, 1, 1)
+            import.about.keptDays shouldBe 30
+            import.import() shouldBe Imported(7)
             new.library.applyRetention(HistoryRetention.DAYS_30) shouldBe 0
             new.db
                 .items()
@@ -437,11 +446,11 @@ class ImportTest {
         runTest {
             val here = new.scan("https://www.example.org/?utm_source=x")
             val import = new.look(file(item("https://www.example.org/?utm_source=x"), item("b")))
-            import.added shouldBe 1
+            import.about.added shouldBe 1
             new.db.items().delete(here)
             new.scan("b")
 
-            new.transfer.import(import) shouldBe Imported(1)
+            import.import() shouldBe Imported(1)
             val items =
                 new.db
                     .items()
@@ -462,7 +471,7 @@ class ImportTest {
             old.links.save(NewShortLink(ShortenerId.IS_GD, "https://is.gd/" + "x".repeat(186), longest, "x", null))
 
             val import = new.look(old.export())
-            listOf(import.total, import.added, import.unreadable) shouldContainExactly listOf(4, 4, 0)
+            listOf(import.about.total, import.about.added, import.about.unreadable) shouldContainExactly listOf(4, 4, 0)
         }
 
     /** The place is full: the library is as it was, folders and tags included. */
@@ -480,7 +489,7 @@ class ImportTest {
                 )
             }
 
-            new.transfer.import(import).shouldBeNull()
+            import.import().shouldBeNull()
             new.everything() shouldBe before
         }
 
@@ -493,7 +502,7 @@ class ImportTest {
             var isDone = false
             val job =
                 launch(Dispatchers.Default) {
-                    new.transfer.import(import)
+                    import.import()
                     isDone = true
                 }
             delay(150)

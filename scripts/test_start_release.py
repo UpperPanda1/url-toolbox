@@ -1,0 +1,98 @@
+import unittest
+
+import start_release as sr
+
+WINDOW = """UI hierarchy dumped to: /sdcard/window.xml
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0">
+<node index="0" text="" content-desc="" package="io.github.upperpanda1.urltoolbox" bounds="[0,0][1080,1920]">
+<node index="1" text="Save &amp; go" content-desc="" bounds="[100,200][300,280]" />
+<node index="2" text="" content-desc="QR code: https://www.example.org/lemon" bounds="[0,300][1080,900]" />
+<node index="3" text="gone" content-desc="" bounds="[0,0][0,0]" />
+</node></hierarchy>"""
+
+
+class ReadingTheScreen(unittest.TestCase):
+    def test_words_and_descriptions_are_found_whole(self):
+        window = sr.read_window(WINDOW)
+        self.assertEqual((200, 240), sr.find(window, "Save & go").centre)
+        self.assertEqual((540, 600), sr.find(window, "QR code: https://www.example.org/lemon").centre)
+        self.assertIsNone(sr.find(window, "Save"))
+
+    def test_a_part_is_found_only_when_asked_for(self):
+        self.assertEqual("Save & go", sr.find(sr.read_window(WINDOW), "Save", part=True).words)
+
+    def test_what_has_no_size_is_not_on_the_screen(self):
+        self.assertIsNone(sr.find(sr.read_window(WINDOW), "gone"))
+
+    def test_an_answer_without_a_window_is_an_empty_screen(self):
+        self.assertEqual([], sr.read_window("ERROR: could not get idle state."))
+        self.assertEqual([], sr.read_window("<hierarchy><node"))
+
+
+class ReadingTheLog(unittest.TestCase):
+    OURS = (
+        "12-27 10:00:00.000  4000  4000 E AndroidRuntime: FATAL EXCEPTION: main\n"
+        "12-27 10:00:00.000  4000  4000 E AndroidRuntime: Process: io.github.upperpanda1.urltoolbox, PID: 4000\n"
+        "12-27 10:00:00.000  4000  4000 E AndroidRuntime: java.lang.NoSuchMethodError: x\n"
+    )
+
+    def test_our_crash_is_seen(self):
+        self.assertIn("NoSuchMethodError", sr.our_crash(self.OURS))
+
+    def test_a_crash_in_native_code_is_seen(self):
+        log = "F DEBUG   : pid: 4000, tid: 4000, name: main  >>> io.github.upperpanda1.urltoolbox <<<\n"
+        self.assertIn(">>> io.github", sr.our_crash(log))
+
+    def test_the_crash_of_another_app_is_not_ours(self):
+        self.assertEqual("", sr.our_crash(self.OURS.replace(sr.APP, "com.android.other")))
+        self.assertEqual("", sr.our_crash(""))
+
+
+class FakePhone(sr.Phone):
+    """A phone whose screens follow each other with every look."""
+
+    def __init__(self, windows, crash="", pids=("7",)):
+        super().__init__(pause=lambda seconds: None)
+        self.windows, self.crash, self.pids, self.asked = list(windows), crash, list(pids), []
+
+    def adb(self, *args):
+        self.asked.append(args)
+        command = " ".join(args)
+        if "uiautomator" in command:
+            return self.windows.pop(0) if len(self.windows) > 1 else self.windows[0]
+        if "logcat" in command:
+            return self.crash
+        if "pidof" in command:
+            return self.pids.pop(0) if len(self.pids) > 1 else self.pids[0]
+        return ""
+
+
+class Waiting(unittest.TestCase):
+    def test_waits_until_the_words_are_there(self):
+        FakePhone(["", "", WINDOW]).wait("Save & go")
+
+    def test_gives_up_and_says_what_was_on_the_screen(self):
+        with self.assertRaisesRegex(sr.Failed, "Trace redirects.*Save & go"):
+            FakePhone([WINDOW]).wait("Trace redirects")
+
+    def test_stops_at_once_when_the_app_crashed(self):
+        phone = FakePhone([""], crash=ReadingTheLog.OURS)
+        with self.assertRaisesRegex(sr.Failed, "NoSuchMethodError"):
+            phone.wait("Save & go")
+        self.assertEqual(1, sum("uiautomator" in " ".join(a) for a in phone.asked))
+
+    def test_scrolls_to_what_is_further_down(self):
+        phone = FakePhone(["", WINDOW, WINDOW])
+        phone.tap("Save & go")
+        self.assertIn(("shell", "input", "swipe"), [a[:3] for a in phone.asked])
+        self.assertIn(("shell", "input", "tap", "200", "240"), phone.asked)
+
+    def test_an_app_that_was_started_anew_has_ended_in_between(self):
+        phone = FakePhone([WINDOW], pids=("7", "8"))
+        phone.remember()
+        with self.assertRaisesRegex(sr.Failed, "ended"):
+            phone.still_the_same()
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -150,8 +150,8 @@ private fun ClearHistory(
     if (asking && count > 0) {
         AlertDialog(
             onDismissRequest = { asking = false },
-            title = { Text(pluralStringResource(R.plurals.settings_clear_title, count, count)) },
-            text = { Text(stringResource(R.string.settings_clear_text)) },
+            title = { Text(stringResource(R.string.settings_clear_title)) },
+            text = { Text(pluralStringResource(R.plurals.settings_clear_text, count, count)) },
             confirmButton = {
                 TextButton(onClick = {
                     asking = false

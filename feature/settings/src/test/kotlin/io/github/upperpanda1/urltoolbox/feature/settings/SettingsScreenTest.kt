@@ -127,7 +127,8 @@ class SettingsScreenTest {
         show()
 
         compose.onNodeWithText("Clear history").performScrollTo().performClick()
-        compose.onNodeWithText("Delete 12 scans?").assertIsDisplayed()
+        compose.onNodeWithText("Clear history?").assertIsDisplayed()
+        compose.onNodeWithText("12 scans are deleted. You can't undo this.").assertIsDisplayed()
         compose.onNodeWithText("Cancel").performClick()
         scans.value shouldBe 12
 

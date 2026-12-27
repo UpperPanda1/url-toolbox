@@ -12,11 +12,12 @@
     <string name="settings_keep_30">For 30 days</string>
     <string name="settings_clear">Clear history</string>
     <string name="settings_nothing_to_clear">There are no scans to clear.</string>
-    <plurals name="settings_clear_title">
-        <item quantity="one">Delete %1$d scan?</item>
-        <item quantity="other">Delete %1$d scans?</item>
+    <!-- Titles are in the pixel font, whose 2 reads badly: numbers go into the text (ui-build-plan.md §12.7) -->
+    <string name="settings_clear_title">Clear history?</string>
+    <plurals name="settings_clear_text">
+        <item quantity="one">%1$d scan is deleted. You can\'t undo this.</item>
+        <item quantity="other">%1$d scans are deleted. You can\'t undo this.</item>
     </plurals>
-    <string name="settings_clear_text">You can\'t undo this.</string>
     <string name="settings_clear_confirm">Delete</string>
     <string name="settings_clear_cancel">Cancel</string>
     <string name="settings_clear_failed">Couldn\'t delete them. The phone may be full.</string>

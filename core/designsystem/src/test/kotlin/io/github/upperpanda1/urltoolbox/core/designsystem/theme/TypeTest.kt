@@ -61,6 +61,14 @@ class TypeTest {
         }
     }
 
+    /** Joined, "fi" is one shape that reads as an A: "this file" was "this Ale" (ui-build-plan.md §12.7). */
+    @Test
+    fun typography_pixelRoles_neverJoinLetters() {
+        for (style in roles.values.filter { it.fontFamily == PixelifySans }) {
+            requireNotNull(style.fontFeatureSettings) shouldContain "liga 0"
+        }
+    }
+
     @Test
     fun typography_otherRoles_keepPlatformFont() {
         for (style in roles.values.filter { it.fontFamily != PixelifySans }) {

@@ -32,7 +32,14 @@ private fun variableFont(
 
 private val Default = Typography()
 
-private fun TextStyle.pixel() = copy(fontFamily = PixelifySans, fontWeight = FontWeight.Medium, letterSpacing = 0.sp)
+/** Without joined letters: "fi" would be one shape that reads as an A (ui-build-plan.md §12.7). */
+private fun TextStyle.pixel() =
+    copy(
+        fontFamily = PixelifySans,
+        fontWeight = FontWeight.Medium,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "liga 0",
+    )
 
 /**
  * Material 3's type scale with Pixelify Sans on the display and headline roles (all 24 sp or larger)

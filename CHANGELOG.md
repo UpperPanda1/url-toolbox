@@ -3,6 +3,42 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-27 — M3b: your library as a file, out and in
+
+**Request:** build export and import as in the mock: check that the plan is sound, build and verify it step by step, check the UI/UX logic, get a second, independent review, update the docs, then commit and push (owner, 2026-12-27).
+[Plan and what came of it](docs/superpowers/plans/2026-12-27-m3b-export-import.md#as-built-2026-12-27) · [screens](docs/design/ui-build-plan.md) §12 · [mock](docs/design/mockups/export.png).
+
+**What changed**
+
+1. **Settings has a card "Library"** with Export and Import, 40 dp like the other buttons. Export asks first: how much goes into the file, how many Wi-Fi passwords, and that anyone who has it can read it. Your keys for services are never in it.
+2. **"Exported 42 items." is only said after the file was read back** and is the same. If a place gives back something else, the app says that, too.
+3. **Import looks first and asks:** what is new, what gets a name, colour, folder or tags, what is left out and why. It only adds. What you have stays, and the same file twice changes nothing.
+4. **A file from a stranger can do little:** links are checked anew on your phone, limits stop files made to block it, and a file can't pass a link off as made by your shortener. A made-up file can still claim that a short link leads elsewhere; the question says to import only your own.
+5. **Cancel works at every point.** An import is all or nothing.
+6. **Headings read better:** "fi" no longer looks like an A. "Clear history?" says how many scans in the text below.
+7. **CI:** a build no longer counts as failed when only GitHub's storage for builds is full, and only the phone build is kept, for 7 days.
+
+**How it was verified:**
+- Gate on the last code commit: **1,657 Gradle tests, 0 failures** (was 1,541; `core/url` 304, `core/ui` 186, `core/data` 153, `feature/library` 150, `core/payload` 110, `feature/check` 104, `feature/generator` 103, `core/network` 91, `feature/settings` 80, `app` 76, `feature/scanner` 75, `feature/shortener` 67, `core/designsystem` 61, `core/database` 35, `core/datastore` 26, `core/qr` 14, `core/barcode` 12, `core/model` 10), 64 script tests, no lint issues, coverage above 90 % where required.
+- Release APK arm64 3,997,704 bytes (was 3,948,564), universal 6,827,008 (was 6,777,868). `check_apk.py` and `check_min_api.py` OK: no new permission, no new library, no change to the database.
+- **The whole app:** a Wi-Fi code made, named, put in a folder and tagged; exported; deleted; imported; found again by its tag. A service's key was nowhere in the file, and nobody was contacted. Only Android's own window for files was played by the test.
+- **Random libraries**, 12 pairs: importing twice is the same as once, and the order of two files makes no difference to what is there. A full database and a cancel in the middle leave everything as before.
+- **Screenshots:** 18 new, 7 re-recorded because Settings has one more card, all looked at: light and dark, wallpaper colours, double font size, small phone, tablet, landscape, Android 8. The buttons measure 40 dp.
+- **Mutation checks:** 88 deliberate breakages. 82 were caught at once; for five a test was missing and is there now; one showed a needless setting, which is gone.
+- **Two independent reviews:** the first found 21 things, the second read only the fixes and found nine more. 29 are fixed, one small one is left on purpose and written down. Neither found a way to lose what you have.
+- **Emulators** with Android 8 and 17: out of one library and into another with Android's own database, and a shorter file over a longer one. Their result is in the workflow of the last commit; the handoff says how to read it.
+
+**Not verified:** nothing ran on a phone. Android's own window, cloud apps and memory cards were never tried, nor how long an import takes on a phone. An export into a cloud that answers late may say "may not be complete" though it is.
+
+**What to test on your phone:**
+1. Settings, card Library: tap Export, read the question, choose a place, Downloads for example. "Exported … items." appears.
+2. Open the file with any text app: you can read what is in it.
+3. Tap Import and choose that file: "Everything in this file is in your library already."
+4. Delete two things in the Library, one with a folder and a tag. Import again: the question says "2 are new", and both are back where they were.
+5. Export once more into a cloud app, if you use one. Note exactly what the app says.
+6. Choose a photo at Import: "This isn't an export from URL Toolbox."
+7. Before you ever switch from this test build to the released app: export, install the other one, import.
+
 ## 2026-12-27 — Export and import planned (M3b), the way to 1.0 checked
 
 **Request:** critically analyse the roadmap, check the plan for the next steps and plan step by step how to proceed and what to build; align the docs and the handoff; keep the look consistent: pixel art but sleek, buttons and pills not too big; no gate now, it comes after the building (owner, 2026-12-27).

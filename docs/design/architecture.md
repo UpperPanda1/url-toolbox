@@ -44,7 +44,7 @@ Gradle multi-module with convention plugins in `build-logic/` (pattern from
  ├─ :feature:library         ← Saved items: folders, tags, labels, search
  ├─ :feature:generator       ← The Make tab's QR codes: text or a form, look, share, save (M4a, M4b)
  ├─ :feature:shortener       ← The Make tab's short links (M5a); `:app` joins it with the QR codes (`MakeTab`)
- ├─ :feature:settings        ← Scans, look, keys, licences; export and import (M3b, planned)
+ ├─ :feature:settings        ← Scans, look, keys, licences; the library as a file, out and in (M3b)
  │
  ├─ :core:designsystem       ← Theme (Material You + pixel accents), components, icons, fonts
  ├─ :core:ui                 ← Shared composables tied to models (UrlText, VerdictCard, finding wording)
@@ -182,6 +182,14 @@ Library tab: All, Folders, Tags, search, several at once → LibraryViewModel, L
    → OrganiseRepository (:core:data): names, moving, tagging, each in one transaction, with an Undo
    → LibraryBrowser (:core:data): items of a folder, tag or kind; search; delete with an Undo
         → FTS4 and names of tags and folders in SQL → WhyFound (:feature:library): the reason, and no hit by a password only
+```
+
+**A library file, out and in (M3b):**
+
+```
+Settings, card Library → TransferViewModel → Android's window (launchers in SettingsRoute, so the answer survives the app being ended)
+   → LibraryTransfer (:core:data, transfer/): LibraryFile (the JSON), Merge and ImportPlan (the rules, no database), one transaction
+   → ChosenPlace (:core:ui, file/): writes, reads back, compares; every fault of the other app stays in there
 ```
 
 No step contacts a server.

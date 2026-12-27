@@ -127,7 +127,7 @@ Bottom navigation (navigation rail on wide windows) with four destinations; sett
 | **Scan** (start) | Camera viewfinder, torch, zoom, "Scan an image", recent-scan chip |
 | **Check** | Paste/type a link → verdict, cleaning diff, "Trace redirects", VirusTotal |
 | **Make** | Two halves, *QR code* (text and look) and *Short link* (service and ending), as two words under the title |
-| **Library** | All saved items, folders and tags, as three words under the title; labels, search. Export and import are in Settings (M3b) |
+| **Library** | All saved items, folders and tags, as three words under the title; labels, search. Export and import are in Settings |
 
 Entry points outside the app: share target, text-selection action ("Check link", "Clean link",
 "Shorten"), "Open with URL Toolbox" for any http(s) link, Quick Settings tiles (Scan, Clean clipboard),

@@ -10,7 +10,7 @@ change of the database's schema.** One plugin the project already uses, Kotlin s
 
 **UI plan (the spec for every word and state):** [ui-build-plan.md §12](../../design/ui-build-plan.md) · [mock](../../design/mockups/export.png) · [review that led here](../../reviews/2026-12-27-plan-review-m3b-m8.md).
 
-**Status: planned 2026-12-27, not built.** Waits for the owner's word on the mock, and for nothing else: the phone run isn't needed for it (review T2).
+**Status: built 2026-12-27**, after the owner's "yes, proceed". Where the building changed something, it is in [As built](#as-built-2026-12-27), and that counts.
 
 ## Global constraints
 
@@ -152,9 +152,9 @@ Measured on 2026-12-27 in a throwaway worktree with this project's Room, link en
 
 ### Task 1: headings that can't be misread (`:core:designsystem`, `:feature:settings`)
 
-- [ ] Failing first: a test that every style of `UrlToolboxTypography` in Pixelify Sans has `liga 0`. Then `TextStyle.pixel()` sets it.
-- [ ] "Clear history?" with "12 scans are deleted. You can't undo this." (§12.4).
-- [ ] Pictures: only headings with ff, fi or fl may change. Open those.
+- [x] Failing first: a test that every style of `UrlToolboxTypography` in Pixelify Sans has `liga 0`. Then `TextStyle.pixel()` sets it.
+- [x] "Clear history?" with "12 scans are deleted. You can't undo this." (§12.4).
+- [x] Pictures: only headings with ff, fi or fl may change. Open those.
 
 ### Task 2: the file (`:core:data`, `transfer/LibraryFile.kt`)
 
@@ -176,9 +176,9 @@ internal fun LibraryFile.encode(): ByteArray
 internal fun decode(bytes: ByteArray): Decoded
 ```
 
-- [ ] Failing first: encode, decode, the same. Then each row of the first table that concerns the whole file, and F7's list: 200,000 brackets, HTML, empty, cut off after half, byte order mark, something behind the end.
-- [ ] Property test: whatever bytes come, `decode` answers and never throws. Property test: any texts in the fields, broken halves of emoji included, come back or are left out, never something else.
-- [ ] A file of version 1 is kept as a test resource and read in every later version.
+- [x] Failing first: encode, decode, the same. Then each row of the first table that concerns the whole file, and F7's list: 200,000 brackets, HTML, empty, cut off after half, byte order mark, something behind the end.
+- [x] Property test: whatever bytes come, `decode` answers and never throws. Property test: any texts in the fields, broken halves of emoji included, come back or are left out, never something else.
+- [x] A file of version 1 is kept as a test resource and read in every later version.
 - **Mutations:** `version > 1` to `>= 1`; the mark not taken off; the limit gone; Damaged and NotOurs swapped.
 
 ### Task 3: export (`:core:database`, `:core:data`)
@@ -195,10 +195,10 @@ interface LibraryTransfer {
 }
 ```
 
-- [ ] `all()`: every item with folder and tags, oldest first, in one transaction. 10,000 items in the test.
-- [ ] Failing first: one item of each kind with everything set, exported and compared with the text above, field by field. Never in the file: the verdict, the cleaned link, a favourite, a note.
-- [ ] **Guard:** a test lists the columns of `LibraryItemEntity` as "in the file", "worked out" or "nothing writes it". A new column fails it until someone decides.
-- [ ] An export holds no API key and none of the settings: a key in the store, looked for in the bytes.
+- [x] `all()`: every item with folder and tags, oldest first, in one transaction. 10,000 items in the test.
+- [x] Failing first: one item of each kind with everything set, exported and compared with the text above, field by field. Never in the file: the verdict, the cleaned link, a favourite, a note.
+- [x] **Guard:** a test lists the columns of `LibraryItemEntity` as "in the file", "worked out" or "nothing writes it". A new column fails it until someone decides.
+- [x] An export holds no API key and none of the settings: a key in the store, looked for in the bytes.
 - **Mutations:** empty folders left out; the parent folder's name lost; passwords counted for open networks.
 
 ### Task 4: import (`:core:data`, `transfer/Merge.kt`)
@@ -213,14 +213,14 @@ class PreparedImport internal constructor(val exported: Instant?, val added: Int
 data class Imported(val items: Int)                                  // added and completed
 ```
 
-- [ ] Failing first: export, empty the library, import: every column the same, and type, cleaned link and verdict as the engine gives them.
-- [ ] **Property tests** on random libraries: import twice is import once; an import into the library it came from changes nothing; `a` then `b` has the same items and tags as `b` then `a` (names may differ, because what is here wins).
-- [ ] The longest thing the app can save of each kind goes out and comes in again: the limits must never refuse the app's own file.
-- [ ] Each row of the tables above. Folder "work" here and "Work" in the file; three levels; a folder and a tag of the same name; Bengali names; an entry twice in the file.
-- [ ] A phishing link in a file that says `"verdict": "SAFE"`: the row has its warning.
-- [ ] Keep scans 30 days: `expired` counted; what has a tag stays; after `applyRetention` nothing of the import is gone.
-- [ ] Full phone (`fillThePhone` of `RoomOrganiseRepositoryTest`) and cancelled half way: the library as before, folders and tags included.
-- [ ] 5,000 items, only as a guard against something quadratic: the time per item no worse than with 500, times 3.
+- [x] Failing first: export, empty the library, import: every column the same, and type, cleaned link and verdict as the engine gives them.
+- [x] **Property tests** on random libraries: import twice is import once; an import into the library it came from changes nothing; `a` then `b` has the same items and tags as `b` then `a` (names may differ, because what is here wins).
+- [x] The longest thing the app can save of each kind goes out and comes in again: the limits must never refuse the app's own file.
+- [x] Each row of the tables above. Folder "work" here and "Work" in the file; three levels; a folder and a tag of the same name; Bengali names; an entry twice in the file.
+- [x] A phishing link in a file that says `"verdict": "SAFE"`: the row has its warning.
+- [x] Keep scans 30 days: `expired` counted; what has a tag stays; after `applyRetention` nothing of the import is gone.
+- [x] Full phone (`fillThePhone` of `RoomOrganiseRepositoryTest`) and cancelled half way: the library as before, folders and tags included.
+- [x] 5,000 items, only as a guard against something quadratic: the time per item no worse than with 500, times 3.
 - **Mutations:** a cleaned link given to a made code; sum instead of maximum; the file's name wins; the age rule for items that are here; the limit of 20,000; `sameName` to `==`.
 
 ### Task 5: the place the person chose (`:core:ui`, `file/ChosenPlace.kt`)
@@ -234,29 +234,56 @@ class ChosenPlace(private val context: Context) {
 }
 ```
 
-- [ ] A made-up provider in the test: honours `wt`, ignores it, refuses it, loses the last bytes, answers null, throws a `SecurityException`. Failing first: a longer file under a shorter one.
-- [ ] `PictureFiles.write` goes through it; its tests stay green.
-- [ ] Emulators, Android 8 and 17: a shorter file over a longer one through `ContentResolver`.
+- [x] A made-up provider in the test: honours `wt`, ignores it, refuses it, loses the last bytes, answers null, throws a `SecurityException`. Failing first: a longer file under a shorter one.
+- [x] `PictureFiles.write` goes through it; its tests stay green.
+- [x] Emulators, Android 8 and 17: a shorter file over a longer one through `ContentResolver`.
 - **Mutations:** `wt` to `w`; the comparison gone.
 
 ### Task 6: the card (`:feature:settings`)
 
 `TransferViewModel` with one state: `Ready(items, problem?)`, `Working(what)`, `Asking(question)`, and messages with a number, as the Library has them. The two launchers are in `SettingsRoute`, not in a dialog, so their answer arrives after Android ended the app (handoff §8).
 
-- [ ] **Checklist for this position**, from the reference `KeyCard` and "Clear history": `SettingsCard`; content `Column` with `Spacing.m` and `Spacing.s`; `Hint` for the line, a live region; outlined `PixelButton`s in a `FlowRow` with `Spacing.s`; `NoteRow` above the keys; `AppDialog`. **Not to copy:** `QuietAction` words beside the keys, a content description per key (these say what they do).
-- [ ] Compose tests: every row of §12.4; a double tap asks once; Cancel while importing; Back during it; the phone turned at the question; Android's window closed without choosing; no app for files.
-- [ ] Screenshots of §12.8, opened, keys measured.
+- [x] **Checklist for this position**, from the reference `KeyCard` and "Clear history": `SettingsCard`; content `Column` with `Spacing.m` and `Spacing.s`; `Hint` for the line, a live region; outlined `PixelButton`s in a `FlowRow` with `Spacing.s`; `NoteRow` above the keys; `AppDialog`. **Not to copy:** `QuietAction` words beside the keys, a content description per key (these say what they do).
+- [x] Compose tests: every row of §12.4; a double tap asks once; Cancel while importing; Back during it; the phone turned at the question; Android's window closed without choosing; no app for files.
+- [x] Screenshots of §12.8, opened, keys measured.
 
 ### Task 7: the end of the milestone
 
-- [ ] `AppFlowTest`: a code made, named, put in a folder and tagged; exported; deleted; imported; found by its tag; the key of a service in no byte of the file; no host contacted.
-- [ ] **The gate** (testing.md §1), evidence read. Emulators with `[all images]`.
-- [ ] A fresh read-only review; every finding checked in the code before it is fixed, each with a test.
-- [ ] CHANGELOG with phone list; roadmap, handoff, next-steps, data-model §6, architecture §3, store text ("take it along in a file").
+- [x] `AppFlowTest`: a code made, named, put in a folder and tagged; exported; deleted; imported; found by its tag; the key of a service in no byte of the file; no host contacted.
+- [x] **The gate** (testing.md §1), evidence read. Emulators with `[all images]`.
+- [x] A fresh read-only review; every finding checked in the code before it is fixed, each with a test.
+- [x] CHANGELOG with phone list; roadmap, handoff, next-steps, data-model §6, architecture §3, store text ("take it along in a file").
 
 **What only the owner can check:** Android's window on a real phone, a place in a cloud and on a memory card, the way from the test build to another build with the file in between, how long 1,000 real items take.
 
 **Size:** about half of M5b. Seven commits, one session.
+
+## As built, 2026-12-27
+
+Seven commits as planned, one more for the review. What came out differently, and why:
+
+| Planned | Built | Why |
+|---|---|---|
+| `import(PreparedImport)` | `FileReading.Ready` with `about` (numbers for the screen) and `import()` | The screen never sees the database's types, as with `Undo` |
+| `export(): ByteArray?` | `Export(bytes, items)` | "Exported 42 items" counts what was written, not what was there a moment before |
+| 16 MB | 8 MB, 500,000 `{`, 10,000 folders and tags | Taken apart, a file needs many times its size; 2.7 million empty entries fit into 8 MB |
+| Read back and different: "couldn't be written", deleted | "The file may not be complete", and it stays | A cloud may only be late, and the file whole. Deleting it would be the loss |
+| What was begun is deleted | Only a file that was empty before | An older copy that the reader chose to replace is theirs |
+| Folders and tags come along without a word | The question counts them, and they are enough for a question | Otherwise "everything is here" was said while an empty folder was dropped |
+| Any service named in the file | Only when the link is on that service's host | `ShortenLink` would have handed out a stranger's link as one's own |
+| A verdict for every made code with a link in it | Only when the whole code is a link | That is how the app saves them |
+| Passwords counted by the parser | By the text | A code with a password but no type counts as an open network, and the file has the password all the same |
+| "38 items" in the question: those that come in | All in the file | With 100 in the file and 38 new, "38 items, exported on…" was wrong |
+
+**Checked by planted faults:** 88. 82 were caught at once; for five a test was missing and is there now; one showed a needless setting, which is gone.
+
+**The review** by a fresh, read-only reviewer: no way found in which an import replaces or deletes something; 21 findings, 9 of them important, each checked in the code. 20 were right and are fixed, each fault with a test. The important ones: a date from the end of time in the file stopped the app; 200,000 entries with one text would have kept the phone busy
+long after Cancel; an empty file stayed after a failed export; an older copy was deleted when replacing it failed. Not changed: a cancel in the very moment an import finishes says nothing, though the items are in.
+
+**A second reviewer read only the fixes** and found nine more, three of them important, all fixed with tests: cancelling at the first look at a new place still left the empty file; a job cancelled while it waited let the next one overtake; and Export looked dead while a cancelled one was still busy. Left as it is: whoever leaves Settings during a
+stuck export and comes back starts anew beside it.
+
+**Still open, for a phone:** see "What only the owner can check".
 
 ## Self-check of this plan, 2026-12-27
 

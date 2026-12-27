@@ -1173,7 +1173,7 @@ The state line is a live region, so TalkBack says the result; focus stays on the
 Screenshots, light and dark, `check_scan_*.png`: every row of 11.4 that has a picture of its own, page Keys with four cards. Plus blue wallpaper colours, Android 8, font scale 2.0, 360 dp wide, tablet. Each opened.
 On each, the keys measured: 40 dp.
 
-## 12. M3b: export and import (planned 2026-12-27)
+## 12. M3b: export and import (built 2026-12-27)
 
 Look: [mock](mockups/export.png), made from the app's own parts ([how](mockups/export.kt.txt)). Facts and tasks:
 [M3b plan](../superpowers/plans/2026-12-27-m3b-export-import.md). Why it looks like this: [review](../reviews/2026-12-27-plan-review-m3b-m8.md).
@@ -1213,21 +1213,25 @@ Rejected: a page of its own (two keys don't fill one), a third key "Clear librar
 | The file's name | `url-toolbox-2026-12-27.json`, today's date; it can be changed in Android's window |
 | Writing, reading, importing | "Exporting…", "Reading the file…", "Importing…" in place of the line; **Cancel** in place of the keys. Shown at once, whatever the size |
 | Exported | Snackbar "Exported 42 items." Only after the file was read back and is the same |
-| Couldn't write | Note "The file couldn't be written", "Try another place."; what was begun is deleted there if Android allows it |
-| Question, import | "Import these items?" · "38 items, exported on December 27, 2026." · "35 are new." and, if there are any, "3 you have already get a name, folder or tags from it." · if any, "12 old scans are left out, because you keep scans for 30 days." · if any, "2 can't be read and are left out." · "Only import files you made yourself." · **Import**, Cancel |
-| Imported | Snackbar "38 items imported." |
+| Written, but it reads back differently or not at all | Note "The file may not be complete", "Import it once to check it: nothing comes in twice. Or try another place." The file stays: a cloud may only be late |
+| The library can't be read, or is over 8 MB | Note "Your library couldn't be exported", "It is too big for one file, or it can't be read." |
+| Couldn't write | Note "The file couldn't be written", "Try another place. If you replaced a file, that one may be damaged now."; a file made for this is deleted there if its app allows it, one that had something in it never is |
+| Question, import | "Import these items?" · "52 items, exported on December 27, 2026.", all that are in the file; "52 items are in the file." when it has no sensible date · "35 are new." and, if there are any, "3 items you already have get a name, colour, folder or tags from it." and "4 folders and tags come along." · if any, "12 old scans are left out, because you keep scans for 30 days." · if any, "2 can't be read and are left out." · "Only import files you made yourself." · **Import**, Cancel |
+| Imported | Snackbar "38 items imported.", or, when nothing else was new, "4 folders and tags imported." |
 | Nothing to do | Snackbar "Everything in this file is in your library already." No question |
 | Only old scans or unreadable items in it | The same question sentences as a note, without Import: "Nothing to import", then the sentence that applies |
 | Not our file | Note "This isn't an export from URL Toolbox", "Nothing was imported." |
 | Ours, but cut off or damaged | Note "This file is damaged", "Nothing was imported. Try another copy." |
 | From a later version of the app | Note "This file is from a newer URL Toolbox", "Update the app, then import it." |
-| Over 16 MB | Note "This file is too big", "Nothing was imported." |
+| Over 8 MB, or made to fill the memory | Note "This file is too big", "Nothing was imported." |
 | Can't be opened | Note "This file couldn't be opened", "Try another copy." |
 | Phone full | Note "The items couldn't be saved", "The phone may be full. Nothing was imported." |
 | No app for files | Snackbar "No app can do that.", as elsewhere |
-| Cancelled, or left Settings | Back to ready. Nothing half done |
+| The library can't be read, at an import | Note "Your library couldn't be read", "Nothing was imported." |
+| Cancelled, or left Settings | Back to ready. An import leaves nothing half done, an export no new file. An older file that was being replaced may be cut off |
+| Another tap while a cancelled one still waits for a slow place | "Exporting…" or "Reading the file…" with Cancel, until its turn |
 
-Every number is a plural. The import counts items, not folders: folders and tags come along without a word.
+Every number is a plural. One item with a password: "1 item goes into the file in plain text, with 1 Wi-Fi password."
 
 **Clear history, on the way:** its question becomes "Clear history?" with "12 scans are deleted. You can't undo this.", because the pixel font's 2 reads badly (§12.7).
 

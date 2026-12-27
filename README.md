@@ -12,8 +12,8 @@ A friendly, privacy-respecting Android toolbox for links and codes, built for F-
 
 Kotlin, Jetpack Compose, Material You, a little pixel art. Offline by default; no analytics.
 
-> **Status:** early development. All of this is built and covered by tests, some of them on emulators, and has not been on a real phone yet. Next come export and
-> import of what you saved, then the first release on F-Droid. See [CHANGELOG.md](CHANGELOG.md), the [roadmap](docs/roadmap.md) and [docs/](docs/README.md).
+> **Status:** early development. All of this is built and covered by tests, some of them on emulators, and has not been on a real phone yet. Next comes the first
+> release on F-Droid. See [CHANGELOG.md](CHANGELOG.md), the [roadmap](docs/roadmap.md) and [docs/](docs/README.md).
 
 ## Build
 

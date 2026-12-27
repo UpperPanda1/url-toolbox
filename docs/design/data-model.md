@@ -132,14 +132,17 @@ cleaned link, verdict, source, since rules may have changed) and keep what the p
 
 ## 6. Export / import
 
-Planned 2026-12-27 ([M3b plan](../superpowers/plans/2026-12-27-m3b-export-import.md), [screens](ui-build-plan.md) §12); not built yet.
+Built 2026-12-27 in `:core:data`, `transfer/` ([M3b plan](../superpowers/plans/2026-12-27-m3b-export-import.md), [screens](ui-build-plan.md) §12).
 
 - One JSON file (`"app":"url-toolbox","version":1`), written and read through Android's own window, no storage permission. Folders and tags by name.
   It holds what a person saved and added. Type, cleaned link and verdict aren't in it: the app works them out at the import, so a file can't call a link safe. Favourite and note aren't either, because nothing writes them.
+  **A new column in `LibraryItem` has to be put into the file, or on a list with the reason why not:** a test fails until it is.
 - **An item is the same when `kind` and `content` are**, as in §4. (Until 2026-12-27 this page said `createdAt` as well; that made two rows of one code [measured].)
-- An import only adds: a name, colour or folder where there is none, tags on top, the larger `scanCount`, the earlier and later date. The same file twice changes nothing.
+- An import only adds, all of it or nothing: a name, colour or folder where there is none, tags on top, the larger `scanCount`, the earlier and later date, empty folders and unused tags. The same file twice changes nothing.
+  When nothing but counts and dates differ, nothing comes in, and the app says that everything is here.
 - Scans older than "Keep scans" allows are left out, and the question before says how many.
-- At most 16 MB, and 20,000 characters an entry: a row over about 2 MB can't be read back by Android, and takes every list down with it [measured].
+- Limits: 8 MB, about 30,000 items; 20,000 characters an entry, because a row over about 2 MB can't be read back by Android and takes every list down with it [measured]; 10,000 folders and tags. A library over 8 MB gives no file rather than one that can't come in again.
+- A short link keeps its service only when it is on that service's host, because `ShortenLink` gives it out again for the same page.
 - API keys and settings are never exported. Wi-Fi passwords are, in plain text, as part of a code's content: the question before every export says so.
 - No CSV (Q24).
 

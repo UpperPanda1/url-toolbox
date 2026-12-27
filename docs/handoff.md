@@ -1,9 +1,9 @@
 # Handoff: start here
 
 **Updated:** 2026-12-27 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
-open one only when the owner asks) · **State:** M0 to M2b, M5a, M4a, M4b, M3a, M5b and M6 done, and the whole app reviewed on
+open one only when the owner asks) · **State:** M0 to M2b, M5a, M4a, M4b, M3a, M5b, M6 and M3b done, and the whole app reviewed on
 2026-12-26 ([review](reviews/2026-12-26-app-review.md), [its fixes checked](reviews/2026-12-26-fixes-and-m5b-review.md)); all five features of the brief are built. Next is
-**M3b, export and import**, [planned](superpowers/plans/2026-12-27-m3b-export-import.md) on 2026-12-27 with a mock that waits for the owner's word. Then M8a and M8b, the release. The owner's **first phone run** (next-steps.md step 6b, with a short list) can happen any day;
+**M8a, ready for the store**, then M8b, the release. The owner's **first phone run** (next-steps.md step 6b, with a short list) can happen any day;
 only M8b waits for it ([review](reviews/2026-12-27-plan-review-m3b-m8.md)).
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
@@ -14,7 +14,7 @@ Current numbers (tests, coverage, APK size) live only in [CHANGELOG.md](../CHANG
 ## 1. Prompt for a new session
 
 Paste this as the first message of a new session, with its last line replaced by the task. The next task,
-building M3b, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching and asks for the gate at the start.
+M8a, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching and asks for the gate at the start.
 
 ```text
 You are continuing URL Toolbox, a FOSS Android app for F-Droid (Kotlin, Jetpack Compose, Material You,
@@ -65,15 +65,16 @@ claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
 Task: <the task>
 ```
 
-**The next task (M3b), ready to paste as the last line:**
+**The next task (M8a), ready to paste as the last line:**
 
 ```text
-Task: Build M3b, export and import, as planned.
-0. The mock docs/design/mockups/export.png: <"as in the mock", or what to change>. My phone notes, if I have any: <paste them here>. Fix what they show first, each with a test that fails first.
-1. Check that docs/superpowers/plans/2026-12-27-m3b-export-import.md still fits the code, then build its seven tasks step by step, test first. The words and sizes are in docs/design/ui-build-plan.md §12.
-2. Verify the work and the UI/UX logic, get a second, independent review, check each finding. Then the gate and the emulators.
-3. Update the docs and this handoff; the next task after it is M8a in docs/roadmap.md.
-4. Q12, Q14, Q16, Q18 and Q20 to Q24 in docs/open-questions.md: <your answers, or "as recommended">.
+Task: Build M8a, ready for the store (docs/roadmap.md).
+0. My phone notes, if I have any: <paste them here>. Fix what they show first, each with a test that fails first.
+1. Plan it first: the newest ClearURLs rules with the corpus run again, an accessibility check of every screen, store pictures and text, version 1.0.0, F-Droid's recipe checked with their own tool. Read F-Droid's pages again before you rely on them.
+2. Build it step by step, test first; look at every picture. The gate runs at the end.
+3. Verify the work, get a second, independent review, check each finding. Then the gate and the emulators.
+4. Update the docs and this handoff, with a list of what only I can do for M8b, each with its steps.
+5. Q12, Q14, Q16, Q18 and Q20 to Q24 in docs/open-questions.md: <your answers, or "as recommended">.
 ```
 
 ## 2. The project in one page
@@ -109,8 +110,8 @@ scraping within limits (allowed since 2026-12-23, ADR-0006; T.LY stays bring-you
 | M3a Folders, tags, labels, search | Done | Card Organise on every saved result, folders and tags as places, search that says why, several items at once; `LibraryBrowser` and `OrganiseRepository` in `:core:data`; built 2026-12-25 ([plan, As built](superpowers/plans/2026-12-24-m3a-library.md), [review of M3a–M8](reviews/2026-12-24-plan-review-m3a-m8.md)) |
 | M5b Keys, T.LY, SmartLnks | Done | `ApiKeyStore` (`:core:datastore`) and `KeystoreBox` (`:core:data`), page Keys in `:feature:settings`, T.LY and TinyURL's own interface in `:core:network/shorten`, `ServiceChoice` and the hand-off in `:feature:shortener`; built 2026-12-26 ([plan, As built](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md)). The live services are untried |
 | M6 VirusTotal | Done | `VirusTotal` in `:core:network/scan`, `AskScanners` in `:core:data`, `ReportFinding` in `:core:url`, `LinkScan` and the card in `:feature:check`, a fourth card on the page Keys; built 2026-12-26 ([plan, As built](superpowers/plans/2026-12-26-m6-virustotal.md#as-built-2026-12-26)). No real answer was ever seen |
-| M3b Export, import | **Next.** Planned 2026-12-27, not built | [plan](superpowers/plans/2026-12-27-m3b-export-import.md), [ui-build-plan.md §12](design/ui-build-plan.md), [mock](design/mockups/export.png) |
-| M8a Ready for the store, M8b Release 1.0 | After M3b; M8b needs the phone run | [roadmap.md](roadmap.md); a plan is written when each starts |
+| M3b Export, import | Done | `transfer/` in `:core:data` (`LibraryTransfer`, the file, the rules), `ChosenPlace` in `:core:ui`, the card Library in `:feature:settings`; built 2026-12-27 ([plan, As built](superpowers/plans/2026-12-27-m3b-export-import.md#as-built-2026-12-27)). Android's own window was only played in tests |
+| M8a Ready for the store, M8b Release 1.0 | **M8a is next**; M8b needs the phone run | [roadmap.md](roadmap.md); a plan is written when each starts |
 | M5c, M7, M9 | After 1.0, each only if the owner wants it | [roadmap.md](roadmap.md) |
 
 **Settled by the owner:** the library never goes into Android's cloud backup (Q13), the look (Q15).
@@ -174,6 +175,7 @@ core/qr/                  Pure Kotlin: text into a QR code (ZXing core) and into
 core/ui/                  Shared Compose pieces: UrlText (domain kept on one line, hidden characters shown),
                           VerdictCard, LinkAnswer, FoldCard, LinkyMessage, the wording of every finding
   code/, picture/         A made code on screen and full screen; sharing and saving its picture
+  file/                   Reading and writing the place Android's window gave, with every fault of its app
   result/                 A card for every kind of code, what its button starts (intents), the result sheet
 core/datastore/           Settings (DataStore Preferences) and ApiKeyStore, the person's own keys, one sealed entry per service
 core/payload/             Pure Kotlin: scanned text into typed payloads (Wi-Fi, contact, event…) and back
@@ -182,6 +184,7 @@ core/database/            Room 3 schema v1 (items, folders, tags, FTS4 search), 
 core/data/                Library repository, ReadCode (parse, check offline), ProcessScannedCode (and save),
                           ShortenLink (reuse, ask, save), LibraryBrowser (lists, search, delete), OrganiseRepository
                           (folders, tags, labels)
+  transfer/               The library as one file, out and in: the JSON, the rules of an import, one transaction
 core/network/             OkHttp transport for the tracer: guarded DNS, proxy handling, hop fetcher
   shorten/                One small class per shortening service, behind one client that sends once
 core/model/               Pure Kotlin data: findings, verdicts, UrlInspection, barcode formats, library models
@@ -447,6 +450,11 @@ find a direction before building it.
 | A finding is fixed for the example it was found with, and its neighbours stay | Look for the kind of mistake, not the case. R3 was tested with ups.com, and x.com and g.co stayed wrong |
 | A settings file is replaced after damage and a choice for privacy is lost with it | Fall back to the careful value (scans not kept), not to the default |
 | Two letters in a pixel heading look like another one ("this Ale" for "this file") | The font joins ff, fi and fl. `liga 0` stops it (M3b, Task 1). Read every new pixel title enlarged, numbers above all: its 2 looks like an 8 turned over |
+| CI says a build failed, and only the upload of the phone build did | "Artifact storage quota has been hit": a private repository has little of it, and artifacts count until they expire. Since 2026-12-27 the step only warns, one build is kept and for 7 days. Read which step failed before you look for a fault in the code |
+| A list becomes one item in a file and the phone is busy for minutes | Joining lists one after the other inside a loop is quadratic. Collect first, then make them distinct once; test with the same text 9,000 times, not only with 9,000 texts |
+| `Instant.parse` took a date and showing it stopped the app | It takes years up to a billion, `LocalDate` doesn't. Limit every date that comes from outside, also the one that is only shown |
+| An empty file stays although the export failed | Android makes the file when the place is chosen, before the app writes a byte. Tidy up on every way out, cancel included, but never delete what had something in it |
+| A cancelled job still does things | `isActive` is false at once, a blocked read isn't. Let the next one wait for it (`join`) |
 | A file saved over a longer one can't be read | `openOutputStream(uri)` "may or may not truncate". Ask for `wt`, read back and compare |
 | One saved row stops the whole Library | Android can't read back a row over about 2 MB. Limit what comes from outside before it is stored |
 | The docs say one thing about the project on GitHub and GitHub another | `gh api repos/UpperPanda1/url-toolbox --jq .visibility`. It was private on 2026-12-22, public on 12-23, private on 12-27. Ask before you rely on it |

@@ -1,8 +1,8 @@
 # Roadmap
 
-**Date:** 2026-12-19, updated 2026-12-27 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a built the same day; M4 split, M4a and M4b built, M3 split and M3b moved behind M6 on 2026-12-24; M3a built 2026-12-25; M5b and M6 built 2026-12-26; M3b planned and no longer waiting for the phone run, M8 split, 2026-12-27 (reviews: [M3b to 1.0](reviews/2026-12-27-plan-review-m3b-m8.md), [M4](reviews/2026-12-24-plan-review-m4-m8.md), [M3](reviews/2026-12-24-plan-review-m3-m8.md), [M3a](reviews/2026-12-24-plan-review-m3a-m8.md))
+**Date:** 2026-12-19, updated 2026-12-27 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a built the same day; M4 split, M4a and M4b built, M3 split and M3b moved behind M6 on 2026-12-24; M3a built 2026-12-25; M5b and M6 built 2026-12-26; M3b built and M8 split 2026-12-27 (reviews: [M3b to 1.0](reviews/2026-12-27-plan-review-m3b-m8.md), [M4](reviews/2026-12-24-plan-review-m4-m8.md), [M3](reviews/2026-12-24-plan-review-m3-m8.md), [M3a](reviews/2026-12-24-plan-review-m3a-m8.md))
 
-**Build order: M1c (done) → M2b (done) → M5a (done) → M4a (done) → M4b (done) → M3a (done) → M5b (done) → M6 (done) → M3b → M8a → M8b, release 1.0.** The first phone run fits in anywhere before M8b. After 1.0, each only if the owner wants it: M5c, M7, M9. The numbers are names, kept so links in older
+**Build order: M1c (done) → M2b (done) → M5a (done) → M4a (done) → M4b (done) → M3a (done) → M5b (done) → M6 (done) → M3b (done) → M8a → M8b, release 1.0.** The first phone run fits in anywhere before M8b. After 1.0, each only if the owner wants it: M5c, M7, M9. The numbers are names, kept so links in older
 documents still work; they no longer give the order ([review, 2026-12-23](reviews/2026-12-23-app-and-plan-review.md) P1–P5).
 
 Milestones are ordered by dependency and risk, not by the numbering in the owner's brief. The URL
@@ -167,13 +167,14 @@ Split on 2026-12-24 ([review](reviews/2026-12-24-plan-review-m3-m8.md) U1): the 
 - **M3a, first, without a screen:** Undo that brings an item's tags back, works when its folder is gone and keeps a label given in between (review U2, U3, W2); names, moving, tagging; the queries for the list and search.
 - **M3a, screens:** the card **Organise** on every saved result, also right after a scan: label (name and colour), folder (one nesting level), tags. In the Library the words **All, Folders, Tags**; search that says why it found something
   and never finds a password (S12); a Kind card; several items at once with move, tag, delete and Undo. No chips, no filter by colour. Favourites are left out unless the owner wants them (Q20).
-- **M3b** ([UI plan](design/ui-build-plan.md) §12, [mock](design/mockups/export.png), [plan](superpowers/plans/2026-12-27-m3b-export-import.md), planned 2026-12-27): a card "Library" in Settings with Export and Import, one JSON file through Android's own window. An import only adds, and the same file twice changes nothing. The question before an export says that the file is plain text and how many Wi-Fi passwords are in it (S13).
+- **M3b** ([UI plan](design/ui-build-plan.md) §12, [mock](design/mockups/export.png), [plan](superpowers/plans/2026-12-27-m3b-export-import.md), built 2026-12-27): a card "Library" in Settings with Export and Import, one JSON file through Android's own window. An import only adds, and the same file twice changes nothing. The question before an export says that the file is plain text and how many Wi-Fi passwords are in it (S13).
 - **M3b, left out** (Q24): CSV, which can't be imported again and is risky in spreadsheets, and "Clear library".
 - **M3b doesn't wait for the phone run** ([review](reviews/2026-12-27-plan-review-m3b-m8.md) T1, T2): it touches Settings and the database only, and without it nothing saved in the test build can move to the released app, which has another signature.
 - **M3a exit:** schema v1 unchanged (a migration test harness comes with the first change to it), and an update over the owner's saved scans on the phone list; a test with 1,000 items, and smooth scrolling on the phone list (nothing here can
   measure it); nothing a person added is lost by delete and Undo, nor without being told when a folder or tag is deleted, shown by tests.
 - **M3a status:** built 2026-12-25; exit criteria met on the JVM and the emulators, the phone parts are on the owner's list.
 - **M3b exit:** export, then import gives the same library; twice is the same as once; a broken or hostile file changes nothing. Shown by property tests, and once through the whole app.
+- **M3b status:** built 2026-12-27, exit criteria met on the JVM ([As built](superpowers/plans/2026-12-27-m3b-export-import.md#as-built-2026-12-27)). Android's own window, clouds and memory cards are on the owner's list.
 
 ## M4a · QR maker  ·  M4b · Forms
 

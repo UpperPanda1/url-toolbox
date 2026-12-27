@@ -7,14 +7,13 @@ A friendly, privacy-respecting Android toolbox for links and codes, built for F-
   about lookalike domains, plain HTTP and odd characters.
 - **Clean** tracking junk out of links automatically.
 - **Make** QR codes from links, text, Wi-Fi details, contacts and more.
-- **Shorten** links with spoo.me, is.gd, v.gd or TinyURL; T.LY and your own keys come later.
+- **Shorten** links with spoo.me, is.gd, v.gd or TinyURL, with T.LY and your own key, or by way of SmartLnks' website.
+- **Ask VirusTotal** about a link, with your own free key and only when you tap.
 
 Kotlin, Jetpack Compose, Material You, a little pixel art. Offline by default; no analytics.
 
-> **Status:** early development. The app frame, theme and F-Droid release setup are built (milestone M0),
-> the offline link-checking engine (M1a), the Check screen with its redirect tracer (M1b), the scan engine and storage (M2a),
-> the app's own look (M1c), the scanner with a list of saved scans and the first settings (M2b), the link shortener (M5a) and the QR maker with its
-> forms (M4a, M4b); folders, tags and labels come next. See [CHANGELOG.md](CHANGELOG.md), the [roadmap](docs/roadmap.md) and [docs/](docs/README.md).
+> **Status:** early development. All of this is built and covered by tests, some of them on emulators, and has not been on a real phone yet. Next come export and
+> import of what you saved, then the first release on F-Droid. See [CHANGELOG.md](CHANGELOG.md), the [roadmap](docs/roadmap.md) and [docs/](docs/README.md).
 
 ## Build
 

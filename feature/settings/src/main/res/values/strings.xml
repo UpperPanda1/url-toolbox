@@ -78,6 +78,10 @@
         <item quantity="one">%1$d item you already have gets a name, colour, folder or tags from it.</item>
         <item quantity="other">%1$d items you already have get a name, colour, folder or tags from it.</item>
     </plurals>
+    <plurals name="transfer_names">
+        <item quantity="one">%1$d folder or tag comes along.</item>
+        <item quantity="other">%1$d folders and tags come along.</item>
+    </plurals>
     <plurals name="transfer_expired">
         <item quantity="one">%1$d old scan is left out, because you keep scans for %2$d days.</item>
         <item quantity="other">%1$d old scans are left out, because you keep scans for %2$d days.</item>
@@ -91,8 +95,16 @@
         <item quantity="one">%1$d item imported.</item>
         <item quantity="other">%1$d items imported.</item>
     </plurals>
+    <plurals name="transfer_names_imported">
+        <item quantity="one">%1$d folder or tag imported.</item>
+        <item quantity="other">%1$d folders and tags imported.</item>
+    </plurals>
     <string name="transfer_all_here">Everything in this file is in your library already.</string>
     <string name="transfer_nothing">Nothing to import</string>
+    <string name="transfer_not_exported">Your library couldn\'t be exported</string>
+    <string name="transfer_not_exported_text">It is too big for one file, or it can\'t be read.</string>
+    <string name="transfer_not_checked">The file may not be complete</string>
+    <string name="transfer_not_checked_text">Import it once to check it: nothing comes in twice. Or try another place.</string>
     <string name="transfer_not_written">The file couldn\'t be written</string>
     <string name="transfer_not_written_text">Try another place.</string>
     <string name="transfer_not_opened">This file couldn\'t be opened</string>

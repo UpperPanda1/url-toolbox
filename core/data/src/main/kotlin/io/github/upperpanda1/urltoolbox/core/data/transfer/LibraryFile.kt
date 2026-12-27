@@ -7,8 +7,8 @@ import kotlinx.serialization.json.Json
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 
-/** The largest file that is read, about 60,000 items. */
-const val MAX_FILE_BYTES = 16 * 1024 * 1024
+/** The largest file that is read or written, about 30,000 items. Taken apart it needs many times that in memory. */
+const val MAX_FILE_BYTES = 8 * 1024 * 1024
 
 /**
  * The library as a file (data-model.md §6). A file can come from anywhere, so every part may be missing: one entry
@@ -44,7 +44,7 @@ internal data class FileItem(
     val color: String? = null,
     val folder: List<String>? = null,
     val tags: List<String> = emptyList(),
-    val scans: Int = 1,
+    val scans: Long = 1,
     val created: String? = null,
     val last: String? = null,
     val service: String? = null,
@@ -82,6 +82,10 @@ private const val BEGINNING = 200
 private const val HEX = 16
 private const val BYTE_ORDER_MARK = "\uFEFF"
 private val OUR_NAME = Regex("\"app\"\\s*:\\s*\"$APP\"")
+
+/** Far more items than fit into a file that has anything in them: `{},{},{}…` would only fill the memory. */
+private const val MAX_PARTS = 500_000
+
 private val HALF_A_LETTER = Regex("[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|(?<![\\uD800-\\uDBFF])[\\uDC00-\\uDFFF]")
 
 /** With line breaks, so that a person can look into the file. */
@@ -91,6 +95,8 @@ private val json =
         prettyPrint = true
         prettyPrintIndent = " "
         ignoreUnknownKeys = true
+        // `null` where a list or a number belongs is as if nothing were there.
+        coerceInputValues = true
     }
 
 /** Half an emoji can't be written in UTF-8 and would become a question mark: escaped, it comes back as it was. */
@@ -99,6 +105,8 @@ internal fun LibraryFile.encode(): ByteArray =
         .encodeToString(LibraryFile.serializer(), this)
         .replace(HALF_A_LETTER) { "\\u" + it.value[0].code.toString(HEX) }
         .toByteArray()
+
+internal fun String.hasHalfALetter(): Boolean = HALF_A_LETTER.containsMatchIn(this)
 
 /** Reads a file that may be anything. Never throws. */
 internal fun decode(bytes: ByteArray): Decoded {
@@ -110,6 +118,7 @@ internal fun decode(bytes: ByteArray): Decoded {
         head.app != APP -> Decoded.NotOurs
         head.version > VERSION -> Decoded.Newer
         head.version < 1 -> Decoded.Damaged
+        text.count { it == '{' } > MAX_PARTS -> Decoded.TooBig
         else -> text.parsed(LibraryFile.serializer())?.let(Decoded::Ours) ?: Decoded.Damaged
     }
 }

@@ -120,6 +120,11 @@ class ExportTest {
             phone.codes.save(NewMadeCode(wifi, ContentType.WIFI, null, QrLook.CLASSIC))
 
             phone.transfer.contents() shouldBe LibraryContents(items = 4, passwords = 1)
+            // Also where a phone would join without it: the file has it all the same.
+            phone.scan("WIFI:S:No type;P:made-up;;", ContentType.WIFI)
+            phone.scan("wifi:t:nopass;p:made-up;s:Lower;;", ContentType.WIFI)
+            phone.scan("WIFI:T:nopass;S:a\\;P:b;;", ContentType.WIFI)
+            phone.transfer.contents() shouldBe LibraryContents(items = 7, passwords = 3)
         }
 
     @Test
@@ -151,13 +156,15 @@ class ExportTest {
         runTest {
             insert(text("x".repeat(2_100_000)))
             phone.transfer.export() shouldBe null
+            phone.transfer.read("""{"app":"url-toolbox","version":1}""".toByteArray()) shouldBe
+                FileReading.LibraryUnreadable
         }
 
     /** Better no file than one that can't be imported again. */
     @Test
     fun moreThanAFileMayHold_givesNoFile() =
         runTest {
-            repeat(18) { insert(text("$it" + "x".repeat(1_000_000))) }
+            repeat(9) { insert(text("$it" + "x".repeat(1_000_000))) }
             phone.transfer.export() shouldBe null
         }
 }

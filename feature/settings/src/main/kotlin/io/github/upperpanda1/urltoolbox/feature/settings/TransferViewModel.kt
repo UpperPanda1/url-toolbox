@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.upperpanda1.urltoolbox.core.data.transfer.Export
 import io.github.upperpanda1.urltoolbox.core.data.transfer.FileReading
 import io.github.upperpanda1.urltoolbox.core.data.transfer.ImportSummary
 import io.github.upperpanda1.urltoolbox.core.data.transfer.LibraryContents
@@ -11,6 +12,7 @@ import io.github.upperpanda1.urltoolbox.core.data.transfer.LibraryTransfer
 import io.github.upperpanda1.urltoolbox.core.data.transfer.MAX_FILE_BYTES
 import io.github.upperpanda1.urltoolbox.core.ui.file.ChosenPlace
 import io.github.upperpanda1.urltoolbox.core.ui.file.PlaceReading
+import io.github.upperpanda1.urltoolbox.core.ui.file.Written
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -49,7 +51,13 @@ sealed interface Question {
 }
 
 sealed interface Problem {
+    /** The library can't be read, or is more than a file may hold. */
+    data object NotExported : Problem
+
     data object NotWritten : Problem
+
+    /** Written, but the place didn't give it back. */
+    data object NotChecked : Problem
 
     data object NotOpened : Problem
 
@@ -84,6 +92,11 @@ sealed interface TransferDone {
         val items: Int,
     ) : TransferDone
 
+    /** Every item was here; only folders and tags came in. */
+    data class NamesImported(
+        val names: Int,
+    ) : TransferDone
+
     data object AllHere : TransferDone
 
     /** The phone has no app that shows files. */
@@ -116,7 +129,7 @@ sealed interface TransferEvent {
     data object MessageGone : TransferEvent
 }
 
-/** Ends with the screen, and with it whatever is going on; an import is then as if it had never begun. */
+/** Ends with the screen, and with it whatever is going on. An import that isn't finished then never happened. */
 @HiltViewModel
 class TransferViewModel
     @Inject
@@ -140,7 +153,10 @@ class TransferViewModel
         fun onEvent(event: TransferEvent) {
             when (event) {
                 TransferEvent.ExportTapped ->
-                    work(doing = null) { TransferUiState(question = Question.Export(transfer.contents())) }
+                    work(doing = null) {
+                        transfer.contents()?.let { TransferUiState(question = Question.Export(it)) }
+                            ?: TransferUiState(problem = Problem.NotExported)
+                    }
                 TransferEvent.ImportTapped -> card.update { it.copy(problem = null) }
                 is TransferEvent.PlaceChosen -> work(Doing.EXPORTING) { export(event.place) }
                 is TransferEvent.FileChosen -> work(Doing.READING) { look(event.place) }
@@ -165,15 +181,23 @@ class TransferViewModel
         ) {
             if (job?.isActive == true) return
             card.value = TransferUiState(doing = doing)
-            job = viewModelScope.launch { card.value = block() }
+            val before = job
+            job =
+                viewModelScope.launch {
+                    // One that was cancelled may still wait for a slow place, and then tidy up there.
+                    before?.join()
+                    card.value = block()
+                }
         }
 
         private suspend fun export(place: Uri): TransferUiState {
-            val file = transfer.export()
-            return if (file != null && places.writeChecked(place, file.bytes)) {
-                done(TransferDone.Exported(file.items))
-            } else {
-                TransferUiState(problem = Problem.NotWritten)
+            var file: Export? = null
+            val written = places.writeChecked(place) { transfer.export().also { file = it }?.bytes }
+            val items = file?.items ?: return TransferUiState(problem = Problem.NotExported)
+            return when (written) {
+                Written.CHECKED -> done(TransferDone.Exported(items))
+                Written.UNSURE -> TransferUiState(problem = Problem.NotChecked)
+                Written.FAILED -> TransferUiState(problem = Problem.NotWritten)
             }
         }
 
@@ -189,7 +213,7 @@ class TransferViewModel
                 is FileReading.Ready -> {
                     val about = file.about
                     when {
-                        about.added + about.completed > 0 -> {
+                        about.added + about.completed + about.names > 0 -> {
                             this.file = file
                             TransferUiState(question = Question.Import(about))
                         }
@@ -202,12 +226,19 @@ class TransferViewModel
                 FileReading.Damaged -> TransferUiState(problem = Problem.Damaged)
                 FileReading.Newer -> TransferUiState(problem = Problem.Newer)
                 FileReading.TooBig -> TransferUiState(problem = Problem.TooBig)
+                FileReading.LibraryUnreadable -> TransferUiState(problem = Problem.NotSaved)
             }
 
         private suspend fun import(file: FileReading.Ready): TransferUiState {
             this.file = null
             val imported = file.import() ?: return TransferUiState(problem = Problem.NotSaved)
-            return done(if (imported.items == 0) TransferDone.AllHere else TransferDone.Imported(imported.items))
+            return done(
+                when {
+                    imported.items > 0 -> TransferDone.Imported(imported.items)
+                    file.about.names > 0 -> TransferDone.NamesImported(file.about.names)
+                    else -> TransferDone.AllHere
+                },
+            )
         }
 
         private fun done(what: TransferDone) = TransferUiState(message = TransferMessage(what, ++messages))

@@ -34,6 +34,9 @@ internal class Phone {
             .inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), LibraryDatabase::class.java)
             .setDriver(AndroidSQLiteDriver())
             .build()
+
+    /** Called whenever the app looks at the clock. */
+    var onClock: () -> Unit = {}
     var now: Instant = Instant.parse("2026-12-27T10:00:00Z")
     private val clock =
         object : Clock() {
@@ -41,7 +44,7 @@ internal class Phone {
 
             override fun withZone(zone: ZoneId?) = this
 
-            override fun instant() = now
+            override fun instant() = now.also { onClock() }
         }
     var retention = HistoryRetention.FOREVER
     private val read = ReadCode({ engine }, Dispatchers.Default)

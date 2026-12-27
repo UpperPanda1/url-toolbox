@@ -1,7 +1,6 @@
 package io.github.upperpanda1.urltoolbox.feature.settings
 
 import android.content.ActivityNotFoundException
-import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
@@ -34,8 +33,10 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.ui.file.ChosenPlace
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.withContext
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -63,7 +64,7 @@ class LibraryCardTest {
         object : LibraryTransfer {
             override val size = MutableStateFlow(42)
             var asked = 0
-            var contents: suspend () -> LibraryContents = { LibraryContents(42, 2) }
+            var contents: suspend () -> LibraryContents? = { LibraryContents(42, 2) }
             var export: suspend () -> Export? = { Export("the library".toByteArray(), 42) }
             var read: suspend (String) -> FileReading = { FileReading.NotOurs }
 
@@ -101,9 +102,15 @@ class LibraryCardTest {
     private val models = ViewModelStore()
     private val restoration = StateRestorationTester(compose)
 
+    private fun model() =
+        TransferViewModel(library, ChosenPlace(ApplicationProvider.getApplicationContext()))
+            .also { models.put("transfer", it) }
+
+    /** Another one after a restoration is what remains when Android ended the app. */
+    private var current: TransferViewModel? = null
+
     private fun show() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        val vm = TransferViewModel(library, ChosenPlace(context)).also { models.put("transfer", it) }
+        current = model()
         val owner =
             object : ActivityResultRegistryOwner {
                 override val activityResultRegistry = windows
@@ -111,6 +118,7 @@ class LibraryCardTest {
         restoration.setContent {
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides owner) {
                 UrlToolboxTheme(dynamicColor = false) {
+                    val vm = remember { checkNotNull(current) }
                     val state by vm.uiState.collectAsState()
                     val snackbar = remember { SnackbarHostState() }
                     SettingsPage("Settings", "settings", {}, snackbar = snackbar) {
@@ -166,7 +174,8 @@ class LibraryCardTest {
         tap("Export")
         waitFor("Export your library?")
         shows(
-            "42 items go into the file in plain text, 2 Wi-Fi passwords among them. Anyone who has the file can read it.",
+            "42 items go into the file in plain text, 2 Wi-Fi passwords among them. " +
+                "Anyone who has the file can read it.",
             "Your keys for services aren't in it.",
         )
         windows.opened shouldBe null
@@ -217,14 +226,21 @@ class LibraryCardTest {
     }
 
     @Test
-    fun export_ofALibraryThatCantBeRead_isNotWritten() {
+    fun export_ofALibraryThatCantBeRead_leavesNoEmptyFile() {
+        val place = file("")
         library.export = { null }
         show()
         tap("Export")
         waitFor("Export your library?")
         confirm("Choose a place")
-        windows.answer(Uri.fromFile(file()))
-        waitFor("The file couldn't be written")
+        windows.answer(Uri.fromFile(place))
+        waitFor("Your library couldn't be exported")
+        shows("It is too big for one file, or it can't be read.")
+
+        library.contents = { null }
+        tap("Export")
+        waitFor("Your library couldn't be exported")
+        isGone("Export your library?")
     }
 
     @Test
@@ -234,6 +250,21 @@ class LibraryCardTest {
         windows.opened shouldBe listOf("*/*")
         windows.answer(null)
         shows("Export", "Import")
+    }
+
+    /** Android may need the memory while its own window is in front. The choice then arrives in a new app. */
+    @Test
+    fun androidsWindow_answersAlso_whenTheAppWasEndedMeanwhile() {
+        val place = file()
+        show()
+        tap("Export")
+        waitFor("Export your library?")
+        confirm("Choose a place")
+        current = model()
+        restoration.emulateSavedInstanceStateRestore()
+        windows.answer(Uri.fromFile(place))
+        waitFor("Exported 42 items.")
+        place.readText() shouldBe "the library"
     }
 
     @Test
@@ -249,14 +280,17 @@ class LibraryCardTest {
         var imported = 0
         library.read = { text ->
             check(text == "a file")
-            ready(some.copy(expired = 12, keptDays = 30, unreadable = 2)) { Imported(38).also { imported++ } }
+            ready(
+                some.copy(names = 4, expired = 12, keptDays = 30, unreadable = 2),
+            ) { Imported(38).also { imported++ } }
         }
         show()
         choose(file("a file"))
         waitFor("Import these items?")
         shows(
             "38 items, exported on December 27, 2026.",
-            "35 are new. 3 items you already have get a name, colour, folder or tags from it.",
+            "35 are new. 3 items you already have get a name, colour, folder or tags from it. " +
+                "4 folders and tags come along.",
             "12 old scans are left out, because you keep scans for 30 days.",
             "2 can't be read and are left out.",
             "Only import files you made yourself.",
@@ -296,6 +330,17 @@ class LibraryCardTest {
     }
 
     @Test
+    fun foldersAndTagsAlone_areAsked_andSaid() {
+        library.read = { ready(ImportSummary(null, total = 38, added = 0, names = 2)) }
+        show()
+        choose(file())
+        waitFor("Import these items?")
+        shows("38 items are in the file.", "2 folders and tags come along.")
+        confirm("Import")
+        waitFor("2 folders and tags imported.")
+    }
+
+    @Test
     fun aFileWithNothingNew_isNoQuestion() {
         library.read = { ready(ImportSummary(null, total = 38, added = 0)) }
         show()
@@ -325,6 +370,11 @@ class LibraryCardTest {
             Triple(FileReading.Damaged, "This file is damaged", "Nothing was imported. Try another copy."),
             Triple(FileReading.Newer, "This file is from a newer URL Toolbox", "Update the app, then import it."),
             Triple(FileReading.TooBig, "This file is too big", "Nothing was imported."),
+            Triple(
+                FileReading.LibraryUnreadable,
+                "The items couldn't be saved",
+                "The phone may be full. Nothing was imported.",
+            ),
         )
         ) {
             library.read = { reading }
@@ -381,6 +431,32 @@ class LibraryCardTest {
         tap("Cancel")
         shows("Export", "Import")
         compose.waitUntil(5_000) { stopped == 3 }
+    }
+
+    /** The first one may be stuck in a slow place, and tidies up there when it comes free. */
+    @Test
+    fun afterCancel_theNextOneWaitsForTheLast() {
+        val order = mutableListOf<String>()
+        val slow = CompletableDeferred<Unit>()
+        library.read = {
+            try {
+                awaitCancellation()
+            } finally {
+                withContext(NonCancellable) { slow.await() }
+                order += "tidied up"
+            }
+        }
+        show()
+        choose(file())
+        waitFor("Reading the file…")
+        tap("Cancel")
+        library.read = { FileReading.NotOurs.also { order += "next" } }
+        choose(file())
+        waitFor("Reading the file…")
+        order shouldBe emptyList()
+        slow.complete(Unit)
+        waitFor("This isn't an export from URL Toolbox")
+        order shouldBe listOf("tidied up", "next")
     }
 
     /** Back during an import: it ends with the screen, and the library's own rule makes that all or nothing. */

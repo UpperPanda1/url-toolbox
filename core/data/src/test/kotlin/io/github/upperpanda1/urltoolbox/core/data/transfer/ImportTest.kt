@@ -20,9 +20,9 @@ import io.kotest.matchers.longs.shouldBeLessThan
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
@@ -305,11 +305,12 @@ class ImportTest {
                     short.copy(content = "URLTO:javascript:alert(1)"),
                     short.copy(content = "https://"),
                     short.copy(content = "intent://scan"),
+                    item("half an emoji \uD83D"),
                 )
             val import = new.look(file(*bad.toTypedArray(), item("x".repeat(20_000)), short))
 
             listOf(import.about.total, import.about.added, import.about.unreadable) shouldContainExactly
-                listOf(16, 2, 14)
+                listOf(17, 2, 15)
             import.import() shouldBe Imported(2)
             new.db
                 .items()
@@ -325,7 +326,7 @@ class ImportTest {
                 file(
                     item("future").copy(created = "9999-12-31T00:00:00Z", last = "+1000000000-12-31T00:00:00Z"),
                     item("past").copy(created = "-1000000000-01-01T00:00:00Z", scans = -5),
-                    item("backwards").copy(last = "2020-01-01T00:00:00Z", scans = Int.MAX_VALUE),
+                    item("backwards").copy(last = "2020-01-01T00:00:00Z", scans = Long.MAX_VALUE),
                     item("names").copy(source = "LATER", color = "LATER", format = "LATER"),
                     item(
                         "made",
@@ -355,6 +356,109 @@ class ImportTest {
                 styleJson shouldBe """{"look":"CLASSIC"}"""
             }
             with(items.getValue("https://is.gd/x")) { listOf(provider, styleJson) shouldBe listOf(null, null) }
+        }
+
+    /** Shown as a date, one from the end of time would stop the app. */
+    @Test
+    fun theDayOfTheExport_isOnlySaidWhenItCanBe() =
+        runTest {
+            suspend fun day(exported: String) =
+                new.look(LibraryFile(APP, VERSION, exported, items = listOf(item("a"))).encode()).about.exported
+
+            day("2026-12-27T09:00:00Z") shouldBe Instant.parse("2026-12-27T09:00:00Z")
+            // The other phone's clock is a little ahead.
+            day("2026-12-27T10:05:00Z") shouldBe Instant.parse("2026-12-27T10:05:00Z")
+            for (odd in listOf(
+                "+1000000000-12-31T00:00:00Z",
+                "-1000000000-01-01T00:00:00Z",
+                "2027-12-27T10:00:00Z",
+                "",
+            )) {
+                day(odd) shouldBe null
+            }
+        }
+
+    /** The app gives a link out again when its service is asked for the same page (`ShortenLink`). */
+    @Test
+    fun aShortLink_isOnlyFromAService_onItsHost() =
+        runTest {
+            val claimed = { link: String, service: String ->
+                item(link, "SHORT_LINK").copy(longUrl = LONG, service = service)
+            }
+            new.import(
+                file(
+                    claimed("https://is.gd/x", "IS_GD"),
+                    claimed("https://is.gd.example/x", "IS_GD"),
+                    claimed("https://www.google.com/url?q=https://is.gd/y", "IS_GD"),
+                    claimed("https://links.example/x", "SMARTLNKS"),
+                ),
+            )
+            new.db
+                .items()
+                .all()
+                .map { it.item.provider } shouldContainExactly listOf("IS_GD", null, null, "SMARTLNKS")
+            new.links.find(ShortenerId.IS_GD, LONG)?.content shouldBe "https://is.gd/x"
+        }
+
+    /** The app judges a link inside a text only when it was scanned. */
+    @Test
+    fun aMadeTextWithALinkInIt_comesBackWithoutAVerdict() =
+        runTest {
+            val text = "Look: http://paypal.com@login.example"
+            old.codes.save(NewMadeCode(text, ContentType.TEXT, null, QrLook.CLASSIC))
+            old.reallyScan(text)
+            new.import(old.export())
+            new.everything() shouldBe old.everything()
+        }
+
+    /** Nothing but folders and tags is worth a question, too, and is never called "here already". */
+    @Test
+    fun foldersAndTagsAlone_comeIn() =
+        runTest {
+            old.scan("a")
+            new.scan("a")
+            old.folder("Events", old.folder("Holiday"))
+            val a = old.scan("a")
+            old.organise.changeTags(setOf(a), listOf("unused"), emptySet())
+            old.organise.changeTags(
+                setOf(a),
+                emptyList(),
+                setOf(
+                    old.db
+                        .tags()
+                        .all()
+                        .single()
+                        .id,
+                ),
+            )
+            val import = new.look(old.export())
+
+            with(import.about) { listOf(added, completed, names) shouldContainExactly listOf(0, 0, 3) }
+            import.import() shouldBe Imported(0)
+            new.db
+                .folders()
+                .all()
+                .map { it.name } shouldContainExactly listOf("Holiday", "Events")
+            new.db
+                .tags()
+                .all()
+                .map { it.name } shouldContainExactly listOf("unused")
+            new.look(old.export()).about.names shouldBe 0
+        }
+
+    /** Also those that only an item names, and the folder that a folder is in. */
+    @Test
+    fun everyNewFolderAndTag_isCounted() =
+        runTest {
+            val item = item("a").copy(folder = listOf("Work", "Events"), tags = listOf("x", "X"))
+            new.look(file(item)).about.names shouldBe 3
+        }
+
+    @Test
+    fun moreNamesThanAnyoneMakes_areTooMany() =
+        runTest {
+            val tags = LibraryFile(APP, VERSION, tags = List(10_001) { "t$it" }, items = listOf(item("a")))
+            new.transfer.read(tags.encode()) shouldBe FileReading.TooBig
         }
 
     /** A file can't call a link safe: the row's warning comes from this phone's own check. */
@@ -469,9 +573,20 @@ class ImportTest {
             old.reallyScan("7".repeat(7_089))
             old.reallyScan("ক".repeat(984))
             old.links.save(NewShortLink(ShortenerId.IS_GD, "https://is.gd/" + "x".repeat(186), longest, "x", null))
+            // Nine characters for each letter that was typed.
+            val escaped = "https://example.org/" + "%E0%A6%95".repeat(1_500)
+            old.links.save(NewShortLink(ShortenerId.SPOO_ME, "https://spoo.me/x", escaped, null, Verdict.LOOKS_OKAY))
 
             val import = new.look(old.export())
-            listOf(import.about.total, import.about.added, import.about.unreadable) shouldContainExactly listOf(4, 4, 0)
+            listOf(import.about.total, import.about.added, import.about.unreadable) shouldContainExactly listOf(5, 5, 0)
+            import.import() shouldBe Imported(5)
+            with(
+                new.db
+                    .items()
+                    .all()
+                    .last()
+                    .item,
+            ) { listOf(contentType, verdict) shouldBe listOf("URL", "LOOKS_OKAY") }
         }
 
     /** The place is full: the library is as it was, folders and tags included. */
@@ -481,13 +596,10 @@ class ImportTest {
             old.fill()
             new.scan("here")
             val before = new.everything()
+            repeat(300) { old.scan("text $it") }
             val import = new.look(old.export())
-            new.db.useWriterConnection {
-                it.executeSQL(
-                    "CREATE TRIGGER full BEFORE INSERT ON LibraryItem WHEN NEW.kind = 'GENERATED' " +
-                        "BEGIN SELECT RAISE(ABORT, 'full'); END",
-                )
-            }
+            // SQLite's own limit: the disk is full in the middle of it.
+            new.db.useWriterConnection { it.executeSQL("PRAGMA max_page_count = 1") }
 
             import.import().shouldBeNull()
             new.everything() shouldBe before
@@ -498,17 +610,17 @@ class ImportTest {
         runBlocking<Unit> {
             new.scan("here")
             val before = new.everything()
-            val import = new.look(file(*Array(20_000) { item("text $it").copy(tags = listOf("t${it % 50}")) }))
-            var isDone = false
-            val job =
-                launch(Dispatchers.Default) {
-                    import.import()
-                    isDone = true
-                }
-            delay(150)
-            job.cancelAndJoin()
+            val import = new.look(file(*Array(2_000) { item("text $it").copy(folder = listOf("f$it")) }))
+            var folders = 0
+            lateinit var job: Job
+            // Folders are dated, so this is called once for each, between the items.
+            new.onClock = { if (++folders == 1_000) job.cancel() }
+            job = launch(Dispatchers.Default, CoroutineStart.LAZY) { import.import() }
+            job.join()
 
-            isDone shouldBe false
+            job.isCancelled shouldBe true
+            (folders in 1_000..1_999) shouldBe true
+            new.onClock = {}
             new.everything() shouldBe before
         }
 
@@ -523,6 +635,13 @@ class ImportTest {
             val small = measureNanoTime { phone().import(several(500)) }
             val large = measureNanoTime { phone().import(several(5_000)) }
             large shouldBeLessThan small * 30
+
+            // The same text again and again, each time with another tag and a name made of accents.
+            val accents = "\u0301\u0316".repeat(10)
+            val same = { count: Int -> file(*Array(count) { item("a").copy(tags = listOf("t$it"), name = accents) }) }
+            val few = measureNanoTime { phone().import(same(900)) }
+            val many = measureNanoTime { phone().import(same(9_000)) }
+            many shouldBeLessThan few * 30
         }
 
     @Test

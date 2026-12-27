@@ -7,7 +7,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -29,7 +28,7 @@ class ChosenPlaceDeviceTest {
 
         runBlocking {
             val place = ChosenPlace(context)
-            assertTrue(place.writeChecked(uri, bytes))
+            assertEquals(Written.CHECKED, place.writeChecked(uri) { bytes })
             assertArrayEquals(bytes, file.readBytes())
             assertArrayEquals(bytes, (place.read(uri, bytes.size) as PlaceReading.Bytes).bytes)
             assertEquals(PlaceReading.TooMuch, place.read(uri, bytes.size - 1))

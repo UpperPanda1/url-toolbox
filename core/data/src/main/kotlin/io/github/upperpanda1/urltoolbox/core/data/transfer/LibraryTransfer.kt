@@ -11,16 +11,16 @@ import io.github.upperpanda1.urltoolbox.core.database.FolderEntity
 import io.github.upperpanda1.urltoolbox.core.database.LibraryDatabase
 import io.github.upperpanda1.urltoolbox.core.database.OrganisedItem
 import io.github.upperpanda1.urltoolbox.core.database.TagEntity
-import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
-import io.github.upperpanda1.urltoolbox.core.payload.Payload
-import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 
 /** @property passwords how many different Wi-Fi codes with a password are among the [items]. */
@@ -40,8 +40,8 @@ interface LibraryTransfer {
     /** How many items there are; follows every change. */
     val size: Flow<Int>
 
-    /** What an export would hold now, for the question before it. */
-    suspend fun contents(): LibraryContents
+    /** What an export would hold now, for the question before it. Null when the library can't be read. */
+    suspend fun contents(): LibraryContents?
 
     /** The whole library as a file. Null when it can't be read, or is more than a file may hold ([MAX_FILE_BYTES]). */
     suspend fun export(): Export?
@@ -73,6 +73,9 @@ sealed interface FileReading {
     data object Newer : FileReading
 
     data object TooBig : FileReading
+
+    /** The file may be fine, but the library here can't be read. */
+    data object LibraryUnreadable : FileReading
 }
 
 /**
@@ -80,6 +83,7 @@ sealed interface FileReading {
  *
  * @property total how many entries it has, whatever becomes of them.
  * @property completed how many are here already and get a name, colour, folder or tag from it.
+ * @property names how many folders and tags are new.
  * @property expired scans that are left out because this phone keeps none older than [keptDays].
  * @property unreadable entries that are left out because they make no sense.
  */
@@ -88,6 +92,7 @@ data class ImportSummary(
     val total: Int,
     val added: Int,
     val completed: Int = 0,
+    val names: Int = 0,
     val expired: Int = 0,
     val keptDays: Int? = null,
     val unreadable: Int = 0,
@@ -101,33 +106,50 @@ data class Imported(
 /** @param retention how long scans are kept; what is older isn't imported only to be deleted at the next start. */
 class RoomLibraryTransfer(
     private val db: LibraryDatabase,
-    private val readCode: ReadCode,
+    readCode: ReadCode,
     private val retention: suspend () -> HistoryRetention,
     private val clock: Clock,
     private val dispatcher: CoroutineDispatcher,
 ) : LibraryTransfer {
     private val items = db.items()
+    private val check = EntryCheck(readCode)
 
     override val size: Flow<Int> = items.watchCount()
 
-    override suspend fun contents(): LibraryContents =
-        withContext(dispatcher) {
-            val wifi = items.contentsOf(ContentType.WIFI.name).map(PayloadParser::parse)
-            LibraryContents(items.count(), passwords = wifi.count { !(it as? Payload.Wifi)?.password.isNullOrEmpty() })
+    override suspend fun contents(): LibraryContents? =
+        attempt {
+            val passwords = items.contentsOf(ContentType.WIFI.name).count { WIFI_PASSWORD.containsMatchIn(it) }
+            LibraryContents(items.count(), passwords)
         }
 
     override suspend fun export(): Export? =
+        attempt {
+            val file = db.withReadTransaction { asFile() }
+            Export(file.encode(), file.items.size).takeIf { it.bytes.size <= MAX_FILE_BYTES }
+        }
+
+    /**
+     * Null when the database can't answer.
+     *
+     * @param tooMuch the answer when the phone lacks the memory: a file within the limits can still be made of nothing
+     * but tiny parts.
+     */
+    private suspend fun <T> attempt(
+        tooMuch: T? = null,
+        block: suspend () -> T?,
+    ): T? =
         withContext(dispatcher) {
             try {
-                val file = db.withReadTransaction { asFile() }
-                Export(file.encode(), file.items.size).takeIf { it.bytes.size <= MAX_FILE_BYTES }
+                block()
             } catch (_: SQLException) {
                 null
+            } catch (_: OutOfMemoryError) {
+                tooMuch
             }
         }
 
     override suspend fun read(bytes: ByteArray): FileReading =
-        withContext(dispatcher) {
+        attempt(tooMuch = FileReading.TooBig) {
             when (val decoded = decode(bytes)) {
                 is Decoded.Ours -> prepare(decoded.file)
                 Decoded.NotOurs -> FileReading.NotOurs
@@ -135,57 +157,36 @@ class RoomLibraryTransfer(
                 Decoded.Newer -> FileReading.Newer
                 Decoded.TooBig -> FileReading.TooBig
             }
-        }
+        } ?: FileReading.LibraryUnreadable
 
-    private suspend fun prepare(file: LibraryFile): FileReading.Ready {
+    private suspend fun prepare(file: LibraryFile): FileReading {
         val now = clock.instant()
-        val sensible = file.items.mapNotNull { it.toEntry(now) }.filter { it.isNoShortLink() || it.linksAreLinks() }
         val keep = retention()
-        val plan = sensible.joined().plannedFor(items.all(), keep.cutoff(now))
-        // Checking a link is the slow part, so it is only done for what is new.
-        val added = plan.added.map { it.workedOut() }
-        val contents =
-            Contents(
-                file.folders.mapNotNull { it.toPath() },
-                file.tags.toNames(),
-                added + plan.known.map { it.entry },
-            )
+        val library = items.all()
+        val here = library.map { it.item.identity }.toSet()
+        val sensible =
+            file.items.mapNotNull { given ->
+                currentCoroutineContext().ensureActive()
+                // What is here keeps its own links, so only the others are checked.
+                given.toEntry(now)?.let { if (it.item.identity in here) it else check.links(it) }
+            }
+        val plan = sensible.joined().plannedFor(library, keep.cutoff(now))
+        // Checking links is the slow part, so it is only done for what is new.
+        val added = plan.added.map { check.workOut(it) }
+        val contents = Contents.of(file, added + plan.known.map { it.entry })
+        if (contents.folders.size + contents.tags.size > MAX_NAMES) return FileReading.TooBig
         val about =
             ImportSummary(
-                exported = file.exported?.toInstantOrNull(),
+                exported = file.exported?.toInstantOrNull()?.takeIf { it in Instant.EPOCH..now.plus(AHEAD) },
                 total = file.items.size,
                 added = added.size,
                 completed = plan.completed,
+                names = contents.newNames(db.folders().all(), db.tags().all()),
                 expired = plan.expired,
                 keptDays = keep.days,
                 unreadable = file.items.size - sensible.size,
             )
         return FileReading.Ready(about) { add(contents) }
-    }
-
-    private fun Entry.isNoShortLink() = item.kind != ItemKind.SHORT_LINK.name
-
-    /** Anything else a phone may open, such as `intent:`, has no business in a short link. */
-    private suspend fun Entry.linksAreLinks() =
-        listOfNotNull(item.content, item.longUrl).all { link ->
-            val reading = readCode(link, format = null)
-            (reading.payload as? Payload.Link)?.url == link && reading.inspection?.url != null
-        }
-
-    /** Type, cleaned link and verdict, the way the app fills them in when it saves such an item. */
-    private suspend fun Entry.workedOut(): Entry {
-        if (isWorkedOut) return this
-        val format = BarcodeFormat.entries.firstOrNull { it.name == item.format }
-        val reading = readCode(item.longUrl ?: item.content, format)
-        return copy(
-            item =
-                item.copy(
-                    contentType = reading.payload.type.name,
-                    cleanedUrl = reading.inspection?.cleanedUrl.takeIf { item.kind == ItemKind.SCAN.name },
-                    verdict = reading.inspection?.verdict?.name,
-                ),
-            isWorkedOut = true,
-        )
     }
 
     private suspend fun add(contents: Contents): Imported? =
@@ -197,7 +198,7 @@ class RoomLibraryTransfer(
                 contents.tags.forEach { names.tag(it) }
                 val plan = contents.entries.plannedFor(items.all(), cutoff)
                 plan.added.forEach { entry ->
-                    val item = entry.workedOut().item.copy(folderId = names.folder(entry.folder))
+                    val item = check.workOut(entry).item.copy(folderId = names.folder(entry.folder))
                     val id = items.insert(item)
                     entry.tags.forEach { items.link(id, names.tag(it)) }
                 }
@@ -245,11 +246,17 @@ class RoomLibraryTransfer(
     }
 }
 
-/** Each folder's name, after the name of the folder it is in, if any. */
-private fun List<FolderEntity>.paths(): Map<Long, List<String>> {
-    val names = associate { it.id to it.name }
-    return associate { it.id to listOfNotNull(names[it.parentId], it.name) }
-}
+/**
+ * A code with a password, also where a phone wouldn't use it: it goes into the file. After a backslash the semicolon
+ * belongs to the name before it.
+ */
+private val WIFI_PASSWORD = Regex("(?<!\\\\)[:;]P:[^;]", RegexOption.IGNORE_CASE)
+
+/** More folders and tags than anyone makes, and few enough for the lists that show them all. */
+private const val MAX_NAMES = 10_000
+
+/** How far the clock of the phone that wrote the file may be ahead of this one's. */
+private val AHEAD: Duration = Duration.ofDays(1)
 
 private fun OrganisedItem.asFileItem(paths: Map<Long, List<String>>): FileItem {
     val isMade = item.kind == ItemKind.GENERATED.name
@@ -263,7 +270,7 @@ private fun OrganisedItem.asFileItem(paths: Map<Long, List<String>>): FileItem {
         color = item.colorLabel,
         folder = paths[item.folderId],
         tags = tags.map { it.name },
-        scans = item.scanCount,
+        scans = item.scanCount.toLong(),
         created = Instant.ofEpochMilli(item.createdAt).toString(),
         last = Instant.ofEpochMilli(item.updatedAt).toString(),
         service = item.provider,

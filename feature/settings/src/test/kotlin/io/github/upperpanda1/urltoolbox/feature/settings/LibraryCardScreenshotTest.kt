@@ -58,6 +58,7 @@ class LibraryCardScreenshotTest {
             total = 52,
             added = 35,
             completed = 3,
+            names = 4,
             expired = 12,
             keptDays = 30,
             unreadable = 2,
@@ -101,7 +102,7 @@ class LibraryCardScreenshotTest {
         shot("nothing_dark", some.copy(problem = Problem.NothingToImport(everything)), Look(dark = true))
 
     @Test
-    fun wallpaper() = shot("wallpaper_light", some.copy(problem = Problem.Damaged), Look(wallpaper = true))
+    fun wallpaper() = shot("wallpaper_light", some.copy(problem = Problem.NotChecked), Look(wallpaper = true))
 
     @Test
     @Config(sdk = [26])

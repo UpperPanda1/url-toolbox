@@ -13,6 +13,9 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Test
@@ -35,18 +38,17 @@ class ChosenPlaceTest {
     @Before
     fun setUp() {
         files = Robolectric.setupContentProvider(Files::class.java, "files.example")
-        files.file.writeText("something much longer that was here before")
+        files.file.writeText(BEFORE)
     }
 
-    private fun writeChecked(text: String) = runBlocking { place.writeChecked(uri, text.toByteArray()) }
+    private fun writeChecked(text: String) = runBlocking { place.writeChecked(uri) { text.toByteArray() } }
 
     private fun read(limit: Int) = runBlocking { place.read(uri, limit) }
 
     @Test
     fun aShorterFile_replacesALongerOne() {
-        writeChecked("short") shouldBe true
+        writeChecked("short") shouldBe Written.CHECKED
         files.file.readText() shouldBe "short"
-        files.modes shouldBe listOf("wt", "r")
         files.isDeleted shouldBe false
     }
 
@@ -54,56 +56,78 @@ class ChosenPlaceTest {
     fun anAppThatRefusesToTruncate_isAskedOnceMore() {
         files.file.writeText("")
         files.onOpen = { mode -> require(mode != "wt") { "no such mode" } }
-        writeChecked("short") shouldBe true
+        writeChecked("short") shouldBe Written.CHECKED
         files.file.readText() shouldBe "short"
     }
 
-    /** Then the end of the longer file is still behind the shorter one, and nobody could read it again. */
+    /** Then the end of the longer file is still behind the shorter one. */
     @Test
     fun anAppThatDoesNotTruncate_isNoticed() {
         files.truncates = false
-        writeChecked("short") shouldBe false
-        files.isDeleted shouldBe true
+        writeChecked("short") shouldBe Written.UNSURE
     }
 
+    /** It may only be late, as a cloud can be, and the file whole: deleting it would be the real loss. */
     @Test
-    fun aPlaceThatLosesTheEnd_isNoticed() {
+    fun aPlaceThatGivesBackLess_isNoticed_andTheFileStays() {
+        files.file.writeText("")
         files.loses = 3
-        writeChecked("short") shouldBe false
-        files.isDeleted shouldBe true
+        writeChecked("short") shouldBe Written.UNSURE
+        files.isDeleted shouldBe false
     }
 
-    /** What was there before is as it was, so it isn't deleted. */
     @Test
     fun aPlaceThatDoesNotOpen_isLeftAlone() {
-        val refusals =
-            listOf<(String) -> Unit>(
-                { throw FileNotFoundException("gone") },
-                { throw SecurityException("not yours") },
-                { throw IllegalStateException("some app's own trouble") },
-            )
-        for (refusal in refusals) {
-            files.onOpen = refusal
-            writeChecked("short") shouldBe false
+        val faults = listOf(FileNotFoundException("gone"), SecurityException("not yours"), IllegalStateException("bug"))
+        for (fault in faults) {
+            files.onOpen = { throw fault }
+            writeChecked("short") shouldBe Written.FAILED
             read(limit = 10) shouldBe PlaceReading.Failed
         }
         files.isDeleted shouldBe false
-        files.file.readText() shouldBe "something much longer that was here before"
+        files.file.readText() shouldBe BEFORE
+    }
+
+    /** Android has made the file before the app gets the place: empty, it would look like a copy. */
+    @Test
+    fun aNewFile_thatCouldNotBeWritten_goes() {
+        files.file.writeText("")
+        files.isFull = true
+        writeChecked("short") shouldBe Written.FAILED
+        files.isDeleted shouldBe true
+    }
+
+    @Test
+    fun aNewFile_forWhichThereIsNothing_goes() {
+        files.file.writeText("")
+        runBlocking { place.writeChecked(uri) { null } } shouldBe Written.FAILED
+        files.isDeleted shouldBe true
+    }
+
+    /** An older copy that the reader chose to replace is theirs, whatever has become of it. */
+    @Test
+    fun anOlderFile_isNeverDeleted() {
+        files.isFull = true
+        writeChecked("short") shouldBe Written.FAILED
+        runBlocking { place.writeChecked(uri) { null } } shouldBe Written.FAILED
+        files.isDeleted shouldBe false
+        files.file.readText() shouldBe BEFORE
     }
 
     @Test
     fun aPlaceWithNothingBehindIt_isAFailure() {
         files.isEmptyHanded = true
-        writeChecked("short") shouldBe false
+        writeChecked("short") shouldBe Written.FAILED
         read(limit = 10) shouldBe PlaceReading.Failed
         shouldThrow<IOException> { place.write(uri) {} }
     }
 
     @Test
     fun anAppThatCantDelete_isNoReasonToStop() {
-        files.loses = 1
+        files.file.writeText("")
+        files.isFull = true
         files.canDelete = false
-        writeChecked("short") shouldBe false
+        writeChecked("short") shouldBe Written.FAILED
     }
 
     @Test
@@ -116,17 +140,40 @@ class ChosenPlaceTest {
     }
 
     @Test
-    fun cancelledWhileWriting_whatWasBegunIsDeleted() {
+    fun cancelledWhileWriting_aNewFileGoes() {
+        files.file.writeText("")
+        cancelAtOpening("wt")
+        files.isDeleted shouldBe true
+        files.file.length() shouldBe 0
+    }
+
+    @Test
+    fun cancelledBeforeThereIsAnythingToWrite_aNewFileGoes() {
+        files.file.writeText("")
         runBlocking {
-            lateinit var stop: () -> Unit
-            files.onOpen = { if (it == "wt") stop() }
-            val job = async { place.writeChecked(uri, ByteArray(1_000_000)) }
-            stop = { job.cancel() }
-            shouldThrow<CancellationException> { job.await() }
+            val job = async { place.writeChecked(uri) { awaitCancellation() } }
+            while (files.modes.isEmpty()) delay(5)
+            job.cancelAndJoin()
         }
         files.isDeleted shouldBe true
-        files.modes shouldBe listOf("wt")
-        files.file.length() shouldBe 0
+    }
+
+    @Test
+    fun cancelledWhileReadingAgain_aNewFileGoes() {
+        files.file.writeText("")
+        cancelAtOpening("r", time = 2)
+        files.isDeleted shouldBe true
+    }
+
+    private fun cancelAtOpening(
+        mode: String,
+        time: Int = 1,
+    ) = runBlocking {
+        lateinit var stop: () -> Unit
+        files.onOpen = { if (it == mode && files.modes.count { m -> m == mode } == time) stop() }
+        val job = async { place.writeChecked(uri) { ByteArray(1_000_000) } }
+        stop = { job.cancel() }
+        shouldThrow<CancellationException> { job.await() }
     }
 
     /** An app that keeps files, as the one behind Android's window, with the faults such apps can have. */
@@ -137,6 +184,7 @@ class ChosenPlaceTest {
         var truncates = true
         var loses = 0
         var isEmptyHanded = false
+        var isFull = false
         var canDelete = true
         var isDeleted = false
 
@@ -151,7 +199,8 @@ class ChosenPlaceTest {
             // Before Android 10 a plain "w" truncated, too, so the flags are written out.
             val flags =
                 when {
-                    mode == "r" -> ParcelFileDescriptor.MODE_READ_ONLY
+                    // Every write to it fails, as on a full phone.
+                    mode == "r" || isFull -> ParcelFileDescriptor.MODE_READ_ONLY
                     mode == "wt" && truncates -> WRITE or ParcelFileDescriptor.MODE_TRUNCATE
                     else -> WRITE
                 }
@@ -204,5 +253,9 @@ class ChosenPlaceTest {
         private companion object {
             const val WRITE = ParcelFileDescriptor.MODE_WRITE_ONLY or ParcelFileDescriptor.MODE_CREATE
         }
+    }
+
+    private companion object {
+        const val BEFORE = "something much longer that was here before"
     }
 }

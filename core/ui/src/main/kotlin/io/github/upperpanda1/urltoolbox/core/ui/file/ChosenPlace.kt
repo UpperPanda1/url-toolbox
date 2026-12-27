@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
@@ -20,6 +21,16 @@ sealed interface PlaceReading {
 
     /** The place is gone, say, or the app it belongs to has a fault. */
     data object Failed : PlaceReading
+}
+
+/** What came of writing to a place. */
+enum class Written {
+    /** The place holds what was written, and nothing else. */
+    CHECKED,
+
+    /** It took everything, but gives back something else, or nothing: a cloud that is still busy, or a real loss. */
+    UNSURE,
+    FAILED,
 }
 
 /** Reads and writes the places that Android's own windows for files give. */
@@ -40,29 +51,55 @@ class ChosenPlace(
     ) = open(place).use(write)
 
     /**
-     * Writes [bytes] and reads them again: true only when the place holds them and nothing else. Otherwise, and when
-     * this is cancelled half way, what was begun there is deleted if its app allows that.
+     * Writes what [make] gives and reads it again. When that fails, or is cancelled half way, a new file is deleted if
+     * its app allows that, so that nothing half done looks like a copy. A file that had something in it stays, whatever
+     * is left of it: it is the reader's own.
+     *
+     * @param make null when there is nothing to write after all.
      */
     suspend fun writeChecked(
         place: Uri,
-        bytes: ByteArray,
-    ): Boolean =
-        withContext(Dispatchers.IO) {
-            val stream = onDisk { open(place) } ?: return@withContext false
-            val isThere =
-                onDisk {
-                    stream.use { it.writeWhile(bytes) { isActive } }
-                    isActive && (readUpTo(place, bytes.size) as? PlaceReading.Bytes)?.bytes.contentEquals(bytes)
-                } ?: false
-            if (!isThere) onDisk { DocumentsContract.deleteDocument(resolver, place) }
-            isThere
+        make: suspend () -> ByteArray?,
+    ): Written {
+        var written = Written.FAILED
+        // Asked to the end even when cancelled meanwhile, or nobody would know whether to tidy up.
+        val isNew =
+            withContext(NonCancellable + Dispatchers.IO) {
+                onDisk { readUpTo(place, limit = 0) { true } } is PlaceReading.Bytes
+            }
+        try {
+            val bytes = make()
+            if (bytes != null) written = withContext(Dispatchers.IO) { replace(place, bytes) { isActive } }
+        } finally {
+            if (written == Written.FAILED && isNew) {
+                withContext(NonCancellable + Dispatchers.IO) {
+                    onDisk { DocumentsContract.deleteDocument(resolver, place) }
+                }
+            }
         }
+        return written
+    }
+
+    private fun replace(
+        place: Uri,
+        bytes: ByteArray,
+        goOn: () -> Boolean,
+    ): Written {
+        onDisk { open(place).use { it.writeWhile(bytes, goOn) } } ?: return Written.FAILED
+        if (!goOn()) return Written.FAILED
+        val there = onDisk { readUpTo(place, bytes.size, goOn) as? PlaceReading.Bytes }
+        return if (there?.bytes.contentEquals(bytes)) Written.CHECKED else Written.UNSURE
+    }
 
     /** @param limit how many bytes are taken at most, because a chosen file can be anything, a film too. */
     suspend fun read(
         place: Uri,
         limit: Int,
-    ): PlaceReading = withContext(Dispatchers.IO) { onDisk { readUpTo(place, limit) } ?: PlaceReading.Failed }
+    ): PlaceReading =
+        withContext(Dispatchers.IO) {
+            onDisk { readUpTo(place, limit) { isActive } }
+                ?: PlaceReading.Failed
+        }
 
     /**
      * With "t", because plain writing may leave the end of a longer file behind a shorter one (M3b plan, F9). An app
@@ -76,12 +113,14 @@ class ChosenPlace(
     private fun readUpTo(
         place: Uri,
         limit: Int,
+        goOn: () -> Boolean,
     ): PlaceReading {
         val stream = resolver.openInputStream(place) ?: throw IOException("nothing to read from")
         val taken = ByteArrayOutputStream()
         val piece = ByteArray(PIECE)
         stream.use {
             while (taken.size() <= limit) {
+                if (!goOn()) throw IOException("nobody waits for it any more")
                 val count = it.read(piece)
                 if (count < 0) return PlaceReading.Bytes(taken.toByteArray())
                 taken.write(piece, 0, count)

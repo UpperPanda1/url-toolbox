@@ -512,12 +512,14 @@ class AppFlowTest {
             organiseAsOffice()
             compose.onNodeWithContentDescription("Settings").performClick()
             compose.onNodeWithText("Keys").performScrollTo().performClick()
+            waitFor("Needed for t.ly, which charges for its keys.")
             compose.onNodeWithContentDescription("Add key for t.ly").performClick()
             compose.onNodeWithTag("key_field").performTextInput("made-up-key-1")
             tap("Save")
             waitFor("Key saved.")
             compose.onNodeWithContentDescription("Back").performClick()
 
+            waitFor("Export")
             compose.onNodeWithText("Export").performScrollTo().performClick()
             waitFor("1 item goes into the file in plain text, with 1 Wi-Fi password.", substring = true)
             tap("Choose a place")
@@ -527,6 +529,7 @@ class AppFlowTest {
             check("Office" in file.readText() && "made-up" !in file.readText()) { file.readText() }
 
             compose.onNodeWithContentDescription("Back").performClick()
+            waitFor("Office")
             compose.onNodeWithText("Office").performTouchInput { longClick() }
             compose.onNodeWithText("Delete").performClick()
             waitFor("Nothing saved yet")

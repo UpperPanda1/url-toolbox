@@ -135,7 +135,7 @@ class LibraryFileTest {
                 "$text}",
                 "$text\n$text",
                 text.replace("\"hello\"", "hello, world"),
-                """{"app":"url-toolbox","version":1,"items":null}""",
+                text.replace("\"hello\"", "\"hello\", \"scans\": \"three\""),
                 """{"app": "url-toolbox", "version": 1, "items": "none"}""",
                 """{"app" : "url-toolbox", "version": "one"}""",
                 """{"app": "url-toolbox"}""",
@@ -171,6 +171,24 @@ class LibraryFileTest {
         file.items shouldContain FileItem(kind = "SCAN")
     }
 
+    /** Someone's own change to one entry is no reason to refuse the others. */
+    @Test
+    fun nothingWhereSomethingBelongs_isAsIfItWereMissing() {
+        val file =
+            decode(
+                """{"app":"url-toolbox","version":1,"tags":null,"folders":null,"items":[
+                {"kind":"SCAN","tags":null,"scans":null},{"kind":"SCAN","scans":3000000000}]}""",
+            ).shouldBeInstanceOf<Decoded.Ours>().file
+        file.items shouldBe listOf(FileItem(kind = "SCAN"), FileItem(kind = "SCAN", scans = 3_000_000_000))
+    }
+
+    /** Millions of empty entries take fifty times their size in memory. */
+    @Test
+    fun aFileOfNothingButEmptyEntries_isTooBig() {
+        val file = """{"app":"url-toolbox","version":1,"items":[""" + "{},".repeat(2_000_000) + "{}]}"
+        decode(file) shouldBe Decoded.TooBig
+    }
+
     /** A later version may have changed anything but `app` and `version`. */
     @Test
     fun aLaterVersion_isSaidToBeNewer_evenWhenTheRestMakesNoSense() {
@@ -179,11 +197,11 @@ class LibraryFileTest {
     }
 
     @Test
-    fun over16Megabytes_isTooBig_andRightAtItIsNot() {
+    fun over8Megabytes_isTooBig_andRightAtItIsNot() {
         val bytes = file(item).encode()
         val padded = bytes + ByteArray(MAX_FILE_BYTES - bytes.size) { ' '.code.toByte() }
 
-        padded.size shouldBe 16 * 1024 * 1024
+        padded.size shouldBe 8 * 1024 * 1024
         decode(padded) shouldBe Decoded.Ours(file(item))
         decode(padded + ' '.code.toByte()) shouldBe Decoded.TooBig
     }

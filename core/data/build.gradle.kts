@@ -2,6 +2,7 @@
 // (architecture.md §3). Room types stop here; screens get :core:model and :core:payload types.
 plugins {
     alias(libs.plugins.urltoolbox.android.library)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {

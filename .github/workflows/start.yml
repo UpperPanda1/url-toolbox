@@ -80,6 +80,7 @@ jobs:
             python3 scripts/start_release.py "$RUNNER_TEMP/app.apk" core/barcode/src/androidTest/assets/samples/qr_link.png "$RUNNER_TEMP/pictures"
       - name: Keep what the screen showed after each step
         if: always()
+        continue-on-error: true # GitHub's storage can be full; that says nothing about the app
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pictures-${{ matrix.api }}

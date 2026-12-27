@@ -62,6 +62,8 @@ class FakePhone(sr.Phone):
             return self.windows.pop(0) if len(self.windows) > 1 else self.windows[0]
         if "wm size" in command:
             return "Physical size: 320x640\nOverride size: 300x600\n"
+        if "input_method" in command:
+            return "  mShowRequested=true mInputShown=true\n  other=1\n"
         if "logcat" in command:
             return self.crash
         if "pidof" in command:
@@ -91,6 +93,19 @@ class Waiting(unittest.TestCase):
         self.assertEqual(150, x)  # inside this small screen, above the tabs at its bottom, upwards
         self.assertTrue(200 < end < start < 480, swipe)
         self.assertIn(("shell", "input", "tap", "200", "240"), phone.asked)
+
+    def test_when_a_swipe_moves_nothing_the_next_one_starts_higher(self):
+        """The keyboard may lie over the lower half."""
+        phone = FakePhone(["", "", "", WINDOW])
+        phone.reach("Save & go")
+        starts = [int(a[4]) for a in phone.asked if a[:3] == ("shell", "input", "swipe")]
+        self.assertEqual(starts[0], starts[2])
+        self.assertLess(starts[1], 360)
+
+    def test_a_failure_says_whether_the_keyboard_is_open(self):
+        phone = FakePhone([WINDOW])
+        self.assertIn("mInputShown=true", phone.about())
+        self.assertIn("(200, 240) Save & go", phone.about())
 
     def test_an_app_that_was_started_anew_has_ended_in_between(self):
         phone = FakePhone([WINDOW], pids=("7", "8"))

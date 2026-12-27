@@ -204,6 +204,12 @@ class AccessibilityLookTest {
     }
 
     @Test
+    fun textOfThatSize_thatIsNotBold_needsAsMuchAsAny() {
+        findings { Words("Not bold", Color(0xFF949494), TextStyle(fontSize = 19.sp)) }
+            .single() shouldContain "\"Not bold\""
+    }
+
+    @Test
     fun whatIsSwitchedOff_mayBePale() {
         findings {
             BasicText("Off", Modifier.semantics { disabled() }, style = TextStyle(Color(0xFFBBBBBB)))

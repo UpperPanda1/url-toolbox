@@ -98,25 +98,37 @@ class Phone:
 
     def reach(self, *words: str, part: bool = False) -> Node:
         """Finds [words], further down on the page if they aren't in sight."""
-        for _ in range(10):
+        before, higher = None, False
+        for _ in range(12):
             window = self.window()
             found = next(filter(None, (find(window, w, part) for w in words)), None)
             if found:
                 return found
             self.check_alive()
-            self.scroll()
+            higher = not higher if window == before else False
+            before = window
+            self.scroll(higher)
         return self.wait(*words, part=part, seconds=2)
 
     def tap(self, *words: str, part: bool = False) -> None:
         self.adb("shell", "input", "tap", *map(str, self.reach(*words, part=part).centre))
         self.pause(1)
 
-    def scroll(self) -> None:
-        """A third of the screen, slowly, so that nothing is passed over unseen."""
+    def scroll(self, higher: bool = False) -> None:
+        """
+        A third of the screen, slowly, so that nothing is passed over unseen; [higher] up where the first try moved nothing,
+        as when the keyboard lies over the lower half.
+        """
         width, height = map(int, re.findall(r"(\d+)x(\d+)", self.adb("shell", "wm", "size"))[-1])
-        x, start, end = width // 2, height * 3 // 4, height * 2 // 5
+        x, start, end = width // 2, height * (11 if higher else 15) // 20, height * (4 if higher else 8) // 20
         self.adb("shell", "input", "swipe", *map(str, (x, start, x, end, 800)))
         self.pause(1)
+
+    def about(self) -> str:
+        """For whoever reads a failure without having seen the screen."""
+        keyboard = [line.strip() for line in self.adb("shell", "dumpsys", "input_method").splitlines() if "mInputShown" in line]
+        return "\n".join([self.adb("shell", "wm", "size").strip(), *keyboard,
+                          *(f"{node.centre} {node.words}" for node in self.window())])
 
     def picture(self, file: Path) -> None:
         """What a person would see now."""
@@ -163,11 +175,11 @@ def make_and_save_a_code(phone: Phone) -> None:
     phone.tap("Save to Library")
     phone.wait("Saved to Library")
     phone.tap("Library")
-    phone.wait("Kind: Everything")
+    phone.wait("Folders")
     phone.tap("www.example.org", part=True)
     phone.reach("Save picture")
     phone.back()
-    phone.wait("Kind: Everything")
+    phone.wait("Folders")
 
 
 def export_and_import(phone: Phone) -> None:
@@ -233,6 +245,7 @@ def main(apk: str, picture: str, folder: str) -> int:
             phone.still_the_same()
         except Failed as failure:
             print(f"::error::{name}: {failure}")
+            print(phone.about())
             return 1
         finally:
             phone.picture(Path(folder, f"{number}_{name}.png"))

@@ -97,7 +97,7 @@ private val json =
 internal fun LibraryFile.encode(): ByteArray =
     json
         .encodeToString(LibraryFile.serializer(), this)
-        .replace(HALF_A_LETTER) { "\\u" + it.value.single().code.toString(HEX) }
+        .replace(HALF_A_LETTER) { "\\u" + it.value[0].code.toString(HEX) }
         .toByteArray()
 
 /** Reads a file that may be anything. Never throws. */

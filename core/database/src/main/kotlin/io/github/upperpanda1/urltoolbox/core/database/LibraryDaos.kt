@@ -228,6 +228,18 @@ interface LibraryItemDao {
 
     @Query("SELECT COUNT(*) FROM LibraryItem")
     suspend fun count(): Int
+
+    @Query("SELECT COUNT(*) FROM LibraryItem")
+    fun watchCount(): Flow<Int>
+
+    /** Everything, in the order it came in. */
+    @Transaction
+    @Query("SELECT * FROM LibraryItem ORDER BY id")
+    suspend fun all(): List<OrganisedItem>
+
+    /** The texts of one type, each once. */
+    @Query("SELECT DISTINCT content FROM LibraryItem WHERE contentType = :contentType")
+    suspend fun contentsOf(contentType: String): List<String>
 }
 
 /** An item with where it is kept and what it is about. */

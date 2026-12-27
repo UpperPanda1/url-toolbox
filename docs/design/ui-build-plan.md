@@ -1260,7 +1260,32 @@ Measured 2026-12-27 on the mock. Two rules for every title in Pixelify Sans, bes
 Screenshots, light and dark, `settings_library_*.png`: every row of 12.4 that has a picture of its own, both questions with every sentence. Plus blue wallpaper colours, Android 8, font scale 2.0, 360 dp wide, landscape for the questions, tablet. Each opened;
 on each, the keys measured: 40 dp. Existing pictures of Settings change by one card, headings with "ff", "fi" or "fl" by those letters.
 
-## 13. Later screens
+## 13. M8a: one row in About, and what every screen has to pass (2026-12-28)
+
+Facts and tasks: [M8a plan](../superpowers/plans/2026-12-28-m8a-ready-for-the-store.md). Why: [review](../reviews/2026-12-28-plan-review-m8.md) S2, S4.
+
+### 13.1 The row
+
+**Job:** ask something, report a fault or a false alarm, or read the source.
+
+| Part | Taken from | Rule |
+|---|---|---|
+| Place | Card About, between Version and Licences | |
+| Title and line | `TextRow`, as "Licences" | "Source code and questions" · "Opens github.com. Report a fault or a false alarm there." |
+| Tap | As "Get a key" on the page Keys | Opens the browser. Without one: the snackbar "No browser found. Copy the link instead?" with Copy |
+
+No button, no icon, no new kind of control. The app sends nothing: what is written there, the person writes. Rejected: a form in the app (it would need a server and an account), "Tell us" beside every verdict (it would stand on every screen for something rare, and invite people to post a private link in public).
+
+### 13.2 For the ear
+
+- The title of a screen is a heading, as the titles of cards are.
+- Two controls on one screen never sound the same. Where their place tells them apart for the eye, a longer name does for the ear: "Copy text" beside "Copy" for the link in it.
+
+### 13.3 What every recorded picture is checked for, from now on
+
+By a program, in the gate: every control has a name; at least 48 dp to the touch; no two controls that sound the same or cover each other; text at 4.5 : 1 or more, 3 : 1 from 24 px on; an order of reading that ends. Left out on purpose, each with its reason in the code.
+
+## 14. Later screens
 
 Planned here, using the headings above, before each milestone starts: after 1.0 tiles and shortcuts (M7), rule updates (M9), and each settings page with the feature it
 belongs to. Each plan is reviewed against ui-ux.md before code is written.

@@ -1,8 +1,8 @@
 # Roadmap
 
-**Date:** 2026-12-19, updated 2026-12-26 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a built the same day; M4 split, M4a and M4b built, M3 split and M3b moved behind M6 on 2026-12-24; M3a built 2026-12-25; M5b and M6 built 2026-12-26 (reviews: [M4](reviews/2026-12-24-plan-review-m4-m8.md), [M3](reviews/2026-12-24-plan-review-m3-m8.md), [M3a](reviews/2026-12-24-plan-review-m3a-m8.md))
+**Date:** 2026-12-19, updated 2026-12-27 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a built the same day; M4 split, M4a and M4b built, M3 split and M3b moved behind M6 on 2026-12-24; M3a built 2026-12-25; M5b and M6 built 2026-12-26; M3b planned and no longer waiting for the phone run, M8 split, 2026-12-27 (reviews: [M3b to 1.0](reviews/2026-12-27-plan-review-m3b-m8.md), [M4](reviews/2026-12-24-plan-review-m4-m8.md), [M3](reviews/2026-12-24-plan-review-m3-m8.md), [M3a](reviews/2026-12-24-plan-review-m3a-m8.md))
 
-**Build order: M1c (done) → M2b (done) → M5a (done) → M4a (done) → M4b (done) → M3a (done) → M5b (done) → M6 (done) → M3b → M8, release 1.0.** After it, each only if the owner wants it: M5c, M7, M9. The numbers are names, kept so links in older
+**Build order: M1c (done) → M2b (done) → M5a (done) → M4a (done) → M4b (done) → M3a (done) → M5b (done) → M6 (done) → M3b → M8a → M8b, release 1.0.** The first phone run fits in anywhere before M8b. After 1.0, each only if the owner wants it: M5c, M7, M9. The numbers are names, kept so links in older
 documents still work; they no longer give the order ([review, 2026-12-23](reviews/2026-12-23-app-and-plan-review.md) P1–P5).
 
 Milestones are ordered by dependency and risk, not by the numbering in the owner's brief. The URL
@@ -21,7 +21,7 @@ changelog), and the owner's phone-test list (the development sandbox has no devi
 | M2a | Scan engine + storage | Native-library spike, payload parsers, zxing-cpp adapter and CI emulator job, Room schema v1 and saved scans, backup rules | M1b |
 | M2b | Scanner screen | CameraX scanner, image import, typed result sheets, auto-clean/analyse, auto-save, plain history list with delete, first Settings screen | M1c, M2a |
 | M3a | Library: organise | Label, folder and tags on every saved result, folders and tags as places in the Library, search, several items at once, on the M2a schema | M2b; best after M4a and M5a |
-| M3b | Library: take it along | Export, import, clear the library | M3a; after M6, and after the first phone run |
+| M3b | Library: take it along | Export into one file and import, without losing or doubling anything ([plan](superpowers/plans/2026-12-27-m3b-export-import.md)) | M3a; after M6. Not the phone run (2026-12-27) |
 | M4a | QR maker | A code from a link or any text as you type, three measured looks, share, save as PNG, full screen, "Make QR code" on results, save to library | M2a (schema), M5a (Make tab, hand-over) |
 | M4b | Forms for QR codes | Wi-Fi, contact, email, phone, text message (decisions log Q19) | M4a, M2a (payload builders) |
 | M5a | Shortener without keys | spoo.me, is.gd, v.gd, keyless TinyURL, custom ending, "Shorten" on every link's result, results saved | M1c, M2a (schema), M2b (Library list, sheet) |
@@ -29,8 +29,9 @@ changelog), and the owner's phone-test list (the development sandbox has no devi
 | M5c | Own spoo.me server | A server of one's own for spoo.me; small, on the page Keys. After 1.0, if wanted (decisions log Q18) | M5b |
 | M6 | VirusTotal | Look a link up with the person's own free key, and have it scanned ([plan](superpowers/plans/2026-12-26-m6-virustotal.md)) | M1, M5b (the encrypted key store) |
 | M7 | Integrations | QS tiles, launcher shortcuts, "Open with" polish, multi-URL text. After 1.0, if wanted (Q16) | M1–M6 |
-| M8 | Release 1.0 | Accessibility & performance pass, localisation scaffold, newest cleaning rules, reproducible build, F-Droid submission | M6, M3b, a phone run |
-| M9 | Rule updates | Opt-in updates of the cleaning rules between releases, split off M6 on 2026-12-26. After 1.0, if wanted (Q21) | M8 |
+| M8a | Ready for the store | Newest cleaning rules, accessibility check, store pictures and text, version 1.0.0, F-Droid's recipe | M3b |
+| M8b | Release 1.0 | Repository public, release key, merge to `main`, dry run, tag, request to F-Droid | M8a, the first phone run and what it finds, Q12, Q14, Q23 |
+| M9 | Rule updates | Opt-in updates of the cleaning rules between releases, split off M6 on 2026-12-26. After 1.0, if wanted (Q21) | M8b |
 
 Order changed by the owner on 2026-12-20 (decisions log Q11): VirusTotal is part of the owner's
 feature 4, so it now comes before the integrations, which are extras from the competitive analysis.
@@ -42,7 +43,7 @@ N1, N3): scans are saved automatically (Q8), so the database comes with the scan
 [M1b](superpowers/plans/2026-12-20-m1b-check-screen-tracer.md), [M2a](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md),
 [M1c](superpowers/plans/2026-12-23-m1c-trust-identity.md), [M2b](superpowers/plans/2026-12-23-m2b-scanner-screen.md); see [next-steps.md](next-steps.md).
 **Public beta (v0.5):** + M5a, M4a, M4b, M3a.
-**1.0 on F-Droid:** + M6, M3b, M8. Then M5c, M7 and M9, if wanted ([review](reviews/2026-12-26-plan-review-m6-m8.md) N2, N7).
+**1.0 on F-Droid:** + M6, M3b, M8a, M8b. Then M5c, M7 and M9, if wanted ([review](reviews/2026-12-26-plan-review-m6-m8.md) N2, N7).
 
 ## M0 · Foundation
 
@@ -166,11 +167,13 @@ Split on 2026-12-24 ([review](reviews/2026-12-24-plan-review-m3-m8.md) U1): the 
 - **M3a, first, without a screen:** Undo that brings an item's tags back, works when its folder is gone and keeps a label given in between (review U2, U3, W2); names, moving, tagging; the queries for the list and search.
 - **M3a, screens:** the card **Organise** on every saved result, also right after a scan: label (name and colour), folder (one nesting level), tags. In the Library the words **All, Folders, Tags**; search that says why it found something
   and never finds a password (S12); a Kind card; several items at once with move, tag, delete and Undo. No chips, no filter by colour. Favourites are left out unless the owner wants them (Q20).
-- **M3b:** JSON and CSV export and import through Android's file window; "Clear library". An export holds Wi-Fi passwords in plain text: say so before writing the file (S13).
+- **M3b** ([UI plan](design/ui-build-plan.md) §12, [mock](design/mockups/export.png), [plan](superpowers/plans/2026-12-27-m3b-export-import.md), planned 2026-12-27): a card "Library" in Settings with Export and Import, one JSON file through Android's own window. An import only adds, and the same file twice changes nothing. The question before an export says that the file is plain text and how many Wi-Fi passwords are in it (S13).
+- **M3b, left out** (Q24): CSV, which can't be imported again and is risky in spreadsheets, and "Clear library".
+- **M3b doesn't wait for the phone run** ([review](reviews/2026-12-27-plan-review-m3b-m8.md) T1, T2): it touches Settings and the database only, and without it nothing saved in the test build can move to the released app, which has another signature.
 - **M3a exit:** schema v1 unchanged (a migration test harness comes with the first change to it), and an update over the owner's saved scans on the phone list; a test with 1,000 items, and smooth scrolling on the phone list (nothing here can
   measure it); nothing a person added is lost by delete and Undo, nor without being told when a folder or tag is deleted, shown by tests.
 - **M3a status:** built 2026-12-25; exit criteria met on the JVM and the emulators, the phone parts are on the owner's list.
-- **M3b exit:** export→import round-trip test.
+- **M3b exit:** export, then import gives the same library; twice is the same as once; a broken or hostile file changes nothing. Shown by property tests, and once through the whole app.
 
 ## M4a · QR maker  ·  M4b · Forms
 
@@ -231,23 +234,34 @@ right after M4a (Q19).
 - "Open immediately when there are no warnings" option for the VIEW flow.
 - Optional home-screen widget (Glance) — only if size/battery budget allows.
 
-## M8 · Release 1.0
+## M8a · Ready for the store  ·  M8b · Release 1.0
 
-- The newest ClearURLs rules, with their new SHA-256 and the corpus run again: they changed about 7 times in 14 months.
-- Accessibility audit (TalkBack, font scale 200 %, contrast), adaptive layouts on tablet/foldable.
-- Performance: start-up trace, APK size check against budget; decide on Baseline Profile only if it keeps
-  the build reproducible.
-- Strings externalised; translation platform choice (Weblate is common for F-Droid apps).
-- Reproducible build verified (build twice from a clean checkout, compare with `apksigcopier`/diffoscope).
-- Repository public (decisions log Q12; F-Droid builds from public source).
-- F-Droid: final fastlane metadata, screenshots, `fdroiddata` merge request with build recipe,
-  anti-feature disclosure as advised by reviewers.
+Split on 2026-12-27 ([review](reviews/2026-12-27-plan-review-m3b-m8.md) T11): half of it needs nobody but Claude, the other half only the owner can do. Texts in resources, layouts for tablets and folding phones, and big fonts were on this list before; every milestone has done them since M1b.
+
+**M8a, Claude, without a phone:**
+
+- The newest ClearURLs rules, with their new SHA-256 and the corpus run again. On 2026-12-27 one site's rules, Google's, differed from ours.
+- Accessibility: every screen gone through with the rules of ui-ux.md §7 (names and order for TalkBack, 48 dp to the touch, contrast, font scale 2.0), as tests where a test can say it.
+- Store pictures from the app's own screenshots, light and dark; store text and changelog for 1.0.0; `versionCode` and `versionName`.
+- F-Droid's recipe (`metadata/io.github.upperpanda1.urltoolbox.yml`), checked with their `fdroid lint`. Building it their way needs the public repository, so that is in M8b. Gradle 9.9.4 is on their list of known versions [measured 2026-12-27].
+- APK size against the budget. No Baseline Profile in 1.0: it would put the reproducible build at risk for a start nobody has timed yet.
+- **Exit:** gate green; everything a request to F-Droid asks for is in the repository; a list of what only the owner can do, each with its steps.
+
+**M8b, the owner, with what M8a prepared:**
+
+1. The findings of the phone run are fixed, and the long lists in the CHANGELOG gone through once.
+2. The repository is public (Q12: private again since some time before 2026-12-27). F-Droid builds from public source only.
+3. A release key, with a copy in a safe place, as GitHub secrets. Losing it means no update can ever be installed over 1.0.
+4. The branch on `main`, then **a dry run of `release.yml`**: it has never run on GitHub (T5).
+5. Whether the app is registered with Google (Q23), and universal or per-processor APKs (Q14).
+6. Tag `v1.0.0`, then the request to F-Droid with the recipe, saying plainly which services aren't free software.
+- **Exit:** the signed APK and F-Droid's build of the same source are identical but for the signature.
 
 ## M9 · Rule updates (after 1.0, if wanted)
 
 - Opt-in, hash-verified, with a way back to the bundled rules. A check when the app opens (weekly at most, unmetered) plus "Update now" is
   recommended over WorkManager: no background component, no new library (N15).
-- Until then every release brings the newest rules (M8).
+- Until then every release brings the newest rules (M8a).
 
 ## Risks
 
@@ -260,4 +274,7 @@ right after M4a (Q19).
 | Native zxing-cpp breaks reproducible builds | Low–Med | Med | M2a spike builds twice with the library and keeps its already-stripped `.so` unstripped by AGP; ZXing-Java fallback flavour |
 | Lookalike false positives annoy users | Med | Med | Conservative thresholds, clear wording, "Not suspicious? Tell us" via issue link, curated lists |
 | Pixel style hurts readability/accessibility | Med | Med | Pixel font only for large display text, verdict words chosen for its clear letters; pixel keys keep Material's button semantics and 48 dp; accessibility checks each milestone |
+| Google's check of who makes an app makes installing from F-Droid harder | High, from 2027 | Med | Own signing key and reproducible builds keep every choice open; the owner decides on registering (Q23) |
+| The first run of the release workflow is the real release | — | Med | Dry run right after the merge (M8b) |
+| An imported file is damaged or made to deceive | Low | High | Limits; all or nothing; verdicts are worked out on the phone, never read from a file (M3b) |
 | Scope creep (product lookup, frontends, widgets) | Med | Med | Roadmap gate: new features only after 1.0 unless the owner reprioritises |

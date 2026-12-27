@@ -1,17 +1,18 @@
 # Next steps
 
-**Date:** 2026-12-19, updated 2026-12-26 · **Status:** M0 to M2b, M5a, M4a, M4b, M3a, M5b and M6 done (see [CHANGELOG](../CHANGELOG.md));
-next is **your first phone run** (step 6b, with a short list); export and import and the release wait for it. A new session starts with the
-[handoff](handoff.md).
+**Date:** 2026-12-19, updated 2026-12-27 · **Status:** M0 to M2b, M5a, M4a, M4b, M3a, M5b and M6 done (see [CHANGELOG](../CHANGELOG.md));
+next is **M3b, export and import**: [planned](superpowers/plans/2026-12-27-m3b-export-import.md) with a [mock](design/mockups/export.png), waiting for your word on it. **Your first phone run** (step 6b, with a short list) can happen any day and is needed
+before the release. A new session starts with the [handoff](handoff.md).
 
-The plan has been reviewed ten times. [2026-12-23](reviews/2026-12-23-app-and-plan-review.md) reviewed the app itself and
-changed the order; [M5a to M8](reviews/2026-12-23-plan-review-m5a-m8.md), later that day, kept the order and tightened M5a. [M4 to M8](reviews/2026-12-24-plan-review-m4-m8.md), on 2026-12-24, split M4; [M3 to M8](reviews/2026-12-24-plan-review-m3-m8.md), later that day, split M3; [M3a to M8](reviews/2026-12-24-plan-review-m3a-m8.md), last, moved M3b behind M6. On 2026-12-26 the [whole app was reviewed](reviews/2026-12-26-app-review.md): 21 findings fixed, the order unchanged. Later that day [those fixes were checked](reviews/2026-12-26-fixes-and-m5b-review.md): two weren't enough, one older fault was found, all fixed; M5b no longer waits for a phone test. The [latest review](reviews/2026-12-26-plan-review-m6-m8.md), the same day, made M6 VirusTotal alone and moved what your brief doesn't name behind 1.0, apart from export and import. This page has the order and the reasons for it; the
+The plan has been reviewed eleven times. [2026-12-23](reviews/2026-12-23-app-and-plan-review.md) reviewed the app itself and
+changed the order; [M5a to M8](reviews/2026-12-23-plan-review-m5a-m8.md), later that day, kept the order and tightened M5a. [M4 to M8](reviews/2026-12-24-plan-review-m4-m8.md), on 2026-12-24, split M4; [M3 to M8](reviews/2026-12-24-plan-review-m3-m8.md), later that day, split M3; [M3a to M8](reviews/2026-12-24-plan-review-m3a-m8.md), last, moved M3b behind M6. On 2026-12-26 the [whole app was reviewed](reviews/2026-12-26-app-review.md): 21 findings fixed, the order unchanged. Later that day [those fixes were checked](reviews/2026-12-26-fixes-and-m5b-review.md): two weren't enough, one older fault was found, all fixed; M5b no longer waits for a phone test. A [third review](reviews/2026-12-26-plan-review-m6-m8.md), the same day, made M6 VirusTotal alone and moved what your brief doesn't name behind 1.0, apart from export and import. The [latest](reviews/2026-12-27-plan-review-m3b-m8.md), on 2026-12-27, let export and import go ahead of the phone run, split the release into Claude's part and yours, and found what stands in its way. This page has the order and the reasons for it; the
 [roadmap](roadmap.md) has what each milestone contains.
 
 ## Critical path
 
 ```
-done ─▶ your first phone run ─▶ M3b export, import ─▶ M8 release 1.0 ─▶ if you want them: M5c, M7, M9
+done ─▶ M3b export, import ─▶ M8a ready for the store ─▶ M8b release 1.0 ─▶ if you want them: M5c, M7, M9
+        your first phone run: any day ────────────────────▲ needed by here
 ```
 
 | Step | Why here |
@@ -22,9 +23,10 @@ done ─▶ your first phone run ─▶ M3b export, import ─▶ M8 release 1.0
 | M3a | ✓ Built 2026-12-25. Folders, tags, labels and search, on a scan's result, too |
 | M5b | ✓ Built 2026-12-26. Keys kept encrypted, T.LY, TinyURL without its countdown page, SmartLnks by way of its website |
 | M6 | ✓ Built 2026-12-26. The last part of your brief: what VirusTotal knows about a link, with your own key |
-| Phone run | Nine milestones have never been on a phone. **M3b and M8 don't start before it** |
-| M3b | Export and import. Not in your brief, but without it a lost or broken phone takes the whole library with it, so it comes before 1.0. Cost: until then a library can't be moved off a phone with Android 8 to 11 |
-| M8 | As before, plus the newest cleaning rules in every release |
+| M3b | Export and import: two buttons in Settings. Not in your brief, but the test build on your phone can't be updated to the released app, because the two are signed differently: without a file, everything saved in it is lost then. The same when a phone breaks. It touches nothing a phone run could change, so it doesn't wait for it (since 2026-12-27) |
+| Phone run | Nine milestones have never been on a phone. **The release doesn't happen before it**, and the earlier it is, the cheaper what it finds |
+| M8a | What a release needs and Claude can do: newest cleaning rules, accessibility check, store pictures and text, F-Droid's recipe |
+| M8b | What only you can do: repository public, release key, merge, tag, request to F-Droid. Claude prepares each step |
 | M5c, M7, M9 | Your own spoo.me server; tiles and shortcuts; rule updates between releases. Not in your brief, so after 1.0 and only if you want them (Q16, Q18, Q21) |
 
 ## Implementation readiness (checked 2026-12-23)
@@ -43,9 +45,11 @@ CHANGELOG.
 | M5a | Services' contracts, UI plan | ✓ spoo.me, is.gd, v.gd and TinyURL's notice read 2026-12-23; ✓ built 2026-12-23 ([plan, As built](superpowers/plans/2026-12-23-m5a-shortener.md)); ◐ the live services can only be tried on your phone |
 | M5b | Shortener contracts | ✓ spoo.me and is.gd re-read 2026-12-23; T.LY from its docs on 2026-12-19 (the site refused reading on 2026-12-23 and 2026-12-26); SmartLnks as a hand-off needs none; TinyURL [verified] from its OpenAPI 2.4.2 spec. Live smoke tests: owner's machine, tokens in environment variables |
 | M6 | VirusTotal's interface, UI plan | ✓ looking up, sending in, waiting, errors and limits read 2026-12-26 ([plan](superpowers/plans/2026-12-26-m6-virustotal.md)); ✓ built 2026-12-26 ([As built](superpowers/plans/2026-12-26-m6-virustotal.md#as-built-2026-12-26)); ◐ no real answer seen, its host is blocked in the sandbox: for your phone |
-| M8 | Release key, F-Droid submission | ✓ repository public; ○ owner creates the release keystore and adds it as GitHub secrets; owner (or Claude, preparing the files) opens the `fdroiddata` merge request |
+| M3b | File format, Android's file window, UI plan | ✓ tried out with this project's database and engine 2026-12-27: 10,000 items out and in, broken and hostile files ([plan](superpowers/plans/2026-12-27-m3b-export-import.md)); ○ your word on the [mock](design/mockups/export.png); ◐ real file apps and clouds are for your phone |
+| M8a | Rules, store files | ✓ nothing missing; Gradle 9.9.4 is on F-Droid's list |
+| M8b | Repository, key, release workflow | ✗ **the repository is private** (found 2026-12-27, Q12), F-Droid needs it public; ✗ `release.yml` has never run on GitHub, so a dry run comes first; ○ release key; ○ Q14, Q23 |
 
-Nothing here is in the way but the phone run: each open choice has a default that work follows until you answer.
+Nothing stands in the way of M3b but your word on the mock. Each open choice has a default that work follows until you answer.
 
 ## Immediate steps
 
@@ -56,9 +60,9 @@ Nothing here is in the way but the phone run: each open choice has a default tha
 | 3 | ✓ Plan review of M2–M8 ([review](reviews/2026-12-22-plan-review-m2-m8.md), 2026-12-22) | Claude | Docs match the new plan |
 | 4 | ✓ M2a built 2026-12-22: spike, `FindingCopy` in `:core:ui`, `:core:payload`, `:core:barcode` + CI emulator workflow, `:core:database` and `:core:data` + backup rules (CHANGELOG) | Claude | Done |
 | 5 | ✓ Review of the app and the plan ([review](reviews/2026-12-23-app-and-plan-review.md), 2026-12-23) | Claude | Docs match the new plan |
-| 6 | Answer Q16 (order), Q18 (own server, expiry, password), Q20 (favourites), Q21 (rule updates, blocklists) and Q22 (VirusTotal's verdict) in the [decisions log](open-questions.md). Q14 (APK shape) can wait for M8 | You | Answers in the decisions log; defaults apply meanwhile (Q15, the look, was approved 2026-12-23) |
+| 6 | Answer Q16 (order), Q18 (own server, expiry, password), Q20 (favourites), Q21 (rule updates, blocklists), Q22 (VirusTotal's verdict) and Q24 (a table, emptying the Library) in the [decisions log](open-questions.md). Q12 (public or private), Q14 (APK shape) and Q23 (registering with Google) can wait for M8b | You | Answers in the decisions log; defaults apply meanwhile (Q15, the look, was approved 2026-12-23) |
 | 6a | ✓ M1c built 2026-12-23: verdict and link-finding fixes, tab state, the app's own look (CHANGELOG) | Claude | Done |
-| 6b | **Next: first phone run.** Nine milestones have never been on a phone. In GitHub, open the newest green CI run, download `phone-…` (one zip of about 19 MB, kept 14 days; you need to be signed in) and install the `app-arm64-v8a-debug.apk` in it. If the phone refuses it as not made for it, take `debug/app-universal-debug.apk` from the big `apks-…` download. Newer builds from this branch install over it and keep your saved items; if Android says the app conflicts with the installed one, uninstall that first. Then do the [short list](#the-short-phone-list) below, the first five steps if there is little time; the full lists stay in the [CHANGELOG](../CHANGELOG.md) | You | What you saw, in a message |
+| 6b | **First phone run, any day.** Nine milestones have never been on a phone. Two reasons not to put it off: what it finds gets dearer with every layer on top, and from January 2027 Android begins to ask more of apps that don't come from a store (Q23). Until export exists, keep nothing in this build that you can't lose: the released app can't take it over. In GitHub, open the newest green CI run, download `phone-…` (one zip of about 19 MB, kept 14 days; you need to be signed in) and install the `app-arm64-v8a-debug.apk` in it. If the phone refuses it as not made for it, take `debug/app-universal-debug.apk` from the big `apks-…` download. Newer builds from this branch install over it and keep your saved items; if Android says the app conflicts with the installed one, uninstall that first. Then do the [short list](#the-short-phone-list) below, the first five steps if there is little time; the full lists stay in the [CHANGELOG](../CHANGELOG.md) | You | What you saw, in a message |
 | 6c | ✓ M2b built 2026-12-23: scanner, results for every kind of code, Library list, Settings (CHANGELOG) | Claude | Done |
 | 6d | ✓ M5a planned 2026-12-23: services read again, UI section with a mock, implementation plan, review of M5a–M8 ([review](reviews/2026-12-23-plan-review-m5a-m8.md)) | Claude | Done |
 | 6e | ✓ M5a built 2026-12-23: Make tab with four services, "Shorten" on every link's result, short links in the Library (CHANGELOG) | Claude | Done |
@@ -72,10 +76,13 @@ Nothing here is in the way but the phone run: each open choice has a default tha
 | 6l | ✓ The mock agreed to, M5b built 2026-12-26 ([plan, As built](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md)) | You, Claude | Done |
 | 6m | ✓ M6 planned 2026-12-26: VirusTotal's pages read, screens with a [mock](design/mockups/virustotal.png), implementation plan, review of M6 to 1.0 ([review](reviews/2026-12-26-plan-review-m6-m8.md)). The failing screenshot in CI explained and fixed; the Trace key is 40 dp for every link | Claude | Done |
 | 6n | ✓ The mock agreed to, M6 built 2026-12-26, reviewed by a second reviewer and fixed ([As built](superpowers/plans/2026-12-26-m6-virustotal.md#as-built-2026-12-26)) | You, Claude | Done |
-| 6o | After the phone run: fix what it finds, then plan M3b, export and import, with a mock | Claude, then you | Your notes; your word on the mock |
+| 6o | ✓ M3b planned 2026-12-27: tried out first, screens with a [mock](design/mockups/export.png), seven tasks, review of M3b to 1.0 ([review](reviews/2026-12-27-plan-review-m3b-m8.md)) | Claude | Done |
+| 6p | **Next: your word on the mock,** then Claude builds M3b as [planned](superpowers/plans/2026-12-27-m3b-export-import.md); the gate runs at the end | You, then Claude | "As in the mock", or what to change; then a green gate |
+| 6q | Whenever your phone notes come: fix what they show first, each with a test that fails first | You, then Claude | Your notes, in a message |
+| 6r | M8a, ready for the store ([roadmap](roadmap.md)) | Claude | Everything F-Droid asks for is in the repository |
 | 7 | **Owner to decide:** check each of the about 386 "official" domains from M1a in `lists/brands.json` against the brand's own site and add a source note (the list was written from knowledge in M1a, not from a published source; a wrong entry silences a warning, a missing one causes a false one, as `telegra.ph` did). The ones added in M1c have a source (libraries.md). Wikidata's "official website" property would be a citable source, but wikidata.org is blocked from the sandbox, so a script for it would run on your machine | You, then Claude | Each domain confirmed or listed as unconfirmed |
 | 8 | ✓ Settled as a default 2026-12-26: no blocklists. The free one is about 11 MB and changes every 2 hours, OpenPhish forbids passing its data on, and VirusTotal answers for the link you ask about ([review](reviews/2026-12-26-plan-review-m6-m8.md) N4, Q21) | You can turn it back | Decisions log |
-| 8a | Can start any time after your first phone run, needs no code: make the release key and keep a copy in a safe place, and ask Claude to prepare the request to F-Droid. Its review takes its own time (M8) | You, then Claude | Key stored as GitHub secrets |
+| 8a | M8b, step by step in the [roadmap](roadmap.md): repository public, release key with a copy in a safe place, merge, a dry run of the release workflow, tag, request to F-Droid. The key can be made any day. F-Droid's review takes its own time | You, Claude prepares | 1.0 on F-Droid |
 | 9 | Run `scripts/live_shorten.py` on your computer, with your TinyURL key (free) and your T.LY key, if you have one, in environment variables. Or try both in the app | You | What the script prints; it never prints a key |
 
 Plans for each milestone are written when it starts, so they use the code that exists rather than
@@ -123,7 +130,7 @@ Every milestone so far was built in one session, step by step, with a fresh read
 end ([M0+M1a review](reviews/2026-12-20-m0-m1a-code-review.md), [M1b review](reviews/2026-12-20-m1b-code-review.md))
 and, for M1b, a completion check against the plan. Keep that for later milestones; use subagents for
 independent pieces of work, each with a brief that stands alone. Push a few commits at a time: a newer push
-cancels the CI run of the one before it. The repository is public, so CI minutes are free.
+cancels the CI run of the one before it. The repository is private again (Q12), so CI minutes are limited: a push takes 26, with the emulators 39.
 
 ## What could change the plan
 

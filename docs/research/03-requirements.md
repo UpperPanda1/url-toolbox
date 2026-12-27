@@ -40,6 +40,21 @@ Mitigations, which are also good design:
 - Proprietary services are opt-in, clearly labelled, and never contacted automatically.
 - Plan a generic self-hosted provider type (Shlink/Kutt/YOURLS) after v1.
 
+### 1.2 Google's check of who makes an app (read 2026-12-27)
+
+Not F-Droid's rule, but it decides how easily people install from F-Droid.
+
+| What | Source |
+|---|---|
+| "Android requires all apps to be registered by verified developers for users to install them on certified Android devices", whatever the download source. In force in Brazil, Indonesia, Singapore and Thailand since 2026-09-30 | [Guide](https://developer.android.com/developer-verification/guides) |
+| "Our global rollout will begin in January 2027" with seven stores, then "gradually expand to all countries to cover all installation sources" | [Android's blog](https://developer.android.com/blog/posts/android-developer-verification-2027) |
+| Not registered: installs and updates only after a setting on the phone ("advanced flow"), or by ADB, which stays as it is | [FAQ](https://developer.android.com/developer-verification/guides/faq). That the setting takes a day the first time is from [the press](https://www.androidauthority.com/how-to-bypass-android-developer-verification-sideloading-rules-3718002/) |
+| Registered as an individual: photo ID and proof of address, given to Google. The fee isn't on the pages read | [Full distribution](https://developer.android.com/developer-verification/guides/full-distribution) |
+| Free account without ID: at most 50 devices | [Limited distribution](https://developer.android.com/developer-verification/guides/limited-distribution) |
+| An app from an open-source store: the maker registers it, with the key it is signed with. When the store signs with its own key, that key has to be added, too | [Open-source apps](https://developer.android.com/developer-verification/guides/open-source-app-registration) |
+
+**For us:** a reason more to sign with the owner's own key and let F-Droid rebuild and compare (FD-10): one key to register, now or later. The choice is the owner's ([Q23](../open-questions.md)).
+
 ## 2. Android platform
 
 Targets: **compileSdk/targetSdk 37 (Android 17)**, **minSdk 26 (Android 8.0)** — see

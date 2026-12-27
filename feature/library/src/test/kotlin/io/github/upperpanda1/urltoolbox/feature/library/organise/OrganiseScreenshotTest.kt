@@ -33,7 +33,7 @@ class OrganiseScreenshotTest(
     val compose = createComposeRule()
 
     @Test
-    fun picture() = shot.take(compose, "organise_$name")
+    fun picture() = shot.take(compose, "organise_$name", oneScreen = "cards" !in name)
 
     companion object {
         private val work = Folder(1, "Work")
@@ -98,7 +98,7 @@ class OrganiseScreenshotTest(
         fun shots(): List<Array<Any>> =
             Shot
                 .lightAndDark(
-                    "cards" to Shot(oneScreen = false, content = cards),
+                    "cards" to Shot(content = cards),
                     "label" to Shot(content = label),
                     "folder" to Shot(content = folder),
                     "tags" to Shot(content = tagging),
@@ -106,7 +106,7 @@ class OrganiseScreenshotTest(
                 ).plus(
                     listOf(
                         "cards_wallpaper_dark" to
-                            Shot(dark = true, wallpaper = true, oneScreen = false, content = cards),
+                            Shot(dark = true, wallpaper = true, content = cards),
                         "cards_fontScale2" to
                             Shot(
                                 fontScale = 2f,

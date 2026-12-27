@@ -72,6 +72,11 @@ class AccessibilityLookTest {
     }
 
     @Test
+    fun aWindowWithoutAScreen_isNotAllWell() {
+        compose.runOnIdle { AccessibilityLook.atAllWindows() }.single() shouldContain "Nothing to look at"
+    }
+
+    @Test
     fun aButtonWithoutAName_isFound() {
         findings { Button(null) }.single() shouldContain "SpeakableTextPresentCheck"
     }

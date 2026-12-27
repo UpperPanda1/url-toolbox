@@ -56,8 +56,8 @@ internal fun SemanticsNode.isWhole(): Boolean {
 }
 
 /**
- * Two controls of one kind that a screen reader calls the same can't be told apart by ear. A tab and a field may share a
- * name: the reader says which is which.
+ * Two controls of one kind that a screen reader calls the same can't be told apart by ear. A tab and a field may
+ * share a name: the reader says which is which.
  */
 internal object SameNameRule {
     fun findings(controls: List<Control>): List<String> =
@@ -70,8 +70,9 @@ internal object SameNameRule {
 }
 
 /**
- * Compose gives every control at least 48 dp to the touch, however small it is, and says so to the framework, which then
- * finds nothing. What is left to go wrong is that two of those areas lie on each other: then neither has its 48 dp.
+ * Compose gives every control at least 48 dp to the touch, however small it is, and says so to the framework, which
+ * then finds nothing. What is left to go wrong is that two of those areas lie on each other, so that neither has its
+ * 48 dp.
  *
  * What fills the whole window is what closes a sheet or dialog: everything stands on it and takes nothing away.
  */

@@ -1,6 +1,5 @@
 package io.github.upperpanda1.urltoolbox.core.screenshots
 
-import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Build
@@ -10,6 +9,7 @@ import android.view.inspector.WindowInspector
 import androidx.annotation.RequiresApi
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.ViewRootForTest
+import androidx.core.graphics.createBitmap
 import com.google.android.apps.common.testing.accessibility.framework.AccessibilityCheckPreset
 import com.google.android.apps.common.testing.accessibility.framework.AccessibilityCheckResult.AccessibilityCheckResultType
 import com.google.android.apps.common.testing.accessibility.framework.Parameters
@@ -23,7 +23,8 @@ import java.util.Locale
 
 /**
  * What a program can say about a screen for people who listen to it, or who need big targets and strong colours
- * (ui-build-plan.md §13.3): Google's Accessibility Test Framework, and three rules of our own where it guesses or can't see.
+ * (ui-build-plan.md §13.3): Google's Accessibility Test Framework, and three rules of our own where it guesses or
+ * can't see.
  */
 object AccessibilityLook {
     /** The framework needs Android 14, and a way to see all windows came with 10. */
@@ -32,7 +33,7 @@ object AccessibilityLook {
     private val checks =
         AccessibilityCheckPreset
             .getAccessibilityHierarchyChecksForPreset(AccessibilityCheckPreset.LATEST)
-            // It guesses the colours from the pixels: all its findings, on 26 texts, were wrong (2026-12-28). See ContrastRule.
+            // It guesses the colours from the pixels: its findings, on 26 texts, were all wrong. See ContrastRule.
             .filterNot { it is TextContrastCheck }
             // It takes a tab and a field of the same name for the same thing. See SameNameRule.
             .filterNot { it is DuplicateSpeakableTextCheck }
@@ -48,7 +49,17 @@ object AccessibilityLook {
         if (Build.VERSION.SDK_INT < OLDEST) {
             emptyList()
         } else {
-            WindowInspector.getGlobalWindowViews().flatMap { at(it, oneScreen) }
+            val windows = WindowInspector.getGlobalWindowViews()
+            // Without this a change in Roborazzi could make every picture pass unseen.
+            val nothing =
+                "Nothing to look at: no window shows a screen".takeIf {
+                    windows.all {
+                        it
+                            .composeRoots()
+                            .isEmpty()
+                    }
+                }
+            listOfNotNull(nothing) + windows.flatMap { at(it, oneScreen) }
         }
 
     @RequiresApi(OLDEST)
@@ -57,7 +68,7 @@ object AccessibilityLook {
         oneScreen: Boolean,
     ): List<String> {
         if (window.width == 0 || window.height == 0) return emptyList()
-        val picture = Bitmap.createBitmap(window.width, window.height, Bitmap.Config.ARGB_8888)
+        val picture = createBitmap(window.width, window.height)
         window.draw(Canvas(picture))
         val owners = window.composeRoots().map { it.semanticsOwner }
         val controls = owners.flatMap { Control.allIn(it.rootSemanticsNode) }
@@ -96,7 +107,6 @@ object AccessibilityLook {
 
     private fun View.size() = Size(width.toFloat(), height.toFloat())
 
-    @SuppressLint("VisibleForTests")
     private fun View.composeRoots(): List<ViewRootForTest> =
         listOfNotNull(this as? ViewRootForTest) +
             (this as? ViewGroup)

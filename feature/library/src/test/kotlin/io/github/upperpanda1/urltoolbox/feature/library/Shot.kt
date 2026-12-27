@@ -16,7 +16,6 @@ import org.robolectric.RuntimeEnvironment
  * One picture of [content], with dialogs, which are windows of their own.
  *
  * @property taps what is tapped first, one after the other.
- * @property oneScreen false for the same part several times, one below the other.
  * @property size of the window, as Android's qualifiers have it.
  */
 class Shot(
@@ -25,12 +24,13 @@ class Shot(
     val fontScale: Float = 1f,
     val size: String? = null,
     val taps: List<String> = emptyList(),
-    val oneScreen: Boolean = true,
     val content: @Composable () -> Unit,
 ) {
+    /** @param oneScreen false for the same part several times, one below the other. */
     fun take(
         compose: ComposeContentTestRule,
         name: String,
+        oneScreen: Boolean = true,
     ) {
         size?.let { RuntimeEnvironment.setQualifiers("+$it") }
         RuntimeEnvironment.setFontScale(fontScale)
@@ -52,7 +52,7 @@ class Shot(
                 listOf(
                     "${name}_light" to shot,
                     "${name}_dark" to
-                        Shot(dark = true, taps = shot.taps, oneScreen = shot.oneScreen, content = shot.content),
+                        Shot(dark = true, taps = shot.taps, content = shot.content),
                 )
             }
     }

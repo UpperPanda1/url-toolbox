@@ -4,12 +4,9 @@ import android.app.Activity
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -31,10 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
-import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButtonStyle
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
@@ -255,61 +248,6 @@ private fun LinkPart(
         }
     }
 }
-
-/** @param sayText whether a link with the same two buttons follows, so that a screen reader says which these are. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun PayloadButtons(
-    view: PayloadView,
-    main: PayloadAction?,
-    actions: ResultActions,
-    sayText: Boolean,
-) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
-    ) {
-        main?.let {
-            PixelButton(onClick = { actions.launch(it) }, style = PixelButtonStyle.Filled) {
-                Text(stringResource(it.label()))
-            }
-        }
-        val copy = view.copy
-        PixelButton(
-            onClick = { if (copy.secret) actions.link.copySecret(copy.text) else actions.link.copy(copy.text) },
-            modifier = Modifier.spokenAs(R.string.result_copy_text_spoken.takeIf { sayText }),
-        ) {
-            Text(stringResource(copy.label))
-        }
-        view.share?.let { text ->
-            PixelButton(
-                onClick = { actions.link.share(text) },
-                modifier = Modifier.spokenAs(R.string.result_share_text_spoken.takeIf { sayText }),
-            ) { Text(stringResource(R.string.link_share)) }
-        }
-    }
-}
-
-@Composable
-private fun Modifier.spokenAs(
-    @StringRes name: Int?,
-): Modifier {
-    val words = stringResource(name ?: return this)
-    return semantics { contentDescription = words }
-}
-
-@StringRes
-private fun PayloadAction.label(): Int =
-    when (this) {
-        is PayloadAction.Connect -> R.string.result_connect
-        PayloadAction.WifiSettings -> R.string.result_wifi_settings
-        is PayloadAction.AddContact -> R.string.result_add_contact
-        is PayloadAction.WriteEmail -> R.string.result_write_email
-        is PayloadAction.Dial -> R.string.result_dial
-        is PayloadAction.WriteMessage -> R.string.result_write_message
-        is PayloadAction.OpenMap -> R.string.result_open_map
-        is PayloadAction.AddEvent -> R.string.result_add_event
-    }
 
 /** The last line of a sheet: what happened to the code, and one thing to do about it. */
 @Composable

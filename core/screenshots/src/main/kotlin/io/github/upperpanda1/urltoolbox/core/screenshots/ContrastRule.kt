@@ -13,7 +13,8 @@ import java.util.Locale
 
 /**
  * WCAG 1.4.3, measured on the picture: the most frequent colour in a text's box is what it stands on, and the pixel
- * that differs most from it is the text, because the soft edges of letters only lie between the two.
+ * that differs most from it is the text, because the soft edges of letters only lie between the two. Of a text in two
+ * colours that is the stronger one; the app has none with a paler part.
  */
 internal object ContrastRule {
     private const val NORMAL = 4.5

@@ -7,6 +7,8 @@ plugins {
 
 android {
     namespace = "io.github.upperpanda1.urltoolbox.core.screenshots"
+    // All of it is for tests; lint can't know that of a module's main source.
+    lint.disable += "VisibleForTests"
 }
 
 dependencies {

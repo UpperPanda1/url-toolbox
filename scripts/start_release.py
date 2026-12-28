@@ -73,6 +73,12 @@ def has_camera(service: str) -> bool:
     return bool(newest) and newest.group(1) == "CONNECT"
 
 
+def about_the_camera(service: str) -> list[str]:
+    """What the camera service says about who uses it, for whoever reads a failure."""
+    telling = re.compile(rf"{re.escape(APP)}|CONNECT|Active Camera Clients|Client package|is closed|is open", re.I)
+    return [line.strip()[:200] for line in service.splitlines() if telling.search(line)][:30]
+
+
 def processor_seconds(stat: str) -> float:
     """What a process has worked so far, from /proc/PID/stat: the 14th and 15th field, in hundredths of a second."""
     after_name = stat.rpartition(")")[2].split()
@@ -374,8 +380,9 @@ def do_nothing(phone: Phone) -> None:
     print(f"measured: work in 20 s: scanning {scanning:.2f} s, Check open {open_idle:.2f} s, after leaving {left:.2f} s")
     if open_idle > 2 or left > 1:
         raise Failed("the app works while nobody uses it")
-    if has_camera(phone.adb("shell", "dumpsys", "media.camera")):
-        raise Failed("the app still holds the camera after it was left")
+    camera = phone.adb("shell", "dumpsys", "media.camera")
+    if has_camera(camera):
+        raise Failed("the app still holds the camera after it was left:\n" + "\n".join(about_the_camera(camera)))
     awake = [line.strip() for line in phone.adb("shell", "dumpsys", "power").splitlines() if APP in line and "WAKE_LOCK" in line]
     if awake:
         raise Failed(f"the app keeps the phone awake: {awake}")
@@ -401,8 +408,8 @@ def main(apk: str, picture: str, folder: str) -> int:
     print(phone.adb("install", apk).strip())
     phone.adb("logcat", "-b", "crash", "-c")
     steps = [first_start, check_a_shared_link, make_and_save_a_code, export_and_import, read_a_licence, come_back,
-             use_the_camera, scan_a_picture, share_a_picture, use_the_shortcuts, use_the_tile, do_nothing, start_cold,
-             check_a_login_code]
+             use_the_camera, scan_a_picture, share_a_picture, use_the_shortcuts, use_the_tile, check_a_login_code, start_cold,
+             do_nothing]
     for number, step in enumerate(steps, start=1):
         name = step.__name__
         try:

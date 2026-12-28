@@ -126,14 +126,15 @@ Left as it is: the name itself as a label, `drop-box.library.example.org`, still
 
 ### Measured on GitHub's emulators
 
-The release build, driven by `start_release.py`, the last run of each. They say nothing about a phone, but work that shouldn't be there would show.
+The release build, driven by `start_release.py`, on the finished version (`176cc5e`). They say nothing about a phone, but work that shouldn't be there would show.
 
 | | Android 8 | Android 16 |
 |---|---|---|
-| Processor time in 20 s while the camera scans | 4.6 s | 1.0 s |
-| The same with Check open and nobody touching it | 0.01 s | 0.00 s |
-| The same after the app was left | 0.00 s | 0.00 s |
-| Start from nothing to the first picture, three times | 0.19 to 0.24 s | 0.33 to 0.35 s |
+| Processor time in 20 s while the camera scans | 7.3 s (4.6 to 5.1 in the runs before) | 1.1 s |
+| The same with Check open and nobody touching it | 0.00 s | 0.00 s |
+| The same after the app was left | 0.00 s | 0.01 s |
+| Memory after leaving | 35 MB | 34 MB |
+| Start from nothing to the first picture, three times | 0.26 to 0.35 s | 0.33 to 0.37 s |
 | Camera after leaving | let go | let go |
 
 The script first said that Android 16 still held the camera. It was wrong: that version keeps a note of the last use, and the log above it says "DISCONNECT". The script reads the log now, with a test. The step fails if the app works while nobody uses it, keeps the camera, or keeps the phone awake.

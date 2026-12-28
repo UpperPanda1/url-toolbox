@@ -30,6 +30,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -135,6 +136,7 @@ class WaysInTest {
             10_000,
         ) { runCatching { compose.onNodeWithText("Looks okay").assertDoesNotExist() }.isSuccess }
         compose.onNodeWithTag("screen_Check").assertIsDisplayed()
+        compose.onNodeWithText("secret.txt", substring = true).assertDoesNotExist()
     }
 
     /** Coming back to a start by shortcut: Android repeats its intent, which must not read the clipboard again. */
@@ -159,18 +161,25 @@ class WaysInTest {
     /** Android may take the app away before its first screen was drawn; where it was going has to outlive that. */
     @Test
     fun whereAShortcutLeads_outlivesAStartThatWasCutShort() {
+        startCutShortAndAgain(ACTION_NEW_CODE).use { waitFor("Kind: Link or text") }
+    }
+
+    @Test
+    fun theWishToCheckWhatWasCopied_outlivesAStartThatWasCutShort() {
+        copy("https://www.example.org/copied")
+
+        startCutShortAndAgain(ACTION_CHECK_COPIED).use { waitFor("Looks okay") }
+    }
+
+    private fun startCutShortAndAgain(action: String): ActivityController<MainActivity> {
         val saved = Bundle()
-        val newCode = Intent(app, MainActivity::class.java).setAction(ACTION_NEW_CODE)
+        val intent = Intent(app, MainActivity::class.java).setAction(action)
         Robolectric
-            .buildActivity(MainActivity::class.java, newCode)
+            .buildActivity(MainActivity::class.java, intent)
             .create()
             .saveInstanceState(saved)
             .destroy()
-
-        Robolectric
-            .buildActivity(MainActivity::class.java, newCode)
-            .setup(saved)
-            .use { waitFor("Kind: Link or text") }
+        return Robolectric.buildActivity(MainActivity::class.java, intent).setup(saved).windowFocusChanged(true)
     }
 
     /** Android closes everything a shortcut's activity belongs to, so the shortcuts go through one without a face. */

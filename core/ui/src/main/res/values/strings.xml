@@ -68,6 +68,8 @@
     <string name="finding_long_text">%1$s characters; long links can hide where they go.</string>
     <string name="finding_shortener_title">This is a short link</string>
     <string name="finding_shortener_text">Trace it to see where it goes.</string>
+    <string name="finding_device_login_title">Signs another device in to your account</string>
+    <string name="finding_device_login_text">Go on only if you are signing in yourself and the code is on your own screen. Otherwise somebody else gets in.</string>
     <string name="finding_unreadable_title">Redirects somewhere we can\'t read</string>
     <string name="finding_unreadable_text">It passes you on to a link that isn\'t a website.</string>
     <string name="finding_incomplete_title">We couldn\'t finish checking</string>

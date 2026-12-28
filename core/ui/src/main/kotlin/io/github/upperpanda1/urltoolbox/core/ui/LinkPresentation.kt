@@ -117,7 +117,7 @@ fun present(
         }
     val verdict = scanners.fold(checked) { verdict, reason -> verdict.with(reason.finding) }
     // Nothing about a mailto: link was checked, so it gets neither the green card nor a warning.
-    val shown = if (nonWeb != null && !nonWeb.dangerous) Verdict.UNKNOWN else verdict
+    val shown = if (nonWeb != null && verdict < Verdict.CAUTION) Verdict.UNKNOWN else verdict
     val actionLink = destinationInspection?.cleanedUrl ?: inspection.cleanedUrl ?: url
     return LinkView(
         verdict = shown,
@@ -178,7 +178,9 @@ private fun contextOf(
     assessment: TraceAssessment?,
 ): CardContext? =
     when {
-        nonWeb != null -> if (nonWeb.dangerous) CardContext.Dangerous else CardContext.NotWeb
+        nonWeb?.dangerous == true -> CardContext.Dangerous
+        // One that lets another device in is still no web link, but its reason says what matters.
+        nonWeb != null -> CardContext.NotWeb.takeIf { verdict == Verdict.UNKNOWN }
         inspection.findings.any { it.kind == FindingKind.CHECK_INCOMPLETE } -> CardContext.Incomplete
         verdict != Verdict.UNKNOWN -> null
         assessment?.result?.stop in ENDS_ON_A_PAGE -> CardContext.MaySendOn

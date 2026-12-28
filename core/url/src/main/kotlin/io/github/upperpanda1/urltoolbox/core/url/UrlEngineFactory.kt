@@ -1,5 +1,6 @@
 package io.github.upperpanda1.urltoolbox.core.url
 
+import io.github.upperpanda1.urltoolbox.core.url.analyze.DeviceLogin
 import io.github.upperpanda1.urltoolbox.core.url.analyze.HostAnalyzer
 import io.github.upperpanda1.urltoolbox.core.url.analyze.SchemeAnalyzer
 import io.github.upperpanda1.urltoolbox.core.url.analyze.ShortenerAnalyzer
@@ -21,6 +22,7 @@ object UrlEngineFactory {
                     SchemeAnalyzer,
                     HostAnalyzer(),
                     ShortenerAnalyzer.bundled(),
+                    DeviceLogin,
                     BrandAnalyzer(BrandIndex.bundled()),
                 ),
         )

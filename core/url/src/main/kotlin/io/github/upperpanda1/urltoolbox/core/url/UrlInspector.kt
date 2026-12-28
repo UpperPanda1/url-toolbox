@@ -7,6 +7,7 @@ import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.url.analyze.Analyzer
 import io.github.upperpanda1.urltoolbox.core.url.analyze.CharacterAnalyzer
+import io.github.upperpanda1.urltoolbox.core.url.analyze.DeviceLogin
 import io.github.upperpanda1.urltoolbox.core.url.clean.CleanResult
 import io.github.upperpanda1.urltoolbox.core.url.clean.UrlCleaner
 
@@ -162,7 +163,7 @@ class UrlInspector(
         return (CharacterAnalyzer.analyze(original) + unwrapped).distinctBy { it.kind } + listOfNotNull(unreadable)
     }
 
-    /** Non-web links: dangerous schemes are never opened; others (mailto:, WIFI:) are just information. */
+    /** Non-web links: dangerous schemes are never opened; others (mailto:, WIFI:) are just information, but for logins. */
     private fun inspectOther(
         input: String,
         other: ParseResult.Other,
@@ -174,6 +175,7 @@ class UrlInspector(
                 if (dangerous) Severity.DANGER else Severity.INFO,
                 "${other.scheme}:",
             )
+        val login = DeviceLogin.analyzeAppLink(other.raw)
         return UrlInspection(
             input = input,
             url = other.raw,
@@ -184,8 +186,13 @@ class UrlInspector(
             unwrappedFrom = null,
             registrableDomain = null,
             unicodeHost = null,
-            findings = listOf(finding),
-            verdict = if (dangerous) Verdict.DANGER else Verdict.LOOKS_OKAY,
+            findings = login + finding,
+            verdict =
+                when {
+                    dangerous -> Verdict.DANGER
+                    login.isNotEmpty() -> Verdict.CAUTION
+                    else -> Verdict.LOOKS_OKAY
+                },
         )
     }
 }

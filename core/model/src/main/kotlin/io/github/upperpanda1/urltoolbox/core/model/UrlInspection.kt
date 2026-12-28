@@ -35,6 +35,9 @@ enum class FindingKind {
     VERY_LONG_URL,
     KNOWN_SHORTENER,
 
+    /** Opening it lets another device into the person's account, as the login codes of messengers do. */
+    DEVICE_LOGIN,
+
     /** A redirect wrapper whose destination could not be read, so only the wrapper was checked. */
     UNREADABLE_REDIRECT,
 

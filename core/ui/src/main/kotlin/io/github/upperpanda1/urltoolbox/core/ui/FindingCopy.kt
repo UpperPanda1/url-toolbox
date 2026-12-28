@@ -146,6 +146,8 @@ private val fixedCopy: Map<FindingKind, FixedCopy> =
             FixedCopy(R.string.finding_subdomains_title, R.string.finding_subdomains_text, false),
         FindingKind.KNOWN_SHORTENER to
             FixedCopy(R.string.finding_shortener_title, R.string.finding_shortener_text, false),
+        FindingKind.DEVICE_LOGIN to
+            FixedCopy(R.string.finding_device_login_title, R.string.finding_device_login_text, false),
         FindingKind.UNREADABLE_REDIRECT to
             FixedCopy(R.string.finding_unreadable_title, R.string.finding_unreadable_text, true),
         FindingKind.CHECK_INCOMPLETE to

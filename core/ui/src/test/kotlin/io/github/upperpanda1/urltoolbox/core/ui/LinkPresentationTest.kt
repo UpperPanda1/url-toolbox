@@ -96,6 +96,17 @@ class LinkPresentationTest {
         view.actionLink shouldBe "mailto:someone@example.com"
     }
 
+    /** "Not a web link" would hide that it lets somebody in. */
+    @Test
+    fun present_appLinkThatAddsADevice_saysCareful() {
+        val view = present("tg://login?token=AQIDBA")
+
+        view.verdict shouldBe Verdict.CAUTION
+        view.context.shouldBeNull()
+        view.open shouldBe OpenAction.None
+        view.reasons.first().finding.kind shouldBe FindingKind.DEVICE_LOGIN
+    }
+
     @Test
     fun present_dangerousNonWebLink_isDangerAndNeverOpens() {
         val view = present("javascript:alert(1)")

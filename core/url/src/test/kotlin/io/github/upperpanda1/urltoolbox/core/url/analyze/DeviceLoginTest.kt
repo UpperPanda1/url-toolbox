@@ -47,6 +47,7 @@ class DeviceLoginTest {
         for (link in listOf(
             "tg://login?token=AQIDBA",
             "TG://login?token=AQIDBA",
+            "tg:login?token=AQIDBA",
             "tg://login?lang=en&token=AQIDBA",
             "sgnl://linkdevice?uuid=abc&pub_key=def",
             "sgnl://linkdevice/?uuid=abc",

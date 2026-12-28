@@ -305,8 +305,9 @@ def use_the_shortcuts(phone: Phone) -> None:
         raise Failed(f"Android doesn't know the shortcuts {missing}")
 
     def shortcut(action: str) -> None:
-        # Only the launcher and the system may start it, so this asks as the system.
-        phone.adb("shell", "su", "0", "am", "start", "-W", "-n", f"{APP}/.entry.ShortcutActivity",
+        # Only the launcher and the system may start it, so this asks as the system. Without -W: the small activity never
+        # shows a window, and Android 8 would wait for one for ever.
+        phone.adb("shell", "su", "0", "am", "start", "-n", f"{APP}/.entry.ShortcutActivity",
                   "-a", f"{APP}.action.{action}")
 
     shortcut("NEW_CODE")
@@ -316,6 +317,19 @@ def use_the_shortcuts(phone: Phone) -> None:
     phone.wait(LINK, part=True)
     shortcut("SCAN")
     phone.wait("Camera view")
+
+    # From nothing, and then back by the icon: what a shortcut opened is still there, not under a second copy.
+    phone.adb("shell", "am", "force-stop", APP)
+    phone.pause(3)
+    shortcut("NEW_CODE")
+    phone.wait("Kind: Link or text")
+    phone.remember()
+    phone.adb("shell", "input", "keyevent", "3")
+    phone.pause(3)
+    phone.adb("shell", "am", "start", "-n", f"{APP}/.MainActivity", "-a", "android.intent.action.MAIN",
+              "-c", "android.intent.category.LAUNCHER", "-f", "0x10200000")
+    phone.pause(3)
+    phone.wait("Kind: Link or text")
 
 
 def use_the_tile(phone: Phone) -> None:

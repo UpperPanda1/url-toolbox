@@ -14,6 +14,8 @@ import kotlinx.serialization.json.Json
  *   the link, because the plain word appears in countless honest names.
  * @property selfHosted true for software that organisations run on their own addresses (`gitlab.gnome.org`),
  *   so the name in front of someone else's domain is ordinary.
+ * @property compound true when the name is two ordinary words (`drop-box`, `best-buy`): written with a hyphen it counts
+ *   only beside a phishing word.
  * @property unlike honest words a letter or two away from the name (`cloud` and icloud, `finance` and binance),
  *   which are never misspellings of it. Found by running the web's most visited sites through the engine.
  */
@@ -24,6 +26,7 @@ data class Brand(
     val hosts: Set<String> = emptySet(),
     val word: Boolean = false,
     val selfHosted: Boolean = false,
+    val compound: Boolean = false,
     val unlike: Set<String> = emptySet(),
 )
 

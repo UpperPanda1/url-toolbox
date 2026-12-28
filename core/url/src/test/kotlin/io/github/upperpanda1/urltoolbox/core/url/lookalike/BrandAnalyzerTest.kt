@@ -390,6 +390,7 @@ class BrandAnalyzerTest {
             "https://alerts-for-lloyds-bank.com" to "lloydsbank",
             "https://am-az-on-support.com" to "amazon",
             "https://air-bnb-rooms.com" to "airbnb",
+            "https://drop-box-login.com" to "dropbox",
         )) {
             withClue(url) {
                 val finding = only(url)
@@ -412,6 +413,10 @@ class BrandAnalyzerTest {
             "https://boo-king-size-beds.com",
             "https://git-lab-notes.example.com",
             "https://my-pay-palace.com",
+            "https://ballot-drop-box.org",
+            "https://robin-hood-festival.com",
+            "https://best-buy-tyres.com",
+            "https://us-bank-holidays.com",
             "https://www.t-mobile.pl/",
         )) {
             withClue(url) { findings(url).shouldBeEmpty() }

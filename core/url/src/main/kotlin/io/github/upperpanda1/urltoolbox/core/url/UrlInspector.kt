@@ -163,7 +163,7 @@ class UrlInspector(
         return (CharacterAnalyzer.analyze(original) + unwrapped).distinctBy { it.kind } + listOfNotNull(unreadable)
     }
 
-    /** Non-web links: dangerous schemes are never opened; others (mailto:, WIFI:) are just information, but for logins. */
+    /** Non-web links: dangerous schemes are never opened; others are information, but for logins. */
     private fun inspectOther(
         input: String,
         other: ParseResult.Other,

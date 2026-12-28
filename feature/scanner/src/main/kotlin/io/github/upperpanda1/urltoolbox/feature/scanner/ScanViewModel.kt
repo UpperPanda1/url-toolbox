@@ -32,6 +32,7 @@ import javax.inject.Inject
  * The Scan screen's state. It never holds the camera: the screen shows the camera only while there is nothing else to
  * show, and hands every frame's result to [onFrame].
  */
+@Suppress("LongParameterList") // Hilt hands them over, and each is one thing the screen does.
 @HiltViewModel
 class ScanViewModel
     @Inject

@@ -346,7 +346,8 @@
   "domains": [
    "live.com",
    "onedrive.com"
-  ]
+  ],
+  "compound": true
  },
  {
   "brand": "hotmail",
@@ -354,7 +355,8 @@
    "hotmail.com",
    "live.com",
    "outlook.com"
-  ]
+  ],
+  "compound": true
  },
  {
   "brand": "linkedin",
@@ -546,7 +548,8 @@
   "brand": "steamcommunity",
   "domains": [
    "steamcommunity.com"
-  ]
+  ],
+  "compound": true
  },
  {
   "brand": "epicgames",
@@ -555,7 +558,8 @@
   ],
   "unlike": [
    "pcgames"
-  ]
+  ],
+  "compound": true
  },
  {
   "brand": "roblox",
@@ -661,7 +665,8 @@
   "domains": [
    "bestbuy.ca",
    "bestbuy.com"
-  ]
+  ],
+  "compound": true
  },
  {
   "brand": "etsy",
@@ -958,7 +963,8 @@
   "brand": "doordash",
   "domains": [
    "doordash.com"
-  ]
+  ],
+  "compound": true
  },
  {
   "brand": "deliveroo",
@@ -981,7 +987,8 @@
    "db.tt",
    "dropbox.com",
    "dropboxusercontent.com"
-  ]
+  ],
+  "compound": true
  },
  {
   "brand": "box",
@@ -1080,7 +1087,8 @@
   "domains": [
    "force.com",
    "salesforce.com"
-  ]
+  ],
+  "compound": true
  },
  {
   "brand": "yahoo",
@@ -1255,7 +1263,8 @@
   "domains": [
    "cash.app",
    "cash.me"
-  ]
+  ],
+  "compound": true
  },
  {
   "brand": "zelle",
@@ -1398,7 +1407,8 @@
    "capitalone.ca",
    "capitalone.co.uk",
    "capitalone.com"
-  ]
+  ],
+  "compound": true
  },
  {
   "brand": "usbank",
@@ -1407,7 +1417,8 @@
   ],
   "unlike": [
    "isbank"
-  ]
+  ],
+  "compound": true
  },
  {
   "brand": "pnc",
@@ -1657,7 +1668,8 @@
   "brand": "coinbase",
   "domains": [
    "coinbase.com"
-  ]
+  ],
+  "compound": true
  },
  {
   "brand": "binance",
@@ -1714,7 +1726,8 @@
   "brand": "robinhood",
   "domains": [
    "robinhood.com"
-  ]
+  ],
+  "compound": true
  },
  {
   "brand": "bybit",
@@ -1872,7 +1885,8 @@
   "brand": "medicare",
   "domains": [
    "medicare.gov"
-  ]
+  ],
+  "compound": true
  },
  {
   "brand": "verizon",
@@ -2046,7 +2060,8 @@
   ],
   "unlike": [
    "openapi"
-  ]
+  ],
+  "compound": true
  },
  {
   "brand": "chatgpt",

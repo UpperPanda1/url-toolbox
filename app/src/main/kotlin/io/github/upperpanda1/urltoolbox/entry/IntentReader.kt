@@ -11,6 +11,9 @@ const val ACTION_NEW_CODE = "io.github.upperpanda1.urltoolbox.action.NEW_CODE"
 
 /** Reads what [EntryRouter] needs from an intent; the alias names decide which text action it was. */
 fun Intent.toIncoming(): IncomingIntent =
+    withoutFlags().copy(again = flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0)
+
+private fun Intent.withoutFlags(): IncomingIntent =
     when (action) {
         Intent.ACTION_SEND -> toShared()
         Intent.ACTION_VIEW -> IncomingIntent(IncomingKind.VIEW, dataString)

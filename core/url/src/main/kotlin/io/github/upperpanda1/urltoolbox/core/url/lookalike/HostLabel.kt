@@ -24,7 +24,8 @@ internal class Label(
             .filterTo(mutableSetOf()) { it.length >= MIN_TYPO_LENGTH }
 
     /** Whether the brand is in it with hyphens inside. Ordinary words and short names come together by chance. */
-    fun hidesInHyphens(brand: Brand): Boolean = !brand.word && !brand.selfHosted && brand.brand in joinedParts
+    fun hidesInHyphens(brand: Brand): Boolean =
+        brand.brand in joinedParts && !brand.word && !brand.selfHosted && (!brand.compound || hasPhishingWord)
 }
 
 internal class Part(

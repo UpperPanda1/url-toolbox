@@ -45,17 +45,6 @@ import io.github.upperpanda1.urltoolbox.navigation.ShellNavigation
 import io.github.upperpanda1.urltoolbox.navigation.TopLevelDestination
 
 /**
- * How something outside the app opened it: a shared or opened link, a shared picture, a shortcut or the tile.
- *
- * @property count one more for each of them, so that the same wish twice is two.
- * @property at the tab that takes it.
- */
-data class Arrival(
-    val count: Int = 0,
-    val at: TopLevelDestination = TopLevelDestination.CHECK,
-)
-
-/**
  * The app frame: a navigation bar on phones and a rail from 600 dp, around the four tabs, starting at Scan
  * (ui-build-plan.md §3). Each tab keeps its state while another one shows.
  *

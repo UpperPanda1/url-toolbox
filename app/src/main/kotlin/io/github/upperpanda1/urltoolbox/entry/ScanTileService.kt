@@ -7,11 +7,16 @@ import androidx.core.service.quicksettings.PendingIntentActivityWrapper
 import androidx.core.service.quicksettings.TileServiceCompat
 
 /**
- * The tile "Scan a code" in Android's Quick Settings. It is a button, not a switch, so it never looks turned on. Declared
- * as an active tile: Android starts the app for a tap, not each time somebody pulls the panel down.
+ * The tile "Scan a code" in Android's Quick Settings. It is a button, not a switch, so it shouldn't look turned on.
+ * Declared as an active tile: Android starts the app for a tap, not each time somebody pulls the panel down.
  */
 class ScanTileService : TileService() {
-    override fun onStartListening() {
+    override fun onTileAdded() = lookLikeAButton()
+
+    override fun onStartListening() = lookLikeAButton()
+
+    /** A new tile looks turned on until it is told otherwise. */
+    private fun lookLikeAButton() {
         qsTile?.run {
             state = Tile.STATE_INACTIVE
             updateTile()

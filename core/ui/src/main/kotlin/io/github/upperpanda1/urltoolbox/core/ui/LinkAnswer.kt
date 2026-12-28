@@ -84,7 +84,7 @@ private fun LinkButtons(
         }
         val copyText = if (view.nonWeb?.dangerous == true) R.string.link_copy_text else R.string.link_copy
         PixelButton(onClick = { actions.copy(view.actionLink) }) { Text(stringResource(copyText)) }
-        if (view.nonWeb == null) {
+        if (view.nonWeb?.dangerous != true) {
             PixelButton(onClick = { actions.share(view.actionLink) }) { Text(stringResource(R.string.link_share)) }
         }
     }

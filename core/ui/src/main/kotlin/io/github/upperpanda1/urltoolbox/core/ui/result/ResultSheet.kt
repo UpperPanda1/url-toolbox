@@ -204,8 +204,10 @@ internal fun ResultContent(
     actions: ResultActions,
     footer: @Composable () -> Unit,
 ) {
-    // `tg://…` or `example.org/menu`: the parser takes only whole web links for links, but this is all there is.
-    val onlyALink = payload is Payload.Text && inspection?.matchedText == payload.text.trim()
+    // `tg://…`: the parser takes only web links for links, but this is all there is. Not `1.2.3.4` or `backup.zip`:
+    // they may be no links at all, and what was scanned would be copied with an "https://" that nobody wrote.
+    val onlyALink =
+        payload is Payload.Text && inspection?.assumedScheme == false && inspection.matchedText == payload.text.trim()
     val source =
         when (payload) {
             is Payload.Link -> ToCheck(payload.url, oneLink = true)

@@ -21,7 +21,8 @@ class EntryRouterTest {
         kind: IncomingKind,
         text: String? = null,
         readOnly: Boolean = false,
-    ) = EntryRouter.route(IncomingIntent(kind, text, readOnly))
+        again: Boolean = false,
+    ) = EntryRouter.route(IncomingIntent(kind, text, readOnly, again))
 
     @Test
     fun route_sharedText_isChecked() {
@@ -82,6 +83,15 @@ class EntryRouterTest {
         route(IncomingKind.NEW_CODE) shouldBe EntryRequest.NewCode
     }
 
+    /** From the list of recent apps Android repeats the intent. A copied password must not be read because of that. */
+    @Test
+    fun route_comingBack_readsNeitherTheClipboardNorThePictureAgain() {
+        route(IncomingKind.CHECK_COPIED, again = true) shouldBe EntryRequest.None
+        route(IncomingKind.PICTURE, "content://com.example.photos/7", again = true) shouldBe EntryRequest.None
+        route(IncomingKind.SHARE, "https://example.org", again = true) shouldBe
+            EntryRequest.Check("https://example.org")
+    }
+
     @Test
     fun route_hugeText_isCutJustPastTheLimit() {
         val huge = "x".repeat(MAX_INPUT_CHARS + 50)
@@ -112,6 +122,13 @@ class IntentReaderTest {
         Intent(Intent.ACTION_SEND).setType("image/png").toIncoming() shouldBe IncomingIntent(IncomingKind.PICTURE, null)
         Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, "text").toIncoming() shouldBe
             IncomingIntent(IncomingKind.PICTURE, null)
+    }
+
+    @Test
+    fun comingBackByTheRecentApps_isKnown() {
+        val back = Intent(ACTION_CHECK_COPIED).addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
+
+        back.toIncoming() shouldBe IncomingIntent(IncomingKind.CHECK_COPIED, null, again = true)
     }
 
     @Test

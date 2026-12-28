@@ -1304,6 +1304,8 @@ Get to the answer without looking for the app first: from a picture in a chat, f
 | Tile | **Scan a code** | Scan. On a locked phone Android asks to unlock first | |
 
 - **The clipboard is read once, after the tap on Check**, when the screen is there. Never by itself (03-requirements.md AN-9).
+- Coming back by the recent apps repeats nothing: Android hands the same intent over again, and what was copied since may be a password.
+- The app's icon finds what a shortcut opened; there is one copy of the app, not two.
 - Back from a shortcut or the tile leaves the app, as Back from a shared link does.
 - Icons: the app's pixel icons. Tile: white, 24 dp, one colour, as Android asks. Shortcuts: `primary` of the plain theme on `primaryContainer`, because Android draws them, not we.
 - Sharing several pictures at once: not offered.
@@ -1314,6 +1316,8 @@ Get to the answer without looking for the app first: from a picture in a chat, f
 |---|---|
 | A code that signs a device in | Verdict **Careful**. Reason: "Signs another device in to your account" · "Go on only if you are signing in yourself and the code is on your own screen. Otherwise somebody else gets in." For Telegram, Signal, WhatsApp, Discord and Steam |
 | Product, main key | **Search the web**. Left out when the check digit is wrong: the number was misread |
+| A text that only looks like an address (`1.2.3.4`, `backup.zip`) | The text stays there as written, with "Link in this text" below. Only a whole link stands alone |
+| App link (`tg://…`, `upi://…`) | Copy and Share, no Open |
 | Text, quiet word | **Search the web**, beside "Make QR code". Only for a text in one line of at most 200 characters, without a link in it |
 | No app that searches | The sentence that is there for such cases: "No app can do that." |
 

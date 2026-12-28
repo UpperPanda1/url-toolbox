@@ -10,8 +10,8 @@ import io.github.upperpanda1.urltoolbox.core.url.ParsedHttpUrl
  * the code on its screen; whoever gets you to open theirs is in (url-safety-engine.md §3.1).
  */
 object DeviceLogin : Analyzer {
-    /** Telegram's and Signal's own links, `tg://login?token=…` and `sgnl://linkdevice?…`. */
-    private val appLink = Regex("^(tg://login/?\\?(.*&)?token=|sgnl://linkdevice/?\\?)", RegexOption.IGNORE_CASE)
+    /** Telegram's and Signal's own links, `tg://login?token=…` (or `tg:login?…`) and `sgnl://linkdevice?…`. */
+    private val appLink = Regex("^(tg:(//)?login/?\\?(.*&)?token=|sgnl://linkdevice/?\\?)", RegexOption.IGNORE_CASE)
 
     override fun analyze(url: ParsedHttpUrl): List<Finding> {
         val host = url.asciiHost.removePrefix("www.")

@@ -71,10 +71,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        arrival = Arrival(savedInstanceState?.getInt(ARRIVALS) ?: 0)
         if (savedInstanceState == null) {
             handle(intent)
             forgetOldScans()
+        } else {
+            val at = TopLevelDestination.entries[savedInstanceState.getInt(ARRIVED_AT)]
+            arrival = Arrival(savedInstanceState.getInt(ARRIVALS), at)
+            wantsCopied = savedInstanceState.getBoolean(WANTS_COPIED)
         }
         // The first screen comes first: it needs the processor, too.
         lifecycleScope.launch {
@@ -102,6 +105,8 @@ class MainActivity : ComponentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(ARRIVALS, arrival.count)
+        outState.putInt(ARRIVED_AT, arrival.at.ordinal)
+        outState.putBoolean(WANTS_COPIED, wantsCopied)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -113,7 +118,8 @@ class MainActivity : ComponentActivity() {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus && wantsCopied) {
             wantsCopied = false
-            copiedText()?.let { pendingCheck.offer(ToCheck(it)) }
+            // Also when nothing was copied: the answer for the link of before would look like the answer for this one.
+            pendingCheck.offer(ToCheck(copiedText()))
         }
     }
 
@@ -156,5 +162,7 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val ARRIVALS = "arrivals"
+        const val ARRIVED_AT = "arrivedAt"
+        const val WANTS_COPIED = "wantsCopied"
     }
 }

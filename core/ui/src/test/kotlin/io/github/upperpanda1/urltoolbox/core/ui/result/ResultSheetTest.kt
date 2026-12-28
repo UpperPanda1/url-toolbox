@@ -5,10 +5,14 @@ import android.app.SearchManager
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -106,12 +110,13 @@ class ResultSheetTest {
         made shouldBe listOf("tg://login?token=AQIDBA")
     }
 
+    /** A version on a label reads like an address. What was scanned has to stay there to copy. */
     @Test
-    fun aTextThatIsOnlyALinkWithoutItsBeginning_isTheLink() {
-        show("www.example.org/menu")
+    fun aTextThatOnlyLooksLikeAnAddress_isStillThereAsWritten() {
+        show("1.2.3.4")
 
-        compose.onNodeWithText("Looks okay").assertIsDisplayed()
-        compose.onNodeWithText("Link in this text").assertDoesNotExist()
+        compose.onNodeWithTag("result_card").assert(hasAnyDescendant(hasText("1.2.3.4")))
+        compose.onNodeWithText("Link in this text").assertExists()
     }
 
     /** The text and the link in it each have a Copy. By ear they were the same button twice. */

@@ -28,4 +28,5 @@ internal val KNOWN_OTHER_SCHEMES =
         "otpauth",
         "bitcoin",
         "matmsg",
+        "tg",
     )

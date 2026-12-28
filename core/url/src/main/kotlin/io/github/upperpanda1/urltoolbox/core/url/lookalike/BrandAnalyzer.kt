@@ -15,7 +15,8 @@ import io.github.upperpanda1.urltoolbox.core.url.text.toUnicodeLabel
  * 2. one edit from a 6 to 8 letter brand, or two from a longer one, after mapping rn→m, vv→w, 0→o, 1→l:
  *    TYPOSQUAT, DANGER (a hyphenated part only next to a phishing word; not for word brands);
  * 3. the brand spelled right on another ending (`paypal.xyz`), as a hyphenated part (`paypal-shop`), with
- *    hyphens inside (`pay-pal-shop`), or joined to phishing words or digits (`paypallogin`, `paypal123`): BRAND_NAME, CAUTION.
+ *    hyphens inside (`pay-pal-shop`), or joined to phishing words or digits (`paypallogin`, `paypal123`):
+ *    BRAND_NAME, CAUTION.
  * In a subdomain of someone else's domain: BRAND_IN_SUBDOMAIN, DANGER for the brand itself or in look-alike
  * letters, CAUTION for a misspelling or the brand with a phishing word.
  *

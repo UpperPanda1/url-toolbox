@@ -25,6 +25,8 @@ data class IncomingIntent(
     val kind: IncomingKind,
     val text: String?,
     val readOnly: Boolean = false,
+    /** The person came back by the list of recent apps, and Android repeats what opened the app once. */
+    val again: Boolean = false,
 )
 
 sealed interface EntryRequest {
@@ -56,9 +58,11 @@ object EntryRouter {
     fun route(intent: IncomingIntent): EntryRequest =
         when (intent.kind) {
             IncomingKind.SCAN -> EntryRequest.Scan
-            IncomingKind.CHECK_COPIED -> EntryRequest.CheckCopied
+            // Coming back isn't another tap on "Check", and what was copied since may be a password.
+            IncomingKind.CHECK_COPIED -> if (intent.again) EntryRequest.None else EntryRequest.CheckCopied
             IncomingKind.NEW_CODE -> EntryRequest.NewCode
-            IncomingKind.PICTURE -> picture(intent.text)
+            // The right to read it was lent for the first time only.
+            IncomingKind.PICTURE -> if (intent.again) EntryRequest.None else picture(intent.text)
             IncomingKind.OTHER -> EntryRequest.None
             else -> text(intent)
         }

@@ -8,9 +8,9 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /**
- * Gets the link engine ready while the person is still aiming the camera or finding the link. Without it, the first check
- * after a start waits for the rules, the brands and the list of domain endings (M7a plan, F11). Nothing is loaded twice:
- * the app has one engine, and who asks for it meanwhile waits for this.
+ * Gets the link engine ready while the person is still aiming the camera or finding the link. Without it, the first
+ * check after a start waits for the rules, the brands and the list of domain endings (M7a plan, F11). Nothing is loaded
+ * twice: the app has one engine, and who asks for it meanwhile waits for this.
  */
 class LoadEngine
     @Inject

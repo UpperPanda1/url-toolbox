@@ -79,7 +79,7 @@ each part did what its design said. For every feature, also write one test per r
 person does to what the screen says: the router's QR code, the chat message with two links, a look at another
 tab and back, Back after a share.
 
-**Test the app as it ships:** `AppFlowTest` starts the real activity with the real dependency graph, database and settings.
+**Test the app as it ships:** `AppFlowTest` (and `WaysInTest` for the share sheet and the shortcuts) starts the real activity with the real dependency graph, database and settings.
 On its first run it found a crash that 800 other tests had missed. Every new screen gets a step in it.
 
 **The whole app without the internet** (M5a): `MadeUpInternet` in `app/src/test` is a proxy on this machine plus a certificate the

@@ -25,9 +25,9 @@
 | Question | Answer |
 |---|---|
 | Structure | 20 modules, rules kept apart from Android, screens without state of their own, tests that say what they check [code: read module by module, a few files only in part] |
-| Size | 4.0 MB for one processor type, 6.8 MB for all [measured: built here, the same numbers as in the CHANGELOG] |
+| Size | 4.0 MB for one processor type, 6.8 MB for all [measured: built here; numbers in the CHANGELOG] |
 | Battery, by reading the code | Nothing runs in the background: no service, no scheduled work, no wake lock. The camera is on only while Scan shows and nothing covers it. At most 10 pictures a second are looked at, of 1280 × 960, and only the part inside the frame. The database is watched only while a screen shows it [code] |
-| Battery, measured | On an emulator, since Task 8: what the app does when it is open and nobody touches it, and after it is left. A phone's battery can only be judged on a phone |
+| Battery, measured | On emulators with Android 8 and 16: open and untouched, the app works 0.00 to 0.01 s in 20 s; after it is left 0.00 s, without the camera and without keeping the phone awake ([numbers](../superpowers/plans/2026-12-28-m7a-everyday-ways-in.md#measured-on-githubs-emulators)). A phone's battery can only be judged on a phone |
 | Checks on GitHub | Green on the last commit, the emulators and the release build's own run included [measured: `gh api`, 2026-12-28] |
 
 ## 3. What similar apps do

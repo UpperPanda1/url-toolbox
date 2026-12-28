@@ -1303,7 +1303,7 @@ Get to the answer without looking for the app first: from a picture in a chat, f
 | | **New QR** (long: Make a QR code) | Make, QR code | What was typed there is still there |
 | Tile | **Scan a code** | Scan. On a locked phone Android asks to unlock first | |
 
-- **The clipboard is read once, after the tap on Check**, when the screen is there. Never by itself (03-requirements.md AN-9).
+- **The clipboard is read once, after the tap on Check**, when the screen is there. If Android answers with nothing, the app looks again for one second, because Android 16 can refuse it while windows change. Never by itself (03-requirements.md AN-9).
 - Coming back by the recent apps repeats nothing: Android hands the same intent over again, and what was copied since may be a password.
 - The app's icon finds what a shortcut opened; there is one copy of the app, not two.
 - Back from a shortcut or the tile leaves the app, as Back from a shared link does.

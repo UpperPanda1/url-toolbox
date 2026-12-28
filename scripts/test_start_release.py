@@ -64,6 +64,14 @@ class ReadingTheCamera(unittest.TestCase):
         self.assertFalse(sr.has_camera(f"  12-28 : DISCONNECT device 0 client for package {sr.APP} (PID 4000)\n"
                                        f"  12-28 : CONNECT device 0 client for package {sr.APP} (PID 4000)\n"))
 
+    def test_a_note_about_an_earlier_use_is_not_the_camera_now(self):
+        """What Android 16 wrote half a minute after the app had let go of the camera (2026-12-28)."""
+        self.assertFalse(sr.has_camera(f"12-28 01:31:56 : DISCONNECT device 1 client for package {sr.APP} (PID 4683)\n"
+                                       f"12-28 01:31:30 : CONNECT device 1 client for package {sr.APP} (PID 4683)\n"
+                                       "Device 1 is closed, no client instance\n"
+                                       "12-28 01:31:56 : Device 1 is open. Client instance dump:\n"
+                                       f"Client package: {sr.APP}\n"))
+
 
 class ReadingNumbers(unittest.TestCase):
     def test_work_of_a_process(self):

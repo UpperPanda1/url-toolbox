@@ -3,6 +3,45 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-28 — M7a: more ways in, sharper answers
+
+**Request:** critically analyse the roadmap and the next steps; explore the app and check that its features work; is it well built, quick, light and easy on the battery; what similar F-Droid apps do; plan step by step, build improvements in the same look, buttons and pills not too big; the gate after the building (owner, 2026-12-28).
+[Review of the app](docs/reviews/2026-12-28-app-and-roadmap-review.md) · [plan and what came of it](docs/superpowers/plans/2026-12-28-m7a-everyday-ways-in.md#as-built-2026-12-28).
+
+**What changed**
+
+1. **A new warning for codes that sign somebody else in** to your Telegram, Signal, WhatsApp, Discord or Steam account. Such links said "Not a web link" or "Looks okay" before.
+2. **200 more short-link services,** above all those behind QR codes on posters and menus. Check offers to trace them now.
+3. **Cleaner links** from TikTok, Instagram, YouTube, Spotify, eBay, AliExpress, Temu, LinkedIn and others, and Steam's detour is taken out.
+4. **Fewer false alarms:** of the 50,000 most visited sites 185 are warned about, 234 before. Brands written with hyphens inside (`wells-fargo-login`) are found now.
+5. **Share a picture** from a chat or the gallery to URL Toolbox, and it reads the code in it.
+6. **Hold the app's icon** for Scan, Check (what you copied) and New QR. **A Quick Settings tile** "Scan a code".
+7. **"Search the web"** for a product's number or a short text. It opens the search app you chose; URL Toolbox contacts nobody.
+8. **A scanned text that is only a link** is shown once, not twice.
+9. **The first check after a start doesn't wait any more** for the lists to load: they load right after the first screen is there.
+
+No new permission, no new library, nothing that runs in the background. Keys stay 40 dp, at most three in a row.
+
+**How it was verified:**
+- Gate on the last code commit: **1,740 Gradle tests, 0 failures** (was 1,693; `core/url` 318, `core/ui` 197, `core/data` 153, `feature/library` 150, `core/payload` 110, `app` 108, `feature/check` 104, `feature/generator` 103, `core/network` 91, `feature/settings` 82, `feature/scanner` 77, `feature/shortener` 67, `core/designsystem` 61, `core/database` 35, `core/datastore` 26, `core/screenshots` 22, `core/qr` 14, `core/barcode` 12, `core/model` 10), 91 script tests, no lint issues, coverage above 90 % where required. Four pictures are new and four re-recorded, all looked at.
+- Release APK arm64 4,010,588 bytes (was 3,999,396), universal 6,839,892 (was 6,828,700). `check_apk.py` and `check_min_api.py` OK.
+- **The release build, used by a script,** on Android 8 and 16: now also a shared picture, the three shortcuts, once from the home screen and once from nothing, the icon after a shortcut, the tile, and a login code. It found a fault that no other test could: Android 16 refused the clipboard for a moment, and "Check" stayed empty. The app looks again now, and it worked in the runs after that. While nobody touches the app it does nothing: 0.00 to 0.01 seconds of work in 20, on both. It lets go of the camera when left, and starts from nothing in 0.2 to 0.35 seconds there.
+- **Mutation checks:** 38 deliberate breakages of the new rules. 35 were caught at once; for three a test was missing and is there now.
+- **An independent review:** ten findings, all fixed. The two that mattered most: the icon could have opened a second copy of the app after a shortcut, and coming back by the recent apps would have read the clipboard again without a tap.
+- **Emulators** with Android 8 and 17: the tests of the single modules passed on commit `a8a8357`; loading the lists and the first answer took 0.15 s there.
+- **Battery, by reading the code:** no service, no scheduled work, no wake lock; the camera is on only while Scan shows.
+
+**Not verified:** nothing ran on a phone. The emulator is no measure of a phone's speed or battery, and its camera shows no code. The tile on a locked phone, sharing from real apps and the search app were not tried by hand. The login links were built from published descriptions, not scanned from the real services.
+
+**What to test on your phone:**
+1. Hold a picture with a QR code in your gallery or a chat, share it to URL Toolbox: the result opens. Back: you are in the other app again.
+2. Hold the app's icon: Scan, Check, New QR. Copy a link first, then tap Check: it is there. Type something in Make, leave, tap the icon, then New QR: it is still there.
+3. Edit your Quick Settings and drag in "Scan a code". It must not look turned on. Tap it, once with the phone locked, too.
+4. Scan a product and tap "Search the web": which app opens, and does it find the product?
+5. Telegram Desktop shows a login code: scan it with URL Toolbox. It says "Careful" and that it signs another device in.
+6. Close the app fully, open it and scan a code straight away: does the answer come at once?
+7. Then the [short phone list](docs/next-steps.md#the-short-phone-list).
+
 ## 2026-12-28 — M8a: ready for the store, version 1.0.0
 
 **Request:** critically analyse the roadmap, check the plan for the next steps, plan step by step and build it; align the docs and the handoff; keep the look consistent: pixel art but sleek, buttons and pills not too big; the gate only after the building (owner, 2026-12-28).

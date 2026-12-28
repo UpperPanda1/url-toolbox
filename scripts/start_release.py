@@ -66,11 +66,14 @@ def our_crash(log: str) -> str:
 
 
 def has_camera(service: str) -> bool:
-    """Whether the app holds the camera now, by the camera service's own words: its newest event about us, or its list."""
-    if re.search(rf"Client package: {re.escape(APP)}\b", service, re.I):
-        return True
+    """
+    Whether the app holds the camera now, by the camera service's own words: its newest event about us. Only without one
+    by its list, because Android 16 also keeps what that said when the camera was closed last.
+    """
     newest = re.search(rf"(\w+) device \S+ client for package {re.escape(APP)}\b", service)
-    return bool(newest) and newest.group(1) == "CONNECT"
+    if newest:
+        return newest.group(1) == "CONNECT"
+    return bool(re.search(rf"Client package: {re.escape(APP)}\b", service, re.I))
 
 
 def about_the_camera(service: str) -> list[str]:

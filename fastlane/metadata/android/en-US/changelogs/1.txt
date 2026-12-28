@@ -3,6 +3,7 @@ The first release.
 • Scan QR codes and barcodes and keep them in folders, with names, colours and tags
 • Check where a link really goes, and clean it
 • Make QR codes and short links
+• Start from a shared picture, the app's icon or a Quick Settings tile
 • Ask VirusTotal, with your own key
 • Export everything into one file, and import it
 

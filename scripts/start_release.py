@@ -330,6 +330,9 @@ def use_the_shortcuts(phone: Phone) -> None:
               "-c", "android.intent.category.LAUNCHER", "-f", "0x10200000")
     phone.pause(3)
     phone.wait("Kind: Link or text")
+    # Away from the field: over the keyboard the next step couldn't tap the bar below.
+    shortcut("SCAN")
+    phone.wait("Camera view")
 
 
 def use_the_tile(phone: Phone) -> None:

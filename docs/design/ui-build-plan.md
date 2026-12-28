@@ -1285,7 +1285,49 @@ No button, no icon, no new kind of control. The app sends nothing: what is writt
 
 By a program, in the gate, for pictures of Android 14 and newer: every control has a name; at least 48 dp to the touch; no two controls that sound the same or cover each other; text at 4.5 : 1 or more, 3 : 1 from 24 sp on, or 18.66 sp in bold; of a text in two colours the stronger one counts; an order of reading that ends. Left out on purpose, each with its reason in the code.
 
-## 14. Later screens
+## 14. M7a: more ways in, and two new answers (2026-12-28)
 
-Planned here, using the headings above, before each milestone starts: after 1.0 tiles and shortcuts (M7), rule updates (M9), and each settings page with the feature it
+Facts and tasks: [M7a plan](../superpowers/plans/2026-12-28-m7a-everyday-ways-in.md). Why: [review](../reviews/2026-12-28-app-and-roadmap-review.md).
+
+### 14.1 Job
+
+Get to the answer without looking for the app first: from a picture in a chat, from the icon, from the bar above the screen. Every way ends on a screen that exists.
+
+### 14.2 Ways in
+
+| From | Name people read | Lands on | Then |
+|---|---|---|---|
+| Share sheet, a picture | URL Toolbox | Scan, with the code's result, as if picked there | Back: the app the picture came from. No camera permission needed |
+| The app's icon, held | **Scan** | Scan | |
+| | **Check** (long: Check what you copied) | Check, with the copied text in it | Nothing copied: Check, empty |
+| | **New QR** (long: Make a QR code) | Make, QR code | What was typed there is still there |
+| Tile | **Scan a code** | Scan. On a locked phone Android asks to unlock first | |
+
+- **The clipboard is read once, after the tap on Check**, when the screen is there. Never by itself (03-requirements.md AN-9).
+- Back from a shortcut or the tile: as after tapping the icon.
+- Icons: the app's pixel icons. Tile: white, 24 dp, one colour, as Android asks. Shortcuts: `primary` of the plain theme on `primaryContainer`, because Android draws them, not we.
+- Sharing several pictures at once: not offered.
+
+### 14.3 Words
+
+| Where | Words |
+|---|---|
+| A code that signs a device in | Verdict **Careful**. Reason: "Signs another device in to your account" · "Go on only if you are signing in yourself and the code is on your own screen. Otherwise somebody else gets in." For Telegram, Signal, WhatsApp, Discord and Steam |
+| Product, main key | **Search the web**. Left out when the check digit is wrong: the number was misread |
+| Text, quiet word | **Search the web**, above "Make QR code". Only for a text in one line of at most 200 characters, without a link in it |
+| No app that searches | The sentence that is there for such cases: "No app can do that." |
+
+A tap hands the words to the search app or browser the person has chosen. URL Toolbox contacts nobody.
+
+### 14.4 Accessibility and motion
+
+Nothing moves. Shortcuts and tile are read out by Android with their names. The new reason is part of the verdict that is read out already.
+
+### 14.5 Checks
+
+Screenshots, light and dark: a login code's result; a product; a short text. Keys measured: 40 dp. On the emulators: every way in, with the release build.
+
+## 15. Later screens
+
+Planned here, using the headings above, before each milestone starts: after 1.0 the rest of M7, rule updates (M9), and each settings page with the feature it
 belongs to. Each plan is reviewed against ui-ux.md before code is written.

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown when the app's icon is held (ui-build-plan.md §14). The actions are the constants in IntentReader.kt; Android
+     allows no string resources in an intent here. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:icon="@mipmap/ic_shortcut_scan"
+        android:shortcutId="scan"
+        android:shortcutLongLabel="@string/shortcut_scan_long"
+        android:shortcutShortLabel="@string/shortcut_scan">
+        <intent
+            android:action="io.github.upperpanda1.urltoolbox.action.SCAN"
+            android:targetClass="io.github.upperpanda1.urltoolbox.entry.ShortcutActivity"
+            android:targetPackage="io.github.upperpanda1.urltoolbox" />
+    </shortcut>
+    <shortcut
+        android:icon="@mipmap/ic_shortcut_check"
+        android:shortcutId="check"
+        android:shortcutLongLabel="@string/shortcut_check_long"
+        android:shortcutShortLabel="@string/shortcut_check">
+        <intent
+            android:action="io.github.upperpanda1.urltoolbox.action.CHECK_COPIED"
+            android:targetClass="io.github.upperpanda1.urltoolbox.entry.ShortcutActivity"
+            android:targetPackage="io.github.upperpanda1.urltoolbox" />
+    </shortcut>
+    <shortcut
+        android:icon="@mipmap/ic_shortcut_new_qr"
+        android:shortcutId="new_qr"
+        android:shortcutLongLabel="@string/shortcut_new_qr_long"
+        android:shortcutShortLabel="@string/shortcut_new_qr">
+        <intent
+            android:action="io.github.upperpanda1.urltoolbox.action.NEW_CODE"
+            android:targetClass="io.github.upperpanda1.urltoolbox.entry.ShortcutActivity"
+            android:targetPackage="io.github.upperpanda1.urltoolbox" />
+    </shortcut>
+</shortcuts>

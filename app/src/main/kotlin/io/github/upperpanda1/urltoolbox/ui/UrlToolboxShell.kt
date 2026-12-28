@@ -45,11 +45,21 @@ import io.github.upperpanda1.urltoolbox.navigation.ShellNavigation
 import io.github.upperpanda1.urltoolbox.navigation.TopLevelDestination
 
 /**
+ * How something outside the app opened it: a shared or opened link, a shared picture, a shortcut or the tile.
+ *
+ * @property count one more for each of them, so that the same wish twice is two.
+ * @property at the tab that takes it.
+ */
+data class Arrival(
+    val count: Int = 0,
+    val at: TopLevelDestination = TopLevelDestination.CHECK,
+)
+
+/**
  * The app frame: a navigation bar on phones and a rail from 600 dp, around the four tabs, starting at Scan
  * (ui-build-plan.md §3). Each tab keeps its state while another one shows.
  *
- * @param checkRequests how many shared or opened links the activity routed to Check; each new one
- *   opens the Check tab once, even after a rotation.
+ * @param arrival what opened the app from outside; each one shows its tab once, even after a rotation.
  * @param onOpenLink opens a link in a real browser; false when there is none.
  * @param onCheckText hands a text to the Check screen.
  * @param onShortenLink hands a link to the Make tab, to be shortened.
@@ -58,7 +68,7 @@ import io.github.upperpanda1.urltoolbox.navigation.TopLevelDestination
 @Composable
 fun UrlToolboxShell(
     modifier: Modifier = Modifier,
-    checkRequests: Int = 0,
+    arrival: Arrival = Arrival(),
     onOpenLink: (String) -> Boolean = { false },
     onCheckText: (ToCheck) -> Unit = {},
     onShortenLink: (String) -> Unit = {},
@@ -66,11 +76,11 @@ fun UrlToolboxShell(
     screens: ShellScreens = remember { ShellScreens() },
 ) {
     var navigation by rememberSaveable(stateSaver = ShellNavigationSaver) { mutableStateOf(ShellNavigation()) }
-    var handledCheckRequests by rememberSaveable { mutableIntStateOf(0) }
-    LaunchedEffect(checkRequests) {
-        if (checkRequests > handledCheckRequests) {
-            handledCheckRequests = checkRequests
-            navigation = navigation.openedFromOutside()
+    var handledArrivals by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(arrival) {
+        if (arrival.count > handledArrivals) {
+            handledArrivals = arrival.count
+            navigation = navigation.openedFromOutside(arrival.at)
         }
     }
     val layoutType = NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfo())

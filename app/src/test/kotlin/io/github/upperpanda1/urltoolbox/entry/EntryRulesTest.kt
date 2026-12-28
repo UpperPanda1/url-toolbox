@@ -1,5 +1,7 @@
 package io.github.upperpanda1.urltoolbox.entry
 
+import android.content.Intent
+import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
 import io.github.upperpanda1.urltoolbox.core.url.MAX_INPUT_CHARS
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
@@ -11,6 +13,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+
+private const val APP = "io.github.upperpanda1.urltoolbox"
 
 class EntryRouterTest {
     private fun route(
@@ -58,10 +62,64 @@ class EntryRouterTest {
     }
 
     @Test
+    fun route_sharedPicture_isRead() {
+        route(IncomingKind.PICTURE, "content://com.example.photos/7") shouldBe
+            EntryRequest.ReadPicture("content://com.example.photos/7")
+    }
+
+    /** A `file:` address would be read with our own rights, not with those of the app that shares. */
+    @Test
+    fun route_pictureThatIsNoContent_isIgnored() {
+        for (address in listOf("file:///data/data/$APP/databases/library.db", "https://example.org/a.png", "", null)) {
+            route(IncomingKind.PICTURE, address) shouldBe EntryRequest.None
+        }
+    }
+
+    @Test
+    fun route_shortcutsAndTile_openTheirScreen_whateverComesWithThem() {
+        route(IncomingKind.SCAN) shouldBe EntryRequest.Scan
+        route(IncomingKind.CHECK_COPIED, "https://example.org") shouldBe EntryRequest.CheckCopied
+        route(IncomingKind.NEW_CODE) shouldBe EntryRequest.NewCode
+    }
+
+    @Test
     fun route_hugeText_isCutJustPastTheLimit() {
         val huge = "x".repeat(MAX_INPUT_CHARS + 50)
 
         (route(IncomingKind.SHARE, huge) as EntryRequest.Check).text.length shouldBe MAX_INPUT_CHARS + 1
+    }
+}
+
+/** What Android really hands over, read from an [Intent]. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [26, 37])
+class IntentReaderTest {
+    private val picture = "content://com.example.photos/7".toUri()
+
+    @Test
+    fun sharedPicture_isItsAddress_evenWithWordsBeside() {
+        val share =
+            Intent(Intent.ACTION_SEND)
+                .setType("image/jpeg")
+                .putExtra(Intent.EXTRA_STREAM, picture)
+                .putExtra(Intent.EXTRA_TEXT, "Look")
+
+        share.toIncoming() shouldBe IncomingIntent(IncomingKind.PICTURE, picture.toString())
+    }
+
+    @Test
+    fun sharedPicture_withoutAnAddress_hasNone() {
+        Intent(Intent.ACTION_SEND).setType("image/png").toIncoming() shouldBe IncomingIntent(IncomingKind.PICTURE, null)
+        Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, "text").toIncoming() shouldBe
+            IncomingIntent(IncomingKind.PICTURE, null)
+    }
+
+    @Test
+    fun ourOwnActions_areKnown() {
+        Intent(ACTION_SCAN).toIncoming().kind shouldBe IncomingKind.SCAN
+        Intent(ACTION_CHECK_COPIED).toIncoming().kind shouldBe IncomingKind.CHECK_COPIED
+        Intent(ACTION_NEW_CODE).toIncoming().kind shouldBe IncomingKind.NEW_CODE
+        Intent(Intent.ACTION_MAIN).toIncoming().kind shouldBe IncomingKind.OTHER
     }
 }
 

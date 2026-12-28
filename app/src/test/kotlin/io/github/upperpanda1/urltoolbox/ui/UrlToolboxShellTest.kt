@@ -7,6 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -49,10 +50,10 @@ class UrlToolboxShellTest {
     private val checked = mutableListOf<String>()
 
     @Composable
-    private fun Shell(checkRequests: Int = 0) =
+    private fun Shell(arrival: Arrival = Arrival()) =
         UrlToolboxTheme(dynamicColor = false) {
             UrlToolboxShell(
-                checkRequests = checkRequests,
+                arrival = arrival,
                 onCheckText = { checked += "${it.text} ${it.trace}" },
                 screens = standInScreens(),
             )
@@ -212,11 +213,11 @@ class UrlToolboxShellTest {
 
     @Test
     fun checkRequest_switchesToCheck() {
-        var requests by mutableIntStateOf(0)
-        compose.setContent { Shell(requests) }
+        var arrival by mutableStateOf(Arrival())
+        compose.setContent { Shell(arrival) }
         navItem("Make").performClick()
 
-        requests = 1
+        arrival = Arrival(1)
 
         compose.onNodeWithTag("screen_Check").assertIsDisplayed()
         navItem("Check").assertIsSelected()
@@ -225,8 +226,8 @@ class UrlToolboxShellTest {
     @Test
     fun checkRequest_alreadyHandled_isNotRepeatedAfterRotation() {
         val restoration = StateRestorationTester(compose)
-        var requests by mutableIntStateOf(1)
-        restoration.setContent { Shell(requests) }
+        var arrival by mutableStateOf(Arrival(1))
+        restoration.setContent { Shell(arrival) }
         compose.onNodeWithTag("screen_Check").assertIsDisplayed()
         navItem("Make").performClick()
 
@@ -265,7 +266,7 @@ class UrlToolboxShellTest {
 
     @Test
     fun checkRequest_backLeavesTheAppInsteadOfOpeningScan() {
-        compose.setContent { Shell(checkRequests = 1) }
+        compose.setContent { Shell(Arrival(1)) }
         compose.onNodeWithTag("screen_Check").assertIsDisplayed()
         compose.waitForIdle()
 

@@ -4,7 +4,21 @@ import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.url.MAX_INPUT_CHARS
 
 /** How text reached the app (ui-build-plan.md §4.10), read from the intent by the activity. */
-enum class IncomingKind { SHARE, VIEW, CHECK_SELECTION, CLEAN_SELECTION, OTHER }
+enum class IncomingKind {
+    SHARE,
+    VIEW,
+    CHECK_SELECTION,
+    CLEAN_SELECTION,
+
+    /** A shared picture; the text is its address. */
+    PICTURE,
+
+    /** The app icon's shortcuts and the tile (§14). */
+    SCAN,
+    CHECK_COPIED,
+    NEW_CODE,
+    OTHER,
+}
 
 /** The parts of an incoming intent the rules need, so they are plain JVM tests. */
 data class IncomingIntent(
@@ -23,19 +37,44 @@ sealed interface EntryRequest {
         val text: String,
     ) : EntryRequest
 
+    /** Look for codes in the picture at this address. */
+    data class ReadPicture(
+        val address: String,
+    ) : EntryRequest
+
+    data object Scan : EntryRequest
+
+    /** Check what was copied; read only now, because the person asked for it. */
+    data object CheckCopied : EntryRequest
+
+    data object NewCode : EntryRequest
+
     data object None : EntryRequest
 }
 
 object EntryRouter {
-    fun route(intent: IncomingIntent): EntryRequest {
+    fun route(intent: IncomingIntent): EntryRequest =
+        when (intent.kind) {
+            IncomingKind.SCAN -> EntryRequest.Scan
+            IncomingKind.CHECK_COPIED -> EntryRequest.CheckCopied
+            IncomingKind.NEW_CODE -> EntryRequest.NewCode
+            IncomingKind.PICTURE -> picture(intent.text)
+            IncomingKind.OTHER -> EntryRequest.None
+            else -> text(intent)
+        }
+
+    /** Only from another app's own shelf: a `file:` address would be opened with our rights, not with theirs. */
+    private fun picture(address: String?): EntryRequest =
+        address?.takeIf { it.startsWith("content://") }?.let(EntryRequest::ReadPicture) ?: EntryRequest.None
+
+    private fun text(intent: IncomingIntent): EntryRequest {
         val whole = intent.text?.takeIf { it.isNotBlank() } ?: return EntryRequest.None
         // The engine reads no further than its limit; one character more tells the screen that there was more.
         val text = whole.take(MAX_INPUT_CHARS + 1)
         return when (intent.kind) {
-            IncomingKind.SHARE, IncomingKind.CHECK_SELECTION -> EntryRequest.Check(text)
             IncomingKind.VIEW -> if (isWebLink(text)) EntryRequest.Check(text) else EntryRequest.None
             IncomingKind.CLEAN_SELECTION -> if (intent.readOnly) EntryRequest.Check(text) else EntryRequest.Clean(whole)
-            IncomingKind.OTHER -> EntryRequest.None
+            else -> EntryRequest.Check(text)
         }
     }
 

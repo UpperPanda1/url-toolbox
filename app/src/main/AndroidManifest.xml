@@ -40,6 +40,12 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
+            <!-- Share a picture: the codes in it are read in Scan (§14). -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
             <!-- Readers who choose URL Toolbox as their browser get every link checked first. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -48,7 +54,33 @@
                 <data android:scheme="http" />
                 <data android:scheme="https" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
+
+        <!-- The shortcuts of the app's icon start this one, which hands on to MainActivity (see its comment). -->
+        <activity
+            android:name=".entry.ShortcutActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <!-- The tile "Scan a code". Only Android itself holds the permission, so only it can start this. -->
+        <service
+            android:name=".entry.ScanTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_scan"
+            android:label="@string/tile_scan"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
 
         <!-- Text selection: Check link opens Check with the selected text. -->
         <activity-alias

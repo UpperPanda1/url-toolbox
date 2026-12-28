@@ -6,8 +6,8 @@ import androidx.navigation3.runtime.NavKey
  * Where the reader is in the shell, as plain data so the back rules are JVM tests.
  *
  * @property tab the tab that is showing, also while another screen is above it.
- * @property root the tab Back ends on: Scan, or Check when another app opened the link, so that Back
- *   returns to that app instead of starting the scanner.
+ * @property root the tab Back ends on: Scan, or the one that something outside the app opened, such as Check for a
+ *   shared link, so that Back returns to where the person came from instead of starting the scanner.
  * @property cameFrom the tab that handed something over to [tab], such as a link to check; Back returns there.
  * @property half what the Make tab shows; the choice lasts while the app is open.
  * @property halfBefore the half of Make that handed something over to the other one; Back returns there first.
@@ -44,8 +44,13 @@ data class ShellNavigation(
             handOver(TopLevelDestination.MAKE).copy(half = to)
         }
 
-    fun openedFromOutside() =
-        ShellNavigation(tab = TopLevelDestination.CHECK, root = TopLevelDestination.CHECK, half = half)
+    /** Something outside the app opened it [at] a tab; a new code is a QR code, not a short link. */
+    fun openedFromOutside(at: TopLevelDestination = TopLevelDestination.CHECK) =
+        ShellNavigation(
+            tab = at,
+            root = at,
+            half = if (at == TopLevelDestination.MAKE) MakeHalf.QR_CODE else half,
+        )
 
     fun openSettings() = copy(above = listOf(SettingsKey))
 

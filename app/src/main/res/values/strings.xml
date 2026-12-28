@@ -8,7 +8,14 @@
     <string name="destination_library">Library</string>
     <string name="destination_settings">Settings</string>
 
-
+    <!-- Held app icon and Quick Settings (ui-build-plan.md §14); short names fit 10 letters, long ones 25, the tile 18 -->
+    <string name="shortcut_scan">Scan</string>
+    <string name="shortcut_scan_long">Scan a code</string>
+    <string name="shortcut_check">Check</string>
+    <string name="shortcut_check_long">Check what you copied</string>
+    <string name="shortcut_new_qr">New QR</string>
+    <string name="shortcut_new_qr_long">Make a QR code</string>
+    <string name="tile_scan">Scan a code</string>
 
     <!-- Text selection actions (ui-build-plan.md §4.10) -->
     <string name="process_text_check">Check link</string>

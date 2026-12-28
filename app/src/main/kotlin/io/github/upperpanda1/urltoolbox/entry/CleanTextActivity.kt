@@ -30,7 +30,8 @@ class CleanTextActivity : ComponentActivity() {
         when (val request = EntryRouter.route(intent.toIncoming())) {
             is EntryRequest.Clean -> lifecycleScope.launch { clean(request.text) }
             is EntryRequest.Check -> openCheck(request.text)
-            EntryRequest.None -> finish()
+            // It is only ever started with a selected text.
+            else -> finish()
         }
     }
 

@@ -58,6 +58,7 @@ class ScanViewModelTest {
     }
     private val library = FakeLibrary()
     private var pictures = PictureReader { null }
+    private val shared = PendingPicture()
 
     @Before
     fun setUp() {
@@ -79,6 +80,7 @@ class ScanViewModelTest {
             read,
             library,
             { pictures.read(it) },
+            shared,
             main,
             savedState,
         )
@@ -262,6 +264,46 @@ class ScanViewModelTest {
 
             library.items.single().content shouldBe "hello"
             vm.sheet.shouldBeNull()
+        }
+
+    /** From the share sheet, before the screen was there and while a result is open. */
+    @Test
+    fun sharedPicture_isReadOnce_andTakesThePlaceOfWhatWasOpen() =
+        runTest(main) {
+            var read = 0
+            pictures =
+                PictureReader {
+                    read++
+                    listOf(qr("shared ${it.lastPathSegment}"))
+                }
+            shared.offer(Uri.parse("content://photos/1"))
+            val vm = viewModel()
+            runCurrent()
+            vm.result.code.text shouldBe "shared 1"
+            vm.result.code.source shouldBe ItemSource.IMAGE
+
+            shared.offer(Uri.parse("content://photos/2"))
+            runCurrent()
+            vm.result.code.text shouldBe "shared 2"
+
+            // Another window's Scan screen, or this one after a rotation, finds nothing left to read.
+            viewModel()
+            runCurrent()
+            read shouldBe 2
+        }
+
+    @Test
+    fun sharedPicture_thatWontOpen_closesTheOldResult_soTheMessageIsSeen() =
+        runTest(main) {
+            val vm = viewModel()
+            runCurrent()
+            vm.scan("hello", now = 0)
+
+            shared.offer(Uri.parse("content://photos/1"))
+            runCurrent()
+
+            vm.sheet.shouldBeNull()
+            vm.uiState.value.message shouldBe ScanMessage.PictureUnreadable
         }
 
     @Test

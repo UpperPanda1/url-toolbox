@@ -7,8 +7,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
@@ -19,10 +20,14 @@ import io.github.upperpanda1.urltoolbox.core.ui.ToCheck
 import io.github.upperpanda1.urltoolbox.entry.BrowserLauncher
 import io.github.upperpanda1.urltoolbox.entry.EntryRequest
 import io.github.upperpanda1.urltoolbox.entry.EntryRouter
+import io.github.upperpanda1.urltoolbox.entry.copiedText
 import io.github.upperpanda1.urltoolbox.entry.toIncoming
 import io.github.upperpanda1.urltoolbox.feature.check.PendingCheckInput
 import io.github.upperpanda1.urltoolbox.feature.generator.PendingCodeInput
+import io.github.upperpanda1.urltoolbox.feature.scanner.PendingPicture
 import io.github.upperpanda1.urltoolbox.feature.shortener.PendingShortenInput
+import io.github.upperpanda1.urltoolbox.navigation.TopLevelDestination
+import io.github.upperpanda1.urltoolbox.ui.Arrival
 import io.github.upperpanda1.urltoolbox.ui.UrlToolboxShell
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -46,16 +51,22 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var library: LibraryRepository
 
+    @Inject
+    lateinit var pendingPicture: PendingPicture
+
     /**
-     * Counts the shared or opened links this activity routed to Check. Saved like the shell's count of the ones
-     * it has shown, so the two stay in step: a rotation shows nothing again, and the next shared link still opens.
+     * What opened the app from outside last. Its count is saved like the shell's count of the ones it has shown, so
+     * the two stay in step: a rotation shows nothing again, and the next shared link still opens.
      */
-    private var checkRequests by mutableIntStateOf(0)
+    private var arrival by mutableStateOf(Arrival())
+
+    /** "Check" of the icon's shortcuts was tapped, and the window hasn't got the focus yet that reading takes. */
+    private var wantsCopied = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        checkRequests = savedInstanceState?.getInt(CHECK_REQUESTS) ?: 0
+        arrival = Arrival(savedInstanceState?.getInt(ARRIVALS) ?: 0)
         if (savedInstanceState == null) {
             handle(intent)
             forgetOldScans()
@@ -67,7 +78,7 @@ class MainActivity : ComponentActivity() {
             dynamicColor?.let { dynamic ->
                 UrlToolboxTheme(dynamicColor = dynamic) {
                     UrlToolboxShell(
-                        checkRequests = checkRequests,
+                        arrival = arrival,
                         onOpenLink = browser::open,
                         onCheckText = pendingCheck::offer,
                         onShortenLink = pendingShorten::offer,
@@ -80,7 +91,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putInt(CHECK_REQUESTS, checkRequests)
+        outState.putInt(ARRIVALS, arrival.count)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -88,12 +99,38 @@ class MainActivity : ComponentActivity() {
         handle(intent)
     }
 
-    private fun handle(intent: Intent) {
-        val request = EntryRouter.route(intent.toIncoming())
-        if (request is EntryRequest.Check) {
-            pendingCheck.offer(ToCheck(request.text))
-            checkRequests++
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && wantsCopied) {
+            wantsCopied = false
+            copiedText()?.let { pendingCheck.offer(ToCheck(it)) }
         }
+    }
+
+    private fun handle(intent: Intent) {
+        when (val request = EntryRouter.route(intent.toIncoming())) {
+            is EntryRequest.Check -> {
+                pendingCheck.offer(ToCheck(request.text))
+                arriveAt(TopLevelDestination.CHECK)
+            }
+            is EntryRequest.ReadPicture -> {
+                pendingPicture.offer(request.address.toUri())
+                arriveAt(TopLevelDestination.SCAN)
+            }
+            EntryRequest.Scan -> arriveAt(TopLevelDestination.SCAN)
+            EntryRequest.CheckCopied -> {
+                wantsCopied = true
+                arriveAt(TopLevelDestination.CHECK)
+                if (hasWindowFocus()) onWindowFocusChanged(true)
+            }
+            EntryRequest.NewCode -> arriveAt(TopLevelDestination.MAKE)
+            // Clean belongs to CleanTextActivity.
+            is EntryRequest.Clean, EntryRequest.None -> Unit
+        }
+    }
+
+    private fun arriveAt(tab: TopLevelDestination) {
+        arrival = Arrival(arrival.count + 1, tab)
     }
 
     /** "Keep scans for 30 days" is applied when the app opens, so nothing has to run in the background. */
@@ -108,6 +145,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private companion object {
-        const val CHECK_REQUESTS = "checkRequests"
+        const val ARRIVALS = "arrivals"
     }
 }

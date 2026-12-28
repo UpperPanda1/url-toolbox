@@ -29,9 +29,14 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.core.net.toUri
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import io.github.upperpanda1.urltoolbox.core.testing.MadeUpAndroidKeyStore
+import io.github.upperpanda1.urltoolbox.entry.ACTION_CHECK_COPIED
+import io.github.upperpanda1.urltoolbox.entry.ACTION_NEW_CODE
+import io.github.upperpanda1.urltoolbox.entry.ACTION_SCAN
+import io.github.upperpanda1.urltoolbox.entry.ShortcutActivity
 import okhttp3.OkHttp
 import org.junit.After
 import org.junit.Before
@@ -86,6 +91,9 @@ class AppFlowTest {
         shadowOf(app.packageManager).setSystemFeature(PackageManager.FEATURE_CAMERA_ANY, hasCamera)
         scenario = ActivityScenario.launch(MainActivity::class.java)
     }
+
+    private fun copy(text: String) =
+        app.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
 
     private fun waitFor(
         text: String,
@@ -168,6 +176,59 @@ class AppFlowTest {
 
         waitFor("Careful")
         compose.onNodeWithTag("screen_Check").assertIsDisplayed()
+    }
+
+    /** The reader of codes can't run here; that it finds the code in a shared picture is shown on the emulators. */
+    @Test
+    fun aSharedPicture_goesToScan_andSaysWhenItCantBeOpened() {
+        val picture = "content://com.example.photos/1".toUri()
+        shadowOf(app.contentResolver).registerInputStream(picture, "not a picture".byteInputStream())
+        val share =
+            Intent(app, MainActivity::class.java)
+                .setAction(Intent.ACTION_SEND)
+                .setType("image/png")
+                .putExtra(Intent.EXTRA_STREAM, picture)
+        scenario = ActivityScenario.launch(share)
+
+        waitFor("That picture couldn't be opened.")
+        compose.onNodeWithTag("screen_Scan").assertIsDisplayed()
+    }
+
+    @Test
+    fun shortcutCheck_readsWhatWasCopied_onceTheScreenIsThere() {
+        copy("https://example.org/copied")
+
+        scenario = ActivityScenario.launch(Intent(app, MainActivity::class.java).setAction(ACTION_CHECK_COPIED))
+
+        waitFor("Looks okay")
+        compose.onNodeWithTag("screen_Check").assertIsDisplayed()
+        compose.onNodeWithText("https://example.org/copied", substring = true).assertExists()
+    }
+
+    @Test
+    fun shortcutCheck_withNothingCopied_isCheckAsItIs() {
+        app.getSystemService(ClipboardManager::class.java).clearPrimaryClip()
+
+        scenario = ActivityScenario.launch(Intent(app, MainActivity::class.java).setAction(ACTION_CHECK_COPIED))
+
+        waitFor("Paste")
+        compose.onNodeWithTag("screen_Check").assertIsDisplayed()
+    }
+
+    /** Android closes everything a shortcut's own activity belongs to, so the shortcuts go through one without a face. */
+    @Test
+    fun shortcuts_openTheAppThatIsThere_withWhatWasTypedInIt() {
+        for (action in listOf(ACTION_SCAN, ACTION_CHECK_COPIED, ACTION_NEW_CODE)) {
+            ActivityScenario.launch<ShortcutActivity>(Intent(app, ShortcutActivity::class.java).setAction(action))
+            val next = checkNotNull(shadowOf(app).nextStartedActivity) { "$action opened nothing" }
+
+            check(next.component == ComponentName(app, MainActivity::class.java) && next.action == action) { "$next" }
+            val kept =
+                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            check(next.flags == kept) { "flags of $next" }
+        }
+        val info = app.packageManager.getActivityInfo(ComponentName(app, ShortcutActivity::class.java), 0)
+        check(!info.exported && info.taskAffinity.isNullOrEmpty()) { "$info" }
     }
 
     @Test

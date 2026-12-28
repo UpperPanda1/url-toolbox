@@ -60,6 +60,23 @@ class ShellNavigationTest {
         shared.openSettings().back() shouldBe shared
     }
 
+    /** A shared picture, a shortcut or the tile: Back leaves the app again, whatever was open in it. */
+    @Test
+    fun openedFromOutside_atAnotherTab_isThatTabAlone() {
+        val busy = start.select(LIBRARY).openSettings()
+
+        busy.openedFromOutside(SCAN).backStack shouldBe listOf(ScanKey)
+        busy.openedFromOutside(MAKE).backStack shouldBe listOf(MakeKey)
+    }
+
+    @Test
+    fun openedFromOutside_forANewCode_showsTheQrHalf_andElsewhereKeepsTheHalf() {
+        val shortening = start.select(MAKE).choose(SHORT_LINK)
+
+        shortening.openedFromOutside(MAKE).half shouldBe QR_CODE
+        shortening.openedFromOutside(CHECK).half shouldBe SHORT_LINK
+    }
+
     @Test
     fun openedFromOutside_thenAnotherTab_backGoesToCheckFirst() {
         val library = start.openedFromOutside().select(LIBRARY)

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PixelIcons.Make, three dp a pixel in the middle of a shortcut's icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="@color/ic_launcher_ink"
+        android:pathData="M51,30h6v3h-6zM51,33h6v3h-6zM69,33h3v3h-3zM51,36h6v3h-6zM66,36h9v3h-9zM48,39h12v3h-12zM69,39h3v3h-3zM48,42h12v3h-12zM45,45h18v3h-18zM39,48h30v3h-30zM30,51h48v3h-48zM30,54h48v3h-48zM39,57h30v3h-30zM45,60h18v3h-18zM48,63h12v3h-12zM48,66h12v3h-12zM51,69h6v3h-6zM51,72h6v3h-6zM51,75h6v3h-6z" />
+</vector>

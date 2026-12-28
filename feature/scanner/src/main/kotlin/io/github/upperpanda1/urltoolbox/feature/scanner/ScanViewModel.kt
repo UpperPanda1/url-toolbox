@@ -21,6 +21,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -39,6 +40,7 @@ class ScanViewModel
         private val read: ReadCode,
         private val library: LibraryRepository,
         private val pictures: PictureReader,
+        private val shared: PendingPicture,
         @param:DefaultDispatcher private val dispatcher: CoroutineDispatcher,
         private val savedState: SavedStateHandle,
     ) : ViewModel() {
@@ -61,6 +63,14 @@ class ScanViewModel
 
         init {
             restore()
+            viewModelScope.launch {
+                shared.picture.filterNotNull().collect { picture ->
+                    if (!shared.take(picture)) return@collect
+                    // What the last code opened would lie over a message about this picture.
+                    showSheet(null)
+                    readPicture(picture)
+                }
+            }
         }
 
         /**

@@ -1314,7 +1314,7 @@ Get to the answer without looking for the app first: from a picture in a chat, f
 |---|---|
 | A code that signs a device in | Verdict **Careful**. Reason: "Signs another device in to your account" · "Go on only if you are signing in yourself and the code is on your own screen. Otherwise somebody else gets in." For Telegram, Signal, WhatsApp, Discord and Steam |
 | Product, main key | **Search the web**. Left out when the check digit is wrong: the number was misread |
-| Text, quiet word | **Search the web**, above "Make QR code". Only for a text in one line of at most 200 characters, without a link in it |
+| Text, quiet word | **Search the web**, beside "Make QR code". Only for a text in one line of at most 200 characters, without a link in it |
 | No app that searches | The sentence that is there for such cases: "No app can do that." |
 
 A tap hands the words to the search app or browser the person has chosen. URL Toolbox contacts nobody.

@@ -1,5 +1,6 @@
 package io.github.upperpanda1.urltoolbox.core.ui.result
 
+import android.app.SearchManager
 import android.content.ActivityNotFoundException
 import android.content.ContentValues
 import android.content.Intent
@@ -49,6 +50,7 @@ internal fun PayloadAction.toIntent(here: ZoneId = ZoneId.systemDefault()): Inte
                 .putExtra("sms_body", message.body)
         is PayloadAction.OpenMap -> Intent(Intent.ACTION_VIEW, mapUri(place))
         is PayloadAction.AddEvent -> eventIntent(event, here)
+        is PayloadAction.SearchWeb -> Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, words)
     }
 
 @RequiresApi(Build.VERSION_CODES.R)

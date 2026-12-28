@@ -1,9 +1,6 @@
 package io.github.upperpanda1.urltoolbox.feature.library
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,6 +12,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.ui.QuietAction
+import io.github.upperpanda1.urltoolbox.core.ui.QuietWords
 import io.github.upperpanda1.urltoolbox.feature.library.organise.path
 
 /** The name of the open folder or tag, and what can be done with it. */
@@ -36,7 +34,7 @@ internal fun PlaceHeader(
         modifier = Modifier.padding(horizontal = Spacing.l).semantics { heading() },
     )
     if (place != OpenPlace.Unsorted) {
-        QuietWords {
+        QuietWords(Modifier.padding(horizontal = Spacing.l)) {
             QuietAction(stringResource(R.string.library_rename), onClick = actions.rename)
             if ((place as? OpenPlace.OfFolder)?.folder?.parent == null && place is OpenPlace.OfFolder) {
                 QuietAction(stringResource(R.string.organise_new_folder), onClick = actions.newFolder)
@@ -45,12 +43,3 @@ internal fun PlaceHeader(
         }
     }
 }
-
-/** A line of words to tap, as under the buttons of a result. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun QuietWords(content: @Composable () -> Unit) =
-    FlowRow(
-        Modifier.padding(horizontal = Spacing.l),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.xl),
-    ) { content() }

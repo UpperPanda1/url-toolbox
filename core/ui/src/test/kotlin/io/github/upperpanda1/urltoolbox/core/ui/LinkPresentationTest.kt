@@ -104,7 +104,9 @@ class LinkPresentationTest {
         view.verdict shouldBe Verdict.CAUTION
         view.context.shouldBeNull()
         view.open shouldBe OpenAction.None
-        view.reasons.first().finding.kind shouldBe FindingKind.DEVICE_LOGIN
+        view.reasons
+            .first()
+            .finding.kind shouldBe FindingKind.DEVICE_LOGIN
     }
 
     @Test

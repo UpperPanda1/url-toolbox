@@ -91,14 +91,13 @@ private fun LinkButtons(
 }
 
 /** The quiet words that take a link to the Make tab, each only where it can work, after [before]. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MakeWords(
     view: LinkView,
     onShorten: (String) -> Unit,
     onMakeCode: ((String) -> Unit)?,
     before: @Composable () -> Unit = {},
-) = FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xl)) {
+) = QuietWords {
     before()
     view.shortenLink?.let { QuietAction(stringResource(R.string.link_shorten)) { onShorten(it) } }
     if (view.codeLink != null && onMakeCode != null) {

@@ -35,6 +35,7 @@ import io.github.upperpanda1.urltoolbox.core.ui.LinkActions
 import io.github.upperpanda1.urltoolbox.core.ui.LinkAnswer
 import io.github.upperpanda1.urltoolbox.core.ui.MakeWords
 import io.github.upperpanda1.urltoolbox.core.ui.QuietAction
+import io.github.upperpanda1.urltoolbox.core.ui.QuietWords
 import io.github.upperpanda1.urltoolbox.core.ui.R
 import io.github.upperpanda1.urltoolbox.core.ui.Reasons
 import io.github.upperpanda1.urltoolbox.core.ui.SectionTitle
@@ -203,19 +204,26 @@ internal fun ResultContent(
     actions: ResultActions,
     footer: @Composable () -> Unit,
 ) {
+    // `tg://…` or `example.org/menu`: the parser takes only whole web links for links, but this is all there is.
+    val onlyALink = payload is Payload.Text && inspection?.matchedText == payload.text.trim()
     val source =
         when (payload) {
             is Payload.Link -> ToCheck(payload.url, oneLink = true)
-            is Payload.Text -> ToCheck(payload.text)
+            is Payload.Text -> ToCheck(payload.text.trim(), oneLink = onlyALink)
             else -> null
         }?.takeIf { inspection?.url != null }
     SheetColumn {
-        payloadView(payload)?.let { view ->
+        payloadView(payload)?.takeUnless { onlyALink }?.let { view ->
             PayloadCard(payload.type.look(), view.rows, Modifier.testTag("result_card"), view.note)
             Column {
                 PayloadButtons(view, payload.mainAction(), actions, sayText = source?.oneLink == false)
-                if (payload.canBeRemade(inspection)) {
-                    QuietAction(stringResource(R.string.link_make_code)) { actions.makeCode(text) }
+                QuietWords {
+                    payload.search(inspection)?.let {
+                        QuietAction(stringResource(R.string.result_search_web)) { actions.launch(it) }
+                    }
+                    if (payload.canBeRemade(inspection)) {
+                        QuietAction(stringResource(R.string.link_make_code)) { actions.makeCode(text) }
+                    }
                 }
             }
         }

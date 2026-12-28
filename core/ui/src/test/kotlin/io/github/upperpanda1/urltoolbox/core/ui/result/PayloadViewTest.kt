@@ -137,6 +137,25 @@ class PayloadViewTest {
         action(ssid = "\u00E4".repeat(17)) shouldBe settings
     }
 
+    /** The number of a misread code belongs to another product, or to none. */
+    @Test
+    fun mainAction_product_isASearch_unlessItWasMisread() {
+        PayloadParser.parse("4006381333931", BarcodeFormat.EAN_13).mainAction(37) shouldBe
+            PayloadAction.SearchWeb("4006381333931")
+        PayloadParser.parse("4006381333932", BarcodeFormat.EAN_13).mainAction(37).shouldBeNull()
+    }
+
+    @Test
+    fun search_isOfferedForWordsAPersonWouldType() {
+        Payload.Text("  Table 12, order at the bar\n").search(null) shouldBe
+            PayloadAction.SearchWeb("Table 12, order at the bar")
+        Payload.Text("x".repeat(200)).search(null) shouldBe PayloadAction.SearchWeb("x".repeat(200))
+        Payload.Text("x".repeat(201)).search(null).shouldBeNull()
+        Payload.Text("first line\nsecond line").search(null).shouldBeNull()
+        Payload.Text(" ").search(null).shouldBeNull()
+        Payload.Phone("123").search(null).shouldBeNull()
+    }
+
     @Test
     fun mainAction_eventWithoutATime_hasNone() {
         Payload.Event("Party", start = null).mainAction(37).shouldBeNull()

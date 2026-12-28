@@ -48,6 +48,7 @@ class ResultScreenshotTest {
             "link" to "http://shop.example.com/menu?utm_source=poster",
             "textWithLink" to "Your parcel is waiting. Pay here: https://paypa1.com/fee",
             "text" to "Table 12, order at the bar",
+            "loginCode" to "tg://login?token=AQIDBAUGBwgJCgsMDQ4PEA",
             "wifi" to "WIFI:S:Cafe Pixel;T:WPA;P:secret-word;;",
             "contact" to
                 "BEGIN:VCARD\nVERSION:3.0\nN:Lovelace;Ada\nFN:Ada Lovelace\nORG:Analytical Engines\n" +
@@ -92,18 +93,22 @@ class ResultScreenshotTest {
 
     private fun payload(name: String) = PayloadParser.parse(codes.getValue(name))
 
+    private val product = PayloadParser.parse("4006381333931", BarcodeFormat.EAN_13)
+
     private val misread = PayloadParser.parse("4006381333932", BarcodeFormat.EAN_13)
 
     @Test
     fun everyKind_light() {
         codes.keys.forEach { capture("${it}_light", payload(it), dark = false) }
         capture("product_light", misread, dark = false)
+        capture("productRight_light", product, dark = false)
     }
 
     @Test
     fun everyKind_dark() {
         codes.keys.forEach { capture("${it}_dark", payload(it), dark = true) }
         capture("product_dark", misread, dark = true)
+        capture("productRight_dark", product, dark = true)
     }
 
     /** A short link from the Library, as its sheet shows it, to a harmless place and to a worrying one. */

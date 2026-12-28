@@ -1,6 +1,7 @@
 package io.github.upperpanda1.urltoolbox.core.ui.result
 
 import android.app.Activity
+import android.app.SearchManager
 import android.content.ContentValues
 import android.content.Intent
 import android.net.Uri
@@ -47,6 +48,16 @@ class PayloadIntentsTest {
     @Config(sdk = [29])
     fun wifi_beforeAndroid11_opensWifiSettings() {
         intent("WIFI:S:Cafe;T:WPA;P:12345678;;").action shouldBe Settings.ACTION_WIFI_SETTINGS
+    }
+
+    /** The person's own search app or browser gets the words; we ask nobody. */
+    @Test
+    fun product_isHandedToTheSearchApp() {
+        val intent = PayloadAction.SearchWeb("4006381333931").toIntent()!!
+
+        intent.action shouldBe Intent.ACTION_WEB_SEARCH
+        intent.getStringExtra(SearchManager.QUERY) shouldBe "4006381333931"
+        intent.data shouldBe null
     }
 
     /** `#` starts a fragment in a link; lost, the number would be another one. */

@@ -16,6 +16,7 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.model.FolderInfo
 import io.github.upperpanda1.urltoolbox.core.ui.LinkyMessage
 import io.github.upperpanda1.urltoolbox.core.ui.QuietAction
+import io.github.upperpanda1.urltoolbox.core.ui.QuietWords
 import io.github.upperpanda1.urltoolbox.core.ui.Tile
 import io.github.upperpanda1.urltoolbox.core.ui.TileRow
 
@@ -40,7 +41,9 @@ internal fun LazyListScope.folders(
         return
     }
     item(key = "new folder") {
-        QuietWords { QuietAction(stringResource(R.string.organise_new_folder), onClick = place.newFolder) }
+        QuietWords(Modifier.padding(horizontal = Spacing.l)) {
+            QuietAction(stringResource(R.string.organise_new_folder), onClick = place.newFolder)
+        }
     }
     folderRows(state.folders.filter { it.folder.parent == null }, onEvent)
     if (state.unsorted > 0) {

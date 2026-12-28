@@ -1,6 +1,7 @@
 package io.github.upperpanda1.urltoolbox.core.ui.result
 
 import android.os.Build
+import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.payload.WifiSecurity
 
@@ -35,6 +36,11 @@ sealed interface PayloadAction {
     data class AddEvent(
         val event: Payload.Event,
     ) : PayloadAction
+
+    /** By the person's own search app or browser. */
+    data class SearchWeb(
+        val words: String,
+    ) : PayloadAction
 }
 
 /** Null when there is nothing for another app to do. [sdk] is the phone's Android version. */
@@ -48,8 +54,19 @@ fun Payload.mainAction(sdk: Int = Build.VERSION.SDK_INT): PayloadAction? =
         is Payload.Geo -> PayloadAction.OpenMap(this)
         // A calendar needs to know when.
         is Payload.Event -> PayloadAction.AddEvent(this).takeIf { start != null }
-        is Payload.Link, is Payload.Text, is Payload.Product -> null
+        is Payload.Product -> PayloadAction.SearchWeb(code).takeIf { checkDigitValid }
+        is Payload.Link, is Payload.Text -> null
     }
+
+/**
+ * A search for a text, a quiet word because Copy is what most texts are for. Only for what somebody would type into a
+ * search field, and not when [inspection] found a link in it: that has offers of its own.
+ */
+internal fun Payload.search(inspection: UrlInspection?): PayloadAction? {
+    val words = (this as? Payload.Text)?.text?.trim().orEmpty()
+    val typeable = words.length in 1..MAX_SEARCH_CHARS && '\n' !in words && '\r' !in words
+    return if (typeable && inspection?.url == null) PayloadAction.SearchWeb(words) else null
+}
 
 /**
  * Whether Android's own "Save this network?" can take it: from Android 11, and only what its form of a network
@@ -70,3 +87,4 @@ private fun String.isPlainAscii() = all { it in ' '..'~' }
 
 private val WPA_PASSWORD = 8..63
 private const val MAX_SSID_BYTES = 32
+private const val MAX_SEARCH_CHARS = 200

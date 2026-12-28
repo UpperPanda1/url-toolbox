@@ -1,5 +1,8 @@
 package io.github.upperpanda1.urltoolbox.core.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.material3.Text
@@ -10,6 +13,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
+
+/** A line of [QuietAction]s, as under the buttons of a result. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun QuietWords(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) = FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(Spacing.xl)) { content() }
 
 /**
  * What else can be done with a result: a word below its three buttons, never a fourth button (ui-build-plan.md §6.6).

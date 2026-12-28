@@ -72,4 +72,5 @@ private fun PayloadAction.label(): Int =
         is PayloadAction.WriteMessage -> R.string.result_write_message
         is PayloadAction.OpenMap -> R.string.result_open_map
         is PayloadAction.AddEvent -> R.string.result_add_event
+        is PayloadAction.SearchWeb -> R.string.result_search_web
     }

@@ -179,6 +179,7 @@
     <string name="result_write_message">Write message</string>
     <string name="result_open_map">Open in maps</string>
     <string name="result_add_event">Add to calendar</string>
+    <string name="result_search_web">Search the web</string>
     <string name="result_copy_password">Copy password</string>
     <string name="result_copy_name">Copy name</string>
     <string name="result_network_saved">Network saved.</string>

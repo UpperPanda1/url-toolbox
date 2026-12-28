@@ -1,6 +1,7 @@
 package io.github.upperpanda1.urltoolbox.core.ui.result
 
 import android.app.Activity
+import android.app.SearchManager
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -87,9 +88,30 @@ class ResultSheetTest {
         show("Order at https://www.example.org/lemon please")
 
         compose.onNodeWithText("Shorten").assertExists()
+        compose.onNodeWithText("Search the web").assertDoesNotExist()
         compose.onNodeWithText("Make QR code").performScrollTo().performClick()
 
         made shouldBe listOf("Order at https://www.example.org/lemon please")
+    }
+
+    /** `tg://…` or `example.org/menu`: a text to the parser, but there is nothing in it beside the link. */
+    @Test
+    fun aTextThatIsOnlyALink_isShownOnce_asTheLink() {
+        show("tg://login?token=AQIDBA ")
+
+        compose.onNodeWithText("Careful").assertIsDisplayed()
+        compose.onNodeWithText("Link in this text").assertDoesNotExist()
+        compose.onNodeWithText("Text").assertDoesNotExist()
+        compose.onNodeWithText("Make QR code").performScrollTo().performClick()
+        made shouldBe listOf("tg://login?token=AQIDBA")
+    }
+
+    @Test
+    fun aTextThatIsOnlyALinkWithoutItsBeginning_isTheLink() {
+        show("www.example.org/menu")
+
+        compose.onNodeWithText("Looks okay").assertIsDisplayed()
+        compose.onNodeWithText("Link in this text").assertDoesNotExist()
     }
 
     /** The text and the link in it each have a Copy. By ear they were the same button twice. */
@@ -115,6 +137,17 @@ class ResultSheetTest {
 
         compose.onNodeWithText("Copy").assertIsDisplayed()
         compose.onNodeWithText("Make QR code").assertDoesNotExist()
+    }
+
+    @Test
+    fun search_ofAText_startsTheSearchApp() {
+        show("Table 12, order at the bar")
+
+        compose.onNodeWithText("Search the web").performClick()
+
+        val started = shadowOf(compose.activity).nextStartedActivity
+        started.action shouldBe Intent.ACTION_WEB_SEARCH
+        started.getStringExtra(SearchManager.QUERY) shouldBe "Table 12, order at the bar"
     }
 
     /** Android's Wi-Fi screen closes itself unless it was started for a result, and then nothing would happen. */

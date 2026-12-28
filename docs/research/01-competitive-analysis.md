@@ -1,6 +1,6 @@
 # 01 · Competitive analysis of F-Droid apps
 
-**Date:** 2026-12-19 · **Status:** Research complete · **Author:** Claude (research pass)
+**Date:** 2026-12-19, four of the apps read again 2026-12-28 ([review](../reviews/2026-12-28-app-and-roadmap-review.md) §3) · **Status:** Research complete · **Author:** Claude (research pass)
 
 URL Toolbox combines five jobs that today are spread across separate F-Droid apps:
 shortening, QR generation, QR/barcode scanning with a saved library, link cleaning,
@@ -132,12 +132,12 @@ no F-Droid app offers multi-provider shortening. Nobody offers folders/tags for 
 | 5 | Generator with structured forms (URL, text, Wi-Fi, contact, email, SMS, geo, event) | Binary Eye, Atharok | Must |
 | 6 | Share target + link-handler (VIEW) interception | URLCheck, Link Clear | Must |
 | 7 | `PROCESS_TEXT` action (clean / inspect / shorten selected text) | Untracker | Should |
-| 8 | Quick Settings tiles: Scan, Clean clipboard | Link Clear, liteshort | Should |
+| 8 | Quick Settings tile: Scan (M7a). Clean clipboard turned down: it changes it unseen | Link Clear, liteshort | Should |
 | 9 | Display mode for generated codes | QR Code Displayer | Should |
 | 10 | VirusTotal BYOK | URLCheck | Should |
 | 11 | Hosts/blocklist labelling (opt-in list download) | URLCheck | Could |
 | 12 | Duplicate-scan counting, hex/raw view | Binary Eye | Could |
-| 13 | Open-data product lookup for EAN/UPC | Atharok | Later |
+| 13 | Open-data product lookup for EAN/UPC. Instead "Search the web" since M7a: no host of ours to ask | Atharok | Later |
 
 ## 5. Things we deliberately do differently
 

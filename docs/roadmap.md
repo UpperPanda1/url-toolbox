@@ -28,7 +28,8 @@ changelog), and the owner's phone-test list (the development sandbox has no devi
 | M5b | Keys, T.LY and SmartLnks | Page Keys in Settings, keys encrypted on the phone, T.LY and TinyURL and spoo.me with a key, SmartLnks as a hand-off ([plan](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md)) | M5a |
 | M5c | Own spoo.me server | A server of one's own for spoo.me; small, on the page Keys. After 1.0, if wanted (decisions log Q18) | M5b |
 | M6 | VirusTotal | Look a link up with the person's own free key, and have it scanned ([plan](superpowers/plans/2026-12-26-m6-virustotal.md)) | M1, M5b (the encrypted key store) |
-| M7 | Integrations | QS tiles, launcher shortcuts, "Open with" polish, multi-URL text. After 1.0, if wanted (Q16) | M1–M6 |
+| M7a | More ways in, sharper answers | Pictures from the share sheet, shortcuts, a tile, web search for products; QR-service short links, login codes, more trackers, fewer false alarms; a quick first check ([plan](superpowers/plans/2026-12-28-m7a-everyday-ways-in.md)) | M8a; before the release (owner, 2026-12-28) |
+| M7b | The rest of the integrations | A checked link kept in the Library, "open at once", "Shorten" for selected text, scanning in a row, a widget. After 1.0, if wanted (Q16) | M7a |
 | M8a | Ready for the store | Newest cleaning rules, accessibility check, store pictures and text, version 1.0.0, F-Droid's recipe | M3b |
 | M8b | Release 1.0 | Repository public, release key, merge to `main`, dry run, tag, request to F-Droid | M8a, the first phone run and what it finds, Q12, Q14, Q23 |
 | M9 | Rule updates | Opt-in updates of the cleaning rules between releases, split off M6 on 2026-12-26. After 1.0, if wanted (Q21) | M8b |
@@ -227,13 +228,13 @@ right after M4a (Q19).
 - **Exit, met but for the real key:** a recorded answer for every row of the plan's table; no request before a tap, shown by a test of the whole app; the key in no file and no other request. A real key and real answers are for the owner, because VirusTotal can't be reached from the sandbox.
 - **Moved out on 2026-12-26:** rule updates (M9) and blocklists (Q21). The brief names neither.
 
-## M7 · Integrations
+## M7a · More ways in, sharper answers (built 2026-12-28)  ·  M7b · The rest
 
-- Quick Settings tiles: *Scan*, *Clean clipboard* (foreground read via a translucent activity), started
-  with AndroidX `TileServiceCompat` and a `PendingIntent` (N16; confirm the Android 14 change in the plan).
-- Launcher shortcuts: Scan, Check clipboard, New QR. "Shorten" in the text-selection menu (ui-ux.md §4).
-- "Open immediately when there are no warnings" option for the VIEW flow.
-- Optional home-screen widget (Glance) — only if size/battery budget allows.
+- **M7a, built** ([As built](superpowers/plans/2026-12-28-m7a-everyday-ways-in.md#as-built-2026-12-28), [screens](design/ui-build-plan.md) §14, [review](reviews/2026-12-28-app-and-roadmap-review.md)). Before the release, because the owner asked for more comfort and features on 2026-12-28, and because the answers for QR-code short links and login codes shouldn't wait.
+- Links: QR-code services count as short links; codes that sign another device in are warned about; trackers of a dozen big sites; brands with a hyphen inside; 49 honest sites fewer warned about.
+- Ways in: a shared picture, three shortcuts on the icon, a tile. "Search the web" for a product or a short text.
+- The link engine loads early; the start check measures work, memory and starting time on two emulators.
+- **M7b, after 1.0 and only if wanted:** keeping a checked link in the Library (the one to take first); "open at once when there are no warnings" for links opened with URL Toolbox; "Shorten" for a selected text; scanning many codes in a row; a widget, if size and battery allow.
 
 ## M8a · Ready for the store  ·  M8b · Release 1.0
 

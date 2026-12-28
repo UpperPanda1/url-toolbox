@@ -2,19 +2,21 @@
 
 **Asked:** analyse the roadmap and the next steps critically; explore the app as it is and check that its features work as intended; is it well built, quick, light and easy on the battery; what other apps on F-Droid do; plan and build what makes it better, in the same look, buttons and pills not too big; the gate after the building (owner, 2026-12-28).
 
-**Result:** the app does what its documents say and is well built. No fault that stops it was found. But the answer a person gets is wrong or weak in four places, all about links as people meet them today, and the first check after a start is slow. The rest is comfort: ways into the app that were planned (M7) and are missing. Both make up **M7a**, built now, before the release. The [plan](../superpowers/plans/2026-12-28-m7a-everyday-ways-in.md) has nine tasks.
+**Result:** the app does what its documents say and is well built. No fault that stops it was found. But the answer a person gets is wrong or weak in five places, all about links as people meet them today, and the first check after a start is slow. The rest is comfort: ways into the app that were planned (M7) and are missing. Both make up **M7a**, built now, before the release. The [plan](../superpowers/plans/2026-12-28-m7a-everyday-ways-in.md) has nine tasks.
 
 ## 1. Findings
 
 | # | Weight | Finding | Evidence | What changes |
 |---|---|---|---|---|
-| F1 | High | **The short links in QR codes read "Looks okay".** Of 125 real-looking links put through the engine, every one of a QR-code service (`qrco.de`, `me-qr.com`, `qrs.ly` and others) came out as an ordinary site. These hide where they go as `bit.ly` does, and are the ones most used in malicious codes. So did `share.google`, `maps.app.goo.gl`, `a.co` and TikTok's | [measured: a throwaway test, 2026-12-28]; [verified: [Unit 42](https://unit42.paloaltonetworks.com/qr-codes-as-attack-vector/), 2026-02-13, names the three] | They read "Can't tell yet", with Trace (Task 1) |
+| F1 | High | **The short links in QR codes read "Looks okay".** Of 125 real-looking links put through the engine, every one of a QR-code service (`qrco.de`, `me-qr.com`, `qrs.ly` and others) came out as an ordinary site. These hide where they go as `bit.ly` does, and are the ones most used in malicious codes. So did `share.google` | [measured: a throwaway test, 2026-12-28]; [verified: [Unit 42](https://unit42.paloaltonetworks.com/qr-codes-as-attack-vector/), 2026-02-13, names the three] | They read "Can't tell yet", with Trace (Task 1) |
 | F2 | High | **Codes that sign somebody else in to your account get no warning.** Telegram, Signal and WhatsApp add a device with a QR code. Whoever gets you to scan theirs reads your messages from then on. We said "Not a web link" | [measured]; [verified: [Telegram](https://core.telegram.org/api/links), [Google on Signal](https://cloud.google.com/blog/topics/threat-intelligence/russia-targeting-signal-messenger), Unit 42] | "Careful", with the reason in a sentence (Task 2) |
 | F3 | Med | **Trackers stay in links of today's biggest sites:** TikTok, Threads, LinkedIn, eBay, AliExpress, Temu, the BBC, some of Instagram's and YouTube's. ClearURLs' rules don't know them | [measured], names confirmed in two lists that don't depend on each other | Rules of our own (Task 3) |
 | F4 | Med | **A brand written with a hyphen inside is missed:** `wellsfargo-login.top` is caught, `wells-fargo-login.top` isn't | [measured] | Only if it causes no false alarm among 50,000 well-known sites (Task 4) |
 | F5 | Med | **The first check after a start waits for the engine to load:** 0.45 to 0.8 s on this machine; every one after that 1 to 6 ms | [measured on a computer; a phone is slower] | It loads while the person is still aiming or typing (Task 8) |
-| F6 | Med | **Three ways in are missing** that the design promised: a picture shared to the app, the icon's own shortcuts, a tile. Every scanner we compared with has them | [code], §3 | Tasks 5 and 6 |
+| F6 | Med | **Three ways in are missing** that the design promised: a picture shared to the app, the icon's own shortcuts, a tile. Binary Eye has all three | [code], §3 | Tasks 5 and 6 |
 | F7 | Low | **A product's number leads nowhere.** You can copy it | [code] | "Search the web" (Task 7) |
+| F10 | Med | **Honest sites are warned about.** Put through the engine, 234 of the web's 49,999 most visited sites got "Careful" or "Danger", among them everything that begins with `delivery.`, `transfer.` or `openapi.`, Türkiye's largest private bank and T-Mobile in Poland | [measured 2026-12-28, Chrome's list of most visited sites] | 49 fewer (Task 4). The rest are fan sites, resellers and real look-alikes |
+| F11 | Low | **A code that is only an app link was shown twice,** as a text and as "Link in this text" | [measured: looked at the first picture of a login code] | Shown once, as the link (Task 7) |
 | F8 | Low | Two documents said brand names under four letters, such as DHL and UPS, aren't looked for. They are | [measured] | Corrected |
 | F9 | Low | Q9's "tracing by itself, as a setting that is off" was agreed on 2026-12-19 and never planned | [docs] | Said in the decisions log. Left out for now, §4 |
 
@@ -22,7 +24,7 @@
 
 | Question | Answer |
 |---|---|
-| Structure | 15 modules, each rule apart from Android, screens without state, no function anywhere that a reader has to puzzle out [code, read in full but for some of the tests] |
+| Structure | 20 modules, rules kept apart from Android, screens without state of their own, tests that say what they check [code: read module by module, a few files only in part] |
 | Size | 4.0 MB for one processor type, 6.8 MB for all [measured: built here, the same numbers as in the CHANGELOG] |
 | Battery, by reading the code | Nothing runs in the background: no service, no scheduled work, no wake lock. The camera is on only while Scan shows and nothing covers it. At most 10 pictures a second are looked at, of 1280 × 960, and only the part inside the frame. The database is watched only while a screen shows it [code] |
 | Battery, measured | On an emulator, since Task 8: what the app does when it is open and nobody touches it, and after it is left. A phone's battery can only be judged on a phone |

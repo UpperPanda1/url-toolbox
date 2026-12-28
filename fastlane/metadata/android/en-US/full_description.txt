@@ -2,12 +2,13 @@ A friendly pocket toolbox for links and codes. It works offline. It contacts a s
 
 <b>Scan</b>
 • QR codes and barcodes, with the camera or from a picture
+• From a chat, share a picture with a code in it. From anywhere, tap the tile in the Quick Settings
 • Wi-Fi, contacts, events and places open where they belong
 • Everything is kept, in folders, with names, colours and tags, and found again by any word
 
 <b>Check</b>
 • See where a link really goes before you open it, step by step
-• Get warned about lookalike domains, plain HTTP and unusual characters
+• Get warned about lookalike domains, codes that sign others in to your account, plain HTTP and unusual characters
 • Tracking parts are taken out, and you see which
 • Ask VirusTotal what its scanners know, with your own free key
 

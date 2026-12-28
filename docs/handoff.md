@@ -1,8 +1,8 @@
 # Handoff: start here
 
 **Updated:** 2026-12-28 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
-open one only when the owner asks) · **State:** M0 to M2b, M5a, M4a, M4b, M3a, M5b, M6, M3b and M8a done, and the whole app reviewed on
-2026-12-26 ([review](reviews/2026-12-26-app-review.md), [its fixes checked](reviews/2026-12-26-fixes-and-m5b-review.md)); all five features of the brief are built, and so is all a release needs
+open one only when the owner asks) · **State:** M0 to M2b, M5a, M4a, M4b, M3a, M5b, M6, M3b, M8a and M7a done, and the whole app reviewed on
+2026-12-26 ([review](reviews/2026-12-26-app-review.md), [its fixes checked](reviews/2026-12-26-fixes-and-m5b-review.md)) and again on 2026-12-28 ([review](reviews/2026-12-28-app-and-roadmap-review.md)); all five features of the brief are built, and so is all a release needs
 that Claude can do alone ([review](reviews/2026-12-28-plan-review-m8.md)). Next is the owner's **first phone run** (next-steps.md step 6b, with a short list), then **M8b, the release**.
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
@@ -112,15 +112,16 @@ scraping within limits (allowed since 2026-12-23, ADR-0006; T.LY stays bring-you
 | M6 VirusTotal | Done | `VirusTotal` in `:core:network/scan`, `AskScanners` in `:core:data`, `ReportFinding` in `:core:url`, `LinkScan` and the card in `:feature:check`, a fourth card on the page Keys; built 2026-12-26 ([plan, As built](superpowers/plans/2026-12-26-m6-virustotal.md#as-built-2026-12-26)). No real answer was ever seen |
 | M3b Export, import | Done | `transfer/` in `:core:data` (`LibraryTransfer`, the file, the rules), `ChosenPlace` in `:core:ui`, the card Library in `:feature:settings`; built 2026-12-27 ([plan, As built](superpowers/plans/2026-12-27-m3b-export-import.md#as-built-2026-12-27)). Android's own window was only played in tests |
 | M8a Ready for the store | Done | The release build started and used on emulators (`start.yml`, `scripts/start_release.py`), `:core:screenshots` (accessibility of every recorded picture), a way to ask questions in Settings, version 1.0.0, store text and six store pictures made by a test, the [recipe](fdroid/io.github.upperpanda1.urltoolbox.yml); built 2026-12-28 ([plan, As built](superpowers/plans/2026-12-28-m8a-ready-for-the-store.md#as-built-2026-12-28)) |
+| M7a More ways in, sharper answers | Done | Share a picture (`PendingPicture`), shortcuts (`ShortcutActivity`), tile (`ScanTileService`), "Search the web" (`PayloadAction.SearchWeb`), `DeviceLogin` and 200 more short-link hosts in `:core:url`, own rules for a dozen sites, `LoadEngine`; `start_release.py` measures work, memory and starting time; built 2026-12-28 ([plan, As built](superpowers/plans/2026-12-28-m7a-everyday-ways-in.md#as-built-2026-12-28), [review](reviews/2026-12-28-app-and-roadmap-review.md)) |
 | M8b Release 1.0 | **Next**, after the phone run | [F-Droid checklist](fdroid-checklist.md), phases A, C and D, most of them the owner's; [roadmap.md](roadmap.md) |
-| M5c, M7, M9 | After 1.0, each only if the owner wants it | [roadmap.md](roadmap.md) |
+| M5c, M7b, M9 | After 1.0, each only if the owner wants it | [roadmap.md](roadmap.md) |
 
 **Settled by the owner:** the library never goes into Android's cloud backup (Q13), the look (Q15).
 **Open**, each with a default that work follows meanwhile: Q12 whether the repository stays public (it is, since 2026-12-27), Q14 F-Droid APK shape, Q16
 the order, Q18 own server and expiry, Q20 favourites, Q21 rule updates and blocklists, Q22 VirusTotal's verdict, Q23 registering with Google, Q24 CSV and emptying the Library, Q25 how to reach people before F-Droid's six months are over ([decisions log](open-questions.md)). Scans are saved automatically (Q8), which is why the
 database came before the scanner screen.
 
-Known gaps carried forward: brand names under four letters (dhl, ups) aren't checked; the tracer reports script
+Known gaps carried forward: brand names under four letters (dhl, ups) are only looked for beside a phishing word; the tracer reports script
 redirects but doesn't follow them, and doesn't use is.gd's `forward.php` shortcut; about 386 brand domains from M1a
 aren't confirmed one by one (next-steps.md step 7); an offline check
 misses most phishing on fresh https domains (measured in url-safety-engine.md §7), which VirusTotal
@@ -466,6 +467,10 @@ find a direction before building it.
 | A script can't find a button on the emulator | Its screen is only 320 × 640. Scroll by the size `wm size` gives, and expect half of a page to be further down |
 | A picture's accessibility check finds something | It names the text or the two controls. Fix the screen, not the rule. Parts that are scrolled half away are left out on purpose; a sheet of samples says `oneScreen = false` |
 | Google's accessibility checks say a contrast is bad and it isn't | They guess the colours from pixels (26 of 26 wrong here). `ContrastRule` measures the strongest pixel against the most frequent one |
+| A shortcut on the icon empties the app | Android starts static shortcuts with "clear the task". They go by way of `ShortcutActivity`, which has a task of its own; never name `MainActivity` in `shortcuts.xml` |
+| A tile's service starts each time somebody pulls the panel down | Declare it as an active tile (`ACTIVE_TILE` in the manifest); then only a tap starts it |
+| The clipboard is empty when the app opens | Android answers only a window that has the focus. Read it in `onWindowFocusChanged`, and only after the person asked |
+| A rule seems right and warns about honest sites | Put the web's most visited sites through the engine, before and after (Chrome's list, 50,000 addresses, has free copies on GitHub), and known phishing links beside it. Neither list belongs in the repository; never open a phishing link |
 | `workflow_dispatch` can't be used on this branch | GitHub runs it only for workflows on the default branch. Until the branch is merged, a pushed commit whose message holds `[all images]` runs every emulator image |
 
 detekt settings changed on purpose (`config/detekt/detekt.yml`): `MagicNumber` ignores property

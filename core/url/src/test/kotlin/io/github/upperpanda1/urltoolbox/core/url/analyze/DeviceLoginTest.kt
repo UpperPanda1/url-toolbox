@@ -37,6 +37,7 @@ class DeviceLoginTest {
                     "https://discord.com.example.org/ra/abc",
                     "https://notdiscord.com/ra/abc",
                     "https://example.org/settings/linked_devices",
+                    "https://example.me/settings/linked_devices",
                 ),
         )
 

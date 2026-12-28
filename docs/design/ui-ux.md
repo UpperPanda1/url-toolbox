@@ -129,9 +129,10 @@ Bottom navigation (navigation rail on wide windows) with four destinations; sett
 | **Make** | Two halves, *QR code* (text and look) and *Short link* (service and ending), as two words under the title |
 | **Library** | All saved items, folders and tags, as three words under the title; labels, search. Export and import are in Settings |
 
-Entry points outside the app: share target, text-selection action ("Check link", "Clean link",
-"Shorten"), "Open with URL Toolbox" for any http(s) link, Quick Settings tiles (Scan, Clean clipboard),
-launcher shortcuts (Scan, Check clipboard, New QR). All of them land on the Check result or the scanner.
+Entry points outside the app: share target for links, texts and pictures, text-selection actions ("Check link", "Clean
+link"), "Open with URL Toolbox" for any http(s) link, a Quick Settings tile (Scan a code), shortcuts on the app's icon
+(Scan, Check, New QR). All of them land on a screen that exists ([ui-build-plan.md §14](ui-build-plan.md)). Later, if wanted:
+"Shorten" for a selected text. A tile that cleans the clipboard was turned down in M7a: it would change it unseen.
 
 ## 5. Key screens (wireframes)
 

@@ -1304,7 +1304,7 @@ Get to the answer without looking for the app first: from a picture in a chat, f
 | Tile | **Scan a code** | Scan. On a locked phone Android asks to unlock first | |
 
 - **The clipboard is read once, after the tap on Check**, when the screen is there. Never by itself (03-requirements.md AN-9).
-- Back from a shortcut or the tile: as after tapping the icon.
+- Back from a shortcut or the tile leaves the app, as Back from a shared link does.
 - Icons: the app's pixel icons. Tile: white, 24 dp, one colour, as Android asks. Shortcuts: `primary` of the plain theme on `primaryContainer`, because Android draws them, not we.
 - Sharing several pictures at once: not offered.
 

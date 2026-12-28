@@ -123,6 +123,10 @@ composition, which unbinds it; CameraX stops it with the activity; the screen is
 `ACTION_SEND text/plain`, `PROCESS_TEXT`, or `ACTION_VIEW http(s)` → `EntryRouter` extracts the
 URL(s) → Check screen.
 
+- **A shared picture, the icon's shortcuts, the tile (M7a)** take the same way in: `EntryRouter` says what is wanted, `MainActivity`
+  hands it on (`PendingPicture`, like `PendingCheckInput`) and counts an `Arrival` for the shell, which shows the right tab
+  as the root. Only `content:` pictures are read. The shortcuts start `ShortcutActivity`, not exported, which starts the app that is there.
+
 - **Handing over (M5a):** "See in Check", Trace and "Shorten" lead to another tab. `ShellNavigation.cameFrom` remembers the
   one they came from, so Back returns there; choosing a tab forgets it. `ResultNavigation.leavingAfter` closes a sheet first.
 - **Back stacks (M1c):** `ShellNavigation` (immutable: tab, root tab, settings open) decides what Back does; the shell

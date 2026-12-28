@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withResumed
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.upperpanda1.urltoolbox.core.data.LibraryRepository
 import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
@@ -20,6 +21,7 @@ import io.github.upperpanda1.urltoolbox.core.ui.ToCheck
 import io.github.upperpanda1.urltoolbox.entry.BrowserLauncher
 import io.github.upperpanda1.urltoolbox.entry.EntryRequest
 import io.github.upperpanda1.urltoolbox.entry.EntryRouter
+import io.github.upperpanda1.urltoolbox.entry.LoadEngine
 import io.github.upperpanda1.urltoolbox.entry.copiedText
 import io.github.upperpanda1.urltoolbox.entry.toIncoming
 import io.github.upperpanda1.urltoolbox.feature.check.PendingCheckInput
@@ -54,6 +56,9 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var pendingPicture: PendingPicture
 
+    @Inject
+    lateinit var loadEngine: LoadEngine
+
     /**
      * What opened the app from outside last. Its count is saved like the shell's count of the ones it has shown, so
      * the two stay in step: a rotation shows nothing again, and the next shared link still opens.
@@ -70,6 +75,11 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             handle(intent)
             forgetOldScans()
+        }
+        // The first screen comes first: it needs the processor, too.
+        lifecycleScope.launch {
+            withResumed {}
+            loadEngine()
         }
         val browser = BrowserLauncher(this)
         setContent {

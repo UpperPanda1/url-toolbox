@@ -65,6 +65,25 @@ class ReadingTheCamera(unittest.TestCase):
                                        f"  12-28 : CONNECT device 0 client for package {sr.APP} (PID 4000)\n"))
 
 
+class ReadingNumbers(unittest.TestCase):
+    def test_work_of_a_process(self):
+        """The name may hold spaces and brackets; user and system time are the 14th and 15th field."""
+        stat = "4000 (a.b (c) d) S 300 300 0 0 -1 1077936448 9999 0 5 0 120 30 0 0 10 -10 40 0 5000"
+        self.assertEqual(1.5, sr.processor_seconds(stat))
+        with self.assertRaises(sr.Failed):
+            sr.processor_seconds("cat: /proc//stat: No such file or directory")
+
+    def test_starting_time(self):
+        self.assertEqual(812, sr.cold_start("Status: ok\nLaunchState: COLD\nTotalTime: 812\nWaitTime: 830\nComplete\n"))
+        with self.assertRaises(sr.Failed):
+            sr.cold_start("Error: Activity class does not exist.")
+
+    def test_number_of_the_picture(self):
+        self.assertEqual("21", sr.picture_id("Row: 0 _id=9, _display_name=code.png\nRow: 1 _id=21, _display_name=code.png\n"))
+        with self.assertRaises(sr.Failed):
+            sr.picture_id("No result found.\n")
+
+
 class FakePhone(sr.Phone):
     """A phone whose screens follow each other with every look."""
 

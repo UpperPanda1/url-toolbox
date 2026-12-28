@@ -73,6 +73,30 @@ def has_camera(service: str) -> bool:
     return bool(newest) and newest.group(1) == "CONNECT"
 
 
+def processor_seconds(stat: str) -> float:
+    """What a process has worked so far, from /proc/PID/stat: the 14th and 15th field, in hundredths of a second."""
+    after_name = stat.rpartition(")")[2].split()
+    if len(after_name) < 13:
+        raise Failed(f"no process to measure: {stat!r}")
+    return (int(after_name[11]) + int(after_name[12])) / 100
+
+
+def cold_start(answer: str) -> int:
+    """Milliseconds until the first picture, as `am start -W` says it."""
+    total = re.search(r"TotalTime: (\d+)", answer)
+    if not total:
+        raise Failed(f"Android gave no starting time: {answer!r}")
+    return int(total.group(1))
+
+
+def picture_id(answer: str) -> str:
+    """The number of the picture we copied, from `content query`; the newest one, where there are two."""
+    numbers = re.findall(r"_id=(\d+)", answer)
+    if not numbers:
+        raise Failed(f"Android doesn't list the picture: {answer!r}")
+    return max(numbers, key=int)
+
+
 class Phone:
     def __init__(self, pause=time.sleep):
         self.pause = pause
@@ -160,8 +184,8 @@ class Phone:
             raise Failed(f"the app ended in between (process {self.process or 'none'}, now {now or 'none'})")
 
 
-def start(phone: Phone) -> None:
-    phone.adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
+def start(phone: Phone) -> str:
+    return phone.adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
 
 
 def first_start(phone: Phone) -> None:
@@ -176,6 +200,15 @@ def check_a_shared_link(phone: Phone) -> None:
               "-t", "text/plain", "--es", "android.intent.extra.TEXT", f"{LINK}?utm_source=x")
     phone.wait("Looks okay")
     phone.wait("Cleaned (1 removed)")
+    phone.tap("Copy")  # for the shortcut "Check", later
+    phone.pause(8)  # Android 13 and newer show what was copied, over a corner of the screen
+
+
+def check_a_login_code(phone: Phone) -> None:
+    phone.adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity", "-a", "android.intent.action.SEND",
+              "-t", "text/plain", "--es", "android.intent.extra.TEXT", "tg://login?token=AQIDBA")
+    phone.wait("Careful")
+    phone.reach("Signs another device in to your account")
 
 
 def make_and_save_a_code(phone: Phone) -> None:
@@ -251,17 +284,104 @@ def scan_a_picture(phone: Phone, picture: str) -> None:
     phone.reach("See in Check")
 
 
+def share_a_picture(phone: Phone) -> None:
+    """From the share sheet, with a right to read lent for this one picture. The one the last step put there."""
+    phone.back()
+    found = phone.adb("shell", "content", "query", "--uri", "content://media/external/images/media",
+                      "--projection", "_id:_display_name", "--where", "_display_name='code.png'")
+    address = f"content://media/external/images/media/{picture_id(found)}"
+    phone.adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity", "-a", "android.intent.action.SEND",
+              "-d", address, "-t", "image/png", "--eu", "android.intent.extra.STREAM", address,
+              "--grant-read-uri-permission")
+    phone.reach("See in Check")
+    phone.back()
+
+
+def use_the_shortcuts(phone: Phone) -> None:
+    """The icon's shortcuts: Android has read them, and each goes by way of its own small activity to the right place."""
+    known = phone.adb("shell", "dumpsys", "shortcut")
+    missing = [name for name in ("SCAN", "CHECK_COPIED", "NEW_CODE") if f"{APP}.action.{name}" not in known]
+    if missing:
+        raise Failed(f"Android doesn't know the shortcuts {missing}")
+
+    def shortcut(action: str) -> None:
+        # Only the launcher and the system may start it, so this asks as the system.
+        phone.adb("shell", "su", "0", "am", "start", "-W", "-n", f"{APP}/.entry.ShortcutActivity",
+                  "-a", f"{APP}.action.{action}")
+
+    shortcut("NEW_CODE")
+    phone.wait("Kind: Link or text")
+    shortcut("CHECK_COPIED")
+    phone.wait("Looks okay")
+    phone.wait(LINK, part=True)
+    shortcut("SCAN")
+    phone.wait("Camera view")
+
+
+def use_the_tile(phone: Phone) -> None:
+    phone.tap("Library")
+    phone.reach("www.example.org", part=True)
+    tile = f"{APP}/.entry.ScanTileService"
+    phone.adb("shell", "cmd", "statusbar", "add-tile", tile)
+    phone.pause(3)
+    phone.adb("shell", "cmd", "statusbar", "click-tile", tile)
+    phone.wait("Camera view")
+    phone.adb("shell", "cmd", "statusbar", "remove-tile", tile)
+
+
+def do_nothing(phone: Phone) -> None:
+    """
+    What the app costs while nobody touches it, and after it was left. An emulator says nothing about a phone's battery,
+    but work that shouldn't be there shows on it, too: the limits are far above what was measured (2026-12-28).
+    """
+    def work(seconds: int) -> float:
+        before = processor_seconds(phone.adb("shell", "cat", f"/proc/{phone.process}/stat"))
+        phone.pause(seconds)
+        return processor_seconds(phone.adb("shell", "cat", f"/proc/{phone.process}/stat")) - before
+
+    scanning = work(20)
+    phone.tap("Check")
+    phone.pause(10)
+    open_idle = work(20)
+    phone.adb("shell", "input", "keyevent", "3")
+    phone.pause(10)
+    left = work(20)
+    print(f"measured: work in 20 s: scanning {scanning:.2f} s, Check open {open_idle:.2f} s, after leaving {left:.2f} s")
+    if open_idle > 2 or left > 1:
+        raise Failed("the app works while nobody uses it")
+    if has_camera(phone.adb("shell", "dumpsys", "media.camera")):
+        raise Failed("the app still holds the camera after it was left")
+    awake = [line.strip() for line in phone.adb("shell", "dumpsys", "power").splitlines() if APP in line and "WAKE_LOCK" in line]
+    if awake:
+        raise Failed(f"the app keeps the phone awake: {awake}")
+    memory = re.search(r"TOTAL(?: PSS)?:?\s+(\d+)", phone.adb("shell", "dumpsys", "meminfo", APP))
+    print(f"measured: memory after leaving {int(memory.group(1)) // 1024 if memory else '?'} MB")
+
+
+def start_cold(phone: Phone) -> None:
+    """How long until the first picture, three times from nothing. No limit: it depends on the machine."""
+    times = []
+    for _ in range(3):
+        phone.adb("shell", "am", "force-stop", APP)
+        phone.pause(3)
+        times.append(cold_start(start(phone)))
+        phone.wait("Camera view")
+    print(f"measured: cold start {times} ms")
+    phone.remember()
+
+
 def main(apk: str, picture: str, folder: str) -> int:
     phone = Phone()
     phone.adb("uninstall", APP)
     print(phone.adb("install", apk).strip())
     phone.adb("logcat", "-b", "crash", "-c")
     steps = [first_start, check_a_shared_link, make_and_save_a_code, export_and_import, read_a_licence, come_back,
-             use_the_camera, lambda p: scan_a_picture(p, picture)]
-    names = [s.__name__ for s in steps[:-1]] + ["scan_a_picture"]
-    for number, (name, step) in enumerate(zip(names, steps), start=1):
+             use_the_camera, scan_a_picture, share_a_picture, use_the_shortcuts, use_the_tile, do_nothing, start_cold,
+             check_a_login_code]
+    for number, step in enumerate(steps, start=1):
+        name = step.__name__
         try:
-            step(phone)
+            step(phone, picture) if step is scan_a_picture else step(phone)
             phone.still_the_same()
         except Failed as failure:
             print(f"::error::{name}: {failure}")

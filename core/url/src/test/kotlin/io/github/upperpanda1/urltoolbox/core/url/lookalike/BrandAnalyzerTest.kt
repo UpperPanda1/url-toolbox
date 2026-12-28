@@ -417,4 +417,35 @@ class BrandAnalyzerTest {
             withClue(url) { findings(url).shouldBeEmpty() }
         }
     }
+
+    /** Each was warned about when the web's 50,000 most visited sites went through the engine (2026-12-28). */
+    @Test
+    fun honestSitesOfTheMostVisited_areLeftAlone() {
+        for (url in listOf(
+            "https://delivery.example.com",
+            "https://hm.delivery-status.com",
+            "https://openapi.example.net",
+            "https://transfer.example.jp",
+            "https://etransfer.interac.ca",
+            "https://www.isbank.com.tr",
+            "https://www.tbank.ru",
+            "https://banking.commercebank.com",
+            "https://my.ymobile.jp",
+            "https://www.yorkpress.co.uk",
+            "https://www.pcgames.de",
+            "https://patient.klara.com",
+            "https://postal.ninja",
+            "https://www.zalando-lounge.de",
+            "https://www.paypay-bank.co.jp",
+            "https://www.santander.pt",
+            "https://support.reddithelp.com",
+            "https://mailchi.mp/abc",
+            "https://outlook.office.com.mcas.ms",
+            "https://www.hsbc.bank.in",
+        )) {
+            withClue(url) { findings(url).shouldBeEmpty() }
+        }
+        only("https://deliverro.com").relatedBrand shouldBe "deliveroo"
+        only("https://hsbc.login.bank.in").severity shouldBe Severity.DANGER
+    }
 }

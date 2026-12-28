@@ -10,7 +10,10 @@
  {
   "brand": "paypay",
   "domains": [
-   "paypay.ne.jp"
+   "paypay.ne.jp",
+   "paypay-bank.co.jp",
+   "paypay-card.co.jp",
+   "paypay-sec.co.jp"
   ]
  },
  {
@@ -45,7 +48,8 @@
    "amazonaws.com",
    "amzn.to",
    "media-amazon.com",
-   "ssl-images-amazon.com"
+   "ssl-images-amazon.com",
+   "amazon.work"
   ],
   "hosts": [
    "amazon.com.be"
@@ -315,7 +319,8 @@
    "sharepoint.com",
    "skype.com",
    "windows.com",
-   "xbox.com"
+   "xbox.com",
+   "mcas.ms"
   ]
  },
  {
@@ -460,7 +465,8 @@
   "domains": [
    "redd.it",
    "reddit.com",
-   "redditmedia.com"
+   "redditmedia.com",
+   "reddithelp.com"
   ]
  },
  {
@@ -512,7 +518,8 @@
  {
   "brand": "hulu",
   "domains": [
-   "hulu.com"
+   "hulu.com",
+   "hulu.jp"
   ]
  },
  {
@@ -545,6 +552,9 @@
   "brand": "epicgames",
   "domains": [
    "epicgames.com"
+  ],
+  "unlike": [
+   "pcgames"
   ]
  },
  {
@@ -756,7 +766,16 @@
    "zalando.ro",
    "zalando.se",
    "zalando.si",
-   "zalando.sk"
+   "zalando.sk",
+   "zalando-lounge.be",
+   "zalando-lounge.ch",
+   "zalando-lounge.cz",
+   "zalando-lounge.de",
+   "zalando-lounge.nl",
+   "zalando-lounge.pl",
+   "zalando-prive.es",
+   "zalando-prive.fr",
+   "zalando-prive.it"
   ]
  },
  {
@@ -776,7 +795,8 @@
    "rakuten.com.tw",
    "rakuten.ne.jp",
    "rakuten.net",
-   "rakuten.tv"
+   "rakuten.tv",
+   "rakuten-sec.net"
   ]
  },
  {
@@ -950,6 +970,9 @@
    "deliveroo.fr",
    "deliveroo.ie",
    "deliveroo.it"
+  ],
+  "unlike": [
+   "delivery"
   ]
  },
  {
@@ -972,6 +995,10 @@
   "domains": [
    "we.tl",
    "wetransfer.com"
+  ],
+  "unlike": [
+   "etransfer",
+   "transfer"
   ]
  },
  {
@@ -1114,12 +1141,16 @@
    "yandex.tj",
    "yandex.tm",
    "yandex.uz"
+  ],
+  "unlike": [
+   "yande"
   ]
  },
  {
   "brand": "mailchimp",
   "domains": [
-   "mailchimp.com"
+   "mailchimp.com",
+   "mailchi.mp"
   ]
  },
  {
@@ -1148,7 +1179,10 @@
    "wordpress.org",
    "wp.com"
   ],
-  "selfHosted": true
+  "selfHosted": true,
+  "unlike": [
+   "yorkpress"
+  ]
  },
  {
   "brand": "wikipedia",
@@ -1246,7 +1280,11 @@
  {
   "brand": "klarna",
   "domains": [
-   "klarna.com"
+   "klarna.com",
+   "klarnaservices.com"
+  ],
+  "unlike": [
+   "klara"
   ]
  },
  {
@@ -1366,6 +1404,9 @@
   "brand": "usbank",
   "domains": [
    "usbank.com"
+  ],
+  "unlike": [
+   "isbank"
   ]
  },
  {
@@ -1380,6 +1421,9 @@
   "domains": [
    "td.com",
    "tdbank.com"
+  ],
+  "unlike": [
+   "tbank"
   ]
  },
  {
@@ -1403,6 +1447,9 @@
    "hsbc.com.tw",
    "hsbc.com.vn",
    "hsbc.uk"
+  ],
+  "hosts": [
+   "hsbc.bank.in"
   ]
  },
  {
@@ -1439,7 +1486,8 @@
    "santander.com.mx",
    "santander.com.pe",
    "santander.com.uy",
-   "santander.es"
+   "santander.es",
+   "santander.pt"
   ]
  },
  {
@@ -1472,6 +1520,9 @@
   "domains": [
    "commerzbank.com",
    "commerzbank.de"
+  ],
+  "unlike": [
+   "commercebank"
   ]
  },
  {
@@ -1613,7 +1664,8 @@
   "domains": [
    "binance.com",
    "binance.us",
-   "binance.vision"
+   "binance.vision",
+   "binance.bh"
   ],
   "unlike": [
    "finance"
@@ -1680,6 +1732,9 @@
   "brand": "kucoin",
   "domains": [
    "kucoin.com"
+  ],
+  "unlike": [
+   "ucoin"
   ]
  },
  {
@@ -1769,6 +1824,9 @@
    "postnl.be",
    "postnl.nl",
    "postnl.post"
+  ],
+  "unlike": [
+   "postal"
   ]
  },
  {
@@ -1838,7 +1896,9 @@
    "t-mobile.cz"
   ],
   "unlike": [
-   "mobile"
+   "mobile",
+   "smobile",
+   "ymobile"
   ]
  },
  {
@@ -1983,6 +2043,9 @@
   "domains": [
    "chatgpt.com",
    "openai.com"
+  ],
+  "unlike": [
+   "openapi"
   ]
  },
  {

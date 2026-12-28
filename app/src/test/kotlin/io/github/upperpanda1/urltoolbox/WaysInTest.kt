@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.os.Looper
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -33,6 +34,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.time.Duration
 
 /** The ways into the app from outside, as it ships: the share sheet, the icon's shortcuts, the recent apps. */
 @RunWith(RobolectricTestRunner::class)
@@ -59,6 +61,12 @@ class WaysInTest {
 
     private fun copy(text: String) =
         app.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
+
+    /** The app is there already, and its icon's "Check" is tapped. */
+    private fun tapCheckAgain() {
+        val tap = openIntent(app, ACTION_CHECK_COPIED)
+        scenario!!.onActivity { InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it, tap) }
+    }
 
     private fun waitFor(text: String) =
         compose.waitUntil(10_000) { runCatching { compose.onNodeWithText(text).assertExists() }.isSuccess }
@@ -125,12 +133,7 @@ class WaysInTest {
         val address = ClipData.newRawUri(null, "content://com.example.files/secret.txt".toUri())
         app.getSystemService(ClipboardManager::class.java).setPrimaryClip(address)
 
-        scenario!!.onActivity {
-            InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(
-                it,
-                openIntent(it, ACTION_CHECK_COPIED),
-            )
-        }
+        tapCheckAgain()
 
         compose.waitUntil(
             10_000,
@@ -156,6 +159,26 @@ class WaysInTest {
     fun theIcon_findsTheAppThatAShortcutOpened() {
         val info = app.packageManager.getActivityInfo(ComponentName(app, MainActivity::class.java), 0)
         check(info.launchMode == ActivityInfo.LAUNCH_SINGLE_TOP) { "a second copy would open on top" }
+    }
+
+    /** Android 16 was seen to refuse the clipboard for a moment, which looks as if nothing had been copied. */
+    @Test
+    fun shortcutCheck_refusedForAMoment_looksAgain_butNotForLong() {
+        app.getSystemService(ClipboardManager::class.java).clearPrimaryClip()
+        scenario = ActivityScenario.launch(Intent(app, MainActivity::class.java).setAction(ACTION_CHECK_COPIED))
+        waitFor("Paste")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300))
+        copy("https://www.example.org/copied")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300))
+        waitFor("Looks okay")
+
+        app.getSystemService(ClipboardManager::class.java).clearPrimaryClip()
+        tapCheckAgain()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        copy("a password")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
+
+        compose.onNodeWithText("a password", substring = true).assertDoesNotExist()
     }
 
     /** Android may take the app away before its first screen was drawn; where it was going has to outlive that. */

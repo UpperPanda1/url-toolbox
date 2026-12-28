@@ -31,6 +31,7 @@ import io.github.upperpanda1.urltoolbox.feature.shortener.PendingShortenInput
 import io.github.upperpanda1.urltoolbox.navigation.TopLevelDestination
 import io.github.upperpanda1.urltoolbox.ui.Arrival
 import io.github.upperpanda1.urltoolbox.ui.UrlToolboxShell
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -118,8 +119,29 @@ class MainActivity : ComponentActivity() {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus && wantsCopied) {
             wantsCopied = false
-            // Also when nothing was copied: the answer for the link of before would look like the answer for this one.
-            pendingCheck.offer(ToCheck(copiedText()))
+            checkCopied()
+        }
+    }
+
+    /**
+     * While windows change, Android can refuse the clipboard to an app that already believes it has the focus (seen on
+     * Android 16), and a refusal looks like nothing copied. So it looks again, for a second at most: what is copied
+     * later was not meant.
+     */
+    private fun checkCopied() {
+        // Also when nothing was copied: the answer for the link of before would look like the answer for this one.
+        val text = copiedText()
+        pendingCheck.offer(ToCheck(text))
+        if (text.isNotEmpty()) return
+        lifecycleScope.launch {
+            repeat(LOOKS_AGAIN) {
+                delay(LOOK_AGAIN_MS)
+                val later = copiedText()
+                if (later.isNotEmpty()) {
+                    pendingCheck.offer(ToCheck(later))
+                    return@launch
+                }
+            }
         }
     }
 
@@ -164,5 +186,7 @@ class MainActivity : ComponentActivity() {
         const val ARRIVALS = "arrivals"
         const val ARRIVED_AT = "arrivedAt"
         const val WANTS_COPIED = "wantsCopied"
+        const val LOOKS_AGAIN = 5
+        const val LOOK_AGAIN_MS = 200L
     }
 }

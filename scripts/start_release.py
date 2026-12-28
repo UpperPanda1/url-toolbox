@@ -161,7 +161,8 @@ class Phone:
     def about(self) -> str:
         """For whoever reads a failure without having seen the screen."""
         keyboard = [line.strip() for line in self.adb("shell", "dumpsys", "input_method").splitlines() if "mInputShown" in line]
-        return "\n".join([self.adb("shell", "wm", "size").strip(), *keyboard,
+        clipboard = self.adb("shell", "logcat", "-d", "-s", "ClipboardService").splitlines()[-3:]
+        return "\n".join([self.adb("shell", "wm", "size").strip(), *keyboard, *clipboard,
                           *(f"{node.centre} {node.words}" for node in self.window())])
 
     def picture(self, file: Path) -> None:
@@ -312,6 +313,8 @@ def use_the_shortcuts(phone: Phone) -> None:
 
     shortcut("NEW_CODE")
     phone.wait("Kind: Link or text")
+    phone.adb("shell", "input", "keyevent", "3")  # the way it goes on a phone: from the home screen
+    phone.pause(3)
     shortcut("CHECK_COPIED")
     phone.wait("Looks okay")
     phone.wait(LINK, part=True)
@@ -330,7 +333,12 @@ def use_the_shortcuts(phone: Phone) -> None:
               "-c", "android.intent.category.LAUNCHER", "-f", "0x10200000")
     phone.pause(3)
     phone.wait("Kind: Link or text")
-    # Away from the field: over the keyboard the next step couldn't tap the bar below.
+    # With the app in front, where Android 16 refused the clipboard for a moment; Check is empty in this new process.
+    phone.adb("shell", "logcat", "-b", "main", "-b", "system", "-c")
+    shortcut("CHECK_COPIED")
+    phone.wait("Looks okay")
+    refused = phone.adb("shell", "logcat", "-d", "-s", "ClipboardService").count("Denying")
+    print(f"measured: Android refused the clipboard {refused} times before it was read")
     shortcut("SCAN")
     phone.wait("Camera view")
 

@@ -1833,7 +1833,9 @@
   "brand": "tmobile",
   "domains": [
    "t-mobile.com",
-   "tmobile.com"
+   "tmobile.com",
+   "t-mobile.pl",
+   "t-mobile.cz"
   ],
   "unlike": [
    "mobile"

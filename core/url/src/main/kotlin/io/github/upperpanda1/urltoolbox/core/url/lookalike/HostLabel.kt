@@ -15,6 +15,16 @@ internal class Label(
     val parts: List<Part> = text.split('-').filter { it.isNotEmpty() }.map(::Part)
     val whole = Part(text)
     val hasPhishingWord = parts.any { it.text in PhishingWords.hyphenated }
+
+    /** Two parts or more, next to each other, read as one word: `wells-fargo-login` has `wellsfargo` in it. */
+    private val joinedParts: Set<String> =
+        parts.indices
+            .flatMap { from -> (from + 2..parts.size).map { to -> parts.subList(from, to) } }
+            .map { run -> run.joinToString("") { it.text } }
+            .filterTo(mutableSetOf()) { it.length >= MIN_TYPO_LENGTH }
+
+    /** Whether the brand is in it with hyphens inside. Ordinary words and short names come together by chance. */
+    fun hidesInHyphens(brand: Brand): Boolean = !brand.word && !brand.selfHosted && brand.brand in joinedParts
 }
 
 internal class Part(

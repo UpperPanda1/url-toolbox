@@ -382,4 +382,39 @@ class BrandAnalyzerTest {
         findings("https://weixin.qq.com/r/x").shouldBeEmpty()
         only("https://paypal.com.be/").severity shouldBe Severity.DANGER
     }
+
+    @Test
+    fun brandWithAHyphenInside_isTheBrandsName() {
+        for ((url, brand) in listOf(
+            "https://wells-fargo-login.top" to "wellsfargo",
+            "https://alerts-for-lloyds-bank.com" to "lloydsbank",
+            "https://am-az-on-support.com" to "amazon",
+            "https://air-bnb-rooms.com" to "airbnb",
+        )) {
+            withClue(url) {
+                val finding = only(url)
+                finding.kind shouldBe FindingKind.BRAND_NAME
+                finding.severity shouldBe Severity.CAUTION
+                finding.relatedBrand shouldBe brand
+            }
+        }
+        val before = only("https://action-required-pay-pal.example.com")
+        before.kind shouldBe FindingKind.BRAND_IN_SUBDOMAIN
+        before.severity shouldBe Severity.CAUTION
+    }
+
+    /** Names that are words, or short, come together by chance: `tar-get-ready`, `e-bay-window`. */
+    @Test
+    fun wordsAndShortNamesWithAHyphenInside_areLeftAlone() {
+        for (url in listOf(
+            "https://tar-get-ready.com",
+            "https://e-bay-window-shop.com",
+            "https://boo-king-size-beds.com",
+            "https://git-lab-notes.example.com",
+            "https://my-pay-palace.com",
+            "https://www.t-mobile.pl/",
+        )) {
+            withClue(url) { findings(url).shouldBeEmpty() }
+        }
+    }
 }

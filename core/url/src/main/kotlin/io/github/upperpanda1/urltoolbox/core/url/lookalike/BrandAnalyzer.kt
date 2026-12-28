@@ -14,8 +14,8 @@ import io.github.upperpanda1.urltoolbox.core.url.text.toUnicodeLabel
  * 1. the brand in look-alike letters or with accents added: CONFUSABLE_LOOKALIKE, DANGER;
  * 2. one edit from a 6 to 8 letter brand, or two from a longer one, after mapping rn→m, vv→w, 0→o, 1→l:
  *    TYPOSQUAT, DANGER (a hyphenated part only next to a phishing word; not for word brands);
- * 3. the brand spelled right on another ending (`paypal.xyz`), as a hyphenated part (`paypal-shop`), or
- *    joined to phishing words or digits (`paypallogin`, `paypal123`): BRAND_NAME, CAUTION.
+ * 3. the brand spelled right on another ending (`paypal.xyz`), as a hyphenated part (`paypal-shop`), with
+ *    hyphens inside (`pay-pal-shop`), or joined to phishing words or digits (`paypallogin`, `paypal123`): BRAND_NAME, CAUTION.
  * In a subdomain of someone else's domain: BRAND_IN_SUBDOMAIN, DANGER for the brand itself or in look-alike
  * letters, CAUTION for a misspelling or the brand with a phishing word.
  *
@@ -88,7 +88,7 @@ class BrandAnalyzer(
                 }
             edits != null -> match(RANK_TYPO + edits, FindingKind.TYPOSQUAT, Severity.DANGER)
             misspelledPart(label, brand) -> match(RANK_TYPO_PART, FindingKind.TYPOSQUAT, Severity.DANGER)
-            hyphenUse(label, entry) || PhishingWords.joinedTo(brand, label.text) ->
+            hyphenUse(label, entry) || label.hidesInHyphens(brand) || PhishingWords.joinedTo(brand, label.text) ->
                 match(RANK_NAME, FindingKind.BRAND_NAME, Severity.CAUTION)
             else -> null
         }
@@ -115,7 +115,7 @@ class BrandAnalyzer(
                 sub.labels.any { it.whole.looksLike(entry) } -> Severity.DANGER
                 ordinary -> null
                 sub.labels.any {
-                    usesWithPhishingWord(
+                    isUsedIn(
                         it,
                         brand,
                     ) ||
@@ -131,11 +131,12 @@ class BrandAnalyzer(
         }
     }
 
-    private fun usesWithPhishingWord(
+    private fun isUsedIn(
         label: Label,
         brand: Brand,
     ): Boolean =
         (label.hasPhishingWord && label.parts.any { it.text == brand.brand }) ||
+            label.hidesInHyphens(brand) ||
             PhishingWords.joinedTo(brand, label.text)
 
     /**

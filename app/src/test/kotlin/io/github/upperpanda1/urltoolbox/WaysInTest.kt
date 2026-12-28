@@ -33,7 +33,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The ways into the app from outside, with the app as it ships: the share sheet, the icon's shortcuts, the recent apps. */
+/** The ways into the app from outside, as it ships: the share sheet, the icon's shortcuts, the recent apps. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [37], qualifiers = "w411dp-h891dp")

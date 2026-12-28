@@ -36,6 +36,162 @@
     "/v3/__(https?:[^*]+?)__;"
    ]
   },
+  "ut_steam": {
+   "urlPattern": "^https?://steamcommunity\\.com/linkfilter/",
+   "redirections": [
+    "[?&]u=([^&]+)"
+   ]
+  },
+  "ut_tiktok": {
+   "urlPattern": "^https?://(?:[a-z0-9-]+\\.)*tiktok\\.com/@",
+   "rules": [
+    "_[drt]",
+    "is_from_webapp",
+    "sender_device",
+    "embed_source",
+    "refer",
+    "referer_(?:url|video_id)",
+    "share_(?:app_id|author_id|item_id|link_id|region)",
+    "social_share_type",
+    "tt_from",
+    "ug_btm",
+    "sec_(?:uid|user_id)",
+    "web_id",
+    "trackParams",
+    "enter_method"
+   ]
+  },
+  "ut_threadsPosts": {
+   "urlPattern": "^https?://(?:[a-z0-9-]+\\.)*threads\\.(?:net|com)/@",
+   "rules": [
+    "xmt",
+    "slof"
+   ]
+  },
+  "ut_linkedin": {
+   "urlPattern": "^https?://(?:[a-z0-9-]+\\.)*linkedin\\.com/",
+   "rules": [
+    "rcm",
+    "original_referer",
+    "eBP",
+    "trackingCode",
+    "alternateChannel"
+   ]
+  },
+  "ut_ebay": {
+   "urlPattern": "^https?://(?:www\\.|m\\.)?ebay\\.[a-z]{2,3}(?:\\.[a-z]{2})?/itm/",
+   "rules": [
+    "mk(?:cid|evt|rid)",
+    "itm(?:meta|prp)",
+    "ssspo",
+    "sss?rc",
+    "ssuid",
+    "amdata",
+    "media",
+    "widget_ver",
+    "_skw"
+   ],
+   "referralMarketing": [
+    "campid",
+    "customid",
+    "toolid"
+   ]
+  },
+  "ut_aliexpress": {
+   "urlPattern": "^https?://(?:[a-z0-9-]+\\.)*aliexpress\\.(?:com|us|ru)/item/",
+   "rules": [
+    "algo_exp_id",
+    "curPageLogUid",
+    "pdp_npi",
+    "utparam(?:-url)?",
+    "pvid"
+   ],
+   "referralMarketing": [
+    "aff_(?:trace_key|platform|fcid|fsk|short_key)"
+   ]
+  },
+  "ut_temu": {
+   "urlPattern": "^https?://(?:[a-z0-9-]+\\.)*temu\\.com/[^?#]*-g-\\d+\\.html",
+   "rules": [
+    "_x_[a-z_]+",
+    "_p_(?:jump_id|rfs)",
+    "_oak_[a-z_]+",
+    "_bg_fs",
+    "mrk_rec",
+    "adg_ctx",
+    "refer_(?:page|share)_[a-z_]+"
+   ]
+  },
+  "ut_bbc": {
+   "urlPattern": "^https?://(?:[a-z0-9-]+\\.)*bbc\\.(?:com|co\\.uk)/",
+   "rules": [
+    "at_bbc_team",
+    "facebook_page",
+    "ocid",
+    "ns_(?:mchannel|source|campaign|linkname|fee)",
+    "xtor"
+   ]
+  },
+  "ut_instagram": {
+   "urlPattern": "^https?://(?:[a-z0-9-]+\\.)*instagram\\.com/",
+   "rules": [
+    "igsi",
+    "ndid",
+    "dlrf",
+    "psln",
+    "cplk",
+    "rpxt",
+    "srtk",
+    "obrf",
+    "xtok",
+    "mdxt",
+    "exln",
+    "vrfl",
+    "stkn",
+    "ig_rid",
+    "click_source"
+   ]
+  },
+  "ut_youtube": {
+   "urlPattern": "^https?://(?:[a-z0-9-]+\\.)*youtube(?:kids|-nocookie)?\\.com/",
+   "rules": [
+    "embeds_(?:referring_)?(?:euri|origin)",
+    "source_ve_path"
+   ]
+  },
+  "ut_spotify": {
+   "urlPattern": "^https?://open\\.spotify\\.com/",
+   "rules": [
+    "sp_cid",
+    "dlsi",
+    "pi",
+    "referral"
+   ]
+  },
+  "ut_facebook": {
+   "urlPattern": "^https?://(?:[a-z0-9-]+\\.)*facebook\\.com/",
+   "rules": [
+    "__cft__(?:\\[\\d+\\])?",
+    "rdid",
+    "extid",
+    "acontext",
+    "external_ref",
+    "share_url"
+   ]
+  },
+  "ut_nytimes": {
+   "urlPattern": "^https?://(?:[a-z0-9-]+\\.)*nytimes\\.com/",
+   "rules": [
+    "referringSource",
+    "[su]grp"
+   ]
+  },
+  "ut_googleMaps": {
+   "urlPattern": "^https?://(?:www|maps)\\.google\\.[a-z]{2,3}(?:\\.[a-z]{2})?/maps",
+   "rules": [
+    "g_ep"
+   ]
+  },
   "ut_clickIds": {
    "urlPattern": "^https?://",
    "rules": [
@@ -49,7 +205,19 @@
     "sccid",
     "igshi?d?",
     "_kx",
-    "(?:pk|piwik|matomo)_(?:campaign|kwd|keyword|source|medium|content|cid)"
+    "(?:pk|piwik|matomo)_(?:campaign|kwd|keyword|source|medium|content|cid)",
+    "at_(?:campaign(?:_type)?|channel|creation|custom[0-9]+|(?:detail|general)_placement|emailtype|format|identifier|link(?:_id|_origin|_type)?|medium|network|platform|ptr_name|recipient_(?:id|list)|send_date|term|type|variant)",
+    "_branch_(?:match_id|referrer)",
+    "_bhlid",
+    "cm_(?:cr|me|mmc|mmca[0-9]+)",
+    "cx_(?:click|recs(?:Order|Widget))",
+    "gclsrc",
+    "guccounter",
+    "guce_referrer(?:_sig)?",
+    "hsa_(?:acc|ad|cam|grp|kw|la|mt|net|ol|src|tgt|ver)",
+    "ir(?:_adid|_campaignid|_partnerid|clickid|gwc)",
+    "tw_(?:adid|campaign|content|kwdid|source|term)",
+    "ysclid"
    ]
   }
  }

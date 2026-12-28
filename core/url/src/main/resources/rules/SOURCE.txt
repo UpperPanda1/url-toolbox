@@ -2,3 +2,6 @@
 
 # urltoolbox.json is ours (GPL-3.0), in the same format: link wrappers and advertising click ids that the ClearURLs
 # snapshot doesn't know (each measured missing on 2026-12-23). Patterns name the wrapper's exact host.
+# What single sites add to shared links, and more advertising ids: added 2026-12-28, each measured missing. The names
+# also stand in AdGuard's TrackParamFilter (GPL-3.0) or Brave's clean-urls list (MPL-2.0). The rules are written anew,
+# each only for the site, and for shops and videos only for the pages whose address names the item in its path.

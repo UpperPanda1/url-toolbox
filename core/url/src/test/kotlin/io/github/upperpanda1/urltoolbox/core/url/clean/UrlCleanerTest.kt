@@ -326,4 +326,90 @@ class UrlCleanerTest {
         result.url shouldBe "https://ex.com/p?id=7&page=2"
         result.removed.map { it.name } shouldBe names
     }
+
+    /** What each site adds when a link is shared, beside what the page itself needs, which stays. */
+    @Test
+    fun clean_sharedLinksOfBigSites_loseWhatTheSiteAdded() {
+        for ((shared, page) in listOf(
+            "https://www.tiktok.com/@u/video/1?is_from_webapp=1&sender_device=pc&web_id=2&share_item_id=3&lang=en" to
+                "https://www.tiktok.com/@u/video/1?lang=en",
+            "https://www.threads.com/@u/post/abc?xmt=AQF0&slof=1" to "https://www.threads.com/@u/post/abc",
+            "https://www.linkedin.com/posts/x-1?utm_source=share&rcm=ACoAA&trackingCode=2" to
+                "https://www.linkedin.com/posts/x-1",
+            "https://www.ebay.com/itm/1?mkcid=16&mkevt=1&mkrid=711&ssspo=a&sssrc=2&ssuid=b&media=COPY&var=9" to
+                "https://www.ebay.com/itm/1?var=9",
+            "https://www.ebay.co.uk/itm/1?itmmeta=01&amdata=enc&_skw=lamp" to "https://www.ebay.co.uk/itm/1",
+            "https://www.aliexpress.com/item/1.html?pdp_npi=4&algo_exp_id=x&curPageLogUid=y&sku_id=3" to
+                "https://www.aliexpress.com/item/1.html?sku_id=3",
+            "https://www.temu.com/lamp-g-601.html?_x_sessn_id=a&refer_page_sn=1&_oak_region=2&_bg_fs=1&sku_id=3" to
+                "https://www.temu.com/lamp-g-601.html?sku_id=3",
+            "https://www.bbc.co.uk/news/articles/abc?at_medium=RSS&at_campaign=KARANGA&xtor=ES-2#x" to
+                "https://www.bbc.co.uk/news/articles/abc#x",
+            "https://www.instagram.com/p/abc/?igsi=x&dlrf=1&img_index=2" to
+                "https://www.instagram.com/p/abc/?img_index=2",
+            "https://www.youtube.com/watch?v=abc&source_ve_path=MjM&embeds_referring_euri=x&t=30" to
+                "https://www.youtube.com/watch?v=abc&t=30",
+            "https://open.spotify.com/track/1?pi=x&dlsi=y&context=spotify%3Aalbum%3A2" to
+                "https://open.spotify.com/track/1?context=spotify%3Aalbum%3A2",
+            "https://www.facebook.com/x/posts/1?__cft__[0]=AZ&rdid=a&share_url=b&comment_id=3" to
+                "https://www.facebook.com/x/posts/1?comment_id=3",
+            "https://www.nytimes.com/2026/01/01/x.html?referringSource=a&sgrp=c&unlocked_article_code=1.b" to
+                "https://www.nytimes.com/2026/01/01/x.html?unlocked_article_code=1.b",
+            "https://www.google.com/maps/place/X/@1,2,15z/data=!3m1?entry=ttu&g_ep=EgoyMDI" to
+                "https://www.google.com/maps/place/X/@1,2,15z/data=!3m1?entry=ttu",
+        )) {
+            withClue(shared) { clean(shared).url shouldBe page }
+        }
+    }
+
+    /** The same names mean something else on another site. */
+    @Test
+    fun clean_namesOfOneSite_stayOnOthers() {
+        for (url in listOf(
+            "https://ex.com/a?media=print&refer=2&pi=3&xmt=4&_skw=5&rcm=6&web_id=7",
+            "https://nottiktok.com/@u/video/1?refer=1",
+            "https://www.tiktok.com/search?q=cats&t=1",
+            "https://www.ebay.com/sch/i.html?_skw=lamp",
+            "https://www.temu.com/search_result.html?search_key=lamp&_x_sessn_id=1",
+        )) {
+            withClue(url) { clean(url).url shouldBe url }
+        }
+    }
+
+    /** Whether the shop pays somebody for the visit is the reader's to decide, as on Amazon. */
+    @Test
+    fun clean_affiliateNumbersOfEbayAndAliExpress_followTheSetting() {
+        val generous = UrlCleaner(bundled, removeReferralMarketing = false)
+        for ((url, page) in listOf(
+            "https://www.ebay.com/itm/1?campid=533&customid=c&toolid=10001" to "https://www.ebay.com/itm/1",
+            "https://www.aliexpress.com/item/1.html?aff_fcid=a&aff_short_key=b" to
+                "https://www.aliexpress.com/item/1.html",
+        )) {
+            withClue(url) {
+                clean(url).url shouldBe page
+                clean(url, generous).url shouldBe url
+            }
+        }
+    }
+
+    @Test
+    fun clean_mailAndAdNumbersClearUrlsMisses_areRemoved() {
+        val names =
+            (
+                "at_medium at_campaign at_custom1 _branch_match_id _branch_referrer _bhlid cm_mmc cm_mmca1 gclsrc " +
+                    "guccounter guce_referrer guce_referrer_sig hsa_cam hsa_grp irclickid irgwc tw_source ysclid"
+            ).split(' ')
+
+        val result = clean("https://ex.com/p?id=7&" + names.joinToString("&") { "$it=1" } + "&page=2")
+
+        result.url shouldBe "https://ex.com/p?id=7&page=2"
+        result.removed.map { it.name } shouldBe names
+    }
+
+    @Test
+    fun clean_steamsWarningPage_isUnwrapped() {
+        val wrapped = "https://steamcommunity.com/linkfilter/?u=https%3A%2F%2Fexample.com%2Fa"
+
+        clean(wrapped).url shouldBe "https://example.com/a"
+    }
 }

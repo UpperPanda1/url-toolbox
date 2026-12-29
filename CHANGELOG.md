@@ -17,16 +17,17 @@ place for current numbers (tests, lint, APK size); other docs link here.
 3. **Save a link you checked.** The last line of Check says "Not saved" with Save, then "Saved to Library" with the Organise card. Nothing is saved without a tap. In the Library, Kind has "Checked links".
 4. **A warning isn't forgotten.** Offline the app can't know what VirusTotal or a trace had found. A saved or scanned link keeps its "Careful" or "Danger", in the Library, in Check and in an export.
 5. **A saved code no longer fills the screen by itself** after Android had ended the app. An older fault, found on the way.
+6. **A shared link opens at its answer.** With Check scrolled down, the next link that came from another app could show with its "Danger" out of sight above. The check on Android 16 found it.
 
 No new permission, library, network call or kind of button; the database's form is the same. Keys stay 40 dp, at most three in a row; the new things are quiet words and the closing line that results had already.
 
 **How it was verified:**
-- Gate: **1,820 Gradle tests, 0 failures** (was 1,740; `core/url` 318, `core/ui` 215, `core/data` 173, `feature/library` 156, `feature/check` 119, `core/payload` 110, `app` 109, `feature/generator` 103, `core/network` 91, `feature/settings` 82, `feature/scanner` 77, `feature/shortener` 67, `core/designsystem` 61, `core/database` 35, `core/qr` 30, `core/datastore` 26, `core/screenshots` 22, `core/barcode` 16, `core/model` 10), 91 script tests, no lint issues, coverage above 90 % where required.
+- Gate: **1,821 Gradle tests, 0 failures** (was 1,740; `core/url` 318, `core/ui` 215, `core/data` 173, `feature/library` 156, `feature/check` 120, `core/payload` 110, `app` 109, `feature/generator` 103, `core/network` 91, `feature/settings` 82, `feature/scanner` 77, `feature/shortener` 67, `core/designsystem` 61, `core/database` 35, `core/qr` 30, `core/datastore` 26, `core/screenshots` 22, `core/barcode` 16, `core/model` 10), 91 script tests, no lint issues, coverage above 90 % where required.
 - **Barcodes:** 672 made ones were read by the scanner's own reader outside the app (zxing-cpp 3.2.2): 670 came back exactly, two are one text that this reader can't tell apart. Every picture of a barcode in the tests is read back, too.
 - 13 pictures are new and 83 re-recorded, nearly all because every picture of Check now ends with the closing line. Looked at: every new one and a sample of each kind of change.
 - Release APK arm64 4,080,200 bytes (was 4,010,588), universal 6,909,504 (was 6,839,892): the writers for the other barcodes. `check_apk.py` and `check_min_api.py` OK.
 - **An independent review:** nine findings in the code, all real, all fixed. The ones that mattered: a warning found after saving could get lost in five ways.
-- **Mutation checks:** 19 deliberate breakages. 16 were caught at once; for three a test was missing and is there now.
+- **Mutation checks:** 20 deliberate breakages. 16 were caught at once; for four a test was missing or too weak and is right now.
 
 **Not verified:** nothing ran on a phone. Whether a till reads a barcode off your screen depends on the till and the screen; tills with a laser often can't read a phone at all [inference]. No real loyalty card and no real UPC-E package was scanned.
 

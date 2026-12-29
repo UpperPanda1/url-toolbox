@@ -139,6 +139,8 @@ Read-only, without knowing the author's reasons. Each finding was checked in the
 | 8 | ZXing can throw more than the two exceptions that were caught; a Library that can't be read ended Check | Both caught |
 | 9 | 80 letters gave bars of 0.4 dp on a common phone | No barcode of more than 638 bars |
 
-**Mutation checks:** 19, all caught in the end. Three were not at first: 5 (Compose's own tester doesn't restore a sheet), and twice that what is known of one link isn't said of another.
+**What the release build's check found** (Android 16): Check stayed scrolled down at Save when another link was shared, so its verdict was out of sight. `ScreenColumn(about = …)` begins at the top again, in Check and in Make. And a test with random texts failed by chance on GitHub: ZXing sees an EAN-8 inside a few ITFs. It looks for one kind now, with the same texts every time.
+
+**Mutation checks:** 20, all caught in the end. Four were not at first: 5 (Compose's own tester doesn't restore a sheet), the scrolling, and twice that what is known of one link isn't said of another.
 
 **Limits, known:** scanning the same code again makes its row's verdict today's. A warning can only be lifted by deleting the link and saving it again. A code read as one of several parts (structured append) isn't told apart.

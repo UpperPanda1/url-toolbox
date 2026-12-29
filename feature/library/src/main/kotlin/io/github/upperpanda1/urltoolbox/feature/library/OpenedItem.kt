@@ -17,6 +17,7 @@ import io.github.upperpanda1.urltoolbox.core.ui.result.MadeCodeSheet
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultFooter
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultSheet
+import io.github.upperpanda1.urltoolbox.core.ui.result.SeenBefore
 import io.github.upperpanda1.urltoolbox.core.ui.result.ShortLinkSheet
 import java.util.Date
 
@@ -71,7 +72,7 @@ internal fun OpenedItem(
                 open.reading.barcode,
                 leaving,
                 close,
-                verdictThen = open.item.verdict.takeIf { isKeptLink },
+                before = SeenBefore(open.item.verdict, open.reading.putBack),
             ) {
                 val saved = if (isKeptLink) R.string.library_saved_at else R.string.library_scanned_at
                 val whenSaved = stringResource(saved, dateOf(open.item), timeOf(open.item))

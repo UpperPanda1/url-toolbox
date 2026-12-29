@@ -70,7 +70,8 @@ internal data class Known(
         newTags.isNotEmpty() ||
             (here.item.title == null && entry.item.title != null) ||
             (here.item.colorLabel == null && entry.item.colorLabel != null) ||
-            (here.item.folderId == null && entry.folder != null)
+            (here.item.folderId == null && entry.folder != null) ||
+            here.item.completedWith(entry.item).verdict != here.item.verdict
 }
 
 private fun Entry.knownAs(here: OrganisedItem): Known {

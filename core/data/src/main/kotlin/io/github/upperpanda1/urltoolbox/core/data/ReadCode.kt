@@ -15,11 +15,13 @@ import kotlinx.coroutines.withContext
  *
  * @property barcode the code itself, to be shown again; null where that can't be, and for a QR code, which the Make tab
  *   draws.
+ * @property putBack of a link that was kept, the tracking parts that stay in it.
  */
 data class CodeReading(
     val payload: Payload,
     val inspection: UrlInspection?,
     val barcode: Barcode? = null,
+    val putBack: Set<String> = emptySet(),
 )
 
 /**
@@ -66,7 +68,7 @@ class ReadCode(
         if (reading.payload !is Payload.Link || removed.isEmpty()) return reading
         return withContext(dispatcher) {
             val keep = removed.map { it.name }.toSet()
-            reading.copy(inspection = inspector().inspectUrl(reading.payload.url, keep))
+            reading.copy(inspection = inspector().inspectUrl(reading.payload.url, keep), putBack = keep)
         }
     }
 

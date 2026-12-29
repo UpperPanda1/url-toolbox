@@ -88,7 +88,7 @@ class BarcodeScreenshotTest {
     @Test
     @Config(qualifiers = "w220dp-h320dp-mdpi")
     fun noRoom_isSaid() {
-        show("a".repeat(80), BarcodeFormat.CODE_128)
+        show("a".repeat(54), BarcodeFormat.CODE_128)
         compose.onNodeWithText("There isn't enough room here to show this barcode.").assertIsDisplayed()
         compose.onNodeWithText("Close").assertExists()
     }

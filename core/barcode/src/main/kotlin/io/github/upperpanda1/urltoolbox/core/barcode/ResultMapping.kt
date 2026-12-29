@@ -13,11 +13,23 @@ internal fun List<BarcodeReader.Result>.toDecoded(): List<DecodedBarcode> =
         result.text?.takeIf { it.isNotEmpty() }?.let { text ->
             DecodedBarcode(
                 text,
-                result.format.toBarcodeFormat(),
+                result.format.toBarcodeFormat().takeUnless { result.hasAMarkItsTextLacks() } ?: BarcodeFormat.OTHER,
                 result.contentType == BarcodeReader.ContentType.BINARY,
             ).asPrinted()
         }
     }.distinctBy { it.text to it.format }
+
+/**
+ * Whether the code begins with the mark (FNC1) that a till or a gate goes by, and the text doesn't show it: the reader
+ * writes GS1 fields as `(01)…` only when it knows them all, and digits alone otherwise [measured: its Python package
+ * 3.2.2, 2026-12-29]. Such a code goes without its kind, so that nobody draws it again without the mark. The modifiers
+ * are those of ISO/IEC 15424, as the reader gives them.
+ */
+private fun BarcodeReader.Result.hasAMarkItsTextLacks(): Boolean =
+    symbologyIdentifier in WITH_A_MARK && text?.startsWith('(') != true
+
+private val WITH_A_MARK =
+    setOf("]C1", "]C2", "]d2", "]d3", "]d5", "]d6", "]z1", "]z2", "]z4", "]z5", "]z7", "]z8", "]z10", "]z11")
 
 /**
  * The number as it stands under the bars. zxing-cpp 3.2.2 gives every product code of 12 or 8 digits in the 13 of an

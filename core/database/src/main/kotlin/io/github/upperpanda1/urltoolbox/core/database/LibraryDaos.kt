@@ -130,17 +130,18 @@ interface LibraryItemDao {
 
     /** The item with this text or, of a scan, this cleaned link; a link that was kept comes first. */
     @Query(
-        "SELECT id FROM LibraryItem WHERE content = :link OR (kind = 'SCAN' AND cleanedUrl = :link) " +
+        "SELECT id, verdict FROM LibraryItem WHERE content = :link OR (kind = 'SCAN' AND cleanedUrl = :link) " +
             "ORDER BY kind = 'LINK' DESC, id LIMIT 1",
     )
-    fun watchLink(link: String): Flow<Long?>
+    fun watchLink(link: String): Flow<JudgedItem?>
 
-    /** Gives a kept link this [verdict] if the one it has is among [milder]. */
+    /** Gives a kept or scanned link this [verdict] if the one it has is among [milder]. */
     @Query(
-        "UPDATE LibraryItem SET verdict = :verdict WHERE kind = 'LINK' AND content = :content AND verdict IN (:milder)",
+        "UPDATE LibraryItem SET verdict = :verdict WHERE verdict IN (:milder) AND " +
+            "((kind IN ('LINK', 'SCAN') AND content = :link) OR (kind = 'SCAN' AND cleanedUrl = :link))",
     )
     suspend fun warn(
-        content: String,
+        link: String,
         verdict: String,
         milder: List<String>,
     )
@@ -281,11 +282,23 @@ data class OrganisedItem(
     val tags: List<TagEntity>,
 )
 
+/** Which item it is, and what was said about its link. */
+data class JudgedItem(
+    val id: Long,
+    val verdict: String?,
+)
+
 /** An item that was deleted, with what the database deleted along with it. */
 data class TakenItem(
     val item: LibraryItemEntity,
     val tagIds: List<Long>,
 )
+
+/** A warning of either stays, because nobody can find it out again offline; otherwise what was said last. */
+private fun worse(
+    earlier: String?,
+    since: String?,
+): String? = listOf("DANGER", "CAUTION").firstOrNull { it == earlier || it == since } ?: since
 
 /** One item of two with the same text: this one, and the one that was made [since] it was deleted. */
 private fun LibraryItemEntity.joinedWith(since: LibraryItemEntity?): LibraryItemEntity =
@@ -296,7 +309,7 @@ private fun LibraryItemEntity.joinedWith(since: LibraryItemEntity?): LibraryItem
             contentType = since.contentType,
             format = since.format,
             cleanedUrl = since.cleanedUrl,
-            verdict = since.verdict,
+            verdict = if (kind == "LINK") worse(verdict, since.verdict) else since.verdict,
             source = since.source,
             styleJson = since.styleJson,
             scanCount = scanCount + since.scanCount,

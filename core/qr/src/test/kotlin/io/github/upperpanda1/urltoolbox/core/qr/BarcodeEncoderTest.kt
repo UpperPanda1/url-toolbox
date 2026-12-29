@@ -2,6 +2,7 @@ package io.github.upperpanda1.urltoolbox.core.qr
 
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 import io.kotest.assertions.withClue
+import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -39,11 +40,16 @@ class BarcodeEncoderTest {
                     BarcodeFormat.PDF_417 to texts(ascii, 1..200),
                 )
             for ((format, texts) in kinds) {
+                var refused = 0
                 checkAll(150, texts) { text ->
-                    // What the encoder refuses is another test's business.
-                    if (BarcodeEncoder.encode(text, format) == null) return@checkAll
+                    if (BarcodeEncoder.encode(text, format) == null) {
+                        refused++
+                        return@checkAll
+                    }
                     withClue("$format \"$text\"") { readBack(text, format) shouldBe (format to text) }
                 }
+                // Texts that look like the reader's own words for something else are refused, and those are few.
+                withClue("$format refused") { refused shouldBeLessThanOrEqual 15 }
             }
         }
 
@@ -129,8 +135,12 @@ class BarcodeEncoderTest {
 
     @Test
     fun encode_longerThanAPhoneCanShow_isRefused() {
-        BarcodeEncoder.encode("a".repeat(80), BarcodeFormat.CODE_128).shouldNotBeNull()
-        BarcodeEncoder.encode("a".repeat(81), BarcodeFormat.CODE_128).shouldBeNull()
+        BarcodeEncoder.encode("a".repeat(54), BarcodeFormat.CODE_128).shouldNotBeNull().width shouldBeLessThanOrEqual
+            638
+        BarcodeEncoder.encode("a".repeat(55), BarcodeFormat.CODE_128).shouldBeNull()
+        // Two digits in the room of one letter.
+        BarcodeEncoder.encode("1".repeat(80), BarcodeFormat.CODE_128).shouldNotBeNull()
+        BarcodeEncoder.encode("1".repeat(82), BarcodeFormat.CODE_128).shouldBeNull()
         BarcodeEncoder.encode("a".repeat(500), BarcodeFormat.AZTEC).shouldNotBeNull()
         BarcodeEncoder.encode("a".repeat(501), BarcodeFormat.AZTEC).shouldBeNull()
     }

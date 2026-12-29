@@ -19,7 +19,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.upperpanda1.urltoolbox.core.ui.CardContext
 import io.github.upperpanda1.urltoolbox.core.ui.CleanedCard
 import io.github.upperpanda1.urltoolbox.core.ui.LinkActions
 import io.github.upperpanda1.urltoolbox.core.ui.LinkAnswer
@@ -148,7 +147,7 @@ private fun Checked(
         TraceSection(host, trace, onEvent)
     }
     if (answer.asksAbout != null) {
-        ScanSection(answer.scan, view.context == CardContext.HidesDestination, onEvent, actions.open, onOpenKeys)
+        ScanSection(answer.scan, answer.hidesDestination, onEvent, actions.open, onOpenKeys)
     }
 }
 

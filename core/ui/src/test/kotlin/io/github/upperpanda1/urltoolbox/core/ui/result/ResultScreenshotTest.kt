@@ -161,7 +161,7 @@ class ResultScreenshotTest {
                             engine.inspectUrl(link),
                             barcode = null,
                             noActions,
-                            verdictThen = if (dark) Verdict.DANGER else Verdict.CAUTION,
+                            before = SeenBefore(if (dark) Verdict.DANGER else Verdict.CAUTION),
                         ) {
                             ResultFooter("Saved Dec 29, 2026, 3:20 PM") { TextButton(onClick = {}) { Text("Delete") } }
                         }

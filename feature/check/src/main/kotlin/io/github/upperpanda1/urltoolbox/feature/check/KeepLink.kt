@@ -17,10 +17,15 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** The link the card shows, as Open, Copy and Share use it, with what the card says about it. */
+/**
+ * The link the card shows, as Open, Copy and Share use it, with what the card says about it.
+ *
+ * @property found the link that led there, which is the same one unless it was traced.
+ */
 data class JudgedLink(
     val link: String,
     val verdict: Verdict,
+    val found: String? = link,
 )
 
 /**
@@ -28,11 +33,13 @@ data class JudgedLink(
  *
  * @property link the one this is about; null before that is known.
  * @property itemId its item there, or null.
+ * @property verdict what was said about it before.
  * @property failed the phone couldn't store it, and the reader hasn't been told yet.
  */
 data class KeptState(
     val link: String? = null,
     val itemId: Long? = null,
+    val verdict: Verdict? = null,
     val failed: Boolean = false,
 )
 
@@ -45,7 +52,10 @@ class KeepLink
         private val failed = MutableStateFlow(false)
         private var job: Job? = null
 
-        /** Follows [onCard] and the Library. What gets worse on the card gets worse on a kept link, too. */
+        /**
+         * Follows [onCard] and the Library. What gets worse on the card gets worse on a saved link, too, and on a saved
+         * link that leads there.
+         */
         @OptIn(ExperimentalCoroutinesApi::class)
         fun state(onCard: Flow<JudgedLink?>): Flow<KeptState> {
             val item =
@@ -55,13 +65,15 @@ class KeepLink
                         if (card == null) return@flatMapLatest flowOf(KeptState())
                         links
                             .saved(card.link)
-                            .onEach { if (it != null && card.verdict >= Verdict.CAUTION) links.warn(card) }
-                            .map { KeptState(card.link, it) }
+                            .onEach { if (card.verdict >= Verdict.CAUTION) warn(card) }
+                            .map { KeptState(card.link, it?.itemId, it?.verdict) }
                     }.onStart { emit(KeptState()) }
             return combine(item, failed) { state, failed -> state.copy(failed = failed) }
         }
 
-        private suspend fun KeptLinkRepository.warn(card: JudgedLink) = warn(card.link, card.verdict)
+        /** Changes nothing for a link that isn't in the Library. */
+        private suspend fun warn(card: JudgedLink) =
+            setOfNotNull(card.link, card.found).forEach { links.warn(it, card.verdict) }
 
         /** A second tap while the first is being stored does nothing. */
         fun keep(

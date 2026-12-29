@@ -32,6 +32,7 @@ class ResultMappingTest {
         format: Format,
         text: String?,
         contentType: ContentType = ContentType.TEXT,
+        symbology: String? = null,
     ) = Result(
         format,
         text?.toByteArray(),
@@ -40,7 +41,7 @@ class ResultMappingTest {
         position,
         0,
         null,
-        null,
+        symbology,
         null,
         0,
         -1,
@@ -200,5 +201,26 @@ class ResultMappingTest {
     @Test
     fun orNothing_readerThatFails_foundNoCode() {
         orNothing { error("native reader failed") } shouldBe emptyList()
+    }
+
+    /** Read with zxing-cpp 3.2.2: FNC1 and "0512345678" gave these digits and "]C1", but no "(05)". */
+    @Test
+    fun toDecoded_aMarkThatTheTextDoesNotShow_leavesNoKindToDrawItAs() {
+        fun formatOf(
+            format: Format,
+            text: String,
+            symbology: String?,
+        ) = listOf(result(format, text, symbology = symbology)).toDecoded().single().format
+
+        formatOf(Format.CODE_128, "0512345678", "]C1") shouldBe BarcodeFormat.OTHER
+        formatOf(Format.CODE_128, "A331718", "]C2") shouldBe BarcodeFormat.OTHER
+        formatOf(Format.DATA_MATRIX, "8812", "]d2") shouldBe BarcodeFormat.OTHER
+        formatOf(Format.AZTEC, "8812", "]z1") shouldBe BarcodeFormat.OTHER
+
+        formatOf(Format.CODE_128, "(01)04006381333931", "]C1") shouldBe BarcodeFormat.CODE_128
+        formatOf(Format.CODE_128, "0512345678", "]C0") shouldBe BarcodeFormat.CODE_128
+        formatOf(Format.DATA_MATRIX, "hello", "]d1") shouldBe BarcodeFormat.DATA_MATRIX
+        formatOf(Format.EAN_13, "4006381333931", "]E0") shouldBe BarcodeFormat.EAN_13
+        formatOf(Format.QR_CODE, "hello", "]Q1") shouldBe BarcodeFormat.QR_CODE
     }
 }

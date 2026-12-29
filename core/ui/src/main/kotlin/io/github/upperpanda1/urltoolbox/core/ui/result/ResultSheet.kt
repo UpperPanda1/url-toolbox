@@ -86,12 +86,23 @@ class ResultNavigation(
 }
 
 /**
+ * What the Library knows of a link that it shows again.
+ *
+ * @property verdict what was said about it before, which an offline check may not find again ([rememberedAs]).
+ * @property putBack the tracking parts that were put back into it.
+ */
+class SeenBefore(
+    val verdict: Verdict?,
+    val putBack: Set<String> = emptySet(),
+)
+
+/**
  * A code's result, over the scanner or the Library (ui-build-plan.md §5.4).
  *
  * @param text the code exactly as scanned; [payload] keeps only what the card shows of it.
  * @param inspection the offline check, when the code is or holds a link.
  * @param barcode the same code again, to be shown to a till; null where it can't be drawn.
- * @param verdictThen of a link that was kept: what was said about it then ([rememberedAs]).
+ * @param before what the Library knows of the link, when this isn't the first look at it.
  * @param footer the closing line: whether it is saved, or when it was scanned.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -103,10 +114,10 @@ fun ResultSheet(
     barcode: Barcode?,
     navigation: ResultNavigation,
     onDismiss: () -> Unit,
-    verdictThen: Verdict? = null,
+    before: SeenBefore? = null,
     footer: @Composable () -> Unit,
 ) = CodeSheet(onDismiss) { snackbar ->
-    ResultContent(text, payload, inspection, barcode, rememberResultActions(navigation, snackbar), verdictThen, footer)
+    ResultContent(text, payload, inspection, barcode, rememberResultActions(navigation, snackbar), before, footer)
 }
 
 /** Material's sheet, opened whole so that the answer is never half hidden, with room for messages inside it. */
@@ -212,7 +223,7 @@ internal fun ResultContent(
     inspection: UrlInspection?,
     barcode: Barcode?,
     actions: ResultActions,
-    verdictThen: Verdict? = null,
+    before: SeenBefore? = null,
     footer: @Composable () -> Unit,
 ) {
     // `tg://…`: the parser takes only web links for links, but this is all there is. Not `1.2.3.4` or `backup.zip`:
@@ -221,7 +232,7 @@ internal fun ResultContent(
         payload is Payload.Text && inspection?.assumedScheme == false && inspection.matchedText == payload.text.trim()
     val source =
         when (payload) {
-            is Payload.Link -> ToCheck(payload.url, oneLink = true)
+            is Payload.Link -> ToCheck(payload.url, oneLink = true, putBack = before?.putBack.orEmpty())
             is Payload.Text -> ToCheck(payload.text.trim(), oneLink = onlyALink)
             else -> null
         }?.takeIf { inspection?.url != null }
@@ -248,7 +259,7 @@ internal fun ResultContent(
         }
         if (inspection != null && source != null) {
             if (!source.oneLink) SectionTitle(stringResource(R.string.result_link_inside))
-            LinkPart(present(inspection).rememberedAs(verdictThen), source, actions, firstWord = {
+            LinkPart(present(inspection).rememberedAs(before?.verdict), source, actions, firstWord = {
                 if (view ==
                     null
                 ) {

@@ -5,6 +5,7 @@ import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import app.cash.turbine.test
+import io.github.upperpanda1.urltoolbox.core.database.JudgedItem
 import io.github.upperpanda1.urltoolbox.core.database.LibraryDatabase
 import io.github.upperpanda1.urltoolbox.core.database.LibraryItemDao
 import io.github.upperpanda1.urltoolbox.core.database.LibraryItemEntity
@@ -23,6 +24,7 @@ import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Test
@@ -125,14 +127,14 @@ class RoomKeptLinkRepositoryTest {
             links.saved(LEMON).test {
                 awaitItem().shouldBeNull()
                 val kept = keep()
-                awaitItem() shouldBe kept.id
+                awaitItem()?.itemId shouldBe kept.id
                 keep("https://www.example.org/lime")
                 expectNoEvents()
 
                 val undo = browser.delete(setOf(kept.id)).shouldBeInstanceOf<DeleteResult.Done>().undo
                 awaitItem().shouldBeNull()
                 undo.undo()
-                awaitItem() shouldBe kept.id
+                awaitItem()?.itemId shouldBe kept.id
             }
         }
 
@@ -141,13 +143,13 @@ class RoomKeptLinkRepositoryTest {
     fun saved_alsoAsAnotherKind_butTheKeptOneFirst() =
         runTest {
             val scan = library.save(scan(LEMON)).id
-            links.saved(LEMON).first() shouldBe scan
+            links.saved(LEMON).first() shouldBe SavedLink(scan, null)
             RoomMadeCodeRepository(db.items(), clock)
                 .save(NewMadeCode(LEMON, ContentType.URL, Verdict.LOOKS_OKAY, QrLook.CANDY))
 
             val kept = keep().id
 
-            links.saved(LEMON).first() shouldBe kept
+            links.saved(LEMON).first() shouldBe SavedLink(kept, Verdict.LOOKS_OKAY)
         }
 
     /** "See in Check" on a scan: what Check then shows is the scan's link without its tracking parts. */
@@ -156,7 +158,7 @@ class RoomKeptLinkRepositoryTest {
         runTest {
             val scan = library.save(scan("$LEMON?utm_source=x", cleaned = LEMON)).id
 
-            links.saved(LEMON).first() shouldBe scan
+            links.saved(LEMON).first() shouldBe SavedLink(scan, null)
             links.saved("https://www.example.org/lime").first().shouldBeNull()
         }
 
@@ -181,22 +183,46 @@ class RoomKeptLinkRepositoryTest {
             browser.search("lemon", ItemKind.SCAN, limit = 50).first().shouldBeEmpty()
         }
 
-    /** VirusTotal was asked after the link was kept: the row may not go on saying "Looks okay". */
+    /** VirusTotal was asked after the link was saved: the row may not go on saying "Looks okay". */
     @Test
-    fun warn_makesTheVerdictWorse_neverBetter_andOnlyOfKeptLinks() =
+    fun warn_makesTheVerdictWorse_neverBetter() =
         runTest {
             val kept = keep().id
-            val scan = library.save(scan(LEMON)).id
+            val scan = library.save(scan("$LEMON?utm_source=x", LEMON, Verdict.LOOKS_OKAY)).id
+            val other = library.save(scan("$LEMON/2", verdict = Verdict.LOOKS_OKAY)).id
 
-            links.warn(LEMON, Verdict.DANGER)
-            verdictOf(kept) shouldBe "DANGER"
-            links.warn(LEMON, Verdict.CAUTION)
-            verdictOf(kept) shouldBe "DANGER"
-            links.warn(LEMON, Verdict.LOOKS_OKAY)
-            verdictOf(kept) shouldBe "DANGER"
+            for (verdict in listOf(Verdict.DANGER, Verdict.CAUTION, Verdict.LOOKS_OKAY)) {
+                links.warn(LEMON, verdict)
+                listOf(kept, scan).map { verdictOf(it) } shouldContainExactly listOf("DANGER", "DANGER")
+            }
 
-            verdictOf(scan).shouldBeNull()
+            verdictOf(other) shouldBe "LOOKS_OKAY"
+            links.saved(LEMON).first() shouldBe SavedLink(kept, Verdict.DANGER)
             everything().first { it.id == kept }.updatedAt shouldBe now.toEpochMilli()
+        }
+
+    /** Deleted with its warning, saved again while offline, and then brought back. */
+    @Test
+    fun undo_afterSavingItAgain_keepsTheWarning() =
+        runTest {
+            val undo =
+                browser.delete(setOf(keep(verdict = Verdict.DANGER).id)).shouldBeInstanceOf<DeleteResult.Done>().undo
+            keep()
+
+            undo.undo()
+
+            everything().map { it.verdict } shouldContainExactly listOf(Verdict.DANGER)
+        }
+
+    @Test
+    fun aLibraryThatCantBeRead_isNoReasonNotToCheck() =
+        runTest {
+            val broken =
+                object : LibraryItemDao by db.items() {
+                    override fun watchLink(link: String) = flow<JudgedItem?> { throw SQLException("damaged") }
+                }
+
+            RoomKeptLinkRepository(broken, clock).saved(LEMON).first().shouldBeNull()
         }
 
     @Test
@@ -207,7 +233,7 @@ class RoomKeptLinkRepositoryTest {
                     override suspend fun recordLink(link: LibraryItemEntity) = throw SQLException("disk full")
 
                     override suspend fun warn(
-                        content: String,
+                        link: String,
                         verdict: String,
                         milder: List<String>,
                     ) = throw SQLException("disk full")
@@ -222,7 +248,8 @@ class RoomKeptLinkRepositoryTest {
     private fun scan(
         content: String,
         cleaned: String? = null,
-    ) = NewScan(content, ContentType.URL, BarcodeFormat.QR_CODE, ItemSource.CAMERA, null, cleaned)
+        verdict: Verdict? = null,
+    ) = NewScan(content, ContentType.URL, BarcodeFormat.QR_CODE, ItemSource.CAMERA, verdict, cleaned)
 
     private companion object {
         const val LEMON = "https://www.example.org/lemon"

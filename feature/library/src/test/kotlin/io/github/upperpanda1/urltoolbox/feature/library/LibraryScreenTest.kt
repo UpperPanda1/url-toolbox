@@ -66,7 +66,7 @@ class LibraryScreenTest {
                         ResultNavigation(
                             openLink = { calls.add("open $it") },
                             shorten = { calls += "shorten $it" },
-                            check = { calls += "check ${it.text} ${it.trace}" },
+                            check = { calls += "check ${it.text} ${it.trace} ${it.putBack.joinToString()}".trim() },
                             makeCode = { calls += "code $it" },
                         ),
                 )
@@ -317,7 +317,7 @@ class LibraryScreenTest {
 
         compose.onNodeWithText("www.example.org").performClick()
         waitFor("Saved ")
-        compose.onNodeWithText("It said this", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("An earlier check", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Open").performScrollTo().performClick()
 
         calls shouldBe listOf("open https://www.example.org/a?utm_source=mine")
@@ -331,12 +331,37 @@ class LibraryScreenTest {
         waitFor("www.example.org")
 
         compose.onNodeWithText("www.example.org").performClick()
-        waitFor("It said this when you saved it.")
+        waitFor("An earlier check found this.")
         compose.onNodeWithText("Open anyway").assertExists()
         compose.onNodeWithText("Open").assertDoesNotExist()
         compose.onNodeWithText("See in Check").performScrollTo().performClick()
 
         calls shouldBe listOf("check https://www.example.org/a false")
+    }
+
+    /** The part that was put back stays in on the way to Check, or Check would show another link, "Not saved". */
+    @Test
+    fun aKeptLinkWithAPartPutBack_goesToCheckWithIt() {
+        show(FakeLibrary(listOf(keptLink("https://www.example.org/a?utm_source=mine", now))))
+        waitFor("www.example.org")
+
+        compose.onNodeWithText("www.example.org").performClick()
+        waitFor("See in Check")
+        compose.onNodeWithText("See in Check").performScrollTo().performClick()
+
+        calls shouldBe listOf("check https://www.example.org/a?utm_source=mine false utm_source")
+    }
+
+    /** Scanned, and VirusTotal asked in Check afterwards. */
+    @Test
+    fun aScanWithALaterWarning_hasItOnItsSheet() {
+        val scan = item("https://www.example.org/b", ContentType.URL, now).copy(verdict = Verdict.DANGER)
+        show(FakeLibrary(listOf(scan)))
+        waitFor("www.example.org")
+
+        compose.onNodeWithText("www.example.org").performClick()
+
+        waitFor("An earlier check found this.")
     }
 
     @Test

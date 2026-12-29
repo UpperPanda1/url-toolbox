@@ -11,8 +11,20 @@ import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import java.time.Clock
+
+/**
+ * A link's item in the Library.
+ *
+ * @property verdict what was said about it when it was saved, or since.
+ */
+data class SavedLink(
+    val itemId: Long,
+    val verdict: Verdict?,
+)
 
 /** The links that were looked at and kept. They are library items like any other (data-model.md §2). */
 interface KeptLinkRepository {
@@ -20,7 +32,7 @@ interface KeptLinkRepository {
      * The library's item for exactly this link, whatever its kind; a kept link first, because nothing deletes that by
      * itself. A scan counts by its cleaned link, too. Follows every change; null when there is none.
      */
-    fun saved(link: String): Flow<Long?>
+    fun saved(link: String): Flow<SavedLink?>
 
     /**
      * Keeps [link] as it is, or moves it to the top when it is there already.
@@ -33,7 +45,10 @@ interface KeptLinkRepository {
         verdict: Verdict,
     ): SavedItem?
 
-    /** Something worse was found out about a link that is kept: its row says so, too. Never makes a verdict better. */
+    /**
+     * Something worse was found out about a link: its row says so, too, if it was kept or scanned. Never makes a
+     * verdict better.
+     */
     suspend fun warn(
         link: String,
         verdict: Verdict,
@@ -44,7 +59,13 @@ class RoomKeptLinkRepository(
     private val items: LibraryItemDao,
     private val clock: Clock,
 ) : KeptLinkRepository {
-    override fun saved(link: String): Flow<Long?> = items.watchLink(link).distinctUntilChanged()
+    override fun saved(link: String): Flow<SavedLink?> =
+        items
+            .watchLink(link)
+            .distinctUntilChanged()
+            .map { item -> item?.let { SavedLink(it.id, Verdict.entries.firstOrNull { v -> v.name == it.verdict }) } }
+            // Checking a link needs no Library, so one that can't be read must not end the app.
+            .catch { if (it is SQLException) emit(null) else throw it }
 
     override suspend fun keep(
         link: String,

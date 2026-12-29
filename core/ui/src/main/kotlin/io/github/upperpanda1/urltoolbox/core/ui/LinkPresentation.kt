@@ -61,7 +61,7 @@ enum class CardContext {
     /** The engine's safety net stopped the check. */
     Incomplete,
 
-    /** The warning is from when the link was kept; today's offline check has no reason for it. */
+    /** The warning is from an earlier check, by a trace or a scanner; offline there is no reason for it. */
     Remembered,
 }
 
@@ -155,7 +155,7 @@ fun present(
 }
 
 /**
- * A kept link with the verdict it had [then]. A trace or a security scanner may have found what an offline check never
+ * A saved link with the verdict it had [then]. A trace or a security scanner may have found what an offline check never
  * can, so a warning stays, and with it "Open anyway". An old verdict never makes today's better.
  */
 fun LinkView.rememberedAs(then: Verdict?): LinkView {

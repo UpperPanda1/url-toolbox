@@ -9,6 +9,7 @@ import io.github.upperpanda1.urltoolbox.core.model.ApiKey
 import io.github.upperpanda1.urltoolbox.core.model.KeyOwner
 import io.github.upperpanda1.urltoolbox.core.model.ScanAnswer
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
+import io.github.upperpanda1.urltoolbox.core.ui.CardContext
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.github.upperpanda1.urltoolbox.core.url.trace.Hop
 import io.github.upperpanda1.urltoolbox.core.url.trace.LeftBy
@@ -606,7 +607,7 @@ class CheckScanViewModelTest {
             save()
 
             library.kept.value shouldBe mapOf(LINK to Verdict.DANGER)
-            ui.kept shouldBe KeptState(LINK, itemId = 1)
+            ui.kept shouldBe KeptState(LINK, itemId = 1, verdict = Verdict.DANGER)
         }
 
     /** Another link on the card is another question, and the page a trace led to is another link. */
@@ -614,7 +615,7 @@ class CheckScanViewModelTest {
     fun saved_goesWithTheLinkOnTheCard() =
         scanning("https://bit.ly/3xYz") {
             save()
-            ui.kept shouldBe KeptState("https://bit.ly/3xYz", itemId = 1)
+            ui.kept shouldBe KeptState("https://bit.ly/3xYz", itemId = 1, verdict = Verdict.UNKNOWN)
 
             tap(CheckEvent.TraceRequested)
             ui.kept shouldBe KeptState("https://example.org/p", itemId = null)
@@ -622,7 +623,7 @@ class CheckScanViewModelTest {
             library.kept.value.keys shouldContainExactly setOf("https://bit.ly/3xYz", "https://example.org/p")
 
             type("https://example.org/p?gclid=1")
-            ui.kept shouldBe KeptState("https://example.org/p", itemId = 2)
+            ui.kept shouldBe KeptState("https://example.org/p", itemId = 2, verdict = Verdict.SAFE)
             type("https://example.org/p?id=2")
             ui.kept shouldBe KeptState("https://example.org/p?id=2", itemId = null)
             type("no link")
@@ -657,6 +658,38 @@ class CheckScanViewModelTest {
             library.kept.value shouldBe mapOf("https://example.org/b" to Verdict.DANGER)
         }
 
+    /** The kept link is the short one, and the trace moves the card to the page behind it. */
+    @Test
+    fun aWarningAboutThePageBehindIt_reachesTheLinkThatLedThere() =
+        scanning("https://bit.ly/3xYz") {
+            save()
+            scanners.known = report(5)
+            tap(CheckEvent.TraceRequested)
+            library.kept.value shouldBe mapOf("https://bit.ly/3xYz" to Verdict.UNKNOWN)
+
+            tap(CheckEvent.LookUpRequested)
+
+            library.kept.value shouldBe mapOf("https://bit.ly/3xYz" to Verdict.DANGER)
+        }
+
+    /** Offline there is nothing against it, but there was. Only a new answer about this link says otherwise. */
+    @Test
+    fun aSavedWarning_isOnTheCard_untilVirusTotalIsAskedAgain() =
+        scanning {
+            library.kept.value = mapOf(LINK to Verdict.DANGER, "https://example.org/b" to Verdict.LOOKS_OKAY)
+            runCurrent()
+            ui.answer()!!.view.let { it.verdict to it.context } shouldBe (Verdict.DANGER to CardContext.Remembered)
+
+            type("https://example.org/b")
+            ui.answer()!!.view.verdict shouldBe Verdict.LOOKS_OKAY
+            type(LINK)
+            ui.answer()!!.view.verdict shouldBe Verdict.DANGER
+
+            scanners.known = report(0)
+            tap(CheckEvent.LookUpRequested)
+            ui.answer()!!.view.verdict shouldBe Verdict.LOOKS_OKAY
+        }
+
     @Test
     fun save_twoTaps_saveOnce() =
         scanning {
@@ -680,7 +713,7 @@ class CheckScanViewModelTest {
 
             library.full = false
             save()
-            ui.kept shouldBe KeptState(LINK, itemId = 1)
+            ui.kept shouldBe KeptState(LINK, itemId = 1, verdict = Verdict.LOOKS_OKAY)
         }
 
     /** Deleted in the Library meanwhile. */

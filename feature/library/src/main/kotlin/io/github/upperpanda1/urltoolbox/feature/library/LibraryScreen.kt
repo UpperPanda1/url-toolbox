@@ -67,7 +67,10 @@ fun LibraryScreen(
         bottomBar = { if (selecting) InThisRun("selection") { SelectionBar(state, onEvent) } },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding -> LibraryContent(state, onEvent, onScan, padding) }
-    state.open?.let { OpenedItem(it, navigation, pictures, snackbar, onEvent) { organise(it.item.id) } }
+    state.open?.let {
+        // Or the next item's code would fill the screen by itself, because that of another did.
+        InThisRun(it.item.id) { OpenedItem(it, navigation, pictures, snackbar, onEvent) { organise(it.item.id) } }
+    }
 }
 
 /** What people type is never set in the pixel font of this bar, so it says "Folder" and not which. */

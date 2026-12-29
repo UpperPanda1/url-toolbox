@@ -62,7 +62,9 @@ class ReadCodeTest {
             val link = "https://www.example.org/a?id=1&utm_source=x&utm_campaign=y"
             readCode()(link, null).inspection?.cleanedUrl shouldBe "https://www.example.org/a?id=1"
 
-            val kept = readCode().kept(link).inspection.shouldNotBeNull()
+            val reading = readCode().kept(link)
+            reading.putBack shouldBe setOf("utm_source", "utm_campaign")
+            val kept = reading.inspection.shouldNotBeNull()
 
             kept.cleanedUrl shouldBe link
             kept.removedParams.shouldBeEmpty()

@@ -77,8 +77,8 @@ class CheckViewModel
             viewModelScope.launch {
                 pendingInput.text.filterNotNull().collect { pending ->
                     if (!pendingInput.take(pending)) return@collect
-                    // Also when it is the text already here: what was picked or put back before doesn't count.
-                    start(pending.text, pending.oneLink)
+                    // Also when it is the text already here: what was picked or put back here doesn't count.
+                    start(pending.text, pending.oneLink, pending.putBack)
                     handOvers.update { it + 1 }
                     if (pending.trace) onEvent(CheckEvent.TraceRequested)
                 }
@@ -135,13 +135,17 @@ class CheckViewModel
             }
         }
 
-        /** @param oneLink the text is one link, not a message that may hold several ([ToCheck.oneLink]). */
+        /**
+         * @param oneLink the text is one link, not a message that may hold several ([ToCheck.oneLink]).
+         * @param putBack tracking parts to leave in ([ToCheck.putBack]).
+         */
         private fun start(
             text: String,
             oneLink: Boolean,
+            putBack: Set<String> = emptySet(),
         ) {
             stopAsking()
-            keep.value = emptySet()
+            keep.value = putBack
             selected.value = 0
             input.value = Input(text, oneLink)
             // Text past the engine's limit isn't checked, and saved state has little room.

@@ -1,6 +1,7 @@
 package io.github.upperpanda1.urltoolbox.feature.check
 
 import io.github.upperpanda1.urltoolbox.core.data.KeptLinkRepository
+import io.github.upperpanda1.urltoolbox.core.data.SavedLink
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.ItemSource
@@ -22,8 +23,10 @@ internal class KeptInMemory : KeptLinkRepository {
     /** With one, nothing is stored before it is completed. */
     var hold: CompletableDeferred<Unit>? = null
 
-    override fun saved(link: String): Flow<Long?> =
-        kept.map { all -> (all.keys.indexOf(link) + 1L).takeIf { it > 0 } }.distinctUntilChanged()
+    override fun saved(link: String): Flow<SavedLink?> =
+        kept
+            .map { all -> all[link]?.let { SavedLink(all.keys.indexOf(link) + 1L, it) } }
+            .distinctUntilChanged()
 
     override suspend fun keep(
         link: String,

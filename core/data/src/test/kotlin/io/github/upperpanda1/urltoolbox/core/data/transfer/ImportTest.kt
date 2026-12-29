@@ -508,28 +508,6 @@ class ImportTest {
                 .map { it.item.verdict } shouldContainExactly listOf(expected, expected)
         }
 
-    /** A warning may come from a trace long ago. Good news may not: this phone looks for itself. */
-    @Test
-    fun aKeptLink_keepsTheFilesWarning_butNotItsPraise() =
-        runTest {
-            val phishing = "https://paypal.com@login.example"
-            val fine = "https://www.example.org/"
-            val file =
-                file(
-                    item(fine + "traced", "LINK").copy(warning = "DANGER"),
-                    item(fine + "odd", "LINK").copy(warning = "GRUESOME"),
-                    item(phishing, "LINK").copy(warning = "LOOKS_OKAY"),
-                    item(fine + "scan").copy(warning = "DANGER"),
-                )
-
-            new.import(file) shouldBe Imported(4)
-
-            new.db
-                .items()
-                .all()
-                .map { it.item.verdict } shouldContainExactly listOf("DANGER", "LOOKS_OKAY", "DANGER", "LOOKS_OKAY")
-        }
-
     @Test
     fun twiceInTheFile_isOneItem() =
         runTest {

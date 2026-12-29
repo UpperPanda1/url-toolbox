@@ -1,8 +1,10 @@
 package io.github.upperpanda1.urltoolbox.feature.check
 
 import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
+import io.github.upperpanda1.urltoolbox.core.ui.CardContext
 import io.github.upperpanda1.urltoolbox.core.ui.LinkView
 import io.github.upperpanda1.urltoolbox.core.ui.present
+import io.github.upperpanda1.urltoolbox.core.ui.rememberedAs
 import io.github.upperpanda1.urltoolbox.core.url.trace.Hop
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceAssessment
 
@@ -27,14 +29,18 @@ data class CheckUiState(
  *
  * @property asksAbout the link VirusTotal can be asked about; null for none, as in the home network.
  * @property scan what is known about that link.
+ * @property found the link that was checked, when a trace may have led the card to another.
+ * @property hidesDestination it is a short link that wasn't traced.
  */
 internal class Answer(
     val view: LinkView,
     val asksAbout: String?,
     val scan: ScanUi,
+    val found: String?,
+    val hidesDestination: Boolean,
 ) {
     /** What there is to save; null for a link that can run code. */
-    val toKeep: JudgedLink? get() = view.codeLink?.let { JudgedLink(it, view.verdict) }
+    val toKeep: JudgedLink? get() = view.codeLink?.let { JudgedLink(it, view.verdict, found) }
 }
 
 /** Null while there is no link. */
@@ -43,7 +49,16 @@ internal fun CheckUiState.answer(): Answer? {
     val assessment = trace.assessment
     val asksAbout = present(inspection, assessment).linkForScanners(assessment)?.takeIf { it != scan.home }
     val about = scan.about(asksAbout)
-    return Answer(present(inspection, assessment, about.asked?.report, about.foundReport), asksAbout, about)
+    val view = present(inspection, assessment, about.asked?.report, about.foundReport)
+    // Until VirusTotal has a new answer about this very link, what was found before counts.
+    val before = kept.verdict.takeIf { kept.link == view.actionLink && about.asked?.report == null }
+    return Answer(
+        view.rememberedAs(before),
+        asksAbout,
+        about,
+        inspection.cleanedUrl,
+        hidesDestination = view.context == CardContext.HidesDestination,
+    )
 }
 
 sealed interface CheckResult {

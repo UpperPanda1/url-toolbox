@@ -37,17 +37,25 @@ class Barcode internal constructor(
  */
 object BarcodeEncoder {
     /** Null for a kind this can't draw, and for a text that isn't, or may not be, all of what the code said. */
+    @Suppress("TooGenericExceptionCaught", "SwallowedException")
     fun encode(
         text: String,
         format: BarcodeFormat,
     ): Barcode? {
         if (!text.isWhatTheCodeSaid() || !text.fits(format)) return null
         return try {
-            if (format == BarcodeFormat.PDF_417) pdf417(text) else writerOf(format)?.let { written(it, text, format) }
+            val code =
+                if (format == BarcodeFormat.PDF_417) {
+                    pdf417(text)
+                } else {
+                    writerOf(format)?.let { written(it, text, format) }
+                }
+            code?.takeUnless { it.isLinear && it.width > MAX_BARS }
         } catch (_: WriterException) {
             null
-        } catch (_: IllegalArgumentException) {
-            // ZXing's answer to a wrong check digit or a letter the kind doesn't have.
+        } catch (_: RuntimeException) {
+            // ZXing's answers to a wrong check digit, to a letter the kind doesn't have, and where it lost its way (it
+            // throws IllegalStateException then). The text comes from a stranger's code: no picture, but no crash.
             null
         }
     }
@@ -144,8 +152,11 @@ object BarcodeEncoder {
     private const val UPC_A_DIGITS = 12
     private const val SHORT_DIGITS = 8
 
-    /** The most that Code 128 is made for. Longer ones would have bars thinner than a phone can show. */
+    /** The most that Code 128 is made for. */
     private const val MAX_IN_BARS = 80
+
+    /** So that along the screen of a usual phone, 660 dp beside the words, no bar is thinner than 1 dp. */
+    private const val MAX_BARS = 638
     private const val MAX_IN_SQUARES = 500
 
     /** 8 of each block's words can be wrong; the usual one for short texts. */

@@ -129,7 +129,7 @@ internal fun List<Entry>.joined(): List<Entry> =
 
 /**
  * What is here, with what [other] has and it lacks. The counts aren't added up, or the same file twice would count
- * twice.
+ * twice. Of a kept link the worse warning counts: a warning, unlike praise, is believed.
  */
 internal fun LibraryItemEntity.completedWith(other: LibraryItemEntity): LibraryItemEntity =
     copy(
@@ -139,4 +139,8 @@ internal fun LibraryItemEntity.completedWith(other: LibraryItemEntity): LibraryI
         scanCount = maxOf(scanCount, other.scanCount),
         createdAt = minOf(createdAt, other.createdAt),
         updatedAt = maxOf(updatedAt, other.updatedAt),
+        verdict =
+            listOfNotNull(verdict.asWarning(), other.verdict.asWarning().takeIf { kind == ItemKind.LINK.name })
+                .maxOrNull()
+                ?.name ?: verdict,
     )

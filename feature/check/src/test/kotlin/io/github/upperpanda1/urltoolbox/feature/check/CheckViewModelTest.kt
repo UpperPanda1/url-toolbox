@@ -461,6 +461,20 @@ class CheckViewModelTest {
             }
         }
 
+    /** From the Library: with the part taken out again it would be another link, and "Not saved". */
+    @Test
+    fun handedOver_withAPartPutBack_keepsItIn() =
+        runTest(dispatcher) {
+            val link = "https://example.com/a?utm_source=mine&fbclid=x"
+            val vm = viewModel()
+            vm.uiState.test {
+                pending.offer(ToCheck(link, oneLink = true, putBack = setOf("utm_source")))
+                awaitResult { it.result is CheckResult.Checked }.checked().cleanedUrl shouldBe
+                    "https://example.com/a?utm_source=mine"
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
     @Test
     fun input_survivesTheAppBeingStopped() =
         runTest(dispatcher) {

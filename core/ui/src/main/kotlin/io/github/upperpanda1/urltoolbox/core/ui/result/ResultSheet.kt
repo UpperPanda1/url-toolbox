@@ -259,13 +259,9 @@ internal fun ResultContent(
         }
         if (inspection != null && source != null) {
             if (!source.oneLink) SectionTitle(stringResource(R.string.result_link_inside))
-            LinkPart(present(inspection).rememberedAs(before?.verdict), source, actions, firstWord = {
-                if (view ==
-                    null
-                ) {
-                    showBarcode()
-                }
-            })
+            LinkPart(present(inspection).rememberedAs(before?.verdict), source, actions) {
+                if (view == null) showBarcode()
+            }
         }
         footer()
     }

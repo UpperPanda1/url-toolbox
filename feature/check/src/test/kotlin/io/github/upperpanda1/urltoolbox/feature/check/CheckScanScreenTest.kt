@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performScrollTo
 import io.github.upperpanda1.urltoolbox.core.data.ScanStep
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.ScanAnswer
+import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.github.upperpanda1.urltoolbox.core.url.trace.Hop
 import io.github.upperpanda1.urltoolbox.core.url.trace.LeftBy
@@ -282,6 +283,26 @@ class CheckScanScreenTest {
             hasNot("VirusTotal")
         }
         events.shouldBeEmpty()
+    }
+
+    /**
+     * For a moment after a trace or another link, what is known of the Library is about the link before. It must not put
+     * that one's warning, its card or "Save" beside the new link.
+     */
+    @Test
+    fun whatIsKnownOfAnotherLink_isNotSaidOfThisOne() {
+        show(ScanUi(hasKey = false))
+        state = state.copy(kept = KeptState("https://example.org/other", itemId = 1, verdict = Verdict.DANGER))
+
+        compose.onNodeWithText("Looks okay").assertExists()
+        compose.onNodeWithText("Saved to Library").assertDoesNotExist()
+
+        state = state.copy(kept = KeptState("https://example.org/other"))
+        compose.onNodeWithText("Not saved").assertDoesNotExist()
+
+        state = state.copy(kept = KeptState(LINK, itemId = 1, verdict = Verdict.DANGER))
+        compose.onNodeWithText("An earlier check found this.", substring = true).assertExists()
+        compose.onNodeWithText("Saved to Library").assertExists()
     }
 
     private companion object {

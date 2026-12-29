@@ -224,8 +224,8 @@ def keep_a_link(phone: Phone) -> None:
     phone.reach("Saved to Library")
     phone.tap("Library")
     phone.tap("www.example.org", part=True)
-    phone.wait(f"{LINK}/kept")
     phone.reach("See in Check")
+    phone.reach("Saved ", part=True)  # when: a scan's sheet says "Scanned", a made code's "Made"
     phone.back()
 
 

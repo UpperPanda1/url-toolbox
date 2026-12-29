@@ -286,8 +286,8 @@ class CheckScanScreenTest {
     }
 
     /**
-     * For a moment after a trace or another link, what is known of the Library is about the link before. It must not put
-     * that one's warning, its card or "Save" beside the new link.
+     * For a moment after a trace or another link, what is known of the Library is about the link before. It must not
+     * put that one's warning, its card or "Save" beside the new link.
      */
     @Test
     fun whatIsKnownOfAnotherLink_isNotSaidOfThisOne() {

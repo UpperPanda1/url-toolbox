@@ -3,6 +3,41 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2026-12-29 — M7b: keep a link, show a barcode
+
+**Request:** critically analyse the roadmap; is the app feature complete, and what can be added by the research on similar apps; plan step by step, build it, align docs and handoff; one consistent look, pixel art but sleek, buttons and pills not too big; verify carefully; the gate after the building (owner, 2026-12-29).
+[Is it feature complete?](docs/reviews/2026-12-29-feature-complete-review.md) · [plan and what came of it](docs/superpowers/plans/2026-12-29-m7b-keep-and-show.md#as-built-2026-12-29).
+
+**The answer:** all five features of your brief are there. Held against similar apps, one thing was wrong and two were missing. They are done now, and the plan is: no more features before 1.0.
+
+**What changed**
+
+1. **The barcode on small packages (UPC-E) is a product again.** It was read right and then taken for plain text, so "Search the web" was missing.
+2. **"Show barcode"** on a scanned product, card or ticket: the same barcode again, full screen, white and bright, for a till or a gate. Only when the app can draw exactly what was scanned; otherwise the word isn't there.
+3. **Save a link you checked.** The last line of Check says "Not saved" with Save, then "Saved to Library" with the Organise card. Nothing is saved without a tap. In the Library, Kind has "Checked links".
+4. **A warning isn't forgotten.** Offline the app can't know what VirusTotal or a trace had found. A saved or scanned link keeps its "Careful" or "Danger", in the Library, in Check and in an export.
+5. **A saved code no longer fills the screen by itself** after Android had ended the app. An older fault, found on the way.
+
+No new permission, library, network call or kind of button; the database's form is the same. Keys stay 40 dp, at most three in a row; the new things are quiet words and the closing line that results had already.
+
+**How it was verified:**
+- Gate: **1,820 Gradle tests, 0 failures** (was 1,740; `core/url` 318, `core/ui` 215, `core/data` 173, `feature/library` 156, `feature/check` 119, `core/payload` 110, `app` 109, `feature/generator` 103, `core/network` 91, `feature/settings` 82, `feature/scanner` 77, `feature/shortener` 67, `core/designsystem` 61, `core/database` 35, `core/qr` 30, `core/datastore` 26, `core/screenshots` 22, `core/barcode` 16, `core/model` 10), 91 script tests, no lint issues, coverage above 90 % where required.
+- **Barcodes:** 672 made ones were read by the scanner's own reader outside the app (zxing-cpp 3.2.2): 670 came back exactly, two are one text that this reader can't tell apart. Every picture of a barcode in the tests is read back, too.
+- 13 pictures are new and 83 re-recorded, nearly all because every picture of Check now ends with the closing line. Looked at: every new one and a sample of each kind of change.
+- Release APK arm64 4,080,200 bytes (was 4,010,588), universal 6,909,504 (was 6,839,892): the writers for the other barcodes. `check_apk.py` and `check_min_api.py` OK.
+- **An independent review:** nine findings in the code, all real, all fixed. The ones that mattered: a warning found after saving could get lost in five ways.
+- **Mutation checks:** 19 deliberate breakages. 16 were caught at once; for three a test was missing and is there now.
+
+**Not verified:** nothing ran on a phone. Whether a till reads a barcode off your screen depends on the till and the screen; tills with a laser often can't read a phone at all [inference]. No real loyalty card and no real UPC-E package was scanned.
+
+**What to test on your phone:**
+1. Scan the barcode on a loyalty or library card and tap "Show barcode". Does another phone read it, and next time you shop, the till? If the bars run along the screen, turn the phone.
+2. Do the same with a product. Close, and Back, both lead to the result.
+3. Check a link, tap Save at the end, open Organise and give it a folder. Find it in the Library, under Kind, "Checked links".
+4. Open it there and tap "See in Check": it says "Saved to Library".
+5. With your VirusTotal key: save a link, then look it up. If VirusTotal warns, the row in the Library shows it, too.
+6. Then the [first ten steps](docs/next-steps.md#the-short-phone-list) of the short list.
+
 ## 2026-12-28 — M7a: more ways in, sharper answers
 
 **Request:** critically analyse the roadmap and the next steps; explore the app and check that its features work; is it well built, quick, light and easy on the battery; what similar F-Droid apps do; plan step by step, build improvements in the same look, buttons and pills not too big; the gate after the building (owner, 2026-12-28).

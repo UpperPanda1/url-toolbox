@@ -1331,7 +1331,7 @@ Nothing moves. Shortcuts and tile are read out by Android with their names. The 
 
 Screenshots, light and dark: a login code's result; a product; a short text. Keys measured: 40 dp. On the emulators: every way in, with the release build.
 
-## 15. M7b: keep a link, show a barcode (2026-12-29)
+## 15. M7b: keep a link, show a barcode (built 2026-12-29)
 
 Facts and tasks: [M7b plan](../superpowers/plans/2026-12-29-m7b-keep-and-show.md). Why: [review](../reviews/2026-12-29-feature-complete-review.md).
 
@@ -1354,10 +1354,11 @@ Come back to a link you looked at. Hold a saved card's barcode up to a till.
 
 - **What is saved is what Open, Copy and Share use:** the cleaned link; after a trace, the page it led to. A part that was put back stays in.
 - **Never by itself.** A link you check may be private. Kept links don't expire with "Keep scans", and "Clear history" leaves them alone, like made codes.
-- "Saved to Library" also shows for a link that is there already as a scan, a short link or a made code; Organise is then about that item. Deleted in the Library, it says "Not saved" again.
+- "Saved to Library" also shows for a link that is there already as a scan, with or without its tracking parts, a short link or a made code; Organise is then about that item. Deleted in the Library, it says "Not saved" again.
 - Not offered for a link that can run code (`javascript:`), like Copy link and Make QR code.
-- **A warning isn't forgotten:** when the trace or VirusTotal had found "Careful" or "Danger", the offline check can't see that later. The row and the sheet keep that word, Open stays "Open anyway", and one line says so.
-- **The barcode is drawn in whole pixels,** as large as fits, with the empty rim scanners need. Bars that would come out thinner than 1 dp are drawn along the long side of the screen when they are thicker there.
+- **A warning isn't forgotten:** when the trace or VirusTotal had found "Careful" or "Danger", the offline check can't see that later. The row and the sheet keep that word, Open stays "Open anyway", and one line says so; so does Check, until VirusTotal is asked again. A warning found after saving reaches the saved link, a scan of it, and the link that led there *(after the review, 2026-12-29)*.
+- **"See in Check" keeps the parts that were put back,** or Check would show another link, "Not saved".
+- **The barcode is drawn in whole pixels,** as large as fits, with the empty rim scanners need. Bars that would come out thinner than 1 dp are drawn along the long side of the screen when they are thicker there. A code of so many bars that they would be thinner than 1 dp even there, on a usual phone, has no "Show barcode".
 
 ### 15.4 Words
 
@@ -1365,9 +1366,9 @@ Come back to a link you looked at. Hold a saved card's barcode up to a till.
 |---|---|
 | Check, closing line | "Not saved" · **Save** · "Saved to Library" |
 | The phone is full | Snackbar: "Couldn't save it. The phone may be full." |
-| Sheet of a link with an old warning | "It said this when you saved it. An offline check can't see why; look again with See in Check." |
+| Sheet and Check, a link with an old warning | "An earlier check found this. An offline check can't see why." |
 | Quiet word | **Show barcode** |
-| For the ear, on the picture | "Barcode: 4006381333931" |
+| For the ear, on the picture | "Barcode: Product code · 4006381333931", what the line below it says |
 | A window too small for it | "There isn't enough room here to show this barcode." |
 
 ### 15.5 Accessibility and motion
@@ -1376,7 +1377,7 @@ The closing line is read as on the scanner's result. The barcode is one picture 
 
 ### 15.6 Checks
 
-Screenshots, light and dark: Check not saved, saved, saved with Organise open; the sheet of a link with an old warning; a product and a Code 128 card with the new word; full screen for EAN-13, a long Code 39 along the screen, Data Matrix, PDF417, landscape, font scale 2.0. **Every picture with a barcode is read back by the test.** Keys measured: 40 dp.
+Screenshots, light and dark: Check not saved (every picture of Check) and saved, with Organise folded (open, it is the Library's own picture); the sheet of a link with an old warning; a product and a Code 128 card with the new word; full screen for EAN-13, a long Code 39 along the screen, Data Matrix, PDF417, landscape, font scale 2.0. **Every picture with a barcode is read back by the test.** Keys measured: 40 dp.
 
 ## 16. Later screens
 

@@ -1,9 +1,9 @@
 # Handoff: start here
 
-**Updated:** 2026-12-28 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
-open one only when the owner asks) · **State:** M0 to M2b, M5a, M4a, M4b, M3a, M5b, M6, M3b, M8a and M7a done, and the whole app reviewed on
+**Updated:** 2026-12-29 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
+open one only when the owner asks) · **State:** M0 to M2b, M5a, M4a, M4b, M3a, M5b, M6, M3b, M8a, M7a and M7b done, and the whole app reviewed on
 2026-12-26 ([review](reviews/2026-12-26-app-review.md), [its fixes checked](reviews/2026-12-26-fixes-and-m5b-review.md)) and again on 2026-12-28 ([review](reviews/2026-12-28-app-and-roadmap-review.md)); all five features of the brief are built, and so is all a release needs
-that Claude can do alone ([review](reviews/2026-12-28-plan-review-m8.md)). Next is the owner's **first phone run** (next-steps.md step 6b, with a short list), then **M8b, the release**.
+that Claude can do alone ([is it feature complete?](reviews/2026-12-29-feature-complete-review.md)). Next is the owner's **first phone run** (next-steps.md step 6b, ten steps to begin with), then **M8b, the release**. **Feature freeze** until 1.0 is out: fix what the phone run finds, build nothing new unless the owner asks for it by name.
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
 is, which files to read in which order, how we research, plan, build, test and verify, and what we
@@ -113,8 +113,9 @@ scraping within limits (allowed since 2026-12-23, ADR-0006; T.LY stays bring-you
 | M3b Export, import | Done | `transfer/` in `:core:data` (`LibraryTransfer`, the file, the rules), `ChosenPlace` in `:core:ui`, the card Library in `:feature:settings`; built 2026-12-27 ([plan, As built](superpowers/plans/2026-12-27-m3b-export-import.md#as-built-2026-12-27)). Android's own window was only played in tests |
 | M8a Ready for the store | Done | The release build started and used on emulators (`start.yml`, `scripts/start_release.py`), `:core:screenshots` (accessibility of every recorded picture), a way to ask questions in Settings, version 1.0.0, store text and six store pictures made by a test, the [recipe](fdroid/io.github.upperpanda1.urltoolbox.yml); built 2026-12-28 ([plan, As built](superpowers/plans/2026-12-28-m8a-ready-for-the-store.md#as-built-2026-12-28)) |
 | M7a More ways in, sharper answers | Done | Share a picture (`PendingPicture`), shortcuts (`ShortcutActivity`), tile (`ScanTileService`), "Search the web" (`PayloadAction.SearchWeb`), `DeviceLogin` and 200 more short-link hosts in `:core:url`, own rules for a dozen sites, `LoadEngine`; `start_release.py` measures work, memory and starting time; built 2026-12-28 ([plan, As built](superpowers/plans/2026-12-28-m7a-everyday-ways-in.md#as-built-2026-12-28), [review](reviews/2026-12-28-app-and-roadmap-review.md)) |
+| M7b Keep a link, show a barcode | Done | `BarcodeEncoder` and `BarcodePainter` in `:core:qr`, "Show barcode" (`ShownBarcode`, one frame `FullScreen` with made codes) in `:core:ui`, `ItemKind.LINK` with `KeptLinkRepository` in `:core:data`, `KeepLink` and the closing line in `:feature:check`, UPC-E as printed in `ResultMapping`; built 2026-12-29 ([plan, As built](superpowers/plans/2026-12-29-m7b-keep-and-show.md#as-built-2026-12-29), [review](reviews/2026-12-29-feature-complete-review.md)) |
 | M8b Release 1.0 | **Next**, after the phone run | [F-Droid checklist](fdroid-checklist.md), phases A, C and D, most of them the owner's; [roadmap.md](roadmap.md) |
-| M5c, M7b, M9 | After 1.0, each only if the owner wants it | [roadmap.md](roadmap.md) |
+| M7c, M5c, M9 | After 1.0, each only if the owner wants it | [roadmap.md](roadmap.md) |
 
 **Settled by the owner:** the library never goes into Android's cloud backup (Q13), the look (Q15).
 **Open**, each with a default that work follows meanwhile: Q12 whether the repository stays public (it is, since 2026-12-27), Q14 F-Droid APK shape, Q16
@@ -173,10 +174,11 @@ app/                      Activity, navigation shell (Nav3 back stack, Navigatio
 build-logic/convention/   Convention plugins: Android app/library, Compose, Hilt, JVM library
 core/designsystem/        Theme (dynamic + generated fallback colours), type, spacing, verdict colours,
                           SteppedCornerShape, PixelButton, tab marker, pixel icons, Linky, fonts and licences
-core/qr/                  Pure Kotlin: text into a QR code (ZXing core) and into its pixels, in three looks
+core/qr/                  Pure Kotlin: text into a QR code (ZXing core) and into its pixels, in three looks; a scanned
+                          barcode drawn again (BarcodeEncoder, BarcodePainter)
 core/ui/                  Shared Compose pieces: UrlText (domain kept on one line, hidden characters shown),
                           VerdictCard, LinkAnswer, FoldCard, LinkyMessage, the wording of every finding
-  code/, picture/         A made code on screen and full screen; sharing and saving its picture
+  code/, picture/         A made code on screen and full screen, a scanned barcode full screen; sharing and saving its picture
   file/                   Reading and writing the place Android's window gave, with every fault of its app
   result/                 A card for every kind of code, what its button starts (intents), the result sheet
 core/datastore/           Settings (DataStore Preferences) and ApiKeyStore, the person's own keys, one sealed entry per service
@@ -185,7 +187,7 @@ core/barcode/             zxing-cpp decoder behind BarcodeDecoder; androidTest d
 core/database/            Room 3 schema v1 (items, folders, tags, FTS4 search), DAOs, exported schemas/
 core/data/                Library repository, ReadCode (parse, check offline), ProcessScannedCode (and save),
                           ShortenLink (reuse, ask, save), LibraryBrowser (lists, search, delete), OrganiseRepository
-                          (folders, tags, labels)
+                          (folders, tags, labels), KeptLinkRepository (links saved from Check)
   transfer/               The library as one file, out and in: the JSON, the rules of an import, one transaction
 core/network/             OkHttp transport for the tracer: guarded DNS, proxy handling, hop fetcher
   shorten/                One small class per shortening service, behind one client that sends once
@@ -471,6 +473,9 @@ find a direction before building it.
 | A tile's service starts each time somebody pulls the panel down | Declare it as an active tile (`ACTIVE_TILE` in the manifest); then only a tap starts it |
 | The clipboard is empty when the app opens | Android answers only a window that has the focus. Read it in `onWindowFocusChanged`, and only after the person asked |
 | A rule seems right and warns about honest sites | Put the web's most visited sites through the engine, before and after (Chrome's list, 50,000 addresses, has free copies on GitHub), and known phishing links beside it. Neither list belongs in the repository; never open a phishing link |
+| What does the scanner really answer for a kind of code nobody has at hand? | Ask it. Its Python package (`pip install zxing-cpp==3.2.2`, in a venv outside the repository) is the same C++ code as in the app: `read_barcodes(picture, text_mode=TextMode.HRI)` is what the app gets, and `create_barcode` or a few lines of numpy make the picture. It showed that UPC-E comes in 13 digits and that some GS1 codes come without a sign of it. Use the version in `gradle/libs.versions.toml` |
+| A test says that something is restored after Android ended the app, or isn't, and it is about a sheet or a dialog | `StateRestorationTester` doesn't reach them: each is a window with a memory of its own. Use a real activity and `recreate()` (`OpenedAgainTest`) |
+| A new kind of saved thing | Its name goes into `ItemKind`; then `when (kind)` leads to most places. What the compiler doesn't show: the SQL in `LibraryDaos.kt`, `LibraryFile` and `EntryCheck`, `library-v1.json`, the card Kind, data-model.md §2, §4 to §6 |
 | `workflow_dispatch` can't be used on this branch | GitHub runs it only for workflows on the default branch. Until the branch is merged, a pushed commit whose message holds `[all images]` runs every emulator image |
 
 detekt settings changed on purpose (`config/detekt/detekt.yml`): `MagicNumber` ignores property

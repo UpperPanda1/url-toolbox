@@ -88,6 +88,7 @@ no F-Droid app offers multi-provider shortening. Nobody offers folders/tags for 
 - Material 3 + Material You, history, open-data product lookups (Open Food Facts etc.).
 - Uses **ZXing Java core 3.5.4, CameraX 1.7, Room 2.8, Koin** — a confirmation that the
   modern AndroidX stack builds fine on F-Droid.
+- Since 1.27.0 (2026-12-13) it shows a saved barcode full screen, for the till; so does Catima, a wallet for loyalty cards. URL Toolbox since M7b.
 - Product lookup is out of scope for v1 but a cheap later add-on (open-data, FOSS-friendly).
 
 ### PFA QR Scanner — security-usability research

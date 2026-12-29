@@ -11,11 +11,11 @@ session with, the reading order, the workflow (research, plan, build, test, veri
 **URL Toolbox** is an Android app: a one-stop shop for URL-related tools.
 Target store: **F-Droid** (so everything must be FOSS). License: **GPL-3.0** (see `LICENSE`).
 
-Current phase: **M0 to M2b, M5a, M4a, M4b, M3a, M5b, M6, M3b, M8a and M7a built** (build, F-Droid release setup, design system, navigation
+Current phase: **M0 to M2b, M5a, M4a, M4b, M3a, M5b, M6, M3b, M8a, M7a and M7b built** (build, F-Droid release setup, design system, navigation
 shell, CI; the offline link engine; the Check screen, redirect tracer and share / "Open with" /
 text-selection entry points; the scan engine and storage: native decoder, payload parsers and builders,
 library database, CI emulator job; corrected verdicts and the app's own look, M1c; the scanner, results for every kind of code, the Library list and
-Settings, M2b; the shortener without keys, M5a; the QR maker, M4a, and its forms, M4b; folders, tags, labels and search in the Library, M3a; the whole app reviewed 2026-12-26, and its fixes checked; the person's own keys, T.LY and SmartLnks, M5b; what VirusTotal knows about a link, M6; export and import, M3b; everything for the store that needs no phone, M8a; a shared picture, shortcuts and a tile, web search, sharper link checks, M7a); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: **the owner's first phone run**, then **M8b, release 1.0**; most of its steps are the owner's ([checklist](docs/fdroid-checklist.md)). The order of all milestones is in [docs/next-steps.md](docs/next-steps.md).
+Settings, M2b; the shortener without keys, M5a; the QR maker, M4a, and its forms, M4b; folders, tags, labels and search in the Library, M3a; the whole app reviewed 2026-12-26, and its fixes checked; the person's own keys, T.LY and SmartLnks, M5b; what VirusTotal knows about a link, M6; export and import, M3b; everything for the store that needs no phone, M8a; a shared picture, shortcuts and a tile, web search, sharper link checks, M7a; a checked link kept in the Library and a scanned barcode shown again, M7b); status and numbers in [CHANGELOG.md](CHANGELOG.md). Next step: **the owner's first phone run**, with a feature freeze until 1.0 is out, then **M8b, release 1.0**; most of its steps are the owner's ([checklist](docs/fdroid-checklist.md)). The order of all milestones is in [docs/next-steps.md](docs/next-steps.md).
 
 ## Owner's requirements (from the original brief, 2026-12-19)
 
@@ -174,7 +174,7 @@ public again on 2026-12-27 (Q12); F-Droid needs it public, and only then are CI 
 | [docs/roadmap.md](docs/roadmap.md) | Milestones M0–M8 with exit criteria, risks |
 | [docs/next-steps.md](docs/next-steps.md) | Critical path, immediate steps, milestone gates |
 | [docs/open-questions.md](docs/open-questions.md) | Decisions log (owner's answers, 2026-12-19) |
-| [docs/superpowers/plans/](docs/superpowers/plans/) | Task-by-task implementation plans (M0, M1a, M1b, M2a, M1c, M2b, M5a, M4a, M4b, M3a, M5b, M6, M3b, M8a, M7a) |
+| [docs/superpowers/plans/](docs/superpowers/plans/) | Task-by-task implementation plans (M0, M1a, M1b, M2a, M1c, M2b, M5a, M4a, M4b, M3a, M5b, M6, M3b, M8a, M7a, M7b) |
 | [docs/reviews/](docs/reviews/2026-12-19-plan-review.md) | Plan and code reviews and their fixes |
 | [docs/adr/](docs/adr/README.md) | Architecture decision records |
 

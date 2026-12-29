@@ -1,6 +1,6 @@
 # Data model and storage
 
-**Date:** 2026-12-19, updated 2026-12-27 · **Status:** Accepted (owner, 2026-12-19); schema v1 built in M2a, all of it in use since M3a · **Modules:** `:core:database`, `:core:data`, `:core:datastore`
+**Date:** 2026-12-19, updated 2026-12-29 · **Status:** Accepted (owner, 2026-12-19); schema v1 built in M2a, all of it in use since M3a · **Modules:** `:core:database`, `:core:data`, `:core:datastore`
 
 ## 1. What we store
 
@@ -20,14 +20,14 @@ fields are nullable and grouped.
 ```
 LibraryItem
   id               INTEGER PK
-  kind             TEXT     -- SCAN | GENERATED | SHORT_LINK
+  kind             TEXT     -- SCAN | LINK (kept from Check, M7b) | GENERATED | SHORT_LINK
   title            TEXT?    -- the user's label/name for the item ("Office Wi-Fi")
   content          TEXT     -- canonical payload (raw scanned text / encoded text / short URL)
-  contentType      TEXT     -- URL | TEXT | WIFI | CONTACT | EMAIL | SMS | PHONE | GEO | EVENT | PRODUCT | OTHER
+  contentType      TEXT     -- URL | TEXT | WIFI | CONTACT | EMAIL | SMS | PHONE | GEO | EVENT | PRODUCT
   format           TEXT?    -- QR_CODE | EAN_13 | CODE_128 | … (barcode symbology)
   cleanedUrl       TEXT?    -- for URLs: after cleaning
   finalUrl         TEXT?    -- for URLs: after tracing (if traced); for short links also the destination, so search finds it (M5a)
-  verdict          TEXT?    -- SAFE | LOOKS_OKAY | UNKNOWN | CAUTION | DANGER (snapshot at save time)
+  verdict          TEXT?    -- SAFE | LOOKS_OKAY | UNKNOWN | CAUTION | DANGER (snapshot at save time; for links and scans it can get worse later, §4)
   folderId         INTEGER? FK → Folder(id) ON DELETE SET NULL
   colorLabel       TEXT?    -- PINK | PURPLE | BLUE | TEAL | BROWN (ui-build-plan.md §9.5), null or unknown = none
   isFavorite       INTEGER  -- 0/1
@@ -100,6 +100,13 @@ found: increment `scanCount`, bump `updatedAt`, refresh the engine's snapshot (c
 cleaned link, verdict, source, since rules may have changed) and keep what the person added; show
 "Scanned before · 3×" in the result sheet. One transaction (`LibraryItemDao.recordScan`).
 
+**A link kept from Check** (`kind = LINK`, M7b) is found by the same rule. Its `content` is what Open uses, so `cleanedUrl` stays
+empty; it is opened with exactly the parts it was kept with (`ReadCode.kept`). Check says "Saved to Library" for a link that is
+there as any kind, or as a scan's cleaned link (`watchLink`). A trace or VirusTotal can find what an offline check never can, so
+"Careful" and "Danger" stay: found later, they are written to the kept link, to a scan of it and to the link that led there
+(`warn`, never the other way); the sheet and Check show them although today's offline check has nothing (`rememberedAs`); Undo and
+an import keep the worse one. *Limit:* scanning the same code again refreshes the scan's verdict, as it always did.
+
 ## 5. Retention and privacy
 
 - "Save scans automatically" (default on) and "Keep history for: forever / 90 / 30 days".
@@ -112,6 +119,7 @@ cleaned link, verdict, source, since rules may have changed) and keep what the p
 - Short links never expire and "Clear history" leaves them alone; deleting one here doesn't turn the link off. A link made again with
   the same service is found by `provider` and `longUrl` and given back without asking (M5a), unless an ending was wanted.
 - Codes made here (M4a) are saved on request, never expire, and "Clear history" leaves them alone; the same text saved again updates its look.
+- Links kept from Check (M7b) are saved by a tap only, never expire, and "Clear history" leaves them alone.
 - Deleting one item offers Undo. If the same code was scanned again in between, undoing makes one item of both, with both
   counts. Tags come back with it, a folder or tag that is gone meanwhile is left out, and of two labels the one that is put
   back wins (M3a).
@@ -135,7 +143,7 @@ cleaned link, verdict, source, since rules may have changed) and keep what the p
 Built 2026-12-27 in `:core:data`, `transfer/` ([M3b plan](../superpowers/plans/2026-12-27-m3b-export-import.md), [screens](ui-build-plan.md) §12).
 
 - One JSON file (`"app":"url-toolbox","version":1`), written and read through Android's own window, no storage permission. Folders and tags by name.
-  It holds what a person saved and added. Type, cleaned link and verdict aren't in it: the app works them out at the import, so a file can't call a link safe. Favourite and note aren't either, because nothing writes them.
+  It holds what a person saved and added. Type, cleaned link and verdict aren't in it: the app works them out at the import, so a file can't call a link safe. The other way round it can: a kept link's "Careful" or "Danger" is in it as `warning` (M7b). Favourite and note aren't either, because nothing writes them.
   **A new column in `LibraryItem` has to be put into the file, or on a list with the reason why not:** a test fails until it is.
 - **An item is the same when `kind` and `content` are**, as in §4. (Until 2026-12-27 this page said `createdAt` as well; that made two rows of one code [measured].)
 - An import only adds, all of it or nothing: a name, colour or folder where there is none, tags on top, the larger `scanCount`, the earlier and later date, empty folders and unused tags. The same file twice changes nothing.

@@ -1331,7 +1331,54 @@ Nothing moves. Shortcuts and tile are read out by Android with their names. The 
 
 Screenshots, light and dark: a login code's result; a product; a short text. Keys measured: 40 dp. On the emulators: every way in, with the release build.
 
-## 15. Later screens
+## 15. M7b: keep a link, show a barcode (2026-12-29)
 
-Planned here, using the headings above, before each milestone starts: after 1.0 the rest of M7, rule updates (M9), and each settings page with the feature it
+Facts and tasks: [M7b plan](../superpowers/plans/2026-12-29-m7b-keep-and-show.md). Why: [review](../reviews/2026-12-29-feature-complete-review.md).
+
+### 15.1 Job
+
+Come back to a link you looked at. Hold a saved card's barcode up to a till.
+
+### 15.2 Built from what is there
+
+| Part | Taken from | Rule |
+|---|---|---|
+| Closing line of Check | `ResultFooter`, as on a scan's result (§5.4) and under a made code (§7.3) | "Not saved" · **Save**, then "Saved to Library". The last thing on the screen, below VirusTotal |
+| Card Organise on Check | `OrganiseCard`, lent by the Library as to the scanner (§9.3) | Only once it is saved, above the closing line |
+| "Show barcode" | `QuietAction` in the line of words under the keys (§6.6) | First in the line, because it is about this very code |
+| The barcode, full screen | §7.6: white, bright, awake for two minutes, what it says below, **Close** | One frame for both: `FullScreen` |
+| Library row and sheet of a kept link | Those of a scanned link | "Link · 15:20"; the sheet ends "Saved Dec 29, 2026, 15:20" · Delete |
+| Card Kind in the Library | §9.3 | One more row, "Checked links", when there are any |
+
+### 15.3 Behaviour
+
+- **What is saved is what Open, Copy and Share use:** the cleaned link; after a trace, the page it led to. A part that was put back stays in.
+- **Never by itself.** A link you check may be private. Kept links don't expire with "Keep scans", and "Clear history" leaves them alone, like made codes.
+- "Saved to Library" also shows for a link that is there already as a scan, a short link or a made code; Organise is then about that item. Deleted in the Library, it says "Not saved" again.
+- Not offered for a link that can run code (`javascript:`), like Copy link and Make QR code.
+- **A warning isn't forgotten:** when the trace or VirusTotal had found "Careful" or "Danger", the offline check can't see that later. The row and the sheet keep that word, Open stays "Open anyway", and one line says so.
+- **The barcode is drawn in whole pixels,** as large as fits, with the empty rim scanners need. Bars that would come out thinner than 1 dp are drawn along the long side of the screen when they are thicker there.
+
+### 15.4 Words
+
+| Where | Words |
+|---|---|
+| Check, closing line | "Not saved" · **Save** · "Saved to Library" |
+| The phone is full | Snackbar: "Couldn't save it. The phone may be full." |
+| Sheet of a link with an old warning | "It said this when you saved it. An offline check can't see why; look again with See in Check." |
+| Quiet word | **Show barcode** |
+| For the ear, on the picture | "Barcode: 4006381333931" |
+| A window too small for it | "There isn't enough room here to show this barcode." |
+
+### 15.5 Accessibility and motion
+
+The closing line is read as on the scanner's result. The barcode is one picture to TalkBack. Nothing moves but the cards that fold.
+
+### 15.6 Checks
+
+Screenshots, light and dark: Check not saved, saved, saved with Organise open; the sheet of a link with an old warning; a product and a Code 128 card with the new word; full screen for EAN-13, a long Code 39 along the screen, Data Matrix, PDF417, landscape, font scale 2.0. **Every picture with a barcode is read back by the test.** Keys measured: 40 dp.
+
+## 16. Later screens
+
+Planned here, using the headings above, before each milestone starts: after 1.0 the rest of M7 (M7c), rule updates (M9), and each settings page with the feature it
 belongs to. Each plan is reviewed against ui-ux.md before code is written.

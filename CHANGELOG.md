@@ -27,6 +27,7 @@ No new permission, library, network call or kind of button; the database's form 
 - 13 pictures are new and 83 re-recorded, nearly all because every picture of Check now ends with the closing line. Looked at: every new one and a sample of each kind of change.
 - Release APK arm64 4,080,200 bytes (was 4,010,588), universal 6,909,504 (was 6,839,892): the writers for the other barcodes. `check_apk.py` and `check_min_api.py` OK.
 - **An independent review:** nine findings in the code, all real, all fixed. The ones that mattered: a warning found after saving could get lost in five ways.
+- **On GitHub, commit `e040502`:** everything passed: the gate, the same APK built twice, the module tests on Android 8 and 17, and the release build used by a script on Android 8 and 16, now also showing a barcode again and keeping a link.
 - **Mutation checks:** 20 deliberate breakages. 16 were caught at once; for four a test was missing or too weak and is right now.
 
 **Not verified:** nothing ran on a phone. Whether a till reads a barcode off your screen depends on the till and the screen; tills with a laser often can't read a phone at all [inference]. No real loyalty card and no real UPC-E package was scanned.

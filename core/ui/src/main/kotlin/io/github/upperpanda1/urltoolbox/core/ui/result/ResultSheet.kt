@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
+import io.github.upperpanda1.urltoolbox.core.qr.Barcode
 import io.github.upperpanda1.urltoolbox.core.ui.LinkActions
 import io.github.upperpanda1.urltoolbox.core.ui.LinkAnswer
 import io.github.upperpanda1.urltoolbox.core.ui.MakeWords
@@ -43,6 +44,7 @@ import io.github.upperpanda1.urltoolbox.core.ui.TakenOutOf
 import io.github.upperpanda1.urltoolbox.core.ui.ToCheck
 import io.github.upperpanda1.urltoolbox.core.ui.TraceKey
 import io.github.upperpanda1.urltoolbox.core.ui.canBeRemade
+import io.github.upperpanda1.urltoolbox.core.ui.code.ShowBarcode
 import io.github.upperpanda1.urltoolbox.core.ui.present
 import io.github.upperpanda1.urltoolbox.core.ui.rememberLinkActions
 import kotlinx.coroutines.launch
@@ -85,6 +87,7 @@ class ResultNavigation(
  *
  * @param text the code exactly as scanned; [payload] keeps only what the card shows of it.
  * @param inspection the offline check, when the code is or holds a link.
+ * @param barcode the same code again, to be shown to a till; null where it can't be drawn.
  * @param footer the closing line: whether it is saved, or when it was scanned.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -93,11 +96,12 @@ fun ResultSheet(
     text: String,
     payload: Payload,
     inspection: UrlInspection?,
+    barcode: Barcode?,
     navigation: ResultNavigation,
     onDismiss: () -> Unit,
     footer: @Composable () -> Unit,
 ) = CodeSheet(onDismiss) { snackbar ->
-    ResultContent(text, payload, inspection, rememberResultActions(navigation, snackbar), footer)
+    ResultContent(text, payload, inspection, barcode, rememberResultActions(navigation, snackbar), footer)
 }
 
 /** Material's sheet, opened whole so that the answer is never half hidden, with room for messages inside it. */
@@ -201,6 +205,7 @@ internal fun ResultContent(
     text: String,
     payload: Payload,
     inspection: UrlInspection?,
+    barcode: Barcode?,
     actions: ResultActions,
     footer: @Composable () -> Unit,
 ) {
@@ -214,12 +219,18 @@ internal fun ResultContent(
             is Payload.Text -> ToCheck(payload.text.trim(), oneLink = onlyALink)
             else -> null
         }?.takeIf { inspection?.url != null }
+    // Once, with the first words there are.
+    val showBarcode: @Composable () -> Unit = {
+        barcode?.let { ShowBarcode(it, payload, inspection?.registrableDomain) }
+    }
+    val view = payloadView(payload)?.takeUnless { onlyALink }
     SheetColumn {
-        payloadView(payload)?.takeUnless { onlyALink }?.let { view ->
+        view?.let {
             PayloadCard(payload.type.look(), view.rows, Modifier.testTag("result_card"), view.note)
             Column {
                 PayloadButtons(view, payload.mainAction(), actions, sayText = source?.oneLink == false)
                 QuietWords {
+                    showBarcode()
                     payload.search(inspection)?.let {
                         QuietAction(stringResource(R.string.result_search_web)) { actions.launch(it) }
                     }
@@ -231,7 +242,7 @@ internal fun ResultContent(
         }
         if (inspection != null && source != null) {
             if (!source.oneLink) SectionTitle(stringResource(R.string.result_link_inside))
-            LinkPart(inspection, source, actions)
+            LinkPart(inspection, source, actions, firstWord = { if (view == null) showBarcode() })
         }
         footer()
     }
@@ -243,6 +254,7 @@ private fun LinkPart(
     inspection: UrlInspection,
     source: ToCheck,
     actions: ResultActions,
+    firstWord: @Composable () -> Unit,
 ) {
     val view = present(inspection)
     LinkAnswer(view, actions.link, Modifier.testTag("result_link_card"))
@@ -254,6 +266,7 @@ private fun LinkPart(
         }
         // A link inside a text has its QR code offered above, for the whole text.
         MakeWords(view, actions.shorten, actions.makeCode.takeIf { source.oneLink }) {
+            firstWord()
             QuietAction(stringResource(R.string.result_see_in_check)) { actions.check(source) }
         }
     }

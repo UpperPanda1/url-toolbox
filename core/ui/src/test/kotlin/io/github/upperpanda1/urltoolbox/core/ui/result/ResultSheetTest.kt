@@ -6,11 +6,13 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -20,6 +22,7 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser
+import io.github.upperpanda1.urltoolbox.core.qr.BarcodeEncoder
 import io.github.upperpanda1.urltoolbox.core.ui.initOkHttpForTests
 import io.github.upperpanda1.urltoolbox.core.ui.revealHidden
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
@@ -56,7 +59,14 @@ class ResultSheetTest {
         val navigation = ResultNavigation({ true }, {}, {}, makeCode = { made += it })
         compose.setContent {
             UrlToolboxTheme(dynamicColor = false) {
-                ResultSheet(text, payload, inspection, navigation, onDismiss = {}) {}
+                ResultSheet(
+                    text,
+                    payload,
+                    inspection,
+                    BarcodeEncoder.encode(text, format),
+                    navigation,
+                    onDismiss = {},
+                ) {}
             }
         }
     }
@@ -134,6 +144,52 @@ class ResultSheetTest {
 
         compose.onNodeWithText("Copy").assertIsDisplayed()
         compose.onNodeWithContentDescription("Copy text").assertDoesNotExist()
+    }
+
+    @Test
+    fun showBarcode_ofACard_isTheCodeWithItsNumber_andCloseLeadsBack() {
+        show("Member 0042", BarcodeFormat.CODE_128)
+
+        compose.onNodeWithText("Show barcode").performClick()
+
+        compose.onNodeWithContentDescription("Barcode: Member 0042").assertIsDisplayed()
+        compose.onNodeWithText("Close").performClick()
+        compose.onNodeWithContentDescription("Barcode: Member 0042").assertDoesNotExist()
+        compose.onNodeWithText("Show barcode").assertIsDisplayed()
+    }
+
+    @Test
+    fun showBarcode_ofAProduct_saysWhichNumber() {
+        show("4006381333931", BarcodeFormat.EAN_13)
+
+        compose.onNodeWithText("Show barcode").performClick()
+
+        compose.onNodeWithContentDescription("Barcode: Product code \u00B7 4006381333931").assertIsDisplayed()
+    }
+
+    @Test
+    fun showBarcode_ofATextWithALink_standsOnce_besideTheText() {
+        show("See https://www.example.org/lemon", BarcodeFormat.DATA_MATRIX)
+        compose.onAllNodesWithText("Show barcode").assertCountEquals(1)
+    }
+
+    @Test
+    fun showBarcode_ofALink_standsOnce() {
+        show("https://www.example.org/lemon", BarcodeFormat.DATA_MATRIX)
+        compose.onAllNodesWithText("Show barcode").assertCountEquals(1)
+    }
+
+    @Test
+    fun showBarcode_isNotOfferedForAQrCode() {
+        show("https://www.example.org/lemon")
+        compose.onNodeWithText("Show barcode").assertDoesNotExist()
+    }
+
+    @Test
+    fun showBarcode_isNotOfferedForGs1Fields() {
+        show("(01)09521234543213(10)ABC", BarcodeFormat.CODE_128)
+        compose.onNodeWithText("Show barcode").assertDoesNotExist()
+        compose.onNodeWithText("Make QR code").assertIsDisplayed()
     }
 
     @Test

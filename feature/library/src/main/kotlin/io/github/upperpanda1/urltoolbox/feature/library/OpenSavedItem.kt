@@ -21,7 +21,7 @@ class OpenSavedItem
     ) {
         suspend operator fun invoke(item: SavedItem): OpenItem =
             withContext(dispatcher) {
-                val reading = read(item.longUrl ?: item.content, item.format)
+                val reading = read.toShow(item.longUrl ?: item.content, item.format)
                 val own = item.kind == ItemKind.GENERATED
                 val made = if (own) MadeCode.of(item.content, reading.payload, reading.inspection) else null
                 OpenItem(item, reading, made)

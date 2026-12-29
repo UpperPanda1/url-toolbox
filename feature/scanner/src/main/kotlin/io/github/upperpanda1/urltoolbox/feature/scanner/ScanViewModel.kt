@@ -183,7 +183,7 @@ class ScanViewModel
             val code = ScannedCode(text, BarcodeFormat.valueOf(format), ItemSource.valueOf(source))
             work =
                 viewModelScope.launch {
-                    val outcome = ScanOutcome(read(code.text, code.format), library.find(code.text))
+                    val outcome = ScanOutcome(read.toShow(code.text, code.format), library.find(code.text))
                     showSheet(ScanSheet.Result(code, outcome))
                 }
         }

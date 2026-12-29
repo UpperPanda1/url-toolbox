@@ -27,7 +27,7 @@ class ProcessScannedCode(
     private val settings: SettingsRepository,
 ) {
     suspend operator fun invoke(code: ScannedCode): ScanOutcome {
-        val reading = read(code.text, code.format)
+        val reading = read.toShow(code.text, code.format)
         return ScanOutcome(reading, saved = if (settings.saveScans.first()) save(code, reading) else null)
     }
 

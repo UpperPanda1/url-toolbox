@@ -44,16 +44,30 @@ import io.github.upperpanda1.urltoolbox.core.ui.R
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.minutes
 
-/**
- * A code for someone standing next to you to scan (ui-build-plan.md §7.6): white from edge to edge, at full brightness.
- * The brightness belongs to this window alone, so closing it brings back the reader's own. The screen stays on for
- * [AWAKE], and after that goes off as usual: a phone that is put down with a code on it must not stay lit.
- */
+/** A QR code the person made, for someone standing next to them to scan (ui-build-plan.md §7.6). */
 @Composable
 internal fun FullScreenCode(
     made: MadeCode,
     look: QrLook,
     onClose: () -> Unit,
+) = FullScreen(onClose, about = { CodeCaption(made.payload, made.registrableDomain) }) { width, height ->
+    val description = stringResource(R.string.code_description, made.payload.caption())
+    QrPixels(made.code, look, minOf(width, height), Modifier.semantics { contentDescription = description })
+}
+
+/**
+ * A code to hold out: white from edge to edge, at full brightness. The brightness belongs to this window alone, so
+ * closing it brings back the reader's own. The screen stays on for [AWAKE], and after that goes off as usual: a phone
+ * that is put down with a code on it must not stay lit.
+ *
+ * @param about what it says, above Close.
+ * @param code gets the room there is for it.
+ */
+@Composable
+internal fun FullScreen(
+    onClose: () -> Unit,
+    about: @Composable () -> Unit,
+    code: @Composable (width: Dp, height: Dp) -> Unit,
 ) = Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
     val window = (LocalView.current.parent as? DialogWindowProvider)?.window
     SideEffect { window?.shine() }
@@ -75,20 +89,20 @@ internal fun FullScreenCode(
         ) {
             // Beside the code when there is room, else below it, with the code smaller if need be: the way out must
             // be in sight.
+            val width = maxWidth
             val height = maxHeight
-            if (maxWidth - height >= ROOM) {
+            if (width - height >= ROOM) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    CodeAsLargeAs(height, made, look)
-                    AboutAndClose(made, onClose, Modifier.weight(1f))
+                    code(width - ROOM, height)
+                    AboutAndClose(about, onClose, Modifier.weight(1f))
                 }
             } else {
-                val side = minOf(maxWidth, maxOf(height - ROOM, height / 2))
                 Column(
                     Modifier.verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    CodeAsLargeAs(side, made, look)
-                    AboutAndClose(made, onClose, Modifier.fillMaxWidth())
+                    code(width, maxOf(height - ROOM, height / 2))
+                    AboutAndClose(about, onClose, Modifier.fillMaxWidth())
                 }
             }
         }
@@ -96,18 +110,8 @@ internal fun FullScreenCode(
 }
 
 @Composable
-private fun CodeAsLargeAs(
-    side: Dp,
-    made: MadeCode,
-    look: QrLook,
-) {
-    val description = stringResource(R.string.code_description, made.payload.caption())
-    QrPixels(made.code, look, side, Modifier.semantics { contentDescription = description })
-}
-
-@Composable
 private fun AboutAndClose(
-    made: MadeCode,
+    about: @Composable () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier,
 ) = Column(
@@ -115,7 +119,7 @@ private fun AboutAndClose(
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.spacedBy(Spacing.l),
 ) {
-    CodeCaption(made.payload, made.registrableDomain)
+    about()
     PixelButton(onClick = onClose) { Text(stringResource(R.string.code_close)) }
 }
 

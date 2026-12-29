@@ -187,6 +187,10 @@
     <!-- A QR code made here (ui-build-plan.md §7) -->
     <string name="made_code">QR code</string>
     <string name="code_description">QR code: %1$s</string>
+    <!-- A scanned barcode shown again, for a till or a gate (ui-build-plan.md §15). The second is read aloud. -->
+    <string name="result_show_barcode">Show barcode</string>
+    <string name="barcode_description">Barcode: %1$s</string>
+    <string name="barcode_no_room">There isn\'t enough room here to show this barcode.</string>
     <string name="code_save_picture">Save picture</string>
     <string name="code_full_screen">Full screen</string>
     <string name="code_close">Close</string>

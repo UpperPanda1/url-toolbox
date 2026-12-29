@@ -11,6 +11,8 @@ import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 import io.github.upperpanda1.urltoolbox.core.model.QrLook
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser
+import io.github.upperpanda1.urltoolbox.core.qr.Barcode
+import io.github.upperpanda1.urltoolbox.core.qr.BarcodeEncoder
 import io.github.upperpanda1.urltoolbox.core.screenshots.recordScreen
 import io.github.upperpanda1.urltoolbox.core.testing.scannedText
 import io.github.upperpanda1.urltoolbox.core.ui.LinkActions
@@ -68,6 +70,7 @@ class ResultScreenshotTest {
         name: String,
         payload: Payload,
         dark: Boolean,
+        barcode: Barcode? = null,
         options: RoborazziComposeOptions = RoborazziComposeOptions.Builder().build(),
     ) {
         val inspection =
@@ -78,7 +81,7 @@ class ResultScreenshotTest {
             }
         recordScreen("src/test/screenshots/result_$name.png", options = options) {
             UrlToolboxTheme(darkTheme = dark, dynamicColor = false) {
-                Surface { Content(payload) { ResultContent("", payload, inspection, noActions, it) } }
+                Surface { Content(payload) { ResultContent("", payload, inspection, barcode, noActions, it) } }
             }
         }
     }
@@ -95,20 +98,27 @@ class ResultScreenshotTest {
 
     private val product = PayloadParser.parse("4006381333931", BarcodeFormat.EAN_13)
 
+    /** As the card of a library or a gym has it. */
+    private val card = PayloadParser.parse("Member 0042", BarcodeFormat.CODE_128)
+
     private val misread = PayloadParser.parse("4006381333932", BarcodeFormat.EAN_13)
 
     @Test
     fun everyKind_light() {
         codes.keys.forEach { capture("${it}_light", payload(it), dark = false) }
         capture("product_light", misread, dark = false)
-        capture("productRight_light", product, dark = false)
+        val bars = BarcodeEncoder.encode("4006381333931", BarcodeFormat.EAN_13)
+        capture("productRight_light", product, dark = false, bars)
+        capture("card_light", card, dark = false, BarcodeEncoder.encode("Member 0042", BarcodeFormat.CODE_128))
     }
 
     @Test
     fun everyKind_dark() {
         codes.keys.forEach { capture("${it}_dark", payload(it), dark = true) }
         capture("product_dark", misread, dark = true)
-        capture("productRight_dark", product, dark = true)
+        val bars = BarcodeEncoder.encode("4006381333931", BarcodeFormat.EAN_13)
+        capture("productRight_dark", product, dark = true, bars)
+        capture("card_dark", card, dark = true, BarcodeEncoder.encode("Member 0042", BarcodeFormat.CODE_128))
     }
 
     /** A short link from the Library, as its sheet shows it, to a harmless place and to a worrying one. */

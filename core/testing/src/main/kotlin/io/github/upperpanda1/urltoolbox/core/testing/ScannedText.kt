@@ -2,6 +2,7 @@ package io.github.upperpanda1.urltoolbox.core.testing
 
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.DecodeHintType
+import com.google.zxing.MultiFormatReader
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.ReaderException
 import com.google.zxing.common.HybridBinarizer
@@ -33,4 +34,18 @@ fun scannedText(png: File): String? {
         image.height,
         image.getRGB(0, 0, image.width, image.height, null, 0, image.width),
     )
+}
+
+/** The kind and text of any barcode in a screenshot, by the names of ZXing, which are ours as well. */
+fun scannedBarcode(png: File): Pair<String, String>? {
+    val image = ImageIO.read(png)
+    val argb = image.getRGB(0, 0, image.width, image.height, null, 0, image.width)
+    return try {
+        val picture = BinaryBitmap(HybridBinarizer(RGBLuminanceSource(image.width, image.height, argb)))
+        MultiFormatReader().decode(picture, mapOf(DecodeHintType.TRY_HARDER to true)).let {
+            it.barcodeFormat.name to it.text
+        }
+    } catch (_: ReaderException) {
+        null
+    }
 }

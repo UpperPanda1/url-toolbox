@@ -79,7 +79,8 @@ internal fun QrPixels(
     Canvas(modifier.size(side)) { drawInTheMiddle(picture) }
 }
 
-private fun DrawScope.drawInTheMiddle(picture: ImageBitmap) {
+/** Pixel for pixel. */
+internal fun DrawScope.drawInTheMiddle(picture: ImageBitmap) {
     val size = IntSize(picture.width, picture.height)
     val left = (this.size.width.toInt() - size.width) / 2
     val top = (this.size.height.toInt() - size.height) / 2

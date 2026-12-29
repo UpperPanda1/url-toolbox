@@ -62,7 +62,14 @@ internal fun OpenedItem(
                 Footer(open.item, whenMade, onEvent)
             }
         else ->
-            ResultSheet(open.item.content, open.reading.payload, open.reading.inspection, leaving, close) {
+            ResultSheet(
+                open.item.content,
+                open.reading.payload,
+                open.reading.inspection,
+                open.reading.barcode,
+                leaving,
+                close,
+            ) {
                 val whenScanned = stringResource(R.string.library_scanned_at, dateOf(open.item), timeOf(open.item))
                 organise()
                 Footer(open.item, listOfNotNull(whenScanned, times(open.item)).joinToString(" \u00B7 "), onEvent)

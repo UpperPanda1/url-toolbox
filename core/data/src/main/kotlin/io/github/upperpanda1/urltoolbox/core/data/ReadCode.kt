@@ -4,14 +4,22 @@ import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser
+import io.github.upperpanda1.urltoolbox.core.qr.Barcode
+import io.github.upperpanda1.urltoolbox.core.qr.BarcodeEncoder
 import io.github.upperpanda1.urltoolbox.core.url.UrlInspector
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
-/** What one code says, and the offline link check when it is or holds a link. */
+/**
+ * What one code says, and the offline link check when it is or holds a link.
+ *
+ * @property barcode the code itself, to be shown again; null where that can't be, and for a QR code, which the Make tab
+ *   draws.
+ */
 data class CodeReading(
     val payload: Payload,
     val inspection: UrlInspection?,
+    val barcode: Barcode? = null,
 )
 
 /**
@@ -38,6 +46,15 @@ class ReadCode(
                 CodeReading(payload, inspection)
             }
         }
+
+    /** The same with its barcode: for a result on screen, not for the thousands of texts a file can hold. */
+    suspend fun toShow(
+        text: String,
+        format: BarcodeFormat?,
+    ): CodeReading {
+        val reading = this(text, format)
+        return withContext(dispatcher) { reading.copy(barcode = format?.let { BarcodeEncoder.encode(text, it) }) }
+    }
 
     /** Links are checked; plain text is checked for links inside it, and the most worrying one counts. */
     private fun inspect(payload: Payload): UrlInspection? =

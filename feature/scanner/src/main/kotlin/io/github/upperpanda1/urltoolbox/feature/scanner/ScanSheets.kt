@@ -40,7 +40,7 @@ internal fun ScanSheets(
             CodeSheet(close) { Column(Modifier.padding(bottom = Spacing.xl)) { CodeList(sheet.codes, onEvent) } }
         is ScanSheet.Result ->
             with(sheet.outcome.reading) {
-                ResultSheet(sheet.code.text, payload, inspection, leaving, close) {
+                ResultSheet(sheet.code.text, payload, inspection, barcode, leaving, close) {
                     sheet.outcome.saved?.let { organise(it.id) }
                     Footer(sheet, onEvent)
                 }

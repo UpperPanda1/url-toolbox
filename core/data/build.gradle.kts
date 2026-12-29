@@ -15,6 +15,7 @@ android {
 dependencies {
     api(projects.core.model)
     api(projects.core.payload)
+    api(projects.core.qr)
     api(projects.core.url)
     api(projects.core.datastore)
     implementation(projects.core.database)

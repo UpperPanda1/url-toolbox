@@ -88,7 +88,8 @@ fun CheckScreen(
         topBar = { ScreenBar(stringResource(R.string.check_title), onOpenSettings = onOpenSettings) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        ScreenColumn(padding) {
+        // A link from elsewhere: its answer is at the top, wherever the last one was left.
+        ScreenColumn(padding, about = state.handOvers) {
             key(state.handOvers) {
                 LinkInput(
                     state.input,

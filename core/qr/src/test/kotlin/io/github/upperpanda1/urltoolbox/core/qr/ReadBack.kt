@@ -34,11 +34,28 @@ internal fun readPicture(
 internal fun QrCode.read(): DecoderResult =
     Decoder().decode(Array(size) { y -> BooleanArray(size) { x -> isDark(x, y) } })
 
-/** What ZXing's readers find in a picture of a barcode: its kind and text. */
-internal fun readPicture(picture: BarcodePicture): Pair<BarcodeFormat, String>? =
+/**
+ * What ZXing's readers find in a picture of a barcode: its kind and text.
+ *
+ * @param only look for this kind alone. In a few of thousands of ITFs, `54309445430944` for one, ZXing sees an EAN-8
+ *   in the middle; the scanner's own reader doesn't [measured].
+ */
+internal fun readPicture(
+    picture: BarcodePicture,
+    only: BarcodeFormat? = null,
+): Pair<BarcodeFormat, String>? =
     try {
         val source = RGBLuminanceSource(picture.width, picture.height, picture.argb)
-        val hints = mapOf(DecodeHintType.TRY_HARDER to true, DecodeHintType.RETURN_CODABAR_START_END to true)
+        val kinds =
+            only?.let {
+                listOf(
+                    com.google.zxing.BarcodeFormat
+                        .valueOf(it.name),
+                )
+            }
+        val hints =
+            mapOf(DecodeHintType.TRY_HARDER to true, DecodeHintType.RETURN_CODABAR_START_END to true) +
+                listOfNotNull(kinds?.let { DecodeHintType.POSSIBLE_FORMATS to it })
         MultiFormatReader().decode(BinaryBitmap(HybridBinarizer(source)), hints).let {
             BarcodeFormat.valueOf(it.barcodeFormat.name) to it.text
         }
@@ -50,9 +67,12 @@ internal fun readPicture(picture: BarcodePicture): Pair<BarcodeFormat, String>? 
 internal fun readBack(
     text: String,
     format: BarcodeFormat,
+    only: BarcodeFormat? = null,
 ): Pair<BarcodeFormat, String>? {
     val code = BarcodeEncoder.encode(text, format) ?: return null
     // Four pixels a bar, whatever its length.
     val width = (code.width + 22) * 4
-    return BarcodePainter.paint(code, width, maxOf(width, (code.height + 8) * 4), thinnest = 1)?.let(::readPicture)
+    return BarcodePainter.paint(code, width, maxOf(width, (code.height + 8) * 4), thinnest = 1)?.let {
+        readPicture(it, only)
+    }
 }

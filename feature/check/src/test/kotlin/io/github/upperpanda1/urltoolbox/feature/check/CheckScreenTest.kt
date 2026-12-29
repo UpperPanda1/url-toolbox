@@ -6,6 +6,7 @@ import android.content.Context
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
@@ -136,6 +137,19 @@ class CheckScreenTest {
         pending.offer(ToCheck("https://example.org/shared"))
 
         compose.waitUntil(5_000) { runCatching { compose.onNodeWithText("Edit").assertExists() }.isSuccess }
+    }
+
+    /** Scrolled down to Save, and then another link is shared: a "Danger" must not be out of sight above. */
+    @Test
+    fun aSharedLink_isShownFromTheTop() {
+        type("http://shop.example.com:8080/a?utm_source=x&utm_medium=y&utm_campaign=z&fbclid=1&gclid=2")
+        compose.onNodeWithText("Not saved").performScrollTo()
+        compose.onNodeWithTag("check_card").assertIsNotDisplayed()
+
+        pending.offer(ToCheck("https://paypa1.com/a?utm_source=x&utm_medium=y&utm_campaign=z&fbclid=1&gclid=2"))
+
+        compose.waitUntil(5_000) { runCatching { compose.onNodeWithText("Danger").assertExists() }.isSuccess }
+        compose.onNodeWithText("Danger").assertIsDisplayed()
     }
 
     private fun type(text: String) {

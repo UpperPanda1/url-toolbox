@@ -73,7 +73,7 @@ fun ShortenScreen(
         topBar = { ScreenBar(stringResource(R.string.shorten_title), onOpenSettings = onOpenSettings) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        ScreenColumn(padding) {
+        ScreenColumn(padding, about = state.handOvers) {
             header()
             val link = state.link
             key(state.handOvers) {

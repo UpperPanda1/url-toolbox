@@ -70,7 +70,7 @@ fun MakeCodeScreen(
         topBar = { ScreenBar(stringResource(R.string.make_code_title), onOpenSettings = onOpenSettings) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        ScreenColumn(padding) {
+        ScreenColumn(padding, about = state.handOvers) {
             header()
             KindCard(state.kind) { onEvent(MakeCodeEvent.KindChosen(it)) }
             Input(state, onEvent)

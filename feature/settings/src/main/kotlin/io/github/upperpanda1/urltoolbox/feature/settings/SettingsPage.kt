@@ -36,7 +36,7 @@ internal fun SettingsPage(
         topBar = { ScreenBar(title, onBack = onBack) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        ScreenColumn(padding, content)
+        ScreenColumn(padding, content = content)
     }
 }
 

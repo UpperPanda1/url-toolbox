@@ -1,5 +1,6 @@
 package io.github.upperpanda1.urltoolbox.core.ui
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fitInside
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.WindowInsetsRulers
@@ -71,22 +72,26 @@ fun ScreenBar(
 /**
  * The scrolling column of a screen: centred and not too wide, with wider edges in a wide window. It ends where the
  * keyboard begins, so that every field of a form can be scrolled into sight.
+ *
+ * @param about with something else, the column begins at its top again.
  */
 @Composable
 fun ScreenColumn(
     padding: PaddingValues,
+    about: Any? = null,
     content: @Composable () -> Unit,
 ) {
     BoxWithConstraints(
         Modifier.fillMaxSize().padding(padding).fitInside(WindowInsetsRulers.Ime.current),
         contentAlignment = Alignment.TopCenter,
     ) {
+        val scroll = rememberSaveable(about, saver = ScrollState.Saver) { ScrollState(initial = 0) }
         val edge = if (maxWidth >= ScreenSize.wide) Spacing.xl else Spacing.l
         Column(
             Modifier
                 .widthIn(max = ScreenSize.maxColumn)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(horizontal = edge, vertical = Spacing.l),
             verticalArrangement = Arrangement.spacedBy(Spacing.l),
         ) { content() }

@@ -2,6 +2,7 @@ package io.github.upperpanda1.urltoolbox.core.qr
 
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.DecodeHintType
+import com.google.zxing.MultiFormatReader
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.ReaderException
 import com.google.zxing.Result
@@ -9,6 +10,7 @@ import com.google.zxing.common.DecoderResult
 import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeReader
 import com.google.zxing.qrcode.decoder.Decoder
+import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 
 /**
  * What ZXing's reader finds in a picture, or null. Never with `PURE_BARCODE`: that mode expects plain squares and
@@ -31,3 +33,26 @@ internal fun readPicture(
  */
 internal fun QrCode.read(): DecoderResult =
     Decoder().decode(Array(size) { y -> BooleanArray(size) { x -> isDark(x, y) } })
+
+/** What ZXing's readers find in a picture of a barcode: its kind and text. */
+internal fun readPicture(picture: BarcodePicture): Pair<BarcodeFormat, String>? =
+    try {
+        val source = RGBLuminanceSource(picture.width, picture.height, picture.argb)
+        val hints = mapOf(DecodeHintType.TRY_HARDER to true, DecodeHintType.RETURN_CODABAR_START_END to true)
+        MultiFormatReader().decode(BinaryBitmap(HybridBinarizer(source)), hints).let {
+            BarcodeFormat.valueOf(it.barcodeFormat.name) to it.text
+        }
+    } catch (_: ReaderException) {
+        null
+    }
+
+/** The code for [text], drawn, and read again. */
+internal fun readBack(
+    text: String,
+    format: BarcodeFormat,
+): Pair<BarcodeFormat, String>? {
+    val code = BarcodeEncoder.encode(text, format) ?: return null
+    // Four pixels a bar, whatever its length.
+    val width = (code.width + 22) * 4
+    return BarcodePainter.paint(code, width, maxOf(width, (code.height + 8) * 4), thinnest = 1)?.let(::readPicture)
+}

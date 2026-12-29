@@ -16,6 +16,8 @@ dependencies {
     api(libs.androidx.camera.core)
     implementation(libs.zxing.cpp)
 
+    testImplementation(projects.core.payload)
+    testImplementation(libs.kotest.property)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
 

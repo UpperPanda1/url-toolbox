@@ -2,9 +2,17 @@ package io.github.upperpanda1.urltoolbox.core.barcode
 
 import android.graphics.Point
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
+import io.github.upperpanda1.urltoolbox.core.payload.Payload
+import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser
+import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
+import io.kotest.property.Arb
+import io.kotest.property.arbitrary.int
+import io.kotest.property.checkAll
+import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -69,6 +77,53 @@ class ResultMappingTest {
             .toDecoded()
             .map { it.format to it.text } shouldContainExactly
             listOf(BarcodeFormat.EAN_13 to "4006381333931", BarcodeFormat.EAN_13 to "9780306406157")
+    }
+
+    /** Left: what zxing-cpp 3.2.2 gave for the code on the right (its Python package, 2026-12-29). */
+    @Test
+    fun toDecoded_upcE_isTheEightDigitsPrintedOnIt() {
+        val read =
+            mapOf(
+                "0012000003455" to "01234505",
+                "0012100003454" to "01234514",
+                "0012200003453" to "01234523",
+                "0012300000451" to "01234531",
+                "0012340000053" to "01234543",
+                "0012345000058" to "01234558",
+                "0012345000096" to "01234596",
+                "0123456000070" to "12345670",
+                "0042100005264" to "04252614",
+            )
+        for ((given, printed) in read) {
+            withClue(given) {
+                listOf(result(Format.UPC_E, given)).toDecoded().single().let {
+                    it.format shouldBe BarcodeFormat.UPC_E
+                    it.text shouldBe printed
+                    PayloadParser.parse(it.text, it.format).shouldBeInstanceOf<Payload.Product>().upcA shouldBe
+                        given.drop(1)
+                }
+            }
+        }
+    }
+
+    /** Two of them can stand for one number; which one was printed doesn't matter then. */
+    @Test
+    fun toDecoded_anyUpcE_keepsItsNumber() =
+        runBlocking<Unit> {
+            fun numberOf(code: String) =
+                PayloadParser.parse(code, BarcodeFormat.UPC_E).shouldBeInstanceOf<Payload.Product>().upcA
+            checkAll(2_000, Arb.int(0..19_999_999)) { n ->
+                val number = numberOf(n.toString().padStart(8, '0'))
+                val decoded = listOf(result(Format.UPC_E, "0$number")).toDecoded().single()
+                numberOf(decoded.text) shouldBe number
+            }
+        }
+
+    @Test
+    fun toDecoded_upcEThatIsNoSuchNumber_isLeftAlone() {
+        for (text in listOf("01234565", "4006381333931", "0036000291452", "not digits 12", "0212345000065")) {
+            withClue(text) { listOf(result(Format.UPC_E, text)).toDecoded().single().text shouldBe text }
+        }
     }
 
     @Test

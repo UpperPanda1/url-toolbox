@@ -15,21 +15,39 @@ internal fun List<BarcodeReader.Result>.toDecoded(): List<DecodedBarcode> =
                 text,
                 result.format.toBarcodeFormat(),
                 result.contentType == BarcodeReader.ContentType.BINARY,
-            ).asUpcAWhenZeroLed()
+            ).asPrinted()
         }
     }.distinctBy { it.text to it.format }
 
 /**
- * An EAN-13 that starts with 0 is a UPC-A with a leading zero (GS1), and zxing-cpp 3.2.2 reports UPC-A
- * symbols that way [measured: emulator, 2026-12-22]. Shown as UPC-A with the 12 digits printed under the
- * bars, as ZXing's own UPC-A reader does.
+ * The number as it stands under the bars. zxing-cpp 3.2.2 gives every product code of 12 or 8 digits in the 13 of an
+ * EAN-13, as GS1 wants it for computers: a UPC-A as EAN-13 with a 0 in front [measured: emulator, 2026-12-22], a UPC-E
+ * by its own name but written out [measured: its Python package, 2026-12-29].
  */
-private fun DecodedBarcode.asUpcAWhenZeroLed(): DecodedBarcode =
-    if (format == BarcodeFormat.EAN_13 && text.length == EAN_13_DIGITS && text[0] == '0') {
-        copy(text = text.substring(1), format = BarcodeFormat.UPC_A)
-    } else {
-        this
+private fun DecodedBarcode.asPrinted(): DecodedBarcode =
+    when {
+        text.length != EAN_13_DIGITS || text[0] != '0' -> this
+        format == BarcodeFormat.EAN_13 -> copy(text = text.substring(1), format = BarcodeFormat.UPC_A)
+        format == BarcodeFormat.UPC_E -> copy(text = shortened(text.substring(1)) ?: text)
+        else -> this
     }
+
+/**
+ * A UPC-A's number as the 8 digits of a UPC-E, or null when it can't be written that way. Where its zeros stand says
+ * in which of four ways; `ProductCodes.expandUpcE` is the way back.
+ */
+private fun shortened(upcA: String): String? =
+    WITHOUT_ZEROS.firstNotNullOfOrNull { (pattern, digits) ->
+        if (pattern.matches(upcA)) pattern.replace(upcA, digits) else null
+    }
+
+private val WITHOUT_ZEROS =
+    listOf(
+        Regex("([01]\\d\\d)([012])0000(\\d{3})(\\d)") to "$1$3$2$4",
+        Regex("([01]\\d{3})00000(\\d\\d)(\\d)") to "$1$2" + "3$3",
+        Regex("([01]\\d{4})00000(\\d)(\\d)") to "$1$2" + "4$3",
+        Regex("([01]\\d{5})0000([5-9])(\\d)") to "$1$2$3",
+    )
 
 private const val EAN_13_DIGITS = 13
 

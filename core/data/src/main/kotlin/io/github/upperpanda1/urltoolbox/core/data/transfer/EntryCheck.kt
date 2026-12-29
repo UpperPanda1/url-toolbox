@@ -46,13 +46,16 @@ internal class EntryCheck(
         val format = BarcodeFormat.entries.firstOrNull { it.name == item.format }
         val (payload, inspection) = readCode(item.longUrl?.beginning() ?: item.content, format)
         val isScan = item.kind == ItemKind.SCAN.name
+        val isKeptLink = item.kind == ItemKind.LINK.name
+        val verdict = inspection?.verdict.takeIf { isScan || isKeptLink || payload is Payload.Link }
         return entry.copy(
             item =
                 item.copy(
                     contentType = payload.type.name,
                     cleanedUrl = inspection?.cleanedUrl.takeIf { isScan },
-                    // Of texts with a link in them, the app only judges the scanned ones.
-                    verdict = inspection?.verdict?.name.takeIf { isScan || payload is Payload.Link },
+                    // Of texts with a link in them, the app only judges the scanned ones. A kept link's old warning
+                    // stays: what a trace found then, this check can't see.
+                    verdict = listOfNotNull(verdict, item.verdict.asWarning().takeIf { isKeptLink }).maxOrNull()?.name,
                 ),
             isWorkedOut = true,
         )

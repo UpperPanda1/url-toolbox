@@ -31,6 +31,8 @@ internal data class LibraryFile(
  * One item. What the app can work out itself isn't here: its type, its cleaned link and what the check says about it.
  * So a file can't call a link safe.
  *
+ * @property warning of a link that was kept: "CAUTION" or "DANGER", which a trace or a scanner may have said and no
+ *   offline check would find again. A file may warn, but not reassure.
  * @property last when it was last scanned or made.
  * @property ending of a short link, when the person chose it.
  */
@@ -51,6 +53,7 @@ internal data class FileItem(
     val longUrl: String? = null,
     val ending: String? = null,
     val look: String? = null,
+    val warning: String? = null,
 )
 
 /** What a file turned out to be. */

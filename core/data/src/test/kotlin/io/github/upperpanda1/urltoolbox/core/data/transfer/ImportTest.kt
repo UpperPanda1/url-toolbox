@@ -81,6 +81,9 @@ class ImportTest {
         now = Instant.parse("2026-12-03T08:00:00Z")
         val code = NewMadeCode("https://example.org", ContentType.URL, Verdict.LOOKS_OKAY, QrLook.TILES)
         val made = codes.save(code).shouldNotBeNull().id
+        kept.keep("https://www.example.org/kept?ref=1", Verdict.LOOKS_OKAY)
+        kept.keep("https://www.example.org/traced", Verdict.DANGER)
+        kept.keep("mailto:ada@example.org", Verdict.UNKNOWN)
         val work = folder("Work")
         organise.move(setOf(scan, made), folder("Events", work))
         organise.move(setOf(link), work)
@@ -105,9 +108,9 @@ class ImportTest {
                 import.about.completed,
                 import.about.expired,
                 import.about.unreadable,
-            ).shouldContainExactly(5, 5, 0, 0, 0)
+            ).shouldContainExactly(8, 8, 0, 0, 0)
             new.everything() shouldBe emptyList()
-            new.import(file) shouldBe Imported(5)
+            new.import(file) shouldBe Imported(8)
             new.everything() shouldBe old.everything()
         }
 
@@ -159,7 +162,12 @@ class ImportTest {
         repeat(random.nextInt(1, 12)) {
             now = now.plusSeconds(random.nextLong(300_000))
             val content = listOf("https://example.org/", "text ", "tel:").random(random) + random.nextInt(6)
-            val id = if (random.nextInt(4) == 0) make(content) else reallyScan(content)
+            val id =
+                when (random.nextInt(5)) {
+                    0 -> make(content)
+                    1 -> keep(content, random)
+                    else -> reallyScan(content)
+                }
             if (random.nextBoolean()) organise.setLabel(id, "name ${random.nextInt(3)}", null)
             if (random.nextBoolean()) organise.move(setOf(id), (folders + inside).random(random))
             organise.changeTags(setOf(id), tags.filter { random.nextInt(3) == 0 }, emptySet())
@@ -178,6 +186,20 @@ class ImportTest {
                 QrLook.CANDY,
             )
         return codes.save(code).shouldNotBeNull().id
+    }
+
+    /** Of the same link always the same, as any one phone would have it. */
+    private suspend fun Phone.keep(
+        content: String,
+        random: Random,
+    ): Long {
+        if (!content.startsWith("https")) return reallyScan(content)
+        val verdict = if (content.last() == '3') Verdict.DANGER else Verdict.LOOKS_OKAY
+        return kept
+            .keep(content, verdict)
+            .shouldNotBeNull()
+            .id
+            .also { if (random.nextBoolean()) reallyScan(content) }
     }
 
     /** What the order of two files must not change. */
@@ -484,6 +506,28 @@ class ImportTest {
                 .items()
                 .all()
                 .map { it.item.verdict } shouldContainExactly listOf(expected, expected)
+        }
+
+    /** A warning may come from a trace long ago. Good news may not: this phone looks for itself. */
+    @Test
+    fun aKeptLink_keepsTheFilesWarning_butNotItsPraise() =
+        runTest {
+            val phishing = "https://paypal.com@login.example"
+            val fine = "https://www.example.org/"
+            val file =
+                file(
+                    item(fine + "traced", "LINK").copy(warning = "DANGER"),
+                    item(fine + "odd", "LINK").copy(warning = "GRUESOME"),
+                    item(phishing, "LINK").copy(warning = "LOOKS_OKAY"),
+                    item(fine + "scan").copy(warning = "DANGER"),
+                )
+
+            new.import(file) shouldBe Imported(4)
+
+            new.db
+                .items()
+                .all()
+                .map { it.item.verdict } shouldContainExactly listOf("DANGER", "LOOKS_OKAY", "DANGER", "LOOKS_OKAY")
         }
 
     @Test

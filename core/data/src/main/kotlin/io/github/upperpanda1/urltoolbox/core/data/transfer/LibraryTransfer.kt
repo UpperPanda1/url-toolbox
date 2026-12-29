@@ -293,5 +293,6 @@ private fun OrganisedItem.asFileItem(paths: Map<Long, List<String>>): FileItem {
         longUrl = item.longUrl,
         ending = item.alias,
         look = if (isMade) lookOf(item.styleJson).name else null,
+        warning = item.verdict.takeIf { item.kind == ItemKind.LINK.name && it.asWarning() != null },
     )
 }

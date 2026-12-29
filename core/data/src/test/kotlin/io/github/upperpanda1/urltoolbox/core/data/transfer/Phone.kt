@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.upperpanda1.urltoolbox.core.data.NameResult
 import io.github.upperpanda1.urltoolbox.core.data.NewScan
 import io.github.upperpanda1.urltoolbox.core.data.ReadCode
+import io.github.upperpanda1.urltoolbox.core.data.RoomKeptLinkRepository
 import io.github.upperpanda1.urltoolbox.core.data.RoomLibraryRepository
 import io.github.upperpanda1.urltoolbox.core.data.RoomMadeCodeRepository
 import io.github.upperpanda1.urltoolbox.core.data.RoomOrganiseRepository
@@ -51,6 +52,7 @@ internal class Phone {
     val organise = RoomOrganiseRepository(db, clock)
     val library = RoomLibraryRepository(db.items(), clock)
     val codes = RoomMadeCodeRepository(db.items(), clock)
+    val kept = RoomKeptLinkRepository(db.items(), clock)
     val links = RoomShortLinkRepository(db.items(), clock)
     val transfer = RoomLibraryTransfer(db, read, { retention }, clock, Dispatchers.Default)
 

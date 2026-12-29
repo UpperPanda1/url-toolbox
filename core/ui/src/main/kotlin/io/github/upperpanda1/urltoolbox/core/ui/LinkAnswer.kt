@@ -59,6 +59,7 @@ private fun contextText(
         CardContext.NotWeb -> stringResource(R.string.link_not_web_message, scheme)
         CardContext.Dangerous -> stringResource(R.string.link_dangerous_message)
         CardContext.Incomplete -> stringResource(R.string.link_incomplete_message)
+        CardContext.Remembered -> stringResource(R.string.link_remembered_message)
     }
 
 @OptIn(ExperimentalLayoutApi::class)

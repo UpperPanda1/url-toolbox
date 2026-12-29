@@ -56,6 +56,20 @@ class ReadCode(
         return withContext(dispatcher) { reading.copy(barcode = format?.let { BarcodeEncoder.encode(text, it) }) }
     }
 
+    /**
+     * A link that was kept. It stays as it was kept: what cleaning would take out now, the person had put back then,
+     * or the rules have changed since.
+     */
+    suspend fun kept(link: String): CodeReading {
+        val reading = this(link, format = null)
+        val removed = reading.inspection?.removedParams.orEmpty()
+        if (reading.payload !is Payload.Link || removed.isEmpty()) return reading
+        return withContext(dispatcher) {
+            val keep = removed.map { it.name }.toSet()
+            reading.copy(inspection = inspector().inspectUrl(reading.payload.url, keep))
+        }
+    }
+
     /** Links are checked; plain text is checked for links inside it, and the most worrying one counts. */
     private fun inspect(payload: Payload): UrlInspection? =
         when (payload) {

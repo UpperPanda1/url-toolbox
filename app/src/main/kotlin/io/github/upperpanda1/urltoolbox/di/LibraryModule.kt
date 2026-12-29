@@ -10,12 +10,14 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.upperpanda1.urltoolbox.core.data.DefaultDispatcher
+import io.github.upperpanda1.urltoolbox.core.data.KeptLinkRepository
 import io.github.upperpanda1.urltoolbox.core.data.LibraryBrowser
 import io.github.upperpanda1.urltoolbox.core.data.LibraryRepository
 import io.github.upperpanda1.urltoolbox.core.data.MadeCodeRepository
 import io.github.upperpanda1.urltoolbox.core.data.OrganiseRepository
 import io.github.upperpanda1.urltoolbox.core.data.ProcessScannedCode
 import io.github.upperpanda1.urltoolbox.core.data.ReadCode
+import io.github.upperpanda1.urltoolbox.core.data.RoomKeptLinkRepository
 import io.github.upperpanda1.urltoolbox.core.data.RoomLibraryBrowser
 import io.github.upperpanda1.urltoolbox.core.data.RoomLibraryRepository
 import io.github.upperpanda1.urltoolbox.core.data.RoomMadeCodeRepository
@@ -76,6 +78,12 @@ object LibraryModule {
         database: LibraryDatabase,
         clock: Clock,
     ): MadeCodeRepository = RoomMadeCodeRepository(database.items(), clock)
+
+    @Provides
+    fun keptLinks(
+        database: LibraryDatabase,
+        clock: Clock,
+    ): KeptLinkRepository = RoomKeptLinkRepository(database.items(), clock)
 
     @Provides
     fun readCode(

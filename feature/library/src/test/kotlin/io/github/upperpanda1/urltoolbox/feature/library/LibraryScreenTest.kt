@@ -64,7 +64,7 @@ class LibraryScreenTest {
                     onScan = { calls += "scan" },
                     navigation =
                         ResultNavigation(
-                            openLink = { true },
+                            openLink = { calls.add("open $it") },
                             shorten = { calls += "shorten $it" },
                             check = { calls += "check ${it.text} ${it.trace}" },
                             makeCode = { calls += "code $it" },
@@ -308,6 +308,48 @@ class LibraryScreenTest {
         compose.onNodeWithContentDescription("Clear").performClick()
         waitFor("Home")
         compose.onNodeWithTag("library_search").performImeAction()
+    }
+
+    @Test
+    fun aKeptLink_opensAsItWasKept_andSaysWhen() {
+        show(FakeLibrary(listOf(keptLink("https://www.example.org/a?utm_source=mine", now))))
+        waitFor("www.example.org")
+
+        compose.onNodeWithText("www.example.org").performClick()
+        waitFor("Saved ")
+        compose.onNodeWithText("It said this", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Open").performScrollTo().performClick()
+
+        calls shouldBe listOf("open https://www.example.org/a?utm_source=mine")
+        compose.onNodeWithText("Scanned ", substring = true).assertDoesNotExist()
+    }
+
+    /** VirusTotal had said so. Offline this link looks fine, and would have a filled "Open". */
+    @Test
+    fun aKeptLinkWithAWarning_stillHasIt_andLeadsToAnotherLook() {
+        show(FakeLibrary(listOf(keptLink("https://www.example.org/a", now, Verdict.DANGER))))
+        waitFor("www.example.org")
+
+        compose.onNodeWithText("www.example.org").performClick()
+        waitFor("It said this when you saved it.")
+        compose.onNodeWithText("Open anyway").assertExists()
+        compose.onNodeWithText("Open").assertDoesNotExist()
+        compose.onNodeWithText("See in Check").performScrollTo().performClick()
+
+        calls shouldBe listOf("check https://www.example.org/a false")
+    }
+
+    @Test
+    fun keptLinks_areAKindOfTheirOwn() {
+        show(FakeLibrary(listOf(wifi, keptLink("https://www.example.org/a", now))))
+        waitFor("Kind: Everything")
+
+        compose.onNodeWithContentDescription("Show Kind: Everything").performClick()
+        compose.onNodeWithText("Checked links").performClick()
+
+        waitGone("Cafe")
+        compose.onNodeWithText("Kind: Checked links").assertIsDisplayed()
+        compose.onNodeWithText("www.example.org").assertIsDisplayed()
     }
 
     /** Whoever only scans has one kind, and never sees the card. */

@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import io.github.upperpanda1.urltoolbox.core.model.ItemKind
 import io.github.upperpanda1.urltoolbox.core.model.QrLook
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.ui.picture.PictureActions
@@ -37,6 +38,7 @@ internal fun OpenedItem(
     val leaving = navigation.leavingAfter(close)
     val longUrl = open.item.longUrl
     val destination = open.reading.inspection?.takeIf { it.url != null }
+    val isKeptLink = open.item.kind == ItemKind.LINK
     val whenMade = stringResource(R.string.library_made_at, dateOf(open.item), timeOf(open.item))
     when {
         open.made != null ->
@@ -69,10 +71,12 @@ internal fun OpenedItem(
                 open.reading.barcode,
                 leaving,
                 close,
+                verdictThen = open.item.verdict.takeIf { isKeptLink },
             ) {
-                val whenScanned = stringResource(R.string.library_scanned_at, dateOf(open.item), timeOf(open.item))
+                val saved = if (isKeptLink) R.string.library_saved_at else R.string.library_scanned_at
+                val whenSaved = stringResource(saved, dateOf(open.item), timeOf(open.item))
                 organise()
-                Footer(open.item, listOfNotNull(whenScanned, times(open.item)).joinToString(" \u00B7 "), onEvent)
+                Footer(open.item, listOfNotNull(whenSaved, times(open.item)).joinToString(" \u00B7 "), onEvent)
             }
     }
 }

@@ -63,6 +63,21 @@ class LibraryFileTest {
                     last = "2026-12-03T08:00:00Z",
                     look = "CANDY",
                 ),
+                FileItem(
+                    kind = "LINK",
+                    content = "https://www.example.org/kept",
+                    source = "MANUAL",
+                    created = "2026-12-04T08:00:00Z",
+                    last = "2026-12-04T08:00:00Z",
+                ),
+                FileItem(
+                    kind = "LINK",
+                    content = "https://www.example.org/careful",
+                    source = "MANUAL",
+                    created = "2026-12-04T08:00:00Z",
+                    last = "2026-12-04T08:00:00Z",
+                    warning = "CAUTION",
+                ),
             )
     }
 

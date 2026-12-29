@@ -11,6 +11,7 @@ import io.github.upperpanda1.urltoolbox.core.model.ItemSource
 import io.github.upperpanda1.urltoolbox.core.model.LabelColor
 import io.github.upperpanda1.urltoolbox.core.model.QrLook
 import io.github.upperpanda1.urltoolbox.core.model.ShortenerId
+import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import java.time.DateTimeException
 import java.time.Instant
 
@@ -71,6 +72,7 @@ internal fun FileItem.toEntry(now: Instant): Entry? {
     return Entry(
         when (kind) {
             ItemKind.SCAN -> item.copy(format = named<BarcodeFormat>(format)?.name)
+            ItemKind.LINK -> item.copy(verdict = warning.asWarning()?.name)
             ItemKind.GENERATED ->
                 item.copy(
                     format = BarcodeFormat.QR_CODE.name,
@@ -89,6 +91,9 @@ internal fun FileItem.toEntry(now: Instant): Entry? {
         tags.take(MAX_TAGS).toNames(),
     )
 }
+
+/** Null for anything that would say a link is all right, or that this version doesn't know. */
+internal fun String?.asWarning(): Verdict? = named<Verdict>(this)?.takeIf { it >= Verdict.CAUTION }
 
 /** Half an emoji becomes something else in the database, and the item would be new again at every import. */
 private fun String?.sensible(): String? = this?.takeIf { it.length in 1..MAX_TEXT && !it.hasHalfALetter() }

@@ -94,6 +94,7 @@ private fun ItemKind?.title(): Int =
     when (this) {
         null -> R.string.library_everything
         ItemKind.SCAN -> R.string.library_scans
+        ItemKind.LINK -> R.string.library_links
         ItemKind.GENERATED -> R.string.library_made_codes
         ItemKind.SHORT_LINK -> R.string.library_short_links
     }

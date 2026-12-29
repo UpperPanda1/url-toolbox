@@ -119,6 +119,32 @@ interface LibraryItemDao {
             ).also { update(it) }
     }
 
+    /** Saves a link that was looked at. The same one again moves to the top, and what the person added to it stays. */
+    @Transaction
+    suspend fun recordLink(link: LibraryItemEntity): LibraryItemEntity {
+        val earlier = find(link.kind, link.content) ?: return link.copy(id = insert(link))
+        return earlier
+            .copy(contentType = link.contentType, verdict = link.verdict, updatedAt = link.updatedAt)
+            .also { update(it) }
+    }
+
+    /** The item with this text or, of a scan, this cleaned link; a link that was kept comes first. */
+    @Query(
+        "SELECT id FROM LibraryItem WHERE content = :link OR (kind = 'SCAN' AND cleanedUrl = :link) " +
+            "ORDER BY kind = 'LINK' DESC, id LIMIT 1",
+    )
+    fun watchLink(link: String): Flow<Long?>
+
+    /** Gives a kept link this [verdict] if the one it has is among [milder]. */
+    @Query(
+        "UPDATE LibraryItem SET verdict = :verdict WHERE kind = 'LINK' AND content = :content AND verdict IN (:milder)",
+    )
+    suspend fun warn(
+        content: String,
+        verdict: String,
+        milder: List<String>,
+    )
+
     /**
      * The most recently scanned (or rescanned) items first. Null leaves a condition out.
      *

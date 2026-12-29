@@ -104,6 +104,8 @@
     <string name="link_not_web_message">This is a %1$s: link, not a website.</string>
     <string name="link_dangerous_message">Links like this can run code or open files. URL Toolbox won\'t open it.</string>
     <string name="link_incomplete_message">We couldn\'t finish checking this link.</string>
+    <!-- "See in Check" is the word below it (result_see_in_check) -->
+    <string name="link_remembered_message">It said this when you saved it. An offline check can\'t see why; look again with See in Check.</string>
     <!-- Its buttons -->
     <string name="link_open">Open</string>
     <string name="link_open_anyway">Open anyway</string>

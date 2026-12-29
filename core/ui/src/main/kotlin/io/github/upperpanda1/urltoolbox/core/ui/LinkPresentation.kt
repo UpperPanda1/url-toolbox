@@ -60,6 +60,9 @@ enum class CardContext {
 
     /** The engine's safety net stopped the check. */
     Incomplete,
+
+    /** The warning is from when the link was kept; today's offline check has no reason for it. */
+    Remembered,
 }
 
 /**
@@ -148,6 +151,19 @@ fun present(
         shortenLink = actionLink.takeIf { (destinationInspection ?: inspection).shortenBlock() == null },
         codeLink = actionLink.takeUnless { nonWeb?.dangerous == true },
         nonWeb = nonWeb,
+    )
+}
+
+/**
+ * A kept link with the verdict it had [then]. A trace or a security scanner may have found what an offline check never
+ * can, so a warning stays, and with it "Open anyway". An old verdict never makes today's better.
+ */
+fun LinkView.rememberedAs(then: Verdict?): LinkView {
+    if (then == null || then < Verdict.CAUTION || then <= verdict) return this
+    return copy(
+        verdict = then,
+        context = CardContext.Remembered,
+        open = if (open == OpenAction.None) open else OpenAction.OpenAnyway,
     )
 }
 

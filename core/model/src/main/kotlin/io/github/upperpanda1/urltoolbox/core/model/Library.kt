@@ -1,7 +1,14 @@
 package io.github.upperpanda1.urltoolbox.core.model
 
 /** What a library item is (data-model.md §2). Stored by name: never rename an entry. */
-enum class ItemKind { SCAN, GENERATED, SHORT_LINK }
+enum class ItemKind {
+    SCAN,
+
+    /** A link that was looked at in Check and kept. Its text is what Open, Copy and Share used there. */
+    LINK,
+    GENERATED,
+    SHORT_LINK,
+}
 
 /** Where an item came from. Stored by name: never rename an entry. */
 enum class ItemSource { CAMERA, IMAGE, SHARE, CLIPBOARD, MANUAL, GENERATOR, SHORTENER }

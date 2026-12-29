@@ -73,10 +73,13 @@ class ExportTest {
                 links.save(NewShortLink(ShortenerId.SPOO_ME, "https://spoo.me/x1", link, "x1", Verdict.LOOKS_OKAY))
                 now = Instant.parse("2026-12-03T08:00:00Z")
                 codes.save(NewMadeCode("https://example.org", ContentType.URL, Verdict.LOOKS_OKAY, QrLook.CANDY))
+                now = Instant.parse("2026-12-04T08:00:00Z")
+                kept.keep("https://www.example.org/kept", Verdict.LOOKS_OKAY)
+                kept.keep("https://www.example.org/careful", Verdict.CAUTION)
                 now = Instant.parse("2026-12-27T10:00:00Z")
             }
-            val kept = javaClass.getResource("/library-v1.json")!!.readBytes()
-            phone.export().ours() shouldBe kept.ours()
+            val v1 = javaClass.getResource("/library-v1.json")!!.readBytes()
+            phone.export().ours() shouldBe v1.ours()
         }
 
     @Test
@@ -99,6 +102,7 @@ class ExportTest {
         val inTheFile =
             "kind content format source title colorLabel folderId scanCount createdAt updatedAt " +
                 "provider longUrl alias styleJson"
+        // Of a kept link's verdict only a warning is written, so that a file can't call anything safe.
         val workedOut = "contentType cleanedUrl finalUrl verdict"
         val onlyOnThisPhone = "id"
         val nothingWritesIt = "isFavorite note expiresAt"

@@ -9,6 +9,7 @@ import com.github.takahirom.roborazzi.fontScale
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 import io.github.upperpanda1.urltoolbox.core.model.QrLook
+import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser
 import io.github.upperpanda1.urltoolbox.core.qr.Barcode
@@ -81,7 +82,7 @@ class ResultScreenshotTest {
             }
         recordScreen("src/test/screenshots/result_$name.png", options = options) {
             UrlToolboxTheme(darkTheme = dark, dynamicColor = false) {
-                Surface { Content(payload) { ResultContent("", payload, inspection, barcode, noActions, it) } }
+                Surface { Content(payload) { ResultContent("", payload, inspection, barcode, noActions, footer = it) } }
             }
         }
     }
@@ -139,6 +140,30 @@ class ResultScreenshotTest {
                                 makeCode = {},
                             )
                             ResultFooter("Made Dec 23, 2026, 3:20 PM")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** A link that was kept after VirusTotal had warned of it; the offline check has nothing against it. */
+    @Test
+    fun keptLinkWithAWarning() {
+        val link = "https://www.example.org/spring-recipes/lemon"
+        for (dark in listOf(false, true)) {
+            recordScreen("src/test/screenshots/result_keptWarning_${if (dark) "dark" else "light"}.png") {
+                UrlToolboxTheme(darkTheme = dark, dynamicColor = false) {
+                    Surface {
+                        ResultContent(
+                            link,
+                            Payload.Link(link),
+                            engine.inspectUrl(link),
+                            barcode = null,
+                            noActions,
+                            verdictThen = if (dark) Verdict.DANGER else Verdict.CAUTION,
+                        ) {
+                            ResultFooter("Saved Dec 29, 2026, 3:20 PM") { TextButton(onClick = {}) { Text("Delete") } }
                         }
                     }
                 }

@@ -429,4 +429,30 @@ class LinkPresentationTest {
         view.reasons.map { it.finding.kind } shouldBe
             listOf(FindingKind.SCANNERS_FLAG_IT, FindingKind.KNOWN_SHORTENER)
     }
+
+    @Test
+    fun rememberedAs_aWarningStays_andNothingElseDoes() {
+        val now = present("https://www.example.org/")
+
+        val then = now.rememberedAs(Verdict.DANGER)
+        then.verdict shouldBe Verdict.DANGER
+        then.open shouldBe OpenAction.OpenAnyway
+        then.context shouldBe CardContext.Remembered
+        then.copy(verdict = now.verdict, open = now.open, context = now.context) shouldBe now
+
+        listOf(null, Verdict.SAFE, Verdict.LOOKS_OKAY, Verdict.UNKNOWN).forEach { now.rememberedAs(it) shouldBe now }
+    }
+
+    /** What is found today says why, so it speaks for itself. */
+    @Test
+    fun rememberedAs_neverMakesTodaysAnswerBetter() {
+        val danger = present("https://paypa1.com/login")
+        danger.rememberedAs(Verdict.CAUTION) shouldBe danger
+        danger.rememberedAs(Verdict.DANGER) shouldBe danger
+    }
+
+    @Test
+    fun rememberedAs_whatIsNoWebsite_stillHasNoOpen() {
+        present("mailto:a@example.org").rememberedAs(Verdict.DANGER).open shouldBe OpenAction.None
+    }
 }

@@ -30,10 +30,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
+import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.qr.Barcode
 import io.github.upperpanda1.urltoolbox.core.ui.LinkActions
 import io.github.upperpanda1.urltoolbox.core.ui.LinkAnswer
+import io.github.upperpanda1.urltoolbox.core.ui.LinkView
 import io.github.upperpanda1.urltoolbox.core.ui.MakeWords
 import io.github.upperpanda1.urltoolbox.core.ui.QuietAction
 import io.github.upperpanda1.urltoolbox.core.ui.QuietWords
@@ -47,6 +49,7 @@ import io.github.upperpanda1.urltoolbox.core.ui.canBeRemade
 import io.github.upperpanda1.urltoolbox.core.ui.code.ShowBarcode
 import io.github.upperpanda1.urltoolbox.core.ui.present
 import io.github.upperpanda1.urltoolbox.core.ui.rememberLinkActions
+import io.github.upperpanda1.urltoolbox.core.ui.rememberedAs
 import kotlinx.coroutines.launch
 
 /** What a result can hand to the rest of the app. */
@@ -88,6 +91,7 @@ class ResultNavigation(
  * @param text the code exactly as scanned; [payload] keeps only what the card shows of it.
  * @param inspection the offline check, when the code is or holds a link.
  * @param barcode the same code again, to be shown to a till; null where it can't be drawn.
+ * @param verdictThen of a link that was kept: what was said about it then ([rememberedAs]).
  * @param footer the closing line: whether it is saved, or when it was scanned.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -99,9 +103,10 @@ fun ResultSheet(
     barcode: Barcode?,
     navigation: ResultNavigation,
     onDismiss: () -> Unit,
+    verdictThen: Verdict? = null,
     footer: @Composable () -> Unit,
 ) = CodeSheet(onDismiss) { snackbar ->
-    ResultContent(text, payload, inspection, barcode, rememberResultActions(navigation, snackbar), footer)
+    ResultContent(text, payload, inspection, barcode, rememberResultActions(navigation, snackbar), verdictThen, footer)
 }
 
 /** Material's sheet, opened whole so that the answer is never half hidden, with room for messages inside it. */
@@ -207,6 +212,7 @@ internal fun ResultContent(
     inspection: UrlInspection?,
     barcode: Barcode?,
     actions: ResultActions,
+    verdictThen: Verdict? = null,
     footer: @Composable () -> Unit,
 ) {
     // `tg://…`: the parser takes only web links for links, but this is all there is. Not `1.2.3.4` or `backup.zip`:
@@ -242,7 +248,13 @@ internal fun ResultContent(
         }
         if (inspection != null && source != null) {
             if (!source.oneLink) SectionTitle(stringResource(R.string.result_link_inside))
-            LinkPart(inspection, source, actions, firstWord = { if (view == null) showBarcode() })
+            LinkPart(present(inspection).rememberedAs(verdictThen), source, actions, firstWord = {
+                if (view ==
+                    null
+                ) {
+                    showBarcode()
+                }
+            })
         }
         footer()
     }
@@ -251,12 +263,11 @@ internal fun ResultContent(
 /** @param source the code's whole text, so that Check finds the same links in it. */
 @Composable
 private fun LinkPart(
-    inspection: UrlInspection,
+    view: LinkView,
     source: ToCheck,
     actions: ResultActions,
     firstWord: @Composable () -> Unit,
 ) {
-    val view = present(inspection)
     LinkAnswer(view, actions.link, Modifier.testTag("result_link_card"))
     Reasons(view.reasons)
     TakenOutOf(view)

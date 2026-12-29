@@ -50,6 +50,19 @@ fun shortLink(
     longUrl = longUrl,
 )
 
+/** Its verdict is what a trace or a scanner said at the time. */
+fun keptLink(
+    link: String,
+    at: Instant = Instant.EPOCH,
+    verdict: Verdict = Verdict.LOOKS_OKAY,
+) = item(link, ContentType.URL, at).copy(
+    id = link.hashCode() + 2L,
+    kind = ItemKind.LINK,
+    format = null,
+    source = ItemSource.MANUAL,
+    verdict = verdict,
+)
+
 fun madeCode(
     content: String,
     type: ContentType,

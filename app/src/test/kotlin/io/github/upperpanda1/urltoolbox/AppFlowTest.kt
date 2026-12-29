@@ -359,6 +359,37 @@ class AppFlowTest {
         }
     }
 
+    /** A link from end to end: looked at, kept, found, looked at again and deleted. Nothing is contacted. */
+    @Test
+    fun aCheckedLink_isKept_seenAgain_andDeleted_offline() {
+        launch()
+        waitFor("Allow camera")
+        MadeUpInternet().use { internet ->
+            pasteIn("Check", "https://www.example.org/lemon?utm_source=x")
+            waitFor("Not saved")
+            compose.onNodeWithText("Save").performScrollTo().performClick()
+            waitFor("Saved to Library")
+            waitFor("Organise")
+
+            compose.onNodeWithTag("nav_Library").performClick()
+            waitFor("www.example.org")
+            compose.onNodeWithText("www.example.org").performClick()
+            waitFor("Saved ", substring = true)
+            compose.onNodeWithText("See in Check").performScrollTo().performClick()
+
+            waitFor("Saved to Library")
+            compose.onNodeWithTag("nav_Library").performClick()
+            waitFor("www.example.org")
+            compose.onNodeWithText("www.example.org").performClick()
+            waitFor("Delete")
+            compose.onNodeWithText("Delete").performScrollTo().performClick()
+            waitFor("Nothing saved yet")
+            compose.onNodeWithTag("nav_Check").performClick()
+            waitFor("Not saved")
+            check(internet.contacted.isEmpty()) { "contacted ${internet.contacted}" }
+        }
+    }
+
     /** From Check to Make with the link as it stands there, and Back to Check. */
     @Test
     fun aCheckedLink_goesToMake_andBack() {

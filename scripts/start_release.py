@@ -6,6 +6,7 @@ what it takes out by mistake only shows when that code runs (docs/reviews/2026-1
 here goes by the words on the screen, because nothing inside a release build can be asked.
 
 Usage: start_release.py SIGNED_APK PICTURE_WITH_A_CODE FOLDER_FOR_PICTURES
+Beside the picture has to be code128.png, a barcode that says URL-TOOLBOX-128.
 Needs `adb` and one running emulator without anybody's data on it. Contacts no server. Exits 1 and says what was on the
 screen when a step fails, when the app crashes, or when its process ended in between.
 """
@@ -214,6 +215,20 @@ def check_a_shared_link(phone: Phone) -> None:
     phone.pause(8)  # Android 13 and newer show what was copied, over a corner of the screen
 
 
+def keep_a_link(phone: Phone) -> None:
+    """Saved from Check, and found in the Library: the newest is on top."""
+    phone.adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity", "-a", "android.intent.action.SEND",
+              "-t", "text/plain", "--es", "android.intent.extra.TEXT", f"{LINK}/kept")
+    phone.wait("Looks okay")
+    phone.tap("Save")
+    phone.reach("Saved to Library")
+    phone.tap("Library")
+    phone.tap("www.example.org", part=True)
+    phone.wait(f"{LINK}/kept")
+    phone.reach("See in Check")
+    phone.back()
+
+
 def check_a_login_code(phone: Phone) -> None:
     phone.adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity", "-a", "android.intent.action.SEND",
               "-t", "text/plain", "--es", "android.intent.extra.TEXT", "tg://login?token=AQIDBA")
@@ -282,28 +297,51 @@ def use_the_camera(phone: Phone) -> None:
         raise Failed(f"the app doesn't hold the camera. Android says of it: {about_us[:20]}")
 
 
+def put_picture(phone: Phone, picture: str, place: str) -> None:
+    phone.adb("push", picture, place)
+    phone.adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", f"file://{place}")
+
+
+def share_with_us(phone: Phone, name: str) -> None:
+    """The way another app shares a picture: with a right to read lent for this one."""
+    for wait in (0, 3, 10):  # Android lists a new picture when it gets to it
+        phone.pause(wait)
+        found = phone.adb("shell", "content", "query", "--uri", "content://media/external/images/media",
+                          "--projection", "_id:_display_name", "--where", f"_display_name='{name}'")
+        if "_id=" in found:
+            break
+    address = f"content://media/external/images/media/{picture_id(found)}"
+    phone.adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity", "-a", "android.intent.action.SEND",
+              "-d", address, "-t", "image/png", "--eu", "android.intent.extra.STREAM", address,
+              "--grant-read-uri-permission")
+
+
 def scan_a_picture(phone: Phone, picture: str) -> None:
     """The native reader finds a code and hands it back to Java, whose classes it knows by name."""
     # Newer versions show all pictures, Android 8 a window for files that begins with Downloads.
     for folder in ("Pictures", "Download"):
-        phone.adb("push", picture, f"/sdcard/{folder}/code.png")
-        phone.adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
-                  "-d", f"file:///sdcard/{folder}/code.png")
+        put_picture(phone, picture, f"/sdcard/{folder}/code.png")
     phone.tap("Scan a picture")
     phone.tap("code.png", "Photo taken", part=True)
     phone.reach("See in Check")
 
 
 def share_a_picture(phone: Phone) -> None:
-    """From the share sheet, with a right to read lent for this one picture. The one the last step put there."""
+    """From the share sheet. The one the last step put there."""
     phone.back()
-    found = phone.adb("shell", "content", "query", "--uri", "content://media/external/images/media",
-                      "--projection", "_id:_display_name", "--where", "_display_name='code.png'")
-    address = f"content://media/external/images/media/{picture_id(found)}"
-    phone.adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity", "-a", "android.intent.action.SEND",
-              "-d", address, "-t", "image/png", "--eu", "android.intent.extra.STREAM", address,
-              "--grant-read-uri-permission")
+    share_with_us(phone, "code.png")
     phone.reach("See in Check")
+    phone.back()
+
+
+def show_a_barcode(phone: Phone, picture: str) -> None:
+    """The code of a library card, read and drawn again: writers that nothing else in the app uses."""
+    put_picture(phone, str(Path(picture).with_name("code128.png")), "/sdcard/Pictures/card.png")
+    share_with_us(phone, "card.png")
+    phone.tap("Show barcode")
+    phone.wait("Barcode: URL-TOOLBOX-128")
+    phone.tap("Close")
+    phone.reach("Show barcode")
     phone.back()
 
 
@@ -411,12 +449,12 @@ def main(apk: str, picture: str, folder: str) -> int:
     print(phone.adb("install", apk).strip())
     phone.adb("logcat", "-b", "crash", "-c")
     steps = [first_start, check_a_shared_link, make_and_save_a_code, export_and_import, read_a_licence, come_back,
-             use_the_camera, scan_a_picture, share_a_picture, use_the_shortcuts, use_the_tile, check_a_login_code, start_cold,
-             do_nothing]
+             use_the_camera, scan_a_picture, share_a_picture, show_a_barcode, use_the_shortcuts, use_the_tile, keep_a_link,
+             check_a_login_code, start_cold, do_nothing]
     for number, step in enumerate(steps, start=1):
         name = step.__name__
         try:
-            step(phone, picture) if step is scan_a_picture else step(phone)
+            step(phone, picture) if step in (scan_a_picture, show_a_barcode) else step(phone)
             phone.still_the_same()
         except Failed as failure:
             print(f"::error::{name}: {failure}")

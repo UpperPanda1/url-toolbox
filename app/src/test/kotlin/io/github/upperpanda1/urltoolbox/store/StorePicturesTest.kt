@@ -35,6 +35,7 @@ import io.github.upperpanda1.urltoolbox.core.url.trace.assess
 import io.github.upperpanda1.urltoolbox.feature.check.CheckResult
 import io.github.upperpanda1.urltoolbox.feature.check.CheckScreen
 import io.github.upperpanda1.urltoolbox.feature.check.CheckUiState
+import io.github.upperpanda1.urltoolbox.feature.check.KeptState
 import io.github.upperpanda1.urltoolbox.feature.check.TraceState
 import io.github.upperpanda1.urltoolbox.feature.generator.CodeOnShow
 import io.github.upperpanda1.urltoolbox.feature.generator.CodeText
@@ -110,7 +111,10 @@ class StorePicturesTest {
     private fun check(state: CheckUiState) =
         ShellScreens(check = { CheckScreen(state, {}, {}, { true }, {}, {}, {}, {}) }, scan = {})
 
-    private fun checked(text: String) = CheckUiState(text, CheckResult.Checked(engine.inspectAll(text)))
+    private fun checked(
+        text: String,
+        actionLink: String = text,
+    ) = CheckUiState(text, CheckResult.Checked(engine.inspectAll(text)), kept = KeptState(actionLink))
 
     @Test
     fun one_aLookalikeIsCaught() = picture(1, "Check", check(checked("https://paypa1.com/signin")))
@@ -123,7 +127,11 @@ class StorePicturesTest {
                 Hop("https://www.example.org/spring-recipes", 200),
             )
         val trace = TraceResult(hops, TraceStop.Destination).assess(engine)
-        val state = checked("https://bit.ly/3xYz").copy(trace = TraceState.Done(trace, viaProxy = false))
+        val state =
+            checked(
+                "https://bit.ly/3xYz",
+                hops.last().url,
+            ).copy(trace = TraceState.Done(trace, viaProxy = false))
         picture(2, "Check", check(state))
     }
 

@@ -11,6 +11,7 @@ import com.github.takahirom.roborazzi.RoborazziComposeOptions
 import com.github.takahirom.roborazzi.fontScale
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.screenshots.recordScreen
+import io.github.upperpanda1.urltoolbox.core.ui.FoldCard
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.github.upperpanda1.urltoolbox.core.url.trace.FailReason
 import io.github.upperpanda1.urltoolbox.core.url.trace.Hop
@@ -72,6 +73,12 @@ class CheckScreenshotTest {
             "unwrapped" to CheckUiState(WRAPPED, checked(WRAPPED)),
             "danger" to CheckUiState("https://paypa1.com/signin", checked("https://paypa1.com/signin")),
             "notWeb" to CheckUiState("mailto:hello@example.com", checked("mailto:hello@example.com")),
+            "saved" to
+                CheckUiState(
+                    "https://shop.example.co.uk/deal?id=1",
+                    checked("https://shop.example.co.uk/deal?id=1"),
+                    kept = KeptState("https://shop.example.co.uk/deal?id=1", itemId = 1),
+                ),
         )
 
     private fun traceStates() =
@@ -202,13 +209,16 @@ internal fun Screen(
     dynamicColor: Boolean,
 ) = UrlToolboxTheme(darkTheme = darkTheme, dynamicColor = dynamicColor) {
     CheckScreen(
-        state,
+        // As the app has it: whether the link is in the Library is known at once, and mostly it isn't.
+        if (state.kept.link == null) state.copy(kept = KeptState(state.answer()?.toKeep?.link)) else state,
         onEvent = {},
         onOpenSettings = {},
         onOpenLink = { true },
         onShorten = {},
         onMakeCode = {},
         onOpenKeys = {},
+        // The Library's card, folded, as its own tests show it.
+        organise = { FoldCard("Organise", expanded = false, onToggle = {}) {} },
     )
 }
 

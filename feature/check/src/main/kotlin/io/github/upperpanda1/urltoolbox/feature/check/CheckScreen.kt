@@ -10,6 +10,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -31,10 +32,12 @@ import io.github.upperpanda1.urltoolbox.core.ui.ScreenColumn
 import io.github.upperpanda1.urltoolbox.core.ui.TakenOutOf
 import io.github.upperpanda1.urltoolbox.core.ui.present
 import io.github.upperpanda1.urltoolbox.core.ui.rememberLinkActions
+import io.github.upperpanda1.urltoolbox.core.ui.result.ResultFooter
 
 /**
  * The Check tab, wired to its ViewModel. [onOpenLink] returns false when no browser can open it; [onShorten] and
- * [onMakeCode] take a link to the Make tab; [onOpenKeys] leads to the page where the key for VirusTotal is kept.
+ * [onMakeCode] take a link to the Make tab; [onOpenKeys] leads to the page where the key for VirusTotal is kept;
+ * [organise] is the Library's card for a saved item, which the Library lends.
  */
 @Composable
 fun CheckRoute(
@@ -43,14 +46,28 @@ fun CheckRoute(
     onShorten: (String) -> Unit,
     onMakeCode: (String) -> Unit,
     onOpenKeys: () -> Unit,
+    organise: @Composable (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CheckViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    CheckScreen(state, viewModel::onEvent, onOpenSettings, onOpenLink, onShorten, onMakeCode, onOpenKeys, modifier)
+    CheckScreen(
+        state,
+        viewModel::onEvent,
+        onOpenSettings,
+        onOpenLink,
+        onShorten,
+        onMakeCode,
+        onOpenKeys,
+        organise,
+        modifier,
+    )
 }
 
-/** The Check screen (ui-build-plan.md §4.12): input, verdict, actions, reasons, cleaned parts, trace, VirusTotal. */
+/**
+ * The Check screen (ui-build-plan.md §4.12): input, verdict, actions, reasons, cleaned parts, trace, VirusTotal, and
+ * whether the link is saved.
+ */
 @Composable
 fun CheckScreen(
     state: CheckUiState,
@@ -60,10 +77,12 @@ fun CheckScreen(
     onShorten: (String) -> Unit,
     onMakeCode: (String) -> Unit,
     onOpenKeys: () -> Unit,
+    organise: @Composable (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val snackbar = remember { SnackbarHostState() }
     val actions = rememberLinkActions(onOpenLink, snackbar)
+    SayWhenNotSaved(state.kept.failed, snackbar, onEvent)
 
     Scaffold(
         modifier = modifier.testTag("screen_Check"),
@@ -88,7 +107,16 @@ fun CheckScreen(
                     )
                 CheckResult.NoLink ->
                     Text(stringResource(R.string.check_no_link), style = MaterialTheme.typography.bodyLarge)
-                is CheckResult.Checked -> Checked(result, state, onEvent, actions, onShorten, onMakeCode, onOpenKeys)
+                is CheckResult.Checked -> {
+                    if (result.partial) {
+                        Text(stringResource(R.string.check_partial), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    if (result.links.size > 1) LinkPicker(result, onEvent)
+                    state.answer()?.let {
+                        Checked(it, state.trace, onEvent, actions, onShorten, onMakeCode, onOpenKeys)
+                        ClosingLine(it.toKeep, state.kept, onEvent, organise)
+                    }
+                }
             }
         }
     }
@@ -101,22 +129,15 @@ fun CheckScreen(
 
 @Composable
 private fun Checked(
-    result: CheckResult.Checked,
-    state: CheckUiState,
+    answer: Answer,
+    trace: TraceState,
     onEvent: (CheckEvent) -> Unit,
     actions: LinkActions,
     onShorten: (String) -> Unit,
     onMakeCode: (String) -> Unit,
     onOpenKeys: () -> Unit,
 ) {
-    if (result.partial) {
-        Text(stringResource(R.string.check_partial), style = MaterialTheme.typography.bodyMedium)
-    }
-    if (result.links.size > 1) LinkPicker(result, onEvent)
-    val assessment = state.trace.assessment
-    val asksAbout = present(result.inspection, assessment).linkForScanners(assessment)?.takeIf { it != state.scan.home }
-    val scan = state.scan.about(asksAbout)
-    val view = present(result.inspection, assessment, scan.asked?.report, scan.foundReport)
+    val view = answer.view
     LinkAnswer(view, actions, Modifier.testTag("check_card")) {
         MakeWords(view, onShorten, onMakeCode)
     }
@@ -124,10 +145,43 @@ private fun Checked(
     TakenOutOf(view)
     if (view.removed.isNotEmpty()) CleanedCard(view.removed) { onEvent(CheckEvent.PutBack(it)) }
     view.traceHost?.let { host ->
-        TraceSection(host, state.trace, onEvent)
+        TraceSection(host, trace, onEvent)
     }
-    if (asksAbout != null) {
-        ScanSection(scan, view.context == CardContext.HidesDestination, onEvent, actions.open, onOpenKeys)
+    if (answer.asksAbout != null) {
+        ScanSection(answer.scan, view.context == CardContext.HidesDestination, onEvent, actions.open, onOpenKeys)
+    }
+}
+
+/** Whether the link is in the Library, as at the end of a scan's result (§15). Nothing until that is known. */
+@Composable
+private fun ClosingLine(
+    link: JudgedLink?,
+    kept: KeptState,
+    onEvent: (CheckEvent) -> Unit,
+    organise: @Composable (Long) -> Unit,
+) {
+    if (link == null || kept.link != link.link) return
+    if (kept.itemId != null) {
+        organise(kept.itemId)
+        ResultFooter(stringResource(R.string.check_saved))
+    } else {
+        ResultFooter(stringResource(R.string.check_not_saved)) {
+            TextButton(onClick = { onEvent(CheckEvent.Keep(link)) }) { Text(stringResource(R.string.check_save)) }
+        }
+    }
+}
+
+@Composable
+private fun SayWhenNotSaved(
+    failed: Boolean,
+    snackbar: SnackbarHostState,
+    onEvent: (CheckEvent) -> Unit,
+) {
+    val text = stringResource(R.string.check_save_failed)
+    LaunchedEffect(failed) {
+        if (!failed) return@LaunchedEffect
+        snackbar.showSnackbar(text)
+        onEvent(CheckEvent.KeepFailureShown)
     }
 }
 

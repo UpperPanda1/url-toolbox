@@ -13,6 +13,7 @@ import io.github.upperpanda1.urltoolbox.core.url.trace.TraceEvent
 import io.github.upperpanda1.urltoolbox.core.url.trace.assess
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -33,9 +35,10 @@ internal const val DEBOUNCE_MS = 150L
  * The Check screen's state (ui-build-plan.md §4.12). Checking runs offline as the text changes; tracing
  * contacts servers only after the reader taps Trace and, the first time, confirms the note (PR-2,
  * PR-3). The trace runs in [viewModelScope], so leaving the screen cancels it.
- * What VirusTotal knows is asked for only with its own key, in [LinkScan].
+ * What VirusTotal knows is asked for only with its own key, in [LinkScan]; [KeepLink] saves the link when told to.
  */
 @OptIn(FlowPreview::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+@Suppress("LongParameterList") // Hilt hands them over, and each is one thing the screen does.
 @HiltViewModel
 class CheckViewModel
     @Inject
@@ -43,6 +46,7 @@ class CheckViewModel
         private val offline: OfflineCheck,
         private val tracer: TraceRunner,
         private val scan: LinkScan,
+        private val library: KeepLink,
         private val settings: SettingsRepository,
         private val pendingInput: PendingCheckInput,
         private val savedState: SavedStateHandle,
@@ -81,7 +85,7 @@ class CheckViewModel
             }
         }
 
-        val uiState: StateFlow<CheckUiState> =
+        private val checked: Flow<CheckUiState> =
             combine(input, latest, trace, showNote, handOvers) { input, latest, trace, showNote, handOvers ->
                 CheckUiState(
                     input.text,
@@ -91,6 +95,10 @@ class CheckViewModel
                     handOvers,
                 )
             }.combine(scan.state) { state, scan -> state.copy(scan = scan) }
+
+        val uiState: StateFlow<CheckUiState> =
+            checked
+                .combine(library.state(checked.map { it.answer()?.toKeep })) { state, kept -> state.copy(kept = kept) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CheckUiState())
 
         fun onEvent(event: CheckEvent) {
@@ -122,6 +130,8 @@ class CheckViewModel
                 CheckEvent.LookUpRequested -> scan.ask(viewModelScope, scanNow = false, ::linkForScanners)
                 CheckEvent.ScanRequested -> scan.ask(viewModelScope, scanNow = true, ::linkForScanners)
                 CheckEvent.ScanCancelled -> scan.cancel()
+                is CheckEvent.Keep -> library.keep(viewModelScope, event.link)
+                CheckEvent.KeepFailureShown -> library.failureShown()
             }
         }
 

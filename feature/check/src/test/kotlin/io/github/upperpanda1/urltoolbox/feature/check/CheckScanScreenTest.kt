@@ -57,7 +57,7 @@ class CheckScanScreenTest {
         TimeZone.setDefault(TimeZone.getTimeZone("Asia/Dhaka"))
         compose.setContent {
             UrlToolboxTheme(dynamicColor = false) {
-                CheckScreen(state, events::add, {}, { opened.add(it) }, {}, {}, { keysOpened++ })
+                CheckScreen(state, events::add, {}, { opened.add(it) }, {}, {}, { keysOpened++ }, {})
             }
         }
     }

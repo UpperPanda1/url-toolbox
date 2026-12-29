@@ -1,6 +1,8 @@
 package io.github.upperpanda1.urltoolbox.feature.check
 
 import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
+import io.github.upperpanda1.urltoolbox.core.ui.LinkView
+import io.github.upperpanda1.urltoolbox.core.ui.present
 import io.github.upperpanda1.urltoolbox.core.url.trace.Hop
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceAssessment
 
@@ -17,7 +19,32 @@ data class CheckUiState(
     val showTracerNote: Boolean = false,
     val handOvers: Int = 0,
     val scan: ScanUi = ScanUi(),
+    val kept: KeptState = KeptState(),
 )
+
+/**
+ * What the screen says about the link: the check with what the trace and VirusTotal found.
+ *
+ * @property asksAbout the link VirusTotal can be asked about; null for none, as in the home network.
+ * @property scan what is known about that link.
+ */
+internal class Answer(
+    val view: LinkView,
+    val asksAbout: String?,
+    val scan: ScanUi,
+) {
+    /** What there is to save; null for a link that can run code. */
+    val toKeep: JudgedLink? get() = view.codeLink?.let { JudgedLink(it, view.verdict) }
+}
+
+/** Null while there is no link. */
+internal fun CheckUiState.answer(): Answer? {
+    val inspection = (result as? CheckResult.Checked)?.inspection ?: return null
+    val assessment = trace.assessment
+    val asksAbout = present(inspection, assessment).linkForScanners(assessment)?.takeIf { it != scan.home }
+    val about = scan.about(asksAbout)
+    return Answer(present(inspection, assessment, about.asked?.report, about.foundReport), asksAbout, about)
+}
 
 sealed interface CheckResult {
     /** The field is empty. */
@@ -100,4 +127,11 @@ sealed interface CheckEvent {
     data object ScanRequested : CheckEvent
 
     data object ScanCancelled : CheckEvent
+
+    /** Save the link to the Library, as the card shows it. */
+    data class Keep(
+        val link: JudgedLink,
+    ) : CheckEvent
+
+    data object KeepFailureShown : CheckEvent
 }

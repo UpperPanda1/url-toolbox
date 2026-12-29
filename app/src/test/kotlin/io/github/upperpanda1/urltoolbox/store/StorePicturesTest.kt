@@ -108,7 +108,7 @@ class StorePicturesTest {
     }
 
     private fun check(state: CheckUiState) =
-        ShellScreens(check = { CheckScreen(state, {}, {}, { true }, {}, {}, {}) }, scan = {})
+        ShellScreens(check = { CheckScreen(state, {}, {}, { true }, {}, {}, {}, {}) }, scan = {})
 
     private fun checked(text: String) = CheckUiState(text, CheckResult.Checked(engine.inspectAll(text)))
 

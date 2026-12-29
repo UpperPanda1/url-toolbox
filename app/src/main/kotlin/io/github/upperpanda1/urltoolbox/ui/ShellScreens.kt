@@ -38,7 +38,7 @@ class ShellLinks(
 /** The screens the shell shows; tests put stand-ins here, so they need neither Hilt nor a camera. */
 class ShellScreens(
     val scan: @Composable (ShellLinks) -> Unit = { links ->
-        // Saved items are the Library's; its card is lent to a scan's result.
+        // Saved items are the Library's; its card is lent to a scan's result and to Check.
         ScanRoute(links.openSettings, links.result, organise = { OrganiseCard(it) })
     },
     val check: @Composable (ShellLinks) -> Unit = { links ->
@@ -48,6 +48,7 @@ class ShellScreens(
             links.result.shorten,
             links.result.makeCode,
             links.openKeys,
+            organise = { OrganiseCard(it) },
         )
     },
     val make: @Composable (MakeHalf, ShellLinks) -> Unit = { half, links -> MakeTab(half, links) },

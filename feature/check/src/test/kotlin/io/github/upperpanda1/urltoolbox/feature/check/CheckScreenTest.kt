@@ -3,6 +3,7 @@ package io.github.upperpanda1.urltoolbox.feature.check
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.compose.material3.Text
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotSelected
@@ -68,6 +69,7 @@ class CheckScreenTest {
     private var browserAvailable = true
     private var keysOpened = 0
     private val scanners = MadeUpScanners()
+    private val library = KeptInMemory()
     private val keys by lazy { keysIn(folder.root, storeScope) }
     private val pending = PendingCheckInput()
     private val context = ApplicationProvider.getApplicationContext<Context>()
@@ -97,6 +99,7 @@ class CheckScreenTest {
                 OfflineCheck({ engine }, Dispatchers.Default),
                 tracer,
                 scanners.scan(keys),
+                KeepLink(library),
                 settings,
                 pending,
                 SavedStateHandle(),
@@ -112,6 +115,7 @@ class CheckScreenTest {
                     onShorten = { shortened += it },
                     onMakeCode = { made += it },
                     onOpenKeys = { keysOpened++ },
+                    organise = { Text("Organise item $it") },
                     viewModel = vm,
                 )
             }
@@ -345,5 +349,42 @@ class CheckScreenTest {
         word.left shouldBe open.left
         (word.top - open.bottom).value shouldBeLessThanOrEqual 20f
         compose.onNodeWithText("Shorten").assertTouchHeightIsEqualTo(48.dp)
+    }
+
+    @Test
+    fun save_thenTheLibrarysCardIsThere_andTheLineSaysSo() {
+        type("https://shop.example.com/a?utm_source=x&id=1")
+        compose.onNodeWithText("Not saved").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Organise item 1").assertDoesNotExist()
+
+        compose.onNodeWithText("Save").performClick()
+
+        compose.waitUntil(5_000) { compose.onAllNodesWithTextCount("Saved to Library") == 1 }
+        library.kept.value.keys shouldBe setOf("https://shop.example.com/a?id=1")
+        compose.onNodeWithText("Organise item 1").assertExists()
+        compose.onNodeWithText("Save").assertDoesNotExist()
+        compose.onNodeWithText("Not saved").assertDoesNotExist()
+    }
+
+    @Test
+    fun save_onAFullPhone_saysWhy() {
+        library.full = true
+        type("https://shop.example.com/a")
+        compose.onNodeWithText("Save").performScrollTo().performClick()
+
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithTextCount("Couldn't save it. The phone may be full.") == 1
+        }
+        compose.onNodeWithText("Not saved").assertExists()
+    }
+
+    /** As it has no "Copy link" and no "Make QR code". */
+    @Test
+    fun save_isNotOfferedForALinkThatCanRunCode() {
+        type("javascript:alert(1)")
+
+        compose.onNodeWithText("Copy as text").assertExists()
+        compose.onNodeWithText("Save").assertDoesNotExist()
+        compose.onNodeWithText("Not saved").assertDoesNotExist()
     }
 }

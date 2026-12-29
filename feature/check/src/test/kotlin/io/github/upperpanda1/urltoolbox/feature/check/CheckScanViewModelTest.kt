@@ -8,6 +8,7 @@ import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
 import io.github.upperpanda1.urltoolbox.core.model.ApiKey
 import io.github.upperpanda1.urltoolbox.core.model.KeyOwner
 import io.github.upperpanda1.urltoolbox.core.model.ScanAnswer
+import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
 import io.github.upperpanda1.urltoolbox.core.url.trace.Hop
 import io.github.upperpanda1.urltoolbox.core.url.trace.LeftBy
@@ -57,6 +58,7 @@ class CheckScanViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val engine by lazy { UrlEngineFactory.create() }
     private val scanners = MadeUpScanners()
+    private val library = KeptInMemory()
     private lateinit var keys: ApiKeyStore
     private lateinit var scan: LinkScan
     private lateinit var vm: CheckViewModel
@@ -118,6 +120,7 @@ class CheckScanViewModelTest {
                 OfflineCheck({ engine }, dispatcher),
                 tracer,
                 scan,
+                KeepLink(library),
                 settings,
                 PendingCheckInput(),
                 SavedStateHandle(),
@@ -580,6 +583,116 @@ class CheckScanViewModelTest {
     /** The screen looks again after some time elsewhere: the card must not go and come. */
     @Test
     fun lookingAgain_theKeyIsKnownAtOnce() = scanning { scan.state.first().hasKey shouldBe true }
+
+    private fun TestScope.save() = tap(CheckEvent.Keep(ui.answer()!!.toKeep!!))
+
+    /** A link that was checked may be private: what is in the Library is there because of a tap. */
+    @Test
+    fun nothingIsSaved_beforeATap() =
+        scanning {
+            scanners.known = report(5)
+            tap(CheckEvent.LookUpRequested)
+
+            ui.kept shouldBe KeptState(LINK, itemId = null)
+            library.calls shouldBe 0
+        }
+
+    @Test
+    fun save_keepsWhatTheCardShows_theCleanedLink_withVirusTotalsWord() =
+        scanning("$LINK?utm_source=mail") {
+            scanners.known = report(5)
+            tap(CheckEvent.LookUpRequested)
+
+            save()
+
+            library.kept.value shouldBe mapOf(LINK to Verdict.DANGER)
+            ui.kept shouldBe KeptState(LINK, itemId = 1)
+        }
+
+    /** Another link on the card is another question, and the page a trace led to is another link. */
+    @Test
+    fun saved_goesWithTheLinkOnTheCard() =
+        scanning("https://bit.ly/3xYz") {
+            save()
+            ui.kept shouldBe KeptState("https://bit.ly/3xYz", itemId = 1)
+
+            tap(CheckEvent.TraceRequested)
+            ui.kept shouldBe KeptState("https://example.org/p", itemId = null)
+            save()
+            library.kept.value.keys shouldContainExactly setOf("https://bit.ly/3xYz", "https://example.org/p")
+
+            type("https://example.org/p?gclid=1")
+            ui.kept shouldBe KeptState("https://example.org/p", itemId = 2)
+            type("https://example.org/p?id=2")
+            ui.kept shouldBe KeptState("https://example.org/p?id=2", itemId = null)
+            type("no link")
+            ui.kept shouldBe KeptState()
+        }
+
+    @Test
+    fun putBack_theLinkWithThatPartIsWhatIsSaved() =
+        scanning("$LINK?utm_source=mail") {
+            tap(CheckEvent.PutBack("utm_source"))
+            advanceTimeBy(DEBOUNCE_MS + 1)
+            runCurrent()
+            save()
+
+            library.kept.value.keys shouldContainExactly setOf("$LINK?utm_source=mail")
+        }
+
+    /** Saved first, asked afterwards: the Library must not go on saying that it looks okay. */
+    @Test
+    fun aWarningAfterSaving_reachesTheLibrary_andNoneDoesForALinkThatIsNotThere() =
+        scanning {
+            scanners.known = report(5)
+            tap(CheckEvent.LookUpRequested)
+            library.kept.value.keys
+                .shouldBeEmpty()
+
+            type("https://example.org/b")
+            save()
+            library.kept.value shouldBe mapOf("https://example.org/b" to Verdict.LOOKS_OKAY)
+            tap(CheckEvent.LookUpRequested)
+
+            library.kept.value shouldBe mapOf("https://example.org/b" to Verdict.DANGER)
+        }
+
+    @Test
+    fun save_twoTaps_saveOnce() =
+        scanning {
+            library.hold = CompletableDeferred()
+            save()
+            save()
+            library.hold?.complete(Unit)
+            runCurrent()
+
+            library.calls shouldBe 1
+        }
+
+    @Test
+    fun save_onAFullPhone_saysSo_andCanBeTriedAgain() =
+        scanning {
+            library.full = true
+            save()
+            ui.kept shouldBe KeptState(LINK, itemId = null, failed = true)
+            tap(CheckEvent.KeepFailureShown)
+            ui.kept.failed shouldBe false
+
+            library.full = false
+            save()
+            ui.kept shouldBe KeptState(LINK, itemId = 1)
+        }
+
+    /** Deleted in the Library meanwhile. */
+    @Test
+    fun saved_followsTheLibrary() =
+        scanning {
+            save()
+            library.kept.value = emptyMap()
+            runCurrent()
+
+            ui.kept shouldBe KeptState(LINK, itemId = null)
+        }
 
     private suspend fun TestScope.newKey(key: String) {
         keys.save(KeyOwner.VIRUSTOTAL, ApiKey.of(key)!!)

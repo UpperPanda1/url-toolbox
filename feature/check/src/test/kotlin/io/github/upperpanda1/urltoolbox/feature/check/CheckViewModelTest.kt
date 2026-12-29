@@ -75,6 +75,7 @@ class CheckViewModelTest {
 
     private val tracer = FakeTracer()
     private val pending = PendingCheckInput()
+    private val library = KeptInMemory()
     private val savedState = SavedStateHandle()
     private lateinit var settings: SettingsRepository
     private lateinit var scan: LinkScan
@@ -95,8 +96,20 @@ class CheckViewModelTest {
             })
         settings = SettingsRepository(store)
         scan = MadeUpScanners().scan(keysIn(folder.root, backgroundScope))
-        return CheckViewModel(OfflineCheck({ engine }, dispatcher), tracer, scan, settings, pending, savedState)
+        return viewModelAgain()
     }
+
+    /** Another one with the state Android kept, as after process death. */
+    private fun viewModelAgain() =
+        CheckViewModel(
+            OfflineCheck({ engine }, dispatcher),
+            tracer,
+            scan,
+            KeepLink(library),
+            settings,
+            pending,
+            savedState,
+        )
 
     private suspend fun ReceiveTurbine<CheckUiState>.awaitResult(test: (CheckUiState) -> Boolean): CheckUiState {
         while (true) {
@@ -128,6 +141,7 @@ class CheckViewModelTest {
                 expectNoEvents()
                 advanceTimeBy(20)
                 awaitItem().checked().verdict shouldBe Verdict.CAUTION
+                awaitItem().kept shouldBe KeptState("http://example.com/", itemId = null)
             }
         }
 
@@ -452,15 +466,7 @@ class CheckViewModelTest {
         runTest(dispatcher) {
             viewModel().onEvent(CheckEvent.InputChanged("https://example.com/kept"))
 
-            // A new ViewModel with the state Android kept, as after process death.
-            CheckViewModel(
-                OfflineCheck({ engine }, dispatcher),
-                tracer,
-                scan,
-                settings,
-                pending,
-                savedState,
-            ).uiState.test {
+            viewModelAgain().uiState.test {
                 val state = awaitResult { it.result is CheckResult.Checked }
                 state.input shouldBe "https://example.com/kept"
             }

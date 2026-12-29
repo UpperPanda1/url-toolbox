@@ -17,7 +17,11 @@
 
     <string name="check_partial">This text is very long, so only its first part was checked.</string>
 
-    <!-- Cleaned section -->
+    <!-- The closing line: is this link in the Library? (ui-build-plan.md §15) -->
+    <string name="check_not_saved">Not saved</string>
+    <string name="check_save">Save</string>
+    <string name="check_saved">Saved to Library</string>
+    <string name="check_save_failed">Couldn\'t save it. The phone may be full.</string>
 
     <!-- Trace section -->
     <string name="check_where">Where it goes</string>

@@ -28,7 +28,7 @@ One new kind of contact: the registers of domain names, 592 of them, from a list
 - **Pictures:** 63 new ones and 12 changed, every one of them opened and looked at. One comparison showed a real fault: products in the Library had turned into texts. Fixed.
 - **An independent review** by two reviewers who hadn't seen the work: fourteen findings. Eleven are fixed, with tests written first; three stay as they are, with the reason in the plans. The ones that mattered were all about money and calls: a wrong "Account" for payment codes other than Pix, payment links that carry more than the card said, and the North American way to forward calls.
 - **Mutation checks:** 89 deliberate breakages. 79 were caught at once; for eight a test was missing or too weak and is right now, one showed a needless condition, and one a rule that is better now.
-- **On GitHub:** not known yet when this was written.
+- **On GitHub, commit `9ba7700`:** the gate, the same APK built twice, and the module tests on Android 8 and 17 passed. The release build was used by a script on Android 8, all 18 steps, two of them new: a login key from a picture is hidden and not saved, and a package code is read. On Android 16 the first try ended before the app was built, because a download failed; the second was still running when this was written.
 
 **Not verified:** nothing ran on a phone. No real bill, ticket, medicine or eSIM was scanned, and nothing was paid. Whether authenticators, banks' apps and Android's eSIM page take what we hand them is open. web.archive.org can't be reached from our computer. Registers in .xyz refused our computer; whether they answer a phone is open. That `*72` and its relatives forward calls is general knowledge, not read in a standard.
 

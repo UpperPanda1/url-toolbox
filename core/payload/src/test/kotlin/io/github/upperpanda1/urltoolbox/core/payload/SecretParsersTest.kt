@@ -30,6 +30,9 @@ class SecretParsersTest {
             // It stays a key, and hidden, however odd it is written.
             "otpauth://totp/alice?secret=$SECRET&secret=OTHER" to (null to "alice"),
             "OTPAUTH://TOTP/alice?SECRET=$SECRET" to (null to "alice"),
+            "otpauth://totp/alice?issuer=Flat#3&secret=$SECRET" to ("Flat#3" to "alice"),
+            "otpauth:totp/alice?secret=$SECRET" to (null to "alice"),
+            "otpauth://totp/alice?s%65cret=$SECRET" to (null to "alice"),
             // The issuer as a parameter is the newer way, and wins.
             "otpauth://totp/Old:alice?secret=$SECRET&issuer=New" to ("New" to "alice"),
         ).forEach { (uri, who) ->

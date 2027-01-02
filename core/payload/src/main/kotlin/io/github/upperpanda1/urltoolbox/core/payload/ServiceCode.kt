@@ -14,12 +14,12 @@ sealed interface ServiceCode {
 fun Payload.Phone.serviceCode(): ServiceCode? {
     val dialled = number.filterNot { it in SEPARATORS }
     return when {
-        !order.matches(dialled) -> null
-        else ->
-            forwarding.matchEntire(dialled)?.let { ServiceCode.ForwardsCalls(it.groupValues[1]) }
-                ?: ServiceCode.Other
+        order.matches(dialled) -> forwarding.to(dialled) ?: ServiceCode.Other
+        else -> americanForwarding.to(dialled)
     }
 }
+
+private fun Regex.to(dialled: String) = matchEntire(dialled)?.let { ServiceCode.ForwardsCalls(it.groupValues[1]) }
 
 /** What people put into numbers to read them; a dialler leaves it out. */
 private const val SEPARATORS = " -.()/"
@@ -31,3 +31,9 @@ private val order = Regex("[*#][*#0-9+]*#")
  * of calls, and after how many seconds.
  */
 private val forwarding = Regex("\\*\\*?(?:21|61|62|67|002|004)\\*(\\+?\\d+)(?:\\*\\d{0,4}){0,2}#")
+
+/**
+ * Networks in North America that know another way: all calls 72, when busy 90, not answered 92, both 71. A comma is a
+ * pause. At least seven digits, because shorter ones are numbers of their own there.
+ */
+private val americanForwarding = Regex("\\*(?:71|72|90|92),{0,9}(\\+?\\d{7,15})")

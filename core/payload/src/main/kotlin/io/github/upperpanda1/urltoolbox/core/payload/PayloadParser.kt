@@ -39,8 +39,8 @@ object PayloadParser {
             Reader("SMS:") { _, rest -> MessageParsers.parseSmsUri(rest) },
             Reader("MMS:") { _, rest -> MessageParsers.parseSmsUri(rest) },
             Reader("GEO:") { _, rest -> GeoParser.parse(rest) },
-            Reader("OTPAUTH://") { whole, _ -> SecretParsers.parseLoginKey(whole) },
-            Reader("OTPAUTH-MIGRATION://") { whole, _ -> SecretParsers.parseExportedKeys(whole) },
+            Reader("OTPAUTH:") { whole, _ -> SecretParsers.parseLoginKey(whole) },
+            Reader("OTPAUTH-MIGRATION:") { whole, _ -> SecretParsers.parseExportedKeys(whole) },
             Reader("LPA:") { whole, rest -> SecretParsers.parseEsim(whole, rest) },
             Reader("BCD") { whole, _ -> EpcParser.parse(whole) },
             Reader("SPC") { whole, _ -> SwissBillParser.parse(whole) },
@@ -85,15 +85,12 @@ object PayloadParser {
         text: String,
         format: BarcodeFormat,
     ): Payload? {
-        if (format.isProductCode) return ProductCodes.parse(text.trim(), format)
         val trimmed = text.trimStart()
         val reader = readers.firstOrNull { trimmed.startsWith(it.prefix, ignoreCase = true) }
-        return if (reader ==
-            null
-        ) {
-            withoutPrefix(text.trim(), format)
-        } else {
-            reader.read(trimmed, trimmed.substring(reader.prefix.length))
+        return when {
+            format.isProductCode -> ProductCodes.parse(text.trim(), format)
+            reader == null -> withoutPrefix(text.trim(), format)
+            else -> reader.read(trimmed, trimmed.substring(reader.prefix.length))
         }
     }
 

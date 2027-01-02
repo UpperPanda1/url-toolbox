@@ -11,7 +11,14 @@ internal object SecretParsers {
     fun parseLoginKey(whole: String): Payload.LoginKey? {
         val fields = UriFields.of(whole)
         val secret = fields["secret"].orNull() ?: return null
-        val label = Percent.decode(whole.substringAfter("://", "").substringBefore('?').substringAfter('/', ""))
+        val label =
+            Percent.decode(
+                whole
+                    .substringAfter(':')
+                    .trimStart('/')
+                    .substringBefore('?')
+                    .substringAfter('/', ""),
+            )
         val account = (if (':' in label) label.substringAfter(':') else label).orNull()
         // The name in front of the account is the older way to write it, and can't hold a colon.
         val issuer = fields["issuer"].orNull() ?: label.substringBefore(':', "").orNull()
@@ -27,18 +34,22 @@ internal object SecretParsers {
         rest: String,
     ): Payload.Esim? {
         val parts = rest.trim().split('$')
-        if (parts.size < LEAST_PARTS || parts[0] != "1" || !host.matches(parts[1])) return null
+        if (parts.size < LEAST_PARTS || parts[0] != "1" || !isHost(parts[1])) return null
         return Payload.Esim(parts[1], parts[2].orNull(), whole.trim())
     }
 
     private const val LEAST_PARTS = 3
+    private const val LONGEST_HOST = 253
     private val host = Regex("[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+")
+
+    private fun isHost(text: String) = text.length <= LONGEST_HOST && host.matches(text)
 }
 
-/** What follows the "?" of a URI: names in lower case, values decoded. The first of two with one name counts. */
+/**
+ * What follows the "?" of a URI, to its very end: names in lower case, both sides decoded. The first of two with one
+ * name counts.
+ */
 internal object UriFields {
-    private const val MOST = 32
-
     fun of(uri: String): Map<String, String> = all(uri).reversed().toMap()
 
     /** Two apps can take a different one of two with the same name: what we show might not be what another pays. */
@@ -47,11 +58,11 @@ internal object UriFields {
     private fun all(uri: String): List<Pair<String, String>> =
         uri
             .substringAfter('?', "")
-            .substringBefore('#')
             .split('&')
             .filter { '=' in it }
-            .take(MOST)
-            .map { it.substringBefore('=').lowercase() to Percent.decode(it.substringAfter('='), plusIsSpace = true) }
+            .map { Percent.decode(it.substringBefore('=')).lowercase() to valueOf(it) }
+
+    private fun valueOf(field: String) = Percent.decode(field.substringAfter('='), plusIsSpace = true)
 }
 
 /**

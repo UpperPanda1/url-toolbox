@@ -26,6 +26,23 @@ class ServiceCodeTest {
         ).forEach { (text, to) -> withClue(text) { codeIn(text) shouldBe ServiceCode.ForwardsCalls(to) } }
     }
 
+    /** The older way of some networks in North America, without a # at the end. */
+    @Test
+    fun northAmericasWayToForwardCalls_isSeen() {
+        mapOf(
+            "tel:*7215551234567" to "15551234567",
+            "tel:*72 (555) 123-4567" to "5551234567",
+            "tel:*72,5551234567" to "5551234567",
+            "tel:*71%2B15551234567" to "+15551234567",
+            "tel:*905551234567" to "5551234567",
+            "tel:*925551234567" to "5551234567",
+        ).forEach { (text, to) -> withClue(text) { codeIn(text) shouldBe ServiceCode.ForwardsCalls(to) } }
+        // Hides the caller's number, or has none to send the calls to.
+        for (text in listOf("tel:*675551234567", "tel:*72", "tel:*73", "tel:*72112")) {
+            withClue(text) { codeIn(text).shouldBeNull() }
+        }
+    }
+
     @Test
     fun codesThatForwardNothing_areOnlyServiceCodes() {
         for (text in listOf(

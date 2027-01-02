@@ -89,8 +89,8 @@ class KeyedFieldsTest {
             "P:a\\;lemon",
             "P:x;P:lemon",
         )) {
-            wifiCodeWithoutPassword("WIFI:S:Cafe;$field;T:WPA;;") shouldBe "WIFI:S:Cafe;T:WPA"
+            WifiParser.withoutPassword("WIFI:S:Cafe;$field;T:WPA;;") shouldBe "WIFI:S:Cafe;T:WPA"
         }
-        wifiCodeWithoutPassword("wifi:S:P\\:x;;") shouldBe "WIFI:S:P:x"
+        WifiParser.withoutPassword("wifi:S:P\\:x;;") shouldBe "WIFI:S:P:x"
     }
 }

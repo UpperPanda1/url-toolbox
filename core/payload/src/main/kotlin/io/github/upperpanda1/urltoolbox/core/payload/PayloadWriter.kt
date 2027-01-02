@@ -22,6 +22,9 @@ object PayloadWriter {
             is Payload.Sms -> sms(payload)
             is Payload.Geo -> geo(payload)
             is Payload.Event -> CardWriter.vevent(payload)
+            // Only read, never made here: a code is made again from its own text.
+            is Payload.LoginKey, is Payload.Esim, is Payload.Payment, is Payload.BoardingPass ->
+                throw IllegalArgumentException("no form for ${payload.type}")
         }
 
     private fun wifi(w: Payload.Wifi): String {

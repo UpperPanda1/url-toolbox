@@ -33,6 +33,17 @@ class PayloadParserPropertyTest {
             "mms:",
             "geo:",
             "URLTO:",
+            "otpauth://totp/",
+            "otpauth-migration://offline?data=",
+            "LPA:1$",
+            "BCD\n002\n1\nSCT\n",
+            "SPC\n0200\n1\n",
+            "upi://pay?pa=",
+            "bitcoin:",
+            "000201",
+            "(01)09506000134352(",
+            "M1DESMARAIS/LUC       E",
+            "https://example.com/01/09506000134352/",
             "MEBKM:",
             "https://",
         )
@@ -57,7 +68,11 @@ class PayloadParserPropertyTest {
     fun parse_neverThrows_evenWithoutTheSafetyNet() {
         runBlocking {
             checkAll(5_000, hostile, Arb.enum<BarcodeFormat>()) { text, format ->
-                PayloadParser.parseUnguarded(text, format)
+                val payload = PayloadParser.parseUnguarded(text, format)
+                payload.headline()
+                payload.textWithoutSecret(text)
+                (payload as? Payload.Phone)?.serviceCode()
+                (payload as? Payload.Link)?.onThePackage()
             }
         }
     }
@@ -84,9 +99,23 @@ class PayloadParserPropertyTest {
                 "MECARD:" + "TEL:1;".repeat(1_300),
                 "WIFI:" + ";".repeat(PayloadParser.MAX_CHARS - 5),
                 "MECARD:" + "a;".repeat(4_000),
+                "(10)" + "a".repeat(8_000),
+                "(10)a".repeat(1_600),
+                "(".repeat(PayloadParser.MAX_CHARS),
+                "000201" + "0000".repeat(2_000),
+                "BCD" + "\n".repeat(8_000),
+                "otpauth://totp/a?" + "&".repeat(8_000),
+                "tel:*21*1" + "*".repeat(8_000) + "%23",
+                "tel:" + "*".repeat(8_000) + "%23",
+                "https://example.com/01/09506000134352" + "/1".repeat(4_000),
             )
         for (text in inputs) {
-            val nanos = measureNanoTime { PayloadParser.parseUnguarded(text, BarcodeFormat.QR_CODE) }
+            val nanos =
+                measureNanoTime {
+                    val payload = PayloadParser.parseUnguarded(text, BarcodeFormat.QR_CODE)
+                    (payload as? Payload.Phone)?.serviceCode()
+                    (payload as? Payload.Link)?.onThePackage()
+                }
             (nanos / 1_000_000) shouldBeLessThan 500L
         }
     }

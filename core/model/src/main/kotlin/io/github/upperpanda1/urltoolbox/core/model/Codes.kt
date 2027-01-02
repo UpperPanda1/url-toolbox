@@ -32,4 +32,19 @@ enum class BarcodeFormat(
 }
 
 /** What a code's text is about (data-model.md §2 `contentType`). Stored by name, like [BarcodeFormat]. */
-enum class ContentType { URL, TEXT, WIFI, CONTACT, EMAIL, SMS, PHONE, GEO, EVENT, PRODUCT }
+enum class ContentType {
+    URL,
+    TEXT,
+    WIFI,
+    CONTACT,
+    EMAIL,
+    SMS,
+    PHONE,
+    GEO,
+    EVENT,
+    PRODUCT,
+    LOGIN_KEY,
+    ESIM,
+    PAYMENT,
+    BOARDING_PASS,
+}

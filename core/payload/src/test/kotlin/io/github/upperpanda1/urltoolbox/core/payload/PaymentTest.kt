@@ -1,0 +1,204 @@
+package io.github.upperpanda1.urltoolbox.core.payload
+
+import io.kotest.assertions.withClue
+import io.kotest.matchers.shouldBe
+import org.junit.Test
+
+/** Payment codes, by the examples in their own documents (M7d plan, F10 and F11). */
+class PaymentTest {
+    private fun lines(vararg line: String) = line.joinToString("\n")
+
+    private val girocode =
+        arrayOf("BCD", "001", "1", "SCT", "BHBLDEHHXXX", "Franz Musterm\u00E4nn", "DE71110220330123456789", "EUR12.3", "GDDS", "RF18539007547034")
+
+    // Bank transfer in Europe: EPC069-12 version 3.0, §2.3
+
+    @Test
+    fun epc_theExamplesOfTheGuidelines() {
+        PayloadParser.parse(lines(*girocode)) shouldBe
+            Payload.Payment(
+                to = "Franz Musterm\u00E4nn",
+                account = "DE71110220330123456789",
+                amount = "12.3",
+                currency = "EUR",
+                about = "RF18539007547034",
+            )
+        PayloadParser.parse(
+            lines(
+                "BCD", "002", "2", "SCT", "", "Fran\u00E7ois D'Alsace S.A.", "FR1420041010050500013M02606", "EUR12.3",
+                "", "", "Client:Marie Louise La Lune",
+            ),
+        ) shouldBe
+            Payload.Payment(
+                to = "Fran\u00E7ois D'Alsace S.A.",
+                account = "FR1420041010050500013M02606",
+                amount = "12.3",
+                currency = "EUR",
+                about = "Client:Marie Louise La Lune",
+            )
+    }
+
+    @Test
+    fun epc_windowsLines_noAmount_spacesInTheAccount() {
+        PayloadParser.parse("BCD\r\n002\r\n1\r\nSCT\r\n\r\nRed Cross\r\nDE71 1102 2033 0123 4567 89") shouldBe
+            Payload.Payment(to = "Red Cross", account = "DE71110220330123456789")
+    }
+
+    @Test
+    fun epc_anAccountThatCantBe_isSaid() {
+        PayloadParser.parse(lines(*girocode).replace("DE71", "DE72")) shouldBe
+            Payload.Payment(
+                to = "Franz Musterm\u00E4nn",
+                account = "DE72110220330123456789",
+                amount = "12.3",
+                currency = "EUR",
+                about = "RF18539007547034",
+                isSound = false,
+            )
+    }
+
+    @Test
+    fun epc_whatDoesntFit_staysText() {
+        fun with(
+            line: Int,
+            text: String,
+        ) = lines(*girocode.mapIndexed { i, old -> if (i == line) text else old }.toTypedArray())
+        for (text in listOf(
+            "BCD",
+            with(1, "003"),
+            with(3, "INST?"),
+            with(5, ""),
+            with(6, "12345678"),
+            with(7, "USD12.30"),
+            with(7, "EUR12,30"),
+            with(7, "EUR-5"),
+            lines(*girocode) + "\n\n\nmore\nand more",
+        )) {
+            withClue(text) { PayloadParser.parse(text) shouldBe Payload.Text(text) }
+        }
+    }
+
+    // Swiss QR-bill 2.3, annex A, example 2
+
+    private val swiss =
+        listOf(
+            "SPC", "0200", "1", "CH4431999123000889012",
+            "S", "Max Muster & S\u00F6hne", "Musterstrasse", "123", "8000", "Seldwyla", "CH",
+            "", "", "", "", "", "", "",
+            "1949.75", "CHF",
+            "S", "Simon Muster", "Musterstrasse", "1", "8000", "Seldwyla", "CH",
+            "QRR", "210000000003139471430009017", "Order from 15.10.2020", "EPD",
+            "//S1/10/1234/11/201021/30/102673386/32/7.7/40/0:30", "eBill/B/simon.muster@example.com",
+        )
+
+    @Test
+    fun swissBill_theExample_andOneWithoutAnAmount() {
+        PayloadParser.parse(swiss.joinToString("\n")) shouldBe
+            Payload.Payment(
+                to = "Max Muster & S\u00F6hne",
+                account = "CH4431999123000889012",
+                amount = "1949.75",
+                currency = "CHF",
+                about = "210000000003139471430009017 \u00B7 Order from 15.10.2020",
+            )
+        val open = swiss.take(31).toMutableList().also { it[18] = ""; it[28] = ""; it[29] = "" }
+        PayloadParser.parse(open.joinToString("\r\n")) shouldBe
+            Payload.Payment(to = "Max Muster & S\u00F6hne", account = "CH4431999123000889012")
+    }
+
+    @Test
+    fun swissBill_cutShortOrChanged_staysText() {
+        for (text in listOf(
+            swiss.take(20).joinToString("\n"),
+            swiss.mapIndexed { i, s -> if (i == 30) "END" else s }.joinToString("\n"),
+            swiss.mapIndexed { i, s -> if (i == 19) "USD" else s }.joinToString("\n"),
+            swiss.mapIndexed { i, s -> if (i == 3) "DE71110220330123456789" else s }.joinToString("\n"),
+        )) {
+            PayloadParser.parse(text) shouldBe Payload.Text(text)
+        }
+    }
+
+    // EMV: the example of Brazil's central bank for Pix (BR Code manual 2.0, May 2020)
+
+    private val pix =
+        "00020104141234567890123426580014BR.GOV.BCB.PIX0136123e4567-e12b-12d1-a456-42665544000027300012BR.COM.OUTRO" +
+            "011001234567895204000053039865406123.455802BR5917NOME DO RECEBEDOR6008BRASILIA61087007490062190515" +
+            "RP12345678-201980390012BR.COM.OUTRO01190123.ABCD.3456.WXYZ6304AD38"
+
+    @Test
+    fun emv_theExampleOfThePixManual() {
+        PayloadParser.parse(pix) shouldBe
+            Payload.Payment(
+                to = "NOME DO RECEBEDOR",
+                account = "123e4567-e12b-12d1-a456-426655440000",
+                amount = "123.45",
+                currency = "BRL",
+                about = "RP12345678-2019",
+                whole = pix,
+            )
+    }
+
+    @Test
+    fun emv_changedByOneLetter_isNotSound() {
+        val changed = pix.replace("RECEBEDOR6", "RECEBEDOS6")
+        (PayloadParser.parse(changed) as Payload.Payment).isSound shouldBe false
+    }
+
+    @Test
+    fun emv_noAmount_noReference_unknownCurrency() {
+        // "***" stands for "the payment app asks".
+        val open = "00020126180014A.B.C.D.E.F.G.5204000053039995802XX5901N6001C62070503***6304"
+        PayloadParser.parse(open + "0000") shouldBe
+            Payload.Payment(to = "N", account = null, isSound = false, whole = open + "0000")
+        val odd = "00020152040000530300154041.505802XX5901N6001C6304"
+        PayloadParser.parse(odd + "0000") shouldBe
+            Payload.Payment(to = "N", account = null, amount = "1.50", currency = "1", isSound = false, whole = odd + "0000")
+    }
+
+    @Test
+    fun emv_whatDoesntFit_staysText() {
+        for (text in listOf(
+            "000201",
+            "00020101021226",
+            pix.dropLast(4),
+            pix + "1",
+            pix.replace("5917", "5999"),
+            "0002 is a number",
+            "00020112345",
+        )) {
+            withClue(text) { PayloadParser.parse(text) shouldBe Payload.Text(text) }
+        }
+    }
+
+    // Links that a payment app opens
+
+    @Test
+    fun upi_andBitcoin() {
+        val upi = "upi://pay?pa=shop@upi&pn=Corner%20Shop&am=120.00&cu=INR&tn=Tea+for+two"
+        PayloadParser.parse(upi) shouldBe
+            Payload.Payment("Corner Shop", "shop@upi", "120.00", "INR", "Tea for two", uri = upi)
+        PayloadParser.parse("UPI://PAY?pa=a@b") shouldBe Payload.Payment(null, "a@b", uri = "UPI://PAY?pa=a@b")
+        val bitcoin = "bitcoin:175tWpb8K1S7NmH4Zx6rewF9WQrcZv245W?amount=20.3&label=Luke-Jr&message=Donation%20for%20project"
+        PayloadParser.parse(bitcoin) shouldBe
+            Payload.Payment(
+                "Luke-Jr", "175tWpb8K1S7NmH4Zx6rewF9WQrcZv245W", "20.3", "BTC", "Donation for project", uri = bitcoin,
+            )
+    }
+
+    @Test
+    fun paymentLinks_withoutAnAccount_orWithAnAmountThatIsNone() {
+        for (text in listOf("upi://pay?pn=Shop", "upi://mandate?pa=a@b", "upi:", "bitcoin:", "bitcoin:?amount=1", "bitcoin:a b")) {
+            withClue(text) { PayloadParser.parse(text) shouldBe Payload.Text(text) }
+        }
+        for (amount in listOf("1e9", "-5", "50,000.00", "0x10", "")) {
+            val text = "upi://pay?pa=a@b&am=$amount&cu=INR"
+            withClue(text) { PayloadParser.parse(text) shouldBe Payload.Payment(null, "a@b", uri = text) }
+        }
+    }
+
+    @Test
+    fun theLineThatNamesIt_isWhoGetsTheMoney() {
+        PayloadParser.parse(lines(*girocode)).headline() shouldBe "Franz Musterm\u00E4nn"
+        PayloadParser.parse("upi://pay?pa=a@b").headline() shouldBe "a@b"
+    }
+}

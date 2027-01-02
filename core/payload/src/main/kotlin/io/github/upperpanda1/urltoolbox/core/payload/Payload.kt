@@ -116,15 +116,70 @@ sealed interface Payload {
 
     /**
      * A product number from an EAN or UPC code. [checkDigitValid] is false when the last digit doesn't
-     * match the others (GS1 mod 10); [upcA] is the 12-digit form of a UPC-E code.
+     * match the others (GS1 mod 10); [upcA] is the 12-digit form of a UPC-E code; [pack] is what codes with GS1's
+     * fields say beside the number.
      */
     data class Product(
         val code: String,
         val format: BarcodeFormat,
         val checkDigitValid: Boolean,
         val upcA: String? = null,
+        val pack: PackData? = null,
     ) : Payload {
         override val type get() = ContentType.PRODUCT
+    }
+
+    /**
+     * What an authenticator makes login codes from, or an authenticator's export of several ([issuer] and [account] are
+     * null then). Whoever has [secret] can make them, too ([isSecret]).
+     *
+     * @property uri the whole code, for the app that reads it.
+     */
+    data class LoginKey(
+        val issuer: String?,
+        val account: String?,
+        val secret: String,
+        val uri: String,
+    ) : Payload {
+        override val type get() = ContentType.LOGIN_KEY
+    }
+
+    /** What fetches an eSIM from its [provider]'s server. [code] is null when the phone itself is all it needs. */
+    data class Esim(
+        val provider: String,
+        val code: String?,
+        val text: String,
+    ) : Payload {
+        override val type get() = ContentType.ESIM
+    }
+
+    /**
+     * Money to be sent. Every text is as the code has it: nothing is worked out or rounded.
+     *
+     * @property account an IBAN without spaces, or what else the money goes to.
+     * @property about reference and message.
+     * @property isSound false when the code's own check number says that something in it is wrong.
+     * @property uri the code, when it is a link that a payment app opens.
+     * @property whole the code, when payment apps take it pasted as it is.
+     */
+    data class Payment(
+        val to: String?,
+        val account: String?,
+        val amount: String? = null,
+        val currency: String? = null,
+        val about: String? = null,
+        val isSound: Boolean = true,
+        val uri: String? = null,
+        val whole: String? = null,
+    ) : Payload {
+        override val type get() = ContentType.PAYMENT
+    }
+
+    data class BoardingPass(
+        val name: String,
+        val legs: List<FlightLeg>,
+    ) : Payload {
+        override val type get() = ContentType.BOARDING_PASS
     }
 }
 

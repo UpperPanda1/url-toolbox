@@ -1,0 +1,188 @@
+// How site-age.png and code-kinds.png were made: the app's own parts in a throwaway Roborazzi test in :core:ui, 2027-01-02. Not compiled.
+// The strings named mk_… were added to its strings.xml for it.
+package io.github.upperpanda1.urltoolbox.core.ui.result
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.upperpanda1.urltoolbox.core.designsystem.component.*
+import io.github.upperpanda1.urltoolbox.core.designsystem.icon.*
+import io.github.upperpanda1.urltoolbox.core.designsystem.theme.*
+import io.github.upperpanda1.urltoolbox.core.model.Verdict
+import io.github.upperpanda1.urltoolbox.core.ui.*
+import io.github.upperpanda1.urltoolbox.core.ui.R
+import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
+import org.junit.*
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.*
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [37], qualifiers = "w411dp-h860dp-xhdpi")
+class NextMock {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Before
+    fun setUp() = initOkHttpForTests()
+
+    private val engine by lazy { UrlEngineFactory.create() }
+
+    private fun frame(name: String, dark: Boolean, scale: Float, content: @Composable () -> Unit) {
+        RuntimeEnvironment.setFontScale(scale)
+        compose.setContent { UrlToolboxTheme(darkTheme = dark, dynamicColor = dark) { Surface { content() } } }
+        compose.onRoot().captureRoboImage("/tmp/mock/$name.png")
+    }
+
+    @Composable
+    private fun Key(text: String, style: PixelButtonStyle = PixelButtonStyle.Tonal) = PixelButton(onClick = {}, style = style) { Text(text) }
+
+    @Composable
+    private fun Line(text: String) = Text(text, style = MaterialTheme.typography.bodyMedium)
+
+    @Composable
+    private fun Small(text: String) =
+        Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+    private fun check(name: String, text: String, verdict: Verdict? = null, why: (@Composable () -> Unit)? = null,
+        dark: Boolean = false, scale: Float = 1f, age: @Composable () -> Unit) =
+        frame(name, dark, scale) {
+            val plain = present(engine.inspectAll(text).first())
+            val view = if (verdict == null) plain else plain.copy(verdict = verdict, open = if (verdict == Verdict.DANGER) OpenAction.OpenAnyway else plain.open)
+            val actions = rememberLinkActions({ true }, SnackbarHostState())
+            Scaffold(topBar = { ScreenBar("Check", onOpenSettings = {}) }) { padding ->
+                ScreenColumn(padding) {
+                    LinkInput(text, text, "Link", "Paste", onChange = {})
+                    LinkAnswer(view, actions) { MakeWords(view, {}, {}) }
+                    if (why != null) Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) { SectionTitle("Why"); why() } else Reasons(view.reasons)
+                    FoldCard("Where it goes", true, {}) { Column(Modifier.padding(end = Spacing.s)) { TraceKey(view.traceHost!!) {} } }
+                    FoldCard("Age of the site", true, {}) {
+                        Column(Modifier.padding(end = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) { age() }
+                    }
+                    FoldCard("VirusTotal", false, {}) {}
+                }
+            }
+        }
+
+    private val scam = "https://parcel-desk.example.net/pay"
+
+    @Composable
+    private fun Ready(tld: String = ".net", site: String = "example.net") {
+        Line("Many scam sites are only days or weeks old.")
+        Small("Asks rdap.verisign.com, the register for $tld. It learns the name $site, not the whole link.")
+        Key("Look up age")
+    }
+
+    @Composable
+    private fun New() = NoteRow("This site is new", "Registered 6 days ago. Honest sites are new once, too. Go on only if you know who runs it.", glyph = PixelIcons.VerdictCaution)
+
+    @Composable
+    private fun Brand() = NoteRow("Has “paypal” in its name", "But it isn’t paypal.com, PayPal’s own site.", glyph = PixelIcons.VerdictCaution)
+
+    @Test fun a1() = check("a1", scam) { Ready() }
+    @Test fun a2() = check("a2", scam, Verdict.CAUTION, { New() }) { Line("Registered 6 days ago, on December 27, 2026.") }
+    @Test fun a3() = check("a3", "https://shop.example.com/deal?id=1", dark = true) { Line("Registered 31 years ago, on August 14, 1995."); Small("Old sites can be broken into, so this alone doesn’t make a link safe.") }
+    @Test fun a4() = check("a4", scam, scale = 2f) { Ready() }
+
+    private fun card(name: String, icon: ImageVector, kind: Int, rows: List<PayloadRow>, note: Int? = null, dark: Boolean = false,
+        footer: String = "Saved to Library", action: String = "Delete", warn: (@Composable () -> Unit)? = null, keys: @Composable () -> Unit, words: @Composable () -> Unit = {}) =
+        frame(name, dark, 1f) {
+            Column(Modifier.fillMaxWidth().padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.l)) {
+                PayloadCard(KindLook(icon, kind), rows, note = note)
+                warn?.invoke()
+                Column {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) { keys() }
+                    QuietWords { words() }
+                }
+                ResultFooter(footer) { TextButton({}) { Text(action) } }
+            }
+        }
+
+    private fun code(l: Int?, t: String) = PayloadRow(l, RowValue.Code(t))
+    private fun hidden(l: Int) = PayloadRow(l, RowValue.Secret("x"))
+
+    private val pay = icon("Pay", """
+................
+................
+################
+##............##
+################
+################
+################
+##............##
+##............##
+##.####.......##
+##............##
+################
+................
+................
+................
+................""")
+    private val key = icon("Key", """
+................
+................
+..#####.........
+.#######........
+##.....##.......
+##.....#########
+##.....#########
+##.....##...#.##
+.#######....#.##
+..#####.........
+................
+................
+................
+................
+................
+................""")
+    private val sim = icon("Sim", """
+................
+...#########....
+...##########...
+...##......###..
+...##.......##..
+...##.......##..
+...##.#####.##..
+...##.#.#.#.##..
+...##.#####.##..
+...##.#.#.#.##..
+...##.#####.##..
+...##.......##..
+...###########..
+...###########..
+................
+................""")
+    private val pass = icon("Pass", """
+................
+................
+################
+################
+##.........#..##
+##.........#..##
+.#..#####.....#.
+.#.........#..#.
+.#..#####..#..#.
+##............##
+##.........#..##
+################
+################
+................
+................
+................""")
+
+    private fun icon(name: String, rows: String) = pixelIcon(name, rows.trim().lines())
+
+    @Test fun b1() = card("b1", pay, R.string.mk_payment, listOf(plain(R.string.result_to, "Franz Mustermann"), code(R.string.mk_account, "DE71 1102 2033 0123 4567 89"), plain(R.string.mk_amount, "12.30 EUR"), plain(R.string.mk_for, "Invoice 2026-114")), R.string.mk_pay_note, keys = { Key("Copy account", PixelButtonStyle.Outlined); Key("Share", PixelButtonStyle.Outlined) }) { QuietAction("Make QR code") {} }
+    @Test fun b2() = card("b2", CodeIcons.Product, R.string.kind_product, listOf(code(null, "09506000134352"), plain(R.string.mk_useby, "December 31, 2027"), code(R.string.mk_batch, "ABC123")), keys = { Key("Search the web", PixelButtonStyle.Filled); Key("Copy", PixelButtonStyle.Outlined); Key("Share", PixelButtonStyle.Outlined) })
+    @Test fun b3() = card("b3", key, R.string.mk_otp, listOf(plain(R.string.mk_site, "Example"), plain(R.string.mk_user, "alice@example.com"), hidden(R.string.mk_secret)), footer = "Not saved: whoever has it can make your login codes", action = "Save", keys = { Key("Open in authenticator", PixelButtonStyle.Filled); Key("Copy key", PixelButtonStyle.Outlined) })
+    @Test fun b4() = card("b4", sim, R.string.mk_esim, listOf(code(R.string.mk_provider, "rsp.example.com"), hidden(R.string.mk_code)), footer = "Not saved: a code like this works once", action = "Save", keys = { Key("eSIM settings", PixelButtonStyle.Filled); Key("Copy code", PixelButtonStyle.Outlined) })
+    @Test fun b5() = card("b5", pass, R.string.mk_pass, listOf(plain(R.string.result_name, "Luc Desmarais"), plain(R.string.mk_flight, "AC 834"), plain(R.string.mk_from, "YUL to FRA"), plain(R.string.mk_date, "November 22"), plain(R.string.mk_seat, "1A")), dark = true, keys = { Key("Copy", PixelButtonStyle.Outlined) }) { QuietAction("Show barcode") {} }
+    @Test fun b6() = card("b6", CodeIcons.Phone, R.string.kind_phone, listOf(code(null, "*21*15551234567#")), warn = { NoteRow("This would forward your calls", "Dialled, it sends your calls to 15551234567. Scammers use this to get at your login codes.", glyph = PixelIcons.VerdictDanger) }, keys = { Key("Dial anyway", PixelButtonStyle.Outlined); Key("Copy", PixelButtonStyle.Outlined) })
+}

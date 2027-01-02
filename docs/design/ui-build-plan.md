@@ -1379,7 +1379,96 @@ The closing line is read as on the scanner's result. The barcode is one picture 
 
 Screenshots, light and dark: Check not saved (every picture of Check) and saved, with Organise folded (open, it is the Library's own picture); the sheet of a link with an old warning; a product and a Code 128 card with the new word; full screen for EAN-13, a long Code 39 along the screen, Data Matrix, PDF417, landscape, font scale 2.0. **Every picture with a barcode is read back by the test.** Keys measured: 40 dp.
 
-## 16. Later screens
+## 16. M7c: age of the site (planned 2027-01-02)
 
-Planned here, using the headings above, before each milestone starts: after 1.0 the rest of M7 (M7c), rule updates (M9), and each settings page with the feature it
+Facts and tasks: [M7c plan](../superpowers/plans/2027-01-02-m7c-site-age.md). Why: [review](../reviews/2027-01-02-what-comes-next-review.md). Mock: [site-age.png](mockups/site-age.png), drawn with the app's own parts.
+
+### 16.1 Job
+
+Somebody sent me a link to a site I don't know. Is it one of those that were put up last week?
+
+### 16.2 Built from what is there
+
+| Part | Taken from | Rule |
+|---|---|---|
+| Card "Age of the site" | `FoldCard`, as "Where it goes" (§4.12) | Between "Where it goes" and VirusTotal. Open at first; folding is kept |
+| Who is asked | As above the Trace key (§6.9) | Host and site named before the tap, in small text |
+| The key | `PixelButton`, `Tonal`, 40 dp | One. Gone once there is an answer, back after a failure |
+| While asking | VirusTotal's card (§11) | One line and **Cancel** |
+| The answer | `StateLine` | TalkBack says it when it comes |
+| The reason | `Reasons`, "Why" | Only when the site is new |
+
+No card where there is nobody to ask: an ending whose register isn't on the public list (.de, .io, .co …), an address made of numbers, the home network, a link that isn't a web link, a short link before it is traced.
+
+### 16.3 States and words
+
+| State | On the card | Verdict |
+|---|---|---|
+| Ready | "Many scam sites are only days or weeks old." · small: "Asks rdap.verisign.com, the register for .net. It learns the name example.net, not the whole link." · **Look up age** | As it was |
+| Asking | "Asking rdap.verisign.com…" · **Cancel** | |
+| New, under 30 days | "Registered 6 days ago, on December 27, 2026." ("today", "yesterday") | **Careful**, or **Danger** beside a lookalike warning. Why: "This site is new" · "Registered 6 days ago. Honest sites are new once, too. Go on only if you know who runs it." |
+| Young, under 6 months | "Registered 3 months ago, on October 1, 2026. That is still young for a shop or a bank." | As it was |
+| Old | "Registered 31 years ago, on August 14, 1995." · small: "Old sites can be broken into, so this alone doesn't make a link safe." | As it was |
+| Not in the register | "The register doesn't know example.net. It may be gone, or a page on somebody else's site." | As it was |
+| No date | "The register doesn't say when example.net began." | As it was |
+| Refused | Note: "The register doesn't answer right now" · "Try again later." · key | As it was |
+| No connection, too slow, not working | VirusTotal's sentences with the register's host (§11.4) · key | As it was |
+
+### 16.4 Behaviour
+
+- Never asked by itself, not on a scan's result either: that leads here by "See in Check".
+- After a trace the card is about the site the trace reached; what was asked before is kept for the way back.
+- Saving a link doesn't keep this warning: a site doesn't stay new.
+
+### 16.5 Accessibility, motion, checks
+
+The key is spoken with the host: "Look up age, asks rdap.verisign.com". Nothing moves but the card that folds. Screenshots: M7c plan, Task 5. Keys measured: 40 dp.
+
+## 17. M7d: codes that explain themselves (planned 2027-01-02)
+
+Facts and tasks: [M7d plan](../superpowers/plans/2027-01-02-m7d-codes-that-explain-themselves.md). Why: [review](../reviews/2027-01-02-what-comes-next-review.md). Mock: [code-kinds.png](mockups/code-kinds.png).
+
+### 17.1 Job
+
+I scanned something and got a wall of letters. What is it, and is it safe to use?
+
+### 17.2 Built from what is there
+
+Card, rows, hidden secret with "Show", note, keys, quiet words and closing line are those of §5.4. New are four icons on the 16 × 16 grid (card, key, SIM, ticket) and their names. Labels stand in the column that Wi-Fi and contacts use.
+
+### 17.3 The kinds
+
+| Kind | Rows | Keys | Quiet words | Closing line |
+|---|---|---|---|---|
+| **Login key** | For · Account · Key (hidden) | **Open in authenticator** · Copy key | | "Not saved: whoever has it can make your login codes" · **Save** |
+| **eSIM** | Provider · Code (hidden) | **eSIM settings** · Copy code | | "Not saved: a code like this works once" · **Save** |
+| **Payment** | To · Account · Amount · For | Copy account · Share. For `upi:` and `bitcoin:` **Open payment app** · Copy account | Make QR code | As always |
+| **Product code** with pack data | Number · Use by / Best before · Batch · Serial | **Search the web** · Copy · Share | | As always |
+| **Boarding pass** | Name · Flight · Route · Date · Seat | Copy | Show barcode | As always |
+| Phone number that forwards calls | The code | Dial anyway · Copy, both outlined | | As always |
+
+- The first key is filled, apart from a payment without an app and a forwarding code: nothing there should look like the thing to do.
+- Secrets have no "Make QR code", no "Share" and no "Search the web". Copying one tells Android to keep it out of the clipboard's preview, as for a Wi-Fi password.
+- In the Library: icon, name of the kind, and who it is for; never the secret.
+
+### 17.4 Words
+
+| Where | Words |
+|---|---|
+| Payment, note | "Compare this with your bill before you pay. Scammers put their own codes over real ones." |
+| Account number that can't be right | "This account number has a mistake in it. Don't pay to it." No "Copy account" |
+| Forwarding | "This would forward your calls" · "Dialled, it sends your calls to 15551234567. Scammers use this to get at your login codes." |
+| Another service code | Name of the card: "Service code" · note: "Your phone or network runs this when you dial it." |
+| Use-by date gone | "The use-by date has passed." |
+| A web link with pack data | Below the link's answer, a card "On the package" with the same rows |
+| No eSIM page on this phone | "No app can do that.", as elsewhere |
+| Export's question | "… 2 Wi-Fi passwords and 1 login key among them." |
+
+### 17.5 Accessibility, motion, checks
+
+The hidden key is read as "Key, hidden". The forwarding warning comes before the keys, for the eye and the ear. Nothing moves. Screenshots: each kind light and dark; login key shown; payment at double font size and on a small phone; the Library with one of each. Titles are in the pixel font and hold no numbers people act on (§12.7). Keys measured: 40 dp.
+
+## 18. Later screens
+
+Planned here, using the headings above, before each milestone starts: several codes in a row (M7e), rule updates (M9), and each settings page with the feature it
 belongs to. Each plan is reviewed against ui-ux.md before code is written.

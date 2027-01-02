@@ -272,6 +272,10 @@ can't turn an honest `http://` page into a danger. Changed 2026-12-26 from `mali
 ([M6 plan](../superpowers/plans/2026-12-26-m6-virustotal.md) F7, decisions log Q22). A flagged short link keeps its finding
 after a trace to a harmless page. Built 2026-12-26: `ReportFinding.kt`.
 
+**Planned, M7c:** the age of the site, asked at the register of its ending (RDAP) after a tap, without a key. Under 30 days:
+`NEW_SITE`, CAUTION; beside a lookalike caution DANGER, beside plain HTTP not. An old site improves nothing. Why and what was
+measured: [review, 2027-01-02](../reviews/2027-01-02-what-comes-next-review.md) §2, [plan](../superpowers/plans/2027-01-02-m7c-site-age.md).
+
 ## 6. Verdict scoring
 
 - Verdict = max severity of findings, with two refinements:

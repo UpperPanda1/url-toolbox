@@ -51,7 +51,7 @@ Gradle multi-module with convention plugins in `build-logic/` (pattern from
  ├─ :core:data               ← Repositories (interfaces + impls), use cases
  ├─ :core:database           ← Room 3 schema, DAOs, migrations, FTS
  ├─ :core:datastore          ← Proto/Preferences DataStore, encrypted key store
- ├─ :core:network            ← OkHttp client factory, provider clients, VirusTotal, tracer transport
+ ├─ :core:network            ← OkHttp client factory, provider clients, VirusTotal, domain registers (RDAP), tracer transport
  ├─ :core:barcode            ← Decoder over zxing-cpp (Android)
  ├─ :core:qr      (pure JVM) ← Text into a QR code (ZXing core) and into its pixels, in three looks (M4a)
  ├─ :core:payload (pure JVM) ← Parse and build code contents: Wi-Fi, contact, event, geo, mailto, tel, sms, product

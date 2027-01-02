@@ -5,6 +5,8 @@ A friendly, privacy-respecting Android toolbox for links and codes, built for F-
 - **Scan** QR codes and barcodes, and keep them organised in folders, with tags and labels.
 - **Check** any link before you open it: see where it really goes, follow redirects, and get warned
   about lookalike domains, plain HTTP and odd characters.
+- **Find out how old a site is**, from the official registers of domain names: many scam sites are only days old.
+- **Know what a code is** before you use it: payments, packages, boarding passes, eSIMs, login keys, codes that forward your calls.
 - **Clean** tracking junk out of links automatically.
 - **Make** QR codes from links, text, Wi-Fi details, contacts and more.
 - **Shorten** links with spoo.me, is.gd, v.gd or TinyURL, with T.LY and your own key, or by way of SmartLnks' website.

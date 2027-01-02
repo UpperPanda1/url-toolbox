@@ -36,3 +36,7 @@
 - [x] **Task 1:** `oldCopiesOf` and the word in "Where it goes", test first.
 - [x] **Task 2:** `asList`, "Copy list" and "Share list", test first.
 - [x] **Task 3:** pictures, whole-app look, documents.
+
+## As built, 2027-01-02
+
+As planned. "Copy list" and "Share list" stand below the three keys, like the quiet words under a result; the bar is one line higher for it. 3 tests of the link, 2 of the word in Check, 6 of the list, 3 of the bar; five new or changed states recorded and looked at.

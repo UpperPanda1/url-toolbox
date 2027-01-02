@@ -125,6 +125,15 @@ Source: [Public vs Premium API](https://docs.virustotal.com/reference/public-vs-
 - No client-side limiter: one request per tap, at most one every 20 seconds while a scan runs. HTTP 429 is explained; the day starts again at 00:00 UTC. Built 2026-12-26 (M6).
 - Facts, errors and sources: [M6 plan](../superpowers/plans/2026-12-26-m6-virustotal.md).
 
+## 4a. Domain registers (M7c)
+
+- RDAP (RFC 9082, 9083) replaced WHOIS; registers of generic endings must offer it and give the date of registration
+  (ICANN's RDAP Response Profile). IANA's list of them is CC0 and is bundled (`scripts/gen_registers.py`).
+- No key, no account. Their terms forbid high-volume and automated questions [read: Nominet, 2027-01-02]. The app asks one
+  question per tap and never by itself.
+- They learn the site's name and the phone's address, as any server does. Never the path, the subdomain or the rest.
+- .de, .io, .co, .ru, .it, .es, .jp, .eu, .us, .ch and .at aren't on the list; no card shows for them.
+
 ## 5. Licensing
 
 - Repository license: **GPL-3.0** (already in `LICENSE`).

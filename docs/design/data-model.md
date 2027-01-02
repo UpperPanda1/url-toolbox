@@ -1,6 +1,6 @@
 # Data model and storage
 
-**Date:** 2026-12-19, updated 2026-12-29 · **Status:** Accepted (owner, 2026-12-19); schema v1 built in M2a, all of it in use since M3a · **Modules:** `:core:database`, `:core:data`, `:core:datastore`
+**Date:** 2026-12-19, updated 2027-01-02 · **Status:** Accepted (owner, 2026-12-19); schema v1 built in M2a, all of it in use since M3a · **Modules:** `:core:database`, `:core:data`, `:core:datastore`
 
 ## 1. What we store
 
@@ -24,6 +24,8 @@ LibraryItem
   title            TEXT?    -- the user's label/name for the item ("Office Wi-Fi")
   content          TEXT     -- canonical payload (raw scanned text / encoded text / short URL)
   contentType      TEXT     -- URL | TEXT | WIFI | CONTACT | EMAIL | SMS | PHONE | GEO | EVENT | PRODUCT
+                            -- | LOGIN_KEY | ESIM | PAYMENT | BOARDING_PASS (M7d). What a row shows goes by its text, not by this:
+                            --   items saved before M7d are TEXT
   format           TEXT?    -- QR_CODE | EAN_13 | CODE_128 | … (barcode symbology)
   cleanedUrl       TEXT?    -- for URLs: after cleaning
   finalUrl         TEXT?    -- for URLs: after tracing (if traced); for short links also the destination, so search finds it (M5a)

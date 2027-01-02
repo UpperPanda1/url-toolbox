@@ -58,7 +58,7 @@ It says "should", so a reviewer may decide otherwise. Asking early costs a refus
 | Same APK when rebuilt (recommended, not required) | ✓ so far | [measured: commit `b242d95` built here and on GitHub, different computers, folders and numbers of parallel tasks, same SHA-256 `3c512113…`]. F-Droid's own machine hasn't tried it |
 | "Useful to end users", "some unique value" | ✓ | [Comparison with other apps](research/01-competitive-analysis.md) |
 
-**A label we may get:** *NonFreeNet* is for apps that promote or fully depend on a service that isn't free software. The app depends on none, but offers TinyURL, is.gd, v.gd, T.LY, SmartLnks and VirusTotal. A label doesn't keep an app out. Name the services in the request and leave the decision to the reviewer.
+**A label we may get:** *NonFreeNet* is for apps that promote or fully depend on a service that isn't free software. The app depends on none, but offers TinyURL, is.gd, v.gd, T.LY, SmartLnks and VirusTotal. The registers of domain names (M7c) are no service of a company's own but an open standard that registers have to offer. "Look for an old copy" only opens a page in the browser. A label doesn't keep an app out. Name the services in the request and leave the decision to the reviewer.
 
 ## 4. Step by step
 

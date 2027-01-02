@@ -1379,9 +1379,9 @@ The closing line is read as on the scanner's result. The barcode is one picture 
 
 Screenshots, light and dark: Check not saved (every picture of Check) and saved, with Organise folded (open, it is the Library's own picture); the sheet of a link with an old warning; a product and a Code 128 card with the new word; full screen for EAN-13, a long Code 39 along the screen, Data Matrix, PDF417, landscape, font scale 2.0. **Every picture with a barcode is read back by the test.** Keys measured: 40 dp.
 
-## 16. M7c: age of the site (planned 2027-01-02)
+## 16. M7c: age of the site (built 2027-01-02)
 
-Facts and tasks: [M7c plan](../superpowers/plans/2027-01-02-m7c-site-age.md). Why: [review](../reviews/2027-01-02-what-comes-next-review.md). Mock: [site-age.png](mockups/site-age.png), drawn with the app's own parts.
+Facts and tasks: [M7c plan](../superpowers/plans/2027-01-02-m7c-site-age.md). Why: [review](../reviews/2027-01-02-what-comes-next-review.md). [As built](../superpowers/plans/2027-01-02-m7c-site-age.md#as-built-2027-01-02). Mock: [site-age.png](mockups/site-age.png), drawn with the app's own parts.
 
 ### 16.1 Job
 
@@ -1406,25 +1406,25 @@ No card where there is nobody to ask: an ending whose register isn't on the publ
 |---|---|---|
 | Ready | "Many scam sites are only days or weeks old." · small: "Asks rdap.verisign.com, the register for .net. It learns the name example.net, not the whole link." · **Look up age** | As it was |
 | Asking | "Asking rdap.verisign.com…" · **Cancel** | |
-| New, under 30 days | "Registered 6 days ago, on December 27, 2026." ("today", "yesterday") | **Careful**, or **Danger** beside a lookalike warning. Why: "This site is new" · "Registered 6 days ago. Honest sites are new once, too. Go on only if you know who runs it." |
-| Young, under 6 months | "Registered 3 months ago, on October 1, 2026. That is still young for a shop or a bank." | As it was |
+| New, under 30 days | "Registered 6 days ago, on December 27, 2026." ("today", "yesterday"; days up to two months, months up to two years) | **Careful**, or **Danger** beside a lookalike warning. Why: "This site is new" · "example.net was registered less than a month ago. Honest sites are new once, too. Go on only if you know who runs it." |
+| Young, under 6 months | "Registered 3 months ago, on October 1, 2026." · small: "That is still young for a shop or a bank." | As it was |
 | Old | "Registered 31 years ago, on August 14, 1995." · small: "Old sites can be broken into, so this alone doesn't make a link safe." | As it was |
 | Not in the register | "The register doesn't know example.net. It may be gone, or a page on somebody else's site." | As it was |
 | No date | "The register doesn't say when example.net began." | As it was |
-| Refused | Note: "The register doesn't answer right now" · "Try again later." · key | As it was |
+| Refused | Note: "rdap.verisign.com doesn't want to answer right now. Try again later." · key | As it was |
 | No connection, too slow, not working | VirusTotal's sentences with the register's host (§11.4) · key | As it was |
 
 ### 16.4 Behaviour
 
 - Never asked by itself, not on a scan's result either: that leads here by "See in Check".
-- After a trace the card is about the site the trace reached; what was asked before is kept for the way back.
+- After a trace the card is about the site the trace reached; what was asked before is kept for the way back. A new site stays a reason when it sends the browser on to another.
 - Saving a link doesn't keep this warning: a site doesn't stay new.
 
 ### 16.5 Accessibility, motion, checks
 
 The key is spoken with the host: "Look up age, asks rdap.verisign.com". Nothing moves but the card that folds. Screenshots: M7c plan, Task 5. Keys measured: 40 dp.
 
-## 17. M7d: codes that explain themselves (planned 2027-01-02)
+## 17. M7d: codes that explain themselves (built 2027-01-02)
 
 Facts and tasks: [M7d plan](../superpowers/plans/2027-01-02-m7d-codes-that-explain-themselves.md). Why: [review](../reviews/2027-01-02-what-comes-next-review.md). Mock: [code-kinds.png](mockups/code-kinds.png).
 
@@ -1440,15 +1440,18 @@ Card, rows, hidden secret with "Show", note, keys, quiet words and closing line 
 
 | Kind | Rows | Keys | Quiet words | Closing line |
 |---|---|---|---|---|
-| **Login key** | For · Account · Key (hidden) | **Open in authenticator** · Copy key | | "Not saved: whoever has it can make your login codes" · **Save** |
-| **eSIM** | Provider · Code (hidden) | **eSIM settings** · Copy code | | "Not saved: a code like this works once" · **Save** |
-| **Payment** | To · Account · Amount · For | Copy account · Share. For `upi:` and `bitcoin:` **Open payment app** · Copy account | Make QR code | As always |
+| **Login key** | For · Account · Key (hidden). An export of several: "This code holds several login keys, as an authenticator app exports them." | **Open in authenticator** · Copy key | | "Not saved: whoever has it can make your login codes" · **Save** |
+| **eSIM** | Provider · Code (hidden) | **eSIM settings** · Copy code | | "Not saved: whoever has it can take your eSIM" · **Save** |
+| **Payment** | To · Account · Amount · For | Copy account · Share. For `upi:` and `bitcoin:` **Open payment app** · Copy account. For Pix and its like Copy code · Share | Make QR code | As always |
+| Payment that can't be right | The same, and the warning | Copy | | As always |
 | **Product code** with pack data | Number · Use by / Best before · Batch · Serial | **Search the web** · Copy · Share | | As always |
 | **Boarding pass** | Name · Flight · Route · Date · Seat | Copy | Show barcode | As always |
-| Phone number that forwards calls | The code | Dial anyway · Copy, both outlined | | As always |
+| **Service code** that forwards calls | The code, and the warning | Dial anyway · Copy, both outlined | | As always |
+| **Service code**, any other | The code | **Dial** · Copy | Make QR code | As always |
 
 - The first key is filled, apart from a payment without an app and a forwarding code: nothing there should look like the thing to do.
 - Secrets have no "Make QR code", no "Share" and no "Search the web". Copying one tells Android to keep it out of the clipboard's preview, as for a Wi-Fi password.
+- A boarding pass shows day and month only: the pass doesn't say the year, and the nearest is taken to work the day out.
 - In the Library: icon, name of the kind, and who it is for; never the secret.
 
 ### 17.4 Words
@@ -1456,13 +1459,13 @@ Card, rows, hidden secret with "Show", note, keys, quiet words and closing line 
 | Where | Words |
 |---|---|
 | Payment, note | "Compare this with your bill before you pay. Scammers put their own codes over real ones." |
-| Account number that can't be right | "This account number has a mistake in it. Don't pay to it." No "Copy account" |
+| A payment that can't be right | Warning, as for forwarding: "Don't pay with this code" · "The account number in it can't be right.", or "It was changed or misread." No "Copy account" |
 | Forwarding | "This would forward your calls" · "Dialled, it sends your calls to 15551234567. Scammers use this to get at your login codes." |
 | Another service code | Name of the card: "Service code" · note: "Your phone or network runs this when you dial it." |
 | Use-by date gone | "The use-by date has passed." |
 | A web link with pack data | Below the link's answer, a card "On the package" with the same rows |
 | No eSIM page on this phone | "No app can do that.", as elsewhere |
-| Export's question | "… 2 Wi-Fi passwords and 1 login key among them." |
+| Export's question | "… 2 Wi-Fi passwords and 1 login key or eSIM among them." |
 
 ### 17.5 Accessibility, motion, checks
 

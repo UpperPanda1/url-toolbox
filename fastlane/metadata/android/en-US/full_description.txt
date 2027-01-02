@@ -4,13 +4,16 @@ A friendly pocket toolbox for links and codes. It works offline. It contacts a s
 • QR codes and barcodes, with the camera or from a picture
 • From a chat, share a picture with a code in it. From anywhere, tap the tile in the Quick Settings
 • Wi-Fi, contacts, events and places open where they belong
+• Payments, packages with their use-by date, boarding passes, eSIMs and login keys say what they are. Keys stay hidden and are only saved when you say so
 • Show a saved barcode again, full screen, as from a loyalty card
-• Everything is kept, in folders, with names, colours and tags, and found again by any word
+• Everything is kept, in folders, with names, colours and tags, and found again by any word. Copy or share several as a list
 
 <b>Check</b>
 • See where a link really goes before you open it, step by step
 • Get warned about lookalike domains, codes that sign others in to your account, plain HTTP and unusual characters
 • Tracking parts are taken out, and you see which
+• Find out how old a site is: many scam sites are only days old. The official register is asked after a tap and learns only the site's name
+• Look for an old copy of a page that is gone, on web.archive.org
 • Save the links worth keeping
 • Ask VirusTotal what its scanners know, with your own free key
 

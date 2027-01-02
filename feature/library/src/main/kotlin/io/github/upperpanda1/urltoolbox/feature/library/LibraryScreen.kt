@@ -54,6 +54,7 @@ fun LibraryScreen(
 ) {
     val snackbar = remember { SnackbarHostState() }
     val pictures = rememberPictureActions(snackbar)
+    val actions = rememberLinkActions(navigation.openLink, snackbar)
     Messages(state.message, snackbar, onEvent)
     val selecting = state.selected.isNotEmpty()
     val focus = LocalFocusManager.current
@@ -65,7 +66,7 @@ fun LibraryScreen(
     Scaffold(
         modifier = modifier.testTag("screen_Library"),
         topBar = { Bar(state, onOpenSettings, onEvent) },
-        bottomBar = { if (selecting) InThisRun("selection") { SelectionBar(state, onEvent, rememberLinkActions(navigation.openLink, snackbar)) } },
+        bottomBar = { if (selecting) InThisRun("selection") { SelectionBar(state, onEvent, actions) } },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding -> LibraryContent(state, onEvent, onScan, padding) }
     state.open?.let {

@@ -9,7 +9,18 @@ class PaymentTest {
     private fun lines(vararg line: String) = line.joinToString("\n")
 
     private val girocode =
-        arrayOf("BCD", "001", "1", "SCT", "BHBLDEHHXXX", "Franz Musterm\u00E4nn", "DE71110220330123456789", "EUR12.3", "GDDS", "RF18539007547034")
+        arrayOf(
+            "BCD",
+            "001",
+            "1",
+            "SCT",
+            "BHBLDEHHXXX",
+            "Franz Musterm\u00E4nn",
+            "DE71110220330123456789",
+            "EUR12.3",
+            "GDDS",
+            "RF18539007547034",
+        )
 
     // Bank transfer in Europe: EPC069-12 version 3.0, §2.3
 
@@ -25,8 +36,17 @@ class PaymentTest {
             )
         PayloadParser.parse(
             lines(
-                "BCD", "002", "2", "SCT", "", "Fran\u00E7ois D'Alsace S.A.", "FR1420041010050500013M02606", "EUR12.3",
-                "", "", "Client:Marie Louise La Lune",
+                "BCD",
+                "002",
+                "2",
+                "SCT",
+                "",
+                "Fran\u00E7ois D'Alsace S.A.",
+                "FR1420041010050500013M02606",
+                "EUR12.3",
+                "",
+                "",
+                "Client:Marie Louise La Lune",
             ),
         ) shouldBe
             Payload.Payment(
@@ -82,13 +102,39 @@ class PaymentTest {
 
     private val swiss =
         listOf(
-            "SPC", "0200", "1", "CH4431999123000889012",
-            "S", "Max Muster & S\u00F6hne", "Musterstrasse", "123", "8000", "Seldwyla", "CH",
-            "", "", "", "", "", "", "",
-            "1949.75", "CHF",
-            "S", "Simon Muster", "Musterstrasse", "1", "8000", "Seldwyla", "CH",
-            "QRR", "210000000003139471430009017", "Order from 15.10.2020", "EPD",
-            "//S1/10/1234/11/201021/30/102673386/32/7.7/40/0:30", "eBill/B/simon.muster@example.com",
+            "SPC",
+            "0200",
+            "1",
+            "CH4431999123000889012",
+            "S",
+            "Max Muster & S\u00F6hne",
+            "Musterstrasse",
+            "123",
+            "8000",
+            "Seldwyla",
+            "CH",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "1949.75",
+            "CHF",
+            "S",
+            "Simon Muster",
+            "Musterstrasse",
+            "1",
+            "8000",
+            "Seldwyla",
+            "CH",
+            "QRR",
+            "210000000003139471430009017",
+            "Order from 15.10.2020",
+            "EPD",
+            "//S1/10/1234/11/201021/30/102673386/32/7.7/40/0:30",
+            "eBill/B/simon.muster@example.com",
         )
 
     @Test
@@ -101,7 +147,12 @@ class PaymentTest {
                 currency = "CHF",
                 about = "210000000003139471430009017 \u00B7 Order from 15.10.2020",
             )
-        val open = swiss.take(31).toMutableList().also { it[18] = ""; it[28] = ""; it[29] = "" }
+        val open =
+            swiss.take(31).toMutableList().also {
+                it[18] = ""
+                it[28] = ""
+                it[29] = ""
+            }
         PayloadParser.parse(open.joinToString("\r\n")) shouldBe
             Payload.Payment(to = "Max Muster & S\u00F6hne", account = "CH4431999123000889012")
     }
@@ -152,7 +203,15 @@ class PaymentTest {
             Payload.Payment(to = "N", account = null, isSound = false, whole = open + "0000")
         val odd = "00020152040000530300154041.505802XX5901N6001C6304"
         PayloadParser.parse(odd + "0000") shouldBe
-            Payload.Payment(to = "N", account = null, amount = "1.50", currency = "1", isSound = false, whole = odd + "0000")
+            Payload.Payment(
+                to = "N",
+                account = null,
+                amount = "1.50",
+                currency = "1",
+                isSound = false,
+                whole =
+                    odd + "0000",
+            )
     }
 
     @Test
@@ -180,16 +239,29 @@ class PaymentTest {
         PayloadParser.parse(upi) shouldBe
             Payload.Payment("Corner Shop", "shop@upi", "120.00", "INR", "Tea for two", uri = upi)
         PayloadParser.parse("UPI://PAY?pa=a@b") shouldBe Payload.Payment(null, "a@b", uri = "UPI://PAY?pa=a@b")
-        val bitcoin = "bitcoin:175tWpb8K1S7NmH4Zx6rewF9WQrcZv245W?amount=20.3&label=Luke-Jr&message=Donation%20for%20project"
+        val bitcoin =
+            "bitcoin:175tWpb8K1S7NmH4Zx6rewF9WQrcZv245W?amount=20.3&label=Luke-Jr&message=Donation%20for%20project"
         PayloadParser.parse(bitcoin) shouldBe
             Payload.Payment(
-                "Luke-Jr", "175tWpb8K1S7NmH4Zx6rewF9WQrcZv245W", "20.3", "BTC", "Donation for project", uri = bitcoin,
+                "Luke-Jr",
+                "175tWpb8K1S7NmH4Zx6rewF9WQrcZv245W",
+                "20.3",
+                "BTC",
+                "Donation for project",
+                uri = bitcoin,
             )
     }
 
     @Test
     fun paymentLinks_withoutAnAccount_orWithAnAmountThatIsNone() {
-        for (text in listOf("upi://pay?pn=Shop", "upi://mandate?pa=a@b", "upi:", "bitcoin:", "bitcoin:?amount=1", "bitcoin:a b")) {
+        for (text in listOf(
+            "upi://pay?pn=Shop",
+            "upi://mandate?pa=a@b",
+            "upi:",
+            "bitcoin:",
+            "bitcoin:?amount=1",
+            "bitcoin:a b",
+        )) {
             withClue(text) { PayloadParser.parse(text) shouldBe Payload.Text(text) }
         }
         for (amount in listOf("1e9", "-5", "50,000.00", "0x10", "")) {

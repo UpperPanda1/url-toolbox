@@ -78,13 +78,14 @@ class ResultScreenshotTest {
             "packageLink" to "https://id.gs1.org/01/09506000134352/10/ABC123?17=771231",
         )
 
-    private val pack = PayloadParser.parse("(01)09506000134352(17)771231(15)771130(10)ABC123", BarcodeFormat.DATA_MATRIX)
+    private val pack =
+        PayloadParser.parse("(01)09506000134352(17)771231(15)771130(10)ABC123", BarcodeFormat.DATA_MATRIX)
     private val packTooOld = PayloadParser.parse("(01)09506000134352(17)200131", BarcodeFormat.DATA_MATRIX)
 
     /** The 32nd day is 1 February in every year, so the picture never changes. */
-    private val pass =
-        PayloadParser.parse("M1DESMARAIS/LUC       EABC123 YULFRAAC 0834 032J001A0025 100", BarcodeFormat.AZTEC)
-    private val passCode = BarcodeEncoder.encode("M1DESMARAIS/LUC       EABC123 YULFRAAC 0834 032J001A0025 100", BarcodeFormat.AZTEC)
+    private val passText = "M1DESMARAIS/LUC       EABC123 YULFRAAC 0834 032J001A0025 100"
+    private val pass = PayloadParser.parse(passText, BarcodeFormat.AZTEC)
+    private val passCode = BarcodeEncoder.encode(passText, BarcodeFormat.AZTEC)
 
     private fun capture(
         name: String,

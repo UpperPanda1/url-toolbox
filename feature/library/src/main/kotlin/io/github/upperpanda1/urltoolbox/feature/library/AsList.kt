@@ -12,7 +12,8 @@ import io.github.upperpanda1.urltoolbox.core.ui.result.openText
  * anything else what its card says. Passwords and login keys are never in it, because who shares ten items may not
  * think of the one Wi-Fi among them.
  */
-internal fun asList(items: List<SavedItem>): String = items.map { it.line() }.filter { it.isNotEmpty() }.joinToString("\n")
+internal fun asList(items: List<SavedItem>): String =
+    items.map { it.line() }.filter { it.isNotEmpty() }.joinToString("\n")
 
 /** [asList], or null when other apps couldn't take it: Android stops an app that hands over too much. */
 internal fun copyableList(items: List<SavedItem>): String? = asList(items).takeIf { it.length <= MAX_LIST }

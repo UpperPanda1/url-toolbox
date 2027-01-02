@@ -35,7 +35,8 @@ internal const val DEBOUNCE_MS = 150L
  * The Check screen's state (ui-build-plan.md §4.12). Checking runs offline as the text changes; tracing
  * contacts servers only after the reader taps Trace and, the first time, confirms the note (PR-2,
  * PR-3). The trace runs in [viewModelScope], so leaving the screen cancels it.
- * What VirusTotal knows is asked for only with its own key, in [LinkScan], and how old the site is in [LinkAge]; [KeepLink] saves the link when told to.
+ * What VirusTotal knows is asked for only with its own key, in [LinkScan], and how old the site is in [LinkAge];
+ * [KeepLink] saves the link when told to.
  */
 @OptIn(FlowPreview::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 @Suppress("LongParameterList") // Hilt hands them over, and each is one thing the screen does.

@@ -119,6 +119,9 @@ class CheckViewModelTest {
         }
     }
 
+    /** The check is there, and so is what the Library and the register's list say about the link. */
+    private fun CheckUiState.isWhole() = result is CheckResult.Checked && kept.link != null && age.site != null
+
     private fun CheckUiState.checked() = (result as CheckResult.Checked).inspection
 
     @Test
@@ -321,7 +324,7 @@ class CheckViewModelTest {
             pending.offer(ToCheck("https://example.com/shared"))
             val vm = viewModel()
             vm.uiState.test {
-                awaitResult { it.result is CheckResult.Checked }.input shouldBe "https://example.com/shared"
+                awaitResult { it.isWhole() }.input shouldBe "https://example.com/shared"
                 pending.text.value shouldBe null
             }
         }
@@ -482,7 +485,7 @@ class CheckViewModelTest {
             viewModel().onEvent(CheckEvent.InputChanged("https://example.com/kept"))
 
             viewModelAgain().uiState.test {
-                val state = awaitResult { it.result is CheckResult.Checked }
+                val state = awaitResult { it.isWhole() }
                 state.input shouldBe "https://example.com/kept"
             }
         }
@@ -526,7 +529,7 @@ class CheckViewModelTest {
             val vm = viewModel()
             vm.uiState.test {
                 vm.onEvent(CheckEvent.InputChanged("https://example.com/ " + "x".repeat(9_000)))
-                val result = awaitResult { it.result is CheckResult.Checked }.result as CheckResult.Checked
+                val result = awaitResult { it.isWhole() }.result as CheckResult.Checked
                 result.partial shouldBe true
             }
         }

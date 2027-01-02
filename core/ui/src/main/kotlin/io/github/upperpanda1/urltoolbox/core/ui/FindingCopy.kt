@@ -74,21 +74,17 @@ fun Finding.copy(
                 null,
             )
         FindingKind.SCANNERS_FLAG_IT -> scannersCopy(host)
-        // Named, because after a trace it can be another site than the one on the card.
-        FindingKind.NEW_SITE ->
-            FindingCopy(
-                R.string.finding_new_site_title,
-                emptyList(),
-                R.string.finding_new_site_text,
-                listOf(evidence),
-                null,
-            )
+        FindingKind.NEW_SITE -> newSiteCopy()
         else -> {
             // Every other kind is a fixed title and sentence; FindingCopyTest checks that all kinds have copy.
             val fixed = fixedCopy.getValue(kind)
             FindingCopy(fixed.title, emptyList(), fixed.text, emptyList(), evidence.takeIf { fixed.showEvidence })
         }
     }
+
+/** Names the site, because after a trace it can be another one than the one on the card. */
+private fun Finding.newSiteCopy() =
+    FindingCopy(R.string.finding_new_site_title, emptyList(), R.string.finding_new_site_text, listOf(evidence), null)
 
 /** The same numbers as on the card VirusTotal, and why few of them are only a warning. */
 private fun Finding.scannersCopy(foundHost: String?): FindingCopy {

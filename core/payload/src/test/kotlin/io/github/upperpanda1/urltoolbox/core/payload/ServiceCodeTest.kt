@@ -45,7 +45,14 @@ class ServiceCodeTest {
 
     @Test
     fun numbers_areNone() {
-        for (text in listOf("tel:+15551234567", "tel:(555) 123-4567", "tel:112", "tel:555,,1%23", "tel:+1555*9", "tel:*21*1555")) {
+        for (text in listOf(
+            "tel:+15551234567",
+            "tel:(555) 123-4567",
+            "tel:112",
+            "tel:555,,1%23",
+            "tel:+1555*9",
+            "tel:*21*1555",
+        )) {
             withClue(text) { codeIn(text).shouldBeNull() }
         }
     }

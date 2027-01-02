@@ -26,7 +26,7 @@ internal object Gs1 {
     private const val SERIAL = "21"
     private val DATES = setOf("11", "13", "15", "16", "17")
 
-    /** Null unless the whole text is made of fields, the product's number among them, and all that are shown are sound. */
+    /** Null unless the whole text is made of fields, the product's number is among them, and all dates are real. */
     fun parse(
         text: String,
         format: BarcodeFormat,
@@ -41,21 +41,26 @@ internal object Gs1 {
     /** Each field's name and value, or null when something stands before the first or a field is empty. */
     private fun elements(text: String): List<Pair<String, String>>? {
         val names = name.findAll(text).toList()
-        if (names.firstOrNull()?.range?.first != 0) return null
-        return names.mapIndexed { i, found ->
-            val end = names.getOrNull(i + 1)?.range?.first ?: text.length
-            val value = text.substring(found.range.last + 1, end)
-            if (value.isEmpty()) return null
-            found.groupValues[1] to value
-        }
+        val fields =
+            names.mapIndexed { i, found ->
+                val end = names.getOrNull(i + 1)?.range?.first ?: text.length
+                found.groupValues[1] to text.substring(found.range.last + 1, end)
+            }
+        return fields.takeIf { names.firstOrNull()?.range?.first == 0 && it.none { (_, value) -> value.isEmpty() } }
     }
 
     /** What the path and the query of a link say, or null when it names no product. */
     fun read(url: String): Payload.Product? {
         val afterHost = url.substringAfter("://", "").substringBefore('#').substringAfter('/', "")
         val path = afterHost.substringBefore('?').trimEnd('/').split('/')
-        val at = path.indices.firstOrNull { path[it] == PRODUCT && path.getOrNull(it + 1)?.let(::isNumber) == true } ?: return null
-        val inPath = path.drop(at).chunked(2).filter { it.size == 2 }.associate { (name, value) -> name to Percent.decode(value) }
+        val at =
+            path.indices.firstOrNull { path[it] == PRODUCT && path.getOrNull(it + 1)?.let(::isNumber) == true }
+                ?: return null
+        val inPath =
+            path.drop(at).chunked(2).filter { it.size == 2 }.associate { (name, value) ->
+                name to
+                    Percent.decode(value)
+            }
         return product(UriFields.of(url) + inPath, BarcodeFormat.QR_CODE)
     }
 

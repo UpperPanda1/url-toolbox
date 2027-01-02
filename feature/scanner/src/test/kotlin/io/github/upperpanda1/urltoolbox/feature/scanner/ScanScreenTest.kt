@@ -202,7 +202,10 @@ class ScanScreenTest {
     @Test
     fun aSecret_saysWhyItWasntSaved_andCanBe() {
         show(ScanUiState(sheet = result("otpauth://totp/Example:alice?secret=JBSWY3DPEHPK3PXP")))
-        compose.onNodeWithText("Not saved: whoever has it can make your login codes").performScrollTo().assertIsDisplayed()
+        compose
+            .onNodeWithText("Not saved: whoever has it can make your login codes")
+            .performScrollTo()
+            .assertIsDisplayed()
         tap("Save")
         events.last() shouldBe ScanEvent.Save
     }

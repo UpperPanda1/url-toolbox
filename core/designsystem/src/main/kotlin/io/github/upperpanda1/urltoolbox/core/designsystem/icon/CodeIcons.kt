@@ -390,5 +390,22 @@ object CodeIcons {
 
     /** Every icon: the scanner's two, then one per kind of code. */
     val all: List<ImageVector> =
-        listOf(Light, Image, Wifi, Contact, Mail, Phone, Message, Place, Event, Product, Text, Link, Key, Sim, Pay, Ticket)
+        listOf(
+            Light,
+            Image,
+            Wifi,
+            Contact,
+            Mail,
+            Phone,
+            Message,
+            Place,
+            Event,
+            Product,
+            Text,
+            Link,
+            Key,
+            Sim,
+            Pay,
+            Ticket,
+        )
 }

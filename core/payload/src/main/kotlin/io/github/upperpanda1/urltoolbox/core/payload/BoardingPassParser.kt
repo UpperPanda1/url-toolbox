@@ -37,15 +37,22 @@ internal object BoardingPassParser {
 
     fun parse(text: String): Payload.BoardingPass? {
         val (count, name) = head.matchEntire(text.take(HEAD))?.destructured ?: return null
-        val legs = mutableListOf<FlightLeg>()
-        var at = HEAD
-        repeat(count.toInt()) {
-            val fields = text.drop(at).take(LEG).let(leg::matchEntire) ?: return null
-            legs += flight(fields.groupValues) ?: return null
-            at += LEG + fields.groupValues.last().toInt(HEX)
-        }
-        return Payload.BoardingPass(readable(name), legs)
+        val legs =
+            generateSequence(part(text.drop(HEAD))) { part(it.after) }
+                .take(count.toInt())
+                .mapNotNull { flight(it.fields) }
+                .toList()
+        return if (legs.size < count.toInt()) null else Payload.BoardingPass(readable(name), legs)
     }
+
+    /** The [fields] of one flight, and what comes [after] it and what only airlines read. */
+    private class Part(
+        val fields: List<String>,
+        val after: String,
+    )
+
+    private fun part(text: String): Part? =
+        leg.matchEntire(text.take(LEG))?.groupValues?.let { Part(it, text.drop(LEG + it.last().toInt(HEX))) }
 
     @Suppress("MagicNumber") // Positions in the pattern above.
     private fun flight(fields: List<String>): FlightLeg? {

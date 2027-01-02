@@ -287,8 +287,9 @@ class ResultSheetTest {
 
         compose.onNodeWithText("This would forward your calls").assertIsDisplayed()
         compose
-            .onNodeWithText("Dialled, it sends your calls to 15551234567. Scammers use this to get at your login codes.")
-            .assertIsDisplayed()
+            .onNodeWithText(
+                "Dialled, it sends your calls to 15551234567. Scammers use this to get at your login codes.",
+            ).assertIsDisplayed()
         compose.onNodeWithText("Dial").assertDoesNotExist()
         compose.onNodeWithText("Make QR code").assertDoesNotExist()
         compose.onNodeWithText("Dial anyway").performClick()

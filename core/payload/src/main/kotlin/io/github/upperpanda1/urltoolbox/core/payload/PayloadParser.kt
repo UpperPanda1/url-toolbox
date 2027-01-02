@@ -5,7 +5,8 @@ import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 /**
  * Reads a code's text into a [Payload] (M2a plan, Decisions). The first recognised form wins, in this
  * order: product code (by [BarcodeFormat], not by text), Wi-Fi, MECARD/BIZCARD, vCard, event, email,
- * phone, SMS, location, login key, eSIM, payment, package, boarding pass, link; anything else, and any typed code too broken to read, is [Payload.Text],
+ * phone, SMS, location, login key, eSIM, payment, package, boarding pass, link; anything else, and any typed code
+ * too broken to read, is [Payload.Text],
  * so the person still sees what the code says. Never throws and never runs long: over [MAX_CHARS] the
  * text isn't parsed, and lists stop at [MAX_LIST].
  */
@@ -41,8 +42,8 @@ object PayloadParser {
             Reader("OTPAUTH://") { whole, _ -> SecretParsers.parseLoginKey(whole) },
             Reader("OTPAUTH-MIGRATION://") { whole, _ -> SecretParsers.parseExportedKeys(whole) },
             Reader("LPA:") { whole, rest -> SecretParsers.parseEsim(whole, rest) },
-            Reader("BCD") { whole, _ -> BillParsers.parseEpc(whole) },
-            Reader("SPC") { whole, _ -> BillParsers.parseSwiss(whole) },
+            Reader("BCD") { whole, _ -> EpcParser.parse(whole) },
+            Reader("SPC") { whole, _ -> SwissBillParser.parse(whole) },
             Reader("UPI:") { whole, _ -> PaymentLinks.parseUpi(whole) },
             Reader("BITCOIN:") { whole, _ -> PaymentLinks.parseBitcoin(whole) },
             Reader("000201") { whole, _ -> EmvParser.parse(whole) },
@@ -86,11 +87,21 @@ object PayloadParser {
     ): Payload? {
         if (format.isProductCode) return ProductCodes.parse(text.trim(), format)
         val trimmed = text.trimStart()
-        if (trimmed.startsWith('(')) return Gs1.parse(trimmed.trimEnd(), format)
-        if (trimmed.startsWith('M')) BoardingPassParser.parse(trimmed)?.let { return it }
         val reader = readers.firstOrNull { trimmed.startsWith(it.prefix, ignoreCase = true) }
-        return if (reader == null) link(text.trim()) else reader.read(trimmed, trimmed.substring(reader.prefix.length))
+        return if (reader ==
+            null
+        ) {
+            withoutPrefix(text.trim(), format)
+        } else {
+            reader.read(trimmed, trimmed.substring(reader.prefix.length))
+        }
     }
+
+    /** Kinds that are known by their form and not by a word in front. */
+    private fun withoutPrefix(
+        text: String,
+        format: BarcodeFormat,
+    ): Payload? = Gs1.parse(text, format) ?: BoardingPassParser.parse(text) ?: link(text)
 
     /** A whole http(s) link with no spaces; text that only contains a link stays text. */
     private fun link(text: String): Payload? {

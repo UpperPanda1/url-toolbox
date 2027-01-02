@@ -48,7 +48,11 @@ internal fun TraceSection(
             verticalArrangement = Arrangement.spacedBy(Spacing.s),
         ) {
             Trace(host, trace, onEvent)
-            (trace as? TraceState.Done)?.assessment?.result?.goneLink()?.let { OldCopies(it, onOpenLink) }
+            (trace as? TraceState.Done)
+                ?.assessment
+                ?.result
+                ?.goneLink()
+                ?.let { OldCopies(it, onOpenLink) }
         }
     }
 }
@@ -132,8 +136,9 @@ private fun OldCopies(
 /** The page the trace ended at, when it isn't there any more. One that is slow or out of order still is. */
 private fun TraceResult.goneLink(): String? {
     val end = stop
-    val gone = (end is TraceStop.ServerAnswered && end.status in GONE) || end == TraceStop.Failed(FailReason.NAME_NOT_FOUND)
-    return if (gone) hops.lastOrNull()?.url else null
+    val answeredGone = end is TraceStop.ServerAnswered && end.status in GONE
+    val noSuchName = end == TraceStop.Failed(FailReason.NAME_NOT_FOUND)
+    return if (answeredGone || noSuchName) hops.lastOrNull()?.url else null
 }
 
 private data class HopRow(

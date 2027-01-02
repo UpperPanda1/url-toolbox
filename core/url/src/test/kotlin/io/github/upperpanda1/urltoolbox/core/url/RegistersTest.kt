@@ -24,7 +24,8 @@ class RegistersTest {
 
     @Test
     fun addressFor_nobodyToAsk_isNull() {
-        for (name in listOf("example.de", "localhost", "192.168.0.1", "[::1]", "", ".", "com", "example.com.", "a b.com")) {
+        val names = listOf("example.de", "localhost", "192.168.0.1", "[::1]", "", ".", "com", "example.com.", "a b.com")
+        for (name in names) {
             withClue(name) { registers.addressFor(name).shouldBeNull() }
         }
     }

@@ -25,7 +25,7 @@ import javax.inject.Inject
  * @property says what the title would be without that name. It is never left out: a link called "My bank" still shows
  *   its site.
  * @property goesTo for a short link the person made, the site it leads to.
- * @property type what the item is, going by its text: an older version of the app may have saved it as something else.
+ * @property type what the item is. A text may be more than that by now: an older version of the app didn't know the kind.
  * @property why for a search, what about it was found.
  */
 data class HistoryRow(
@@ -89,6 +89,7 @@ fun historyDays(
 
 private fun SavedItem.asRow(typed: String): HistoryRow {
     val payload = PayloadParser.parse(content, format ?: BarcodeFormat.QR_CODE)
+    val type = if (contentType == ContentType.TEXT) payload.type else contentType
     val ownShortLink = kind == ItemKind.SHORT_LINK
     // A short link whole, because all of them are on the same few sites.
     val says = if (ownShortLink) revealHidden(content.substringAfter("://")) else siteOr { payload.rowTitle() }
@@ -97,9 +98,9 @@ private fun SavedItem.asRow(typed: String): HistoryRow {
     val why =
         if (typed.isBlank()) WhyFound.Shown else whyFound(this, payload, listOfNotNull(name, says, goesTo), typed)
     return if (name == null) {
-        HistoryRow(this, says, goesTo = goesTo, why = why, type = payload.type)
+        HistoryRow(this, says, goesTo = goesTo, why = why, type = type)
     } else {
-        HistoryRow(this, name, named = true, says, goesTo, why, payload.type)
+        HistoryRow(this, name, named = true, says, goesTo, why, type)
     }
 }
 

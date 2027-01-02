@@ -61,7 +61,8 @@ class CheckAgeViewModelTest {
             var hops = listOf(Hop("https://bit.ly/3xYz", 301, LeftBy.REDIRECT), Hop("https://shop.example.org/p", 200))
             var stop: TraceStop = TraceStop.Destination
 
-            override fun trace(url: String): Flow<TraceEvent> = flow { emit(TraceEvent.Finished(TraceResult(hops, stop))) }
+            override fun trace(url: String): Flow<TraceEvent> =
+                flow { emit(TraceEvent.Finished(TraceResult(hops, stop))) }
 
             override fun usesProxy(url: String) = false
         }
@@ -152,7 +153,9 @@ class CheckAgeViewModelTest {
     fun anOldSite_orNoAnswer_changesNothing() =
         checking("http://www.example.net/") {
             val before = answer.view
-            for (said in listOf(registered(30), registered(9_999), AgeAnswer.NoDate, AgeAnswer.NotFound, AgeAnswer.Refused)) {
+            val answers =
+                listOf(registered(30), registered(9_999), AgeAnswer.NoDate, AgeAnswer.NotFound, AgeAnswer.Refused)
+            for (said in answers) {
                 register.known["example.net"] = said
                 ask()
                 withClue("$said") {

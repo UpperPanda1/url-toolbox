@@ -115,5 +115,7 @@ class HistoryDaysTest {
         row.type shouldBe ContentType.LOGIN_KEY
         row(item("otpauth-migration://offline?data=abc", ContentType.TEXT, now)).title shouldBe null
         row(shortLink(at = now)).type shouldBe ContentType.URL
+        // A number that lost its kind of barcode on the way is still the product it was saved as.
+        row(item("4006381333931", ContentType.PRODUCT, now).copy(format = null)).type shouldBe ContentType.PRODUCT
     }
 }

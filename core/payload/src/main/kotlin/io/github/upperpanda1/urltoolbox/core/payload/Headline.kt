@@ -3,8 +3,8 @@ package io.github.upperpanda1.urltoolbox.core.payload
 import java.math.BigDecimal
 
 /**
- * The one line that names this code in a list: the network, the person, the number. Never a password or a key. Null when
- * the code has nothing that names it, such as an event without a title.
+ * The one line that names this code in a list: the network, the person, the number. Never a password or a key. Null
+ * when the code has nothing that names it, such as an event without a title.
  */
 fun Payload.headline(): String? =
     when (this) {

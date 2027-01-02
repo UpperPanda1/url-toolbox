@@ -13,8 +13,7 @@ internal class MadeUpRegister : SiteRegister {
     /** With one, no answer comes before it is completed. */
     var hold: CompletableDeferred<Unit>? = null
 
-    override suspend fun hostFor(site: String): String? =
-        "register.example".takeIf { !site.endsWith(".de") }
+    override suspend fun hostFor(site: String): String? = "register.example".takeIf { !site.endsWith(".de") }
 
     override suspend fun ask(site: String): AgeAnswer {
         asked += site
@@ -23,5 +22,4 @@ internal class MadeUpRegister : SiteRegister {
     }
 }
 
-internal fun registered(daysAgo: Long) =
-    AgeAnswer.Registered(LocalDate.of(2027, 1, 2).minusDays(daysAgo), daysAgo)
+internal fun registered(daysAgo: Long) = AgeAnswer.Registered(LocalDate.of(2027, 1, 2).minusDays(daysAgo), daysAgo)

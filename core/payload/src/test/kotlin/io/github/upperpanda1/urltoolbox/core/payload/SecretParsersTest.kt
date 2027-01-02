@@ -18,7 +18,8 @@ class SecretParsersTest {
     @Test
     fun loginKey_labelAndIssuer_inEveryWayTheyAreWritten() {
         mapOf(
-            "otpauth://totp/Example:alice@example.com?secret=$SECRET&issuer=Example" to ("Example" to "alice@example.com"),
+            "otpauth://totp/Example:alice@example.com?secret=$SECRET&issuer=Example" to
+                ("Example" to "alice@example.com"),
             "otpauth://totp/Example%3A%20alice?secret=$SECRET" to ("Example" to "alice"),
             "otpauth://totp/ACME%20Co:john?issuer=ACME%20Co&secret=$SECRET&digits=8" to ("ACME Co" to "john"),
             "otpauth://totp/alice?secret=$SECRET&issuer=A%26B" to ("A&B" to "alice"),
@@ -45,7 +46,12 @@ class SecretParsersTest {
 
     @Test
     fun loginKey_withoutASecret_isText() {
-        for (text in listOf("otpauth://totp/alice?issuer=x", "otpauth://totp/alice?secret=", "otpauth:", "otpauth-migration://offline")) {
+        for (text in listOf(
+            "otpauth://totp/alice?issuer=x",
+            "otpauth://totp/alice?secret=",
+            "otpauth:",
+            "otpauth-migration://offline",
+        )) {
             withClue(text) { PayloadParser.parse(text) shouldBe Payload.Text(text) }
         }
     }
@@ -63,7 +69,13 @@ class SecretParsersTest {
 
     @Test
     fun esim_anythingElseWithThatPrefix_isText() {
-        for (text in listOf("LPA:", "LPA:1", "LPA:1\$\$code", "LPA:2\$rsp.example.com\$code", "LPA:1\$not a host\$code")) {
+        for (text in listOf(
+            "LPA:",
+            "LPA:1",
+            "LPA:1\$\$code",
+            "LPA:2\$rsp.example.com\$code",
+            "LPA:1\$not a host\$code",
+        )) {
             withClue(text) { PayloadParser.parse(text) shouldBe Payload.Text(text) }
         }
     }

@@ -55,7 +55,7 @@ class CheckScreenshotTest {
             Hop("https://www.example.org/spring-recipes", 200),
         )
 
-    private fun states() = offlineStates() + traceStates()
+    private fun states() = offlineStates() + traceStates() + goneStates()
 
     private fun offlineStates() =
         mapOf(
@@ -78,6 +78,23 @@ class CheckScreenshotTest {
                     "https://shop.example.co.uk/deal?id=1",
                     checked("https://shop.example.co.uk/deal?id=1"),
                     kept = KeptState("https://shop.example.co.uk/deal?id=1", itemId = 1),
+                ),
+        )
+
+    /** A page that answers that it is gone. */
+    private fun goneStates() =
+        mapOf(
+            "traceGone" to
+                CheckUiState(
+                    shortLink,
+                    checked(shortLink),
+                    TraceState.Done(
+                        TraceResult(
+                            listOf(tracedHops.first(), Hop("https://www.example.org/spring-recipes", 404)),
+                            TraceStop.ServerAnswered(404),
+                        ).assess(engine),
+                        viaProxy = false,
+                    ),
                 ),
         )
 
@@ -118,18 +135,6 @@ class CheckScreenshotTest {
                     TraceState.Done(
                         TraceResult(tracedHops.take(1), TraceStop.Failed(FailReason.OFFLINE)).assess(engine),
                         viaProxy = true,
-                    ),
-                ),
-            "traceGone" to
-                CheckUiState(
-                    shortLink,
-                    checked(shortLink),
-                    TraceState.Done(
-                        TraceResult(
-                            listOf(tracedHops.first(), Hop("https://www.example.org/spring-recipes", 404)),
-                            TraceStop.ServerAnswered(404),
-                        ).assess(engine),
-                        viaProxy = false,
                     ),
                 ),
             "traceNoAnswer" to

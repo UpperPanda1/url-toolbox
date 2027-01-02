@@ -185,7 +185,7 @@ class ExportTest {
             phone.transfer.export() shouldBe null
         }
 
-    /** They go into the file as they are, so the question has to name them. Also those saved as texts by an older app. */
+    /** They go into the file as they are, so the question names them. Also those an older app saved as texts. */
     @Test
     fun contents_countLoginKeysAndEsims() =
         runTest {

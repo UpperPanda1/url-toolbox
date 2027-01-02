@@ -171,8 +171,8 @@ fun LinkView.rememberedAs(then: Verdict?): LinkView {
 }
 
 /**
- * With sites that were registered only days ago, as their registers say. One of them makes the link a caution, or, when it
- * imitates another, a danger.
+ * With sites that were registered only days ago, as their registers say. One of them makes the link a caution, or,
+ * when it imitates another, a danger.
  */
 fun LinkView.withNewSites(new: List<Finding>): LinkView {
     if (new.isEmpty()) return this

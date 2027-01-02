@@ -49,7 +49,7 @@ object ScannerModule {
         }
     }
 
-    /** The registers of domain names, for the age of a site. Like the scanner's, the client is built with the first tap. */
+    /** The registers of domain names, for the age of a site. This client, too, is built with the first tap. */
     @Provides
     @Singleton
     fun siteRegister(

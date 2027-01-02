@@ -50,7 +50,8 @@ class OldCopyScreenTest {
         stop: TraceStop,
         status: Int?,
     ) {
-        val hops = listOf(Hop("https://bit.ly/3xYz", 301, LeftBy.REDIRECT), Hop("https://www.example.org/a?b=c#d", status))
+        val page = Hop("https://www.example.org/a?b=c#d", status)
+        val hops = listOf(Hop("https://bit.ly/3xYz", 301, LeftBy.REDIRECT), page)
         state =
             CheckUiState(
                 "https://bit.ly/3xYz",

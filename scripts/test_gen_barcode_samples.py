@@ -26,7 +26,7 @@ class ManifestTest(unittest.TestCase):
         self.assertIn("P:pa\\\\;ss", wifi)
 
     def test_formats_are_core_model_names(self):
-        known = {"QR_CODE", "EAN_13", "EAN_8", "UPC_A", "CODE_128"}
+        known = {"QR_CODE", "EAN_13", "EAN_8", "UPC_A", "CODE_128", "DATA_MATRIX"}
         self.assertTrue({s[1] for s in gen_barcode_samples.SAMPLES} <= known)
 
 

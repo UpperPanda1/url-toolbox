@@ -74,7 +74,7 @@ fun Payload.mainAction(sdk: Int = Build.VERSION.SDK_INT): PayloadAction? =
         is Payload.Product -> PayloadAction.SearchWeb(code).takeIf { checkDigitValid }
         is Payload.LoginKey -> PayloadAction.OpenAuthenticator(uri)
         is Payload.Esim -> PayloadAction.EsimSettings
-        is Payload.Payment -> uri?.takeIf { isSound }?.let { PayloadAction.OpenPayment(it) }
+        is Payload.Payment -> uri?.let { PayloadAction.OpenPayment(it) }
         is Payload.Link, is Payload.Text, is Payload.BoardingPass -> null
     }
 

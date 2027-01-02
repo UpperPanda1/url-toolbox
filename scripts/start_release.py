@@ -6,7 +6,8 @@ what it takes out by mistake only shows when that code runs (docs/reviews/2026-1
 here goes by the words on the screen, because nothing inside a release build can be asked.
 
 Usage: start_release.py SIGNED_APK PICTURE_WITH_A_CODE FOLDER_FOR_PICTURES
-Beside the picture has to be code128.png, a barcode that says URL-TOOLBOX-128.
+Beside the picture have to be code128.png, a barcode that says URL-TOOLBOX-128, and qr_login_key.png and
+gs1_data_matrix.png from the same samples (scripts/gen_barcode_samples.py).
 Needs `adb` and one running emulator without anybody's data on it. Contacts no server. Exits 1 and says what was on the
 screen when a step fails, when the app crashes, or when its process ended in between.
 """
@@ -443,18 +444,40 @@ def start_cold(phone: Phone) -> None:
     phone.remember()
 
 
+def keep_a_secret(phone: Phone, picture: str) -> None:
+    """A login key from a picture: named, hidden, and not saved by itself."""
+    put_picture(phone, str(Path(picture).with_name("qr_login_key.png")), "/sdcard/Pictures/login.png")
+    share_with_us(phone, "login.png")
+    phone.wait("Login key")
+    if find(phone.window(), "JBSWY3DPEHPK3PXP", part=True):
+        raise Failed("the login key is on the screen")
+    phone.reach("Not saved: whoever has it can make your login codes")
+    phone.back()
+
+
+def read_a_package(phone: Phone, picture: str) -> None:
+    """Fields that only the native reader tells apart, and a date in words."""
+    put_picture(phone, str(Path(picture).with_name("gs1_data_matrix.png")), "/sdcard/Pictures/package.png")
+    share_with_us(phone, "package.png")
+    phone.wait("Product code")
+    phone.reach("9506000134352")
+    phone.reach("ABC123")
+    phone.back()
+
+
 def main(apk: str, picture: str, folder: str) -> int:
     phone = Phone()
     phone.adb("uninstall", APP)
     print(phone.adb("install", apk).strip())
     phone.adb("logcat", "-b", "crash", "-c")
     steps = [first_start, check_a_shared_link, make_and_save_a_code, export_and_import, read_a_licence, come_back,
-             use_the_camera, scan_a_picture, share_a_picture, show_a_barcode, use_the_shortcuts, use_the_tile, keep_a_link,
-             check_a_login_code, start_cold, do_nothing]
+             use_the_camera, scan_a_picture, share_a_picture, show_a_barcode, keep_a_secret, read_a_package,
+             use_the_shortcuts, use_the_tile, keep_a_link, check_a_login_code, start_cold, do_nothing]
+    with_picture = (scan_a_picture, show_a_barcode, keep_a_secret, read_a_package)
     for number, step in enumerate(steps, start=1):
         name = step.__name__
         try:
-            step(phone, picture) if step in (scan_a_picture, show_a_barcode) else step(phone)
+            step(phone, picture) if step in with_picture else step(phone)
             phone.still_the_same()
         except Failed as failure:
             print(f"::error::{name}: {failure}")

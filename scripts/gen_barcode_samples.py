@@ -3,10 +3,11 @@
 The JVM can't load zxing-cpp's native library, so decoding is tested on an emulator against these
 pictures, each listed with its expected format and text in manifest.tsv. Run in a throw-away venv:
 
-    python3 -m venv /tmp/samples && /tmp/samples/bin/pip install segno==1.6.6 python-barcode==0.16.1 pillow==13.0.0
+    python3 -m venv /tmp/samples && /tmp/samples/bin/pip install segno==1.6.6 python-barcode==0.16.1 pillow==13.0.0 zxing-cpp==3.2.2
     /tmp/samples/bin/python scripts/gen_barcode_samples.py core/barcode/src/androidTest/assets/samples
 
-segno (BSD-3-Clause) and python-barcode (MIT) are design-time tools: nothing from them ships in the app.
+segno (BSD-3-Clause), python-barcode (MIT) and zxing-cpp's Python package (Apache-2.0) are design-time tools: nothing from
+them ships in the app.
 """
 from __future__ import annotations
 
@@ -30,6 +31,12 @@ SAMPLES: list[tuple[str, str, list[str], str, str, dict]] = [
     ("ean8.png", "EAN_8", ["73513537"], "ean8", "7351353", {}),
     ("upca.png", "UPC_A", ["036000291452"], "upca", "03600029145", {}),
     ("code128.png", "CODE_128", ["URL-TOOLBOX-128"], "code128", "URL-TOOLBOX-128", {}),
+    # A made-up login key; its secret is the one every example of this format uses.
+    ("qr_login_key.png", "QR_CODE", ["otpauth://totp/Example:alice?secret=JBSWY3DPEHPK3PXP"], "qr",
+     "otpauth://totp/Example:alice?secret=JBSWY3DPEHPK3PXP", {}),
+    # What packages carry: fields with the mark that tills go by, which the reader writes with brackets.
+    ("gs1_data_matrix.png", "DATA_MATRIX", ["(01)09506000134352(17)271231(10)ABC123"], "gs1",
+     "(01)09506000134352(17)271231(10)ABC123", {}),
 ]
 
 
@@ -60,6 +67,14 @@ def _linear_image(kind: str, digits: str):
     return code.render({"module_width": 0.4, "module_height": 18.0, "quiet_zone": 6.0, "write_text": False}).convert("L")
 
 
+def _gs1_image(text: str):
+    import zxingcpp
+    from PIL import Image
+
+    code = zxingcpp.create_barcode(text, zxingcpp.BarcodeFormat.DataMatrix, gs1=True)
+    return Image.fromarray(code.to_image(scale=8, add_quiet_zones=True)).convert("L")
+
+
 def render(kind: str, payload: str, options: dict):
     from PIL import Image, ImageOps
 
@@ -70,6 +85,8 @@ def render(kind: str, payload: str, options: dict):
         image = Image.new("L", (a.width + b.width + 80, max(a.height, b.height)), 255)
         image.paste(a, (0, 0))
         image.paste(b, (a.width + 80, 0))
+    elif kind == "gs1":
+        image = _gs1_image(payload)
     else:
         image = _linear_image({"ean13": "ean13", "ean8": "ean8", "upca": "upca", "code128": "code128"}[kind], payload)
     if options.get("invert"):

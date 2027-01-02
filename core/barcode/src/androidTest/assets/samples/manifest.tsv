@@ -12,3 +12,5 @@ ean13_turned.png	EAN_13	4006381333931
 ean8.png	EAN_8	73513537
 upca.png	UPC_A	036000291452
 code128.png	CODE_128	URL-TOOLBOX-128
+qr_login_key.png	QR_CODE	otpauth://totp/Example:alice?secret=JBSWY3DPEHPK3PXP
+gs1_data_matrix.png	DATA_MATRIX	(01)09506000134352(17)271231(10)ABC123

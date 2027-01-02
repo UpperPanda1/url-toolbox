@@ -5,7 +5,7 @@ import io.github.upperpanda1.urltoolbox.core.model.SiteRegister
 import kotlinx.coroutines.CompletableDeferred
 import java.time.LocalDate
 
-/** The registers without the registers: knows .com, .net, .org and .uk, and keeps what it was asked. */
+/** The registers without the registers: there is one for every ending but .de, and it keeps what it was asked. */
 internal class MadeUpRegister : SiteRegister {
     val asked = mutableListOf<String>()
     val known = mutableMapOf<String, AgeAnswer>()
@@ -14,7 +14,7 @@ internal class MadeUpRegister : SiteRegister {
     var hold: CompletableDeferred<Unit>? = null
 
     override suspend fun hostFor(site: String): String? =
-        "register.example".takeIf { site.substringAfterLast('.') in setOf("com", "net", "org", "uk") }
+        "register.example".takeIf { !site.endsWith(".de") }
 
     override suspend fun ask(site: String): AgeAnswer {
         asked += site

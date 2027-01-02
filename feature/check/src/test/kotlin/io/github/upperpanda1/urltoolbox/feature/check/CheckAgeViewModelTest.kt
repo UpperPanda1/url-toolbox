@@ -8,6 +8,7 @@ import io.github.upperpanda1.urltoolbox.core.model.FindingKind
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.ui.OpenAction
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
+import io.github.upperpanda1.urltoolbox.core.url.trace.FailReason
 import io.github.upperpanda1.urltoolbox.core.url.trace.Hop
 import io.github.upperpanda1.urltoolbox.core.url.trace.LeftBy
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceEvent
@@ -165,9 +166,10 @@ class CheckAgeViewModelTest {
     fun twoTaps_askOnce() =
         checking {
             register.hold = CompletableDeferred()
-            vm.onEvent(CheckEvent.AgeRequested("example.net"))
             ask()
             age?.asking shouldBe true
+            ask()
+            register.asked shouldContainExactly listOf("example.net")
             register.hold?.complete(Unit)
             runCurrent()
             age shouldBe SiteAge("example.net", "register.example", answer = AgeAnswer.NotFound)
@@ -243,6 +245,24 @@ class CheckAgeViewModelTest {
         }
     }
 
+    /** The card goes on about the link as found, and so does this. */
+    @Test
+    fun aTraceThatStoppedOnTheWay_isAboutTheLinkAsFound() {
+        tracer.hops = listOf(Hop(LINK, 301, LeftBy.REDIRECT), Hop("https://www.example.com/", null))
+        tracer.stop = TraceStop.Failed(FailReason.TIMEOUT)
+        checking {
+            tap(CheckEvent.TraceRequested)
+            age?.site shouldBe "example.net"
+        }
+    }
+
+    /** For a moment the state can hold the new link and whom to ask about the old one. */
+    @Test
+    fun whomToAsk_isNeverSaidAboutAnotherSite() {
+        AgeUi("example.net", "register.example").about("example.com").shouldBeNull()
+        AgeUi("example.net", "register.example").about(null).shouldBeNull()
+    }
+
     /** A new site that sends the browser on to a well-known one is still a new site on the way. */
     @Test
     fun aTraceThatLeadsElsewhere_doesntForgetTheSiteAsFound() {
@@ -267,6 +287,7 @@ class CheckAgeViewModelTest {
                 "http://192.168.1.1/",
                 "https://8.8.8.8/",
                 "https://intranet/",
+                "https://nas.home.arpa/",
                 "mailto:ada@example.com",
             )) {
                 type(link)

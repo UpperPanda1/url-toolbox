@@ -30,6 +30,7 @@ class MadeUpInternet : AutoCloseable {
     val contacted = CopyOnWriteArrayList<String>()
     private val bodies = CopyOnWriteArrayList<String>()
     private val keys = CopyOnWriteArrayList<String>()
+    private val paths = CopyOnWriteArrayList<String>()
     private var answer = MockResponse(code = 500)
 
     private val certificate =
@@ -38,6 +39,7 @@ class MadeUpInternet : AutoCloseable {
             .addSubjectAlternativeName("spoo.me")
             .addSubjectAlternativeName("api.t.ly")
             .addSubjectAlternativeName("www.virustotal.com")
+            .addSubjectAlternativeName("rdap.verisign.com")
             .build()
     private val trustStore =
         File.createTempFile("trust", ".p12").apply {
@@ -58,6 +60,7 @@ class MadeUpInternet : AutoCloseable {
             dispatcher =
                 object : Dispatcher() {
                     override fun dispatch(request: RecordedRequest): MockResponse {
+                        paths += request.url.encodedPath
                         bodies += request.body?.utf8().orEmpty()
                         keys += (request.headers["Authorization"] ?: request.headers["x-apikey"]).orEmpty()
                         return answer
@@ -103,6 +106,8 @@ class MadeUpInternet : AutoCloseable {
     }
 
     fun lastBody(): String = bodies.lastOrNull().orEmpty()
+
+    fun lastPath(): String = paths.lastOrNull().orEmpty()
 
     /** The last request's key, whichever header it came in. */
     fun lastKey(): String = keys.lastOrNull().orEmpty()

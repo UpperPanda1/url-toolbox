@@ -43,6 +43,8 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.time.Duration
+import java.time.Instant
 
 /**
  * The whole app as it ships: its own dependency graph, database and settings file, with nothing replaced. Checks the
@@ -320,6 +322,46 @@ class AppFlowTest {
             compose.onNodeWithText("Put back").performScrollTo().performClick()
             waitFor("Looks okay")
             waitFor("Look up on virustotal.com")
+            check(internet.contacted.size == 1) { "contacted ${internet.contacted}" }
+        }
+    }
+
+    /**
+     * How old is the site? The register is asked after a tap and learns the site's name and nothing else. A warning
+     * comes of it here, and not in the Library: a site doesn't stay new.
+     */
+    @Test
+    fun aNewSite_isFoundOut_afterATap() {
+        launch()
+        waitFor("Allow camera")
+        MadeUpInternet().use { internet ->
+            val sixDaysAgo = Instant.now().minus(Duration.ofDays(6))
+            internet.answers(
+                """{"objectClassName":"domain","events":[{"eventAction":"registration","eventDate":"$sixDaysAgo"}]}""",
+            )
+            pasteIn("Check", "https://parcel.example.com/pay?id=7#me")
+            waitFor("Age of the site")
+            compose.onNodeWithText("Looks okay").assertExists()
+            check(internet.contacted.isEmpty()) { "contacted ${internet.contacted} before the tap" }
+            internet.checkInPlace()
+            compose
+                .onNodeWithContentDescription("Look up age, asks rdap.verisign.com")
+                .performScrollTo()
+                .performClick()
+
+            waitFor("This site is new")
+            waitFor("Registered 6 days ago", substring = true)
+            compose.onNodeWithText("Careful").assertExists()
+            check(internet.contacted == listOf("rdap.verisign.com:443")) { "contacted ${internet.contacted}" }
+            check(internet.lastPath() == "/com/v1/domain/example.com") { "asked ${internet.lastPath()}" }
+
+            compose.onNodeWithText("Save").performScrollTo().performClick()
+            waitFor("Saved to Library")
+            compose.onNodeWithTag("nav_Library").performClick()
+            waitFor("parcel.example.com")
+            compose.onNodeWithText("parcel.example.com").performClick()
+            waitFor("Saved ", substring = true)
+            compose.onNodeWithText("Looks okay").assertExists()
             check(internet.contacted.size == 1) { "contacted ${internet.contacted}" }
         }
     }

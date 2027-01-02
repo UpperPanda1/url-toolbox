@@ -38,8 +38,7 @@ class ServiceServer : ExternalResource() {
         HeldCertificate
             .Builder()
             .apply {
-                (ShortenerId.entries.map { it.host } + listOf("api.tinyurl.com", "api.t.ly", "www.virustotal.com"))
-                    .forEach { addSubjectAlternativeName(it) }
+                (ShortenerId.entries.map { it.host } + OTHERS).forEach { addSubjectAlternativeName(it) }
             }.build()
 
     override fun before() {
@@ -154,6 +153,8 @@ class ServiceServer : ExternalResource() {
         val here: InetAddress = InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1))
         val alsoHere: InetAddress = InetAddress.getByAddress(byteArrayOf(127, 0, 0, 3))
         val nowhere: InetAddress = InetAddress.getByAddress(byteArrayOf(127, 0, 0, 2))
+        private val OTHERS =
+            listOf("api.tinyurl.com", "api.t.ly", "www.virustotal.com", "rdap.verisign.com", "rdap.nominet.uk")
         private const val HTTPS = 443
         private const val CLOSED_PORT = 1
     }

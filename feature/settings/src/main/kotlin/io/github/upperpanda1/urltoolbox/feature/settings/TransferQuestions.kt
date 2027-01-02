@@ -26,13 +26,19 @@ internal fun ExportQuestion(
     onAct,
     onDismiss,
 ) {
-    val (items, passwords) = contents
+    val (items, passwords, loginKeys) = contents
+    val secrets =
+        listOf(R.plurals.transfer_passwords to passwords, R.plurals.transfer_login_keys to loginKeys)
+            .filter { (_, count) -> count > 0 }
+            .map { (words, count) -> pluralStringResource(words, count, count) }
     val what =
-        if (passwords == 0) {
-            pluralStringResource(R.plurals.transfer_export_items, items, items)
-        } else {
-            val among = pluralStringResource(R.plurals.transfer_passwords, passwords, passwords)
-            pluralStringResource(R.plurals.transfer_export_items_and_passwords, items, items, among)
+        when (secrets.size) {
+            0 -> pluralStringResource(R.plurals.transfer_export_items, items, items)
+            1 -> pluralStringResource(R.plurals.transfer_export_items_and_passwords, items, items, secrets.single())
+            else -> {
+                val both = stringResource(R.string.transfer_passwords_and_keys, secrets.first(), secrets.last())
+                pluralStringResource(R.plurals.transfer_export_items_and_passwords, items, items, both)
+            }
         }
     Sentences(listOf(what, stringResource(R.string.transfer_export_keys)))
 }

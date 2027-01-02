@@ -125,6 +125,10 @@ class PixelIconTest {
                 "Product",
                 "Text",
                 "Link",
+                "Key",
+                "Sim",
+                "Pay",
+                "Ticket",
             )
     }
 }

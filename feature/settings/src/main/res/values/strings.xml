@@ -47,7 +47,7 @@
         <item quantity="one">%1$d item goes into the file in plain text. Anyone who has the file can read it.</item>
         <item quantity="other">%1$d items go into the file in plain text. Anyone who has the file can read it.</item>
     </plurals>
-    <!-- %2$s is transfer_passwords -->
+    <!-- %2$s is transfer_passwords, transfer_login_keys or both -->
     <plurals name="transfer_export_items_and_passwords">
         <item quantity="one">%1$d item goes into the file in plain text, with %2$s. Anyone who has the file can read it.</item>
         <item quantity="other">%1$d items go into the file in plain text, %2$s among them. Anyone who has the file can read it.</item>
@@ -56,6 +56,12 @@
         <item quantity="one">%1$d Wi-Fi password</item>
         <item quantity="other">%1$d Wi-Fi passwords</item>
     </plurals>
+    <plurals name="transfer_login_keys">
+        <item quantity="one">%1$d login key or eSIM</item>
+        <item quantity="other">%1$d login keys or eSIMs</item>
+    </plurals>
+    <!-- %1$s is transfer_passwords, %2$s transfer_login_keys -->
+    <string name="transfer_passwords_and_keys">%1$s and %2$s</string>
     <string name="transfer_export_keys">Your keys for services aren\'t in it.</string>
     <string name="transfer_choose_place">Choose a place</string>
     <plurals name="transfer_exported">

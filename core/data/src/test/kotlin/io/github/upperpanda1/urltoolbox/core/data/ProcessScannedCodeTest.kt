@@ -13,6 +13,7 @@ import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.url.UrlEngineFactory
+import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -72,7 +73,7 @@ class ProcessScannedCodeTest {
                 )
             }
 
-            override suspend fun find(content: String): SavedItem? = null
+            override suspend fun find(content: String): SavedItem? = found?.takeIf { it.content == content }
 
             override fun historySize(): Flow<Int> = emptyFlow()
 
@@ -80,6 +81,7 @@ class ProcessScannedCodeTest {
 
             override suspend fun applyRetention(retention: HistoryRetention) = 0
         }
+    private var found: SavedItem? = null
     private var enginesBuilt = 0
     private val engine by lazy { UrlEngineFactory.create() }
 
@@ -218,4 +220,40 @@ class ProcessScannedCodeTest {
             }
             saved.map { it.contentType }.distinct() shouldBe listOf(ContentType.TEXT)
         }
+
+    /** J1: whoever reads the Library could make the login codes. */
+    @Test
+    fun aSecret_isOnlySavedWhenTold() =
+        runTest {
+            val process = process(this)
+            for (text in listOf(KEY, "otpauth-migration://offline?data=abc", "LPA:1\$rsp.example.com\$JQ-1")) {
+                val code = ScannedCode(text, BarcodeFormat.QR_CODE, ItemSource.CAMERA)
+                val outcome = process(code)
+                withClue(text) {
+                    outcome.saved shouldBe null
+                    saved.shouldBeEmpty()
+                }
+                process.save(code, outcome.reading).shouldNotBeNull()
+                saved.single().content shouldBe text
+                saved.clear()
+            }
+            enginesBuilt shouldBe 0
+        }
+
+    /** Saved by a tap before: the sheet must not say "Not saved" and make a second one of it. */
+    @Test
+    fun aSecretThatIsInTheLibrary_isSaidToBeThere_andNotCountedAgain() =
+        runTest {
+            val code = ScannedCode(KEY, BarcodeFormat.QR_CODE, ItemSource.CAMERA)
+            val process = process(this)
+            found = process.save(code, process(code).reading)
+            saved.clear()
+
+            process(code).saved shouldBe found
+            saved.shouldBeEmpty()
+        }
+
+    private companion object {
+        const val KEY = "otpauth://totp/Example:alice?secret=JBSWY3DPEHPK3PXP"
+    }
 }

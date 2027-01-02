@@ -5,7 +5,8 @@ import io.github.upperpanda1.urltoolbox.core.data.nameBegins
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
-import io.github.upperpanda1.urltoolbox.core.payload.wifiCodeWithoutPassword
+import io.github.upperpanda1.urltoolbox.core.payload.isSecret
+import io.github.upperpanda1.urltoolbox.core.payload.textWithoutSecret
 import io.github.upperpanda1.urltoolbox.core.ui.result.RowValue
 import io.github.upperpanda1.urltoolbox.core.ui.result.payloadView
 
@@ -30,7 +31,7 @@ sealed interface WhyFound {
     /** Found by something that wouldn't tell the reader anything, such as `BEGIN:VCARD`. */
     data object Unclear : WhyFound
 
-    /** Found by a password only. Such an item is left out: the row couldn't say why it is there. */
+    /** Found by a password or a key only. Such an item is left out: the row couldn't say why it is there. */
     data object OnlySecret : WhyFound
 }
 
@@ -52,7 +53,7 @@ internal fun whyFound(
         words.isNotEmpty() && unseen.isEmpty() -> WhyFound.Shown
         tag != null -> WhyFound.InTag(tag.name)
         folder != null -> WhyFound.InFolder(folder.name)
-        !item.saysOpenly(unseen) -> WhyFound.OnlySecret
+        !payload.saysOpenly(item.content, unseen) -> WhyFound.OnlySecret
         else ->
             (item.restOfLink() + payload.lines())
                 .firstNotNullOfOrNull { line -> unseen.firstOrNull { pieces(line).hold(it) }?.let { line to it } }
@@ -61,10 +62,13 @@ internal fun whyFound(
     }
 }
 
-/** False when only a Wi-Fi password holds one of the [words]. */
-private fun SavedItem.saysOpenly(words: List<List<String>>): Boolean {
-    if (contentType != ContentType.WIFI) return true
-    val open = pieces(wifiCodeWithoutPassword(content))
+/** False when only a password or a key in [content] holds one of the [words]. */
+private fun Payload.saysOpenly(
+    content: String,
+    words: List<List<String>>,
+): Boolean {
+    if (this !is Payload.Wifi && !isSecret) return true
+    val open = pieces(textWithoutSecret(content))
     return words.all { open.hold(it) }
 }
 
@@ -86,7 +90,7 @@ private fun Payload.lines(): List<String> =
             is RowValue.Plain -> value.text.lines()
             is RowValue.Code -> value.text.lines()
             is RowValue.Link -> listOf(value.url)
-            is RowValue.Secret, is RowValue.Named, is RowValue.Time -> emptyList()
+            is RowValue.Secret, is RowValue.Named, is RowValue.Time, is RowValue.DayOfYear -> emptyList()
         }
     }
 

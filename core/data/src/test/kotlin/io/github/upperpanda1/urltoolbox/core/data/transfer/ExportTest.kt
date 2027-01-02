@@ -184,4 +184,19 @@ class ExportTest {
             repeat(10_001) { phone.db.tags().insert(TagEntity(name = "t$it")) }
             phone.transfer.export() shouldBe null
         }
+
+    /** They go into the file as they are, so the question has to name them. Also those saved as texts by an older app. */
+    @Test
+    fun contents_countLoginKeysAndEsims() =
+        runTest {
+            val key = "otpauth://totp/Example:alice?secret=JBSWY3DPEHPK3PXP"
+            phone.scan(key, ContentType.LOGIN_KEY)
+            phone.codes.save(NewMadeCode(key, ContentType.LOGIN_KEY, null, QrLook.CLASSIC))
+            phone.scan(" OTPAUTH-MIGRATION://offline?data=abc", ContentType.TEXT)
+            phone.scan("LPA:1\$rsp.example.com\$JQ-1", ContentType.ESIM)
+            phone.scan("what is otpauth://totp/x?secret=abc")
+            phone.scan("LPA:1\$")
+
+            phone.transfer.contents() shouldBe LibraryContents(items = 6, passwords = 0, loginKeys = 3)
+        }
 }

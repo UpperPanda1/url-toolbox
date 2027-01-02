@@ -267,6 +267,13 @@ interface LibraryItemDao {
     /** The texts of one type, each once. */
     @Query("SELECT DISTINCT content FROM LibraryItem WHERE contentType = :contentType")
     suspend fun contentsOf(contentType: String): List<String>
+
+    /**
+     * The texts that could be a login key or an eSIM, each once, by how those begin. Not by their type: an older
+     * version of the app saved them as texts.
+     */
+    @Query("SELECT DISTINCT content FROM LibraryItem WHERE content LIKE '%otpauth%' OR content LIKE '%LPA:%'")
+    suspend fun thatMayBeSecrets(): List<String>
 }
 
 /** An item with where it is kept and what it is about. */

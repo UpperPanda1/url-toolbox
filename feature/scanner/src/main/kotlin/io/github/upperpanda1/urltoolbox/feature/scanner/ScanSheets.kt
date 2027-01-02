@@ -11,6 +11,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
+import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.ui.SectionTitle
 import io.github.upperpanda1.urltoolbox.core.ui.result.CodeRow
 import io.github.upperpanda1.urltoolbox.core.ui.result.CodeSheet
@@ -81,7 +82,14 @@ private fun Footer(
     val saved = result.outcome.saved
     val text =
         when {
-            saved == null -> stringResource(R.string.scan_not_saved)
+            saved == null ->
+                stringResource(
+                    when (result.outcome.reading.payload) {
+                        is Payload.LoginKey -> R.string.scan_key_not_saved
+                        is Payload.Esim -> R.string.scan_esim_not_saved
+                        else -> R.string.scan_not_saved
+                    },
+                )
             saved.scannedBefore -> stringResource(R.string.scan_scanned_before, saved.scanCount)
             else -> stringResource(R.string.scan_saved)
         }

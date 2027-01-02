@@ -95,7 +95,7 @@ private fun HistoryItem(
     val swipe = remember(attempt) { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, threshold) }
     val delete = stringResource(R.string.library_delete)
     val kind =
-        stringResource(if (item.kind == ItemKind.SHORT_LINK) UiR.string.short_link else item.contentType.look().name)
+        stringResource(if (item.kind == ItemKind.SHORT_LINK) UiR.string.short_link else row.type.look().name)
     val made = if (item.kind == ItemKind.GENERATED) stringResource(UiR.string.made_code) else null
     val goesTo = row.goesTo?.let { stringResource(R.string.library_goes_to, it) }
     // Under a name, where a link goes comes first: the end of a long line is cut off.
@@ -109,7 +109,7 @@ private fun HistoryItem(
         gesturesEnabled = selected == null,
     ) {
         CodeRow(
-            type = item.contentType,
+            type = row.type,
             title = row.title ?: kind,
             details = details.joinToString(" \u00B7 "),
             onClick = { onEvent(if (selected == null) LibraryEvent.Open(item) else LibraryEvent.Toggled(item.id)) },

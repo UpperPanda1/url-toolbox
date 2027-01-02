@@ -200,6 +200,20 @@ class ScanScreenTest {
     }
 
     @Test
+    fun aSecret_saysWhyItWasntSaved_andCanBe() {
+        show(ScanUiState(sheet = result("otpauth://totp/Example:alice?secret=JBSWY3DPEHPK3PXP")))
+        compose.onNodeWithText("Not saved: whoever has it can make your login codes").performScrollTo().assertIsDisplayed()
+        tap("Save")
+        events.last() shouldBe ScanEvent.Save
+    }
+
+    @Test
+    fun anEsim_saysWhyItWasntSaved() {
+        show(ScanUiState(sheet = result("LPA:1\$rsp.example.com\$JQ-1")))
+        compose.onNodeWithText("Not saved: whoever has it can take your eSIM").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun severalCodes_arePickedFromAList() {
         val codes =
             listOf("https://example.org/a", "WIFI:S:Cafe;T:WPA;P:secret-word;;").map {

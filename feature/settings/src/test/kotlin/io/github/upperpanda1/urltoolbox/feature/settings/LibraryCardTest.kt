@@ -507,4 +507,28 @@ class LibraryCardTest {
         compose.runOnUiThread { models.clear() }
         compose.waitUntil(5_000) { isStopped }
     }
+
+    @Test
+    fun export_namesLoginKeysBesideThePasswords() {
+        library.contents = { LibraryContents(items = 42, passwords = 2, loginKeys = 1) }
+        show()
+        tap("Export")
+        waitFor("Export your library?")
+        shows(
+            "42 items go into the file in plain text, 2 Wi-Fi passwords and 1 login key or eSIM among them. " +
+                "Anyone who has the file can read it.",
+        )
+    }
+
+    @Test
+    fun export_namesLoginKeysAlone() {
+        library.contents = { LibraryContents(items = 1, passwords = 0, loginKeys = 2) }
+        show()
+        tap("Export")
+        waitFor("Export your library?")
+        shows(
+            "1 item goes into the file in plain text, with 2 login keys or eSIMs. " +
+                "Anyone who has the file can read it.",
+        )
+    }
 }

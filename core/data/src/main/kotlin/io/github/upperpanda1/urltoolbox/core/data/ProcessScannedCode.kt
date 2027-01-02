@@ -5,6 +5,7 @@ import io.github.upperpanda1.urltoolbox.core.datastore.SettingsRepository
 import io.github.upperpanda1.urltoolbox.core.model.BarcodeFormat
 import io.github.upperpanda1.urltoolbox.core.model.ItemSource
 import io.github.upperpanda1.urltoolbox.core.model.SavedItem
+import io.github.upperpanda1.urltoolbox.core.payload.isSecret
 import kotlinx.coroutines.flow.first
 
 /** A code as the camera or a picture gave it. */
@@ -20,7 +21,10 @@ data class ScanOutcome(
     val saved: SavedItem?,
 )
 
-/** Turns one scanned code into a [ScanOutcome], and saves it when "Save scans automatically" is on. */
+/**
+ * Turns one scanned code into a [ScanOutcome], and saves it when "Save scans automatically" is on. Never a secret, such
+ * as the key behind somebody's login codes: that is only saved by a tap, and only looked for here.
+ */
 class ProcessScannedCode(
     private val read: ReadCode,
     private val library: LibraryRepository,
@@ -28,7 +32,13 @@ class ProcessScannedCode(
 ) {
     suspend operator fun invoke(code: ScannedCode): ScanOutcome {
         val reading = read.toShow(code.text, code.format)
-        return ScanOutcome(reading, saved = if (settings.saveScans.first()) save(code, reading) else null)
+        val saved =
+            when {
+                reading.payload.isSecret -> library.find(code.text)
+                settings.saveScans.first() -> save(code, reading)
+                else -> null
+            }
+        return ScanOutcome(reading, saved)
     }
 
     /**

@@ -25,6 +25,7 @@ import javax.inject.Inject
  * @property says what the title would be without that name. It is never left out: a link called "My bank" still shows
  *   its site.
  * @property goesTo for a short link the person made, the site it leads to.
+ * @property type what the item is, going by its text: an older version of the app may have saved it as something else.
  * @property why for a search, what about it was found.
  */
 data class HistoryRow(
@@ -34,6 +35,7 @@ data class HistoryRow(
     val says: String? = null,
     val goesTo: String? = null,
     val why: WhyFound = WhyFound.Shown,
+    val type: ContentType = item.contentType,
 )
 
 data class HistoryDay(
@@ -95,9 +97,9 @@ private fun SavedItem.asRow(typed: String): HistoryRow {
     val why =
         if (typed.isBlank()) WhyFound.Shown else whyFound(this, payload, listOfNotNull(name, says, goesTo), typed)
     return if (name == null) {
-        HistoryRow(this, says, goesTo = goesTo, why = why)
+        HistoryRow(this, says, goesTo = goesTo, why = why, type = payload.type)
     } else {
-        HistoryRow(this, name, named = true, says, goesTo, why)
+        HistoryRow(this, name, named = true, says, goesTo, why, payload.type)
     }
 }
 

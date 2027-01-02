@@ -106,4 +106,14 @@ class HistoryDaysTest {
         row.title shouldBe "spoo.me"
         row.goesTo shouldBe null
     }
+
+    /** What a code is goes by its text: items saved before the app knew the kind get it right, too (M7d plan, D2). */
+    @Test
+    fun aLoginKey_isNamedByWhoItIsFor_alsoWhenItWasSavedAsAText() {
+        val row = row(item("otpauth://totp/Example:alice?secret=JBSWY3DPEHPK3PXP", ContentType.TEXT, now))
+        row.title shouldBe "Example \u00B7 alice"
+        row.type shouldBe ContentType.LOGIN_KEY
+        row(item("otpauth-migration://offline?data=abc", ContentType.TEXT, now)).title shouldBe null
+        row(shortLink(at = now)).type shouldBe ContentType.URL
+    }
 }

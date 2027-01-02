@@ -131,4 +131,33 @@ class WhyFoundTest {
                 if (typed != "cafe") found shouldBe null
             }
         }
+
+    /** Also one that an older version of the app saved as a text. */
+    @Test
+    fun aLoginKeyOrEsim_isNeverFoundByItsSecret() {
+        for (type in listOf(ContentType.LOGIN_KEY, ContentType.TEXT)) {
+            val key = item("otpauth://totp/Example:alice?secret=JBSWY3DPEHPK3PXP", type)
+            why(key, "jbsw") shouldBe null
+            why(key, "JBSWY3DPEHPK3PXP") shouldBe null
+            why(key, "example jbsw") shouldBe null
+            why(key, "alice") shouldBe WhyFound.Shown
+            why(key.copy(title = "My login"), "exam") shouldBe WhyFound.Shown
+        }
+        val all = item("otpauth-migration://offline?data=CjEKCkhlbGxv", ContentType.LOGIN_KEY)
+        why(all, "cjek") shouldBe null
+        val esim = item("LPA:1\$rsp.example.com\$JQ-209U6H", ContentType.ESIM)
+        why(esim, "209u6h") shouldBe null
+        why(esim, "rsp") shouldBe WhyFound.Shown
+    }
+
+    @Test
+    fun aPayment_isFoundByItsAccountAndReference() {
+        val bill =
+            item(
+                "BCD\n002\n1\nSCT\n\nFranz Mustermann\nDE71110220330123456789\nEUR12.3\n\n\nInvoice 2026-114",
+                ContentType.PAYMENT,
+            )
+        why(bill, "mustermann") shouldBe WhyFound.Shown
+        why(bill, "invoice") shouldBe WhyFound.Text("Invoice 2026-114")
+    }
 }

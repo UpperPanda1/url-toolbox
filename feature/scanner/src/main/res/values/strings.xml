@@ -39,6 +39,8 @@
     <string name="scan_saved">Saved to Library</string>
     <string name="scan_scanned_before">Scanned before \u00B7 %1$d\u00D7</string>
     <string name="scan_not_saved">Not saved</string>
+    <string name="scan_key_not_saved">Not saved: whoever has it can make your login codes</string>
+    <string name="scan_esim_not_saved">Not saved: whoever has it can take your eSIM</string>
     <string name="scan_save">Save</string>
     <string name="scan_other_codes">Other codes</string>
 </resources>

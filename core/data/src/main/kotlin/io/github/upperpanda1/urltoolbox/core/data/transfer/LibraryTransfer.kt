@@ -14,6 +14,8 @@ import io.github.upperpanda1.urltoolbox.core.database.TagEntity
 import io.github.upperpanda1.urltoolbox.core.model.ContentType
 import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
 import io.github.upperpanda1.urltoolbox.core.model.ItemKind
+import io.github.upperpanda1.urltoolbox.core.payload.PayloadParser
+import io.github.upperpanda1.urltoolbox.core.payload.isSecret
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -23,10 +25,14 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 
-/** @property passwords how many different Wi-Fi codes with a password are among the [items]. */
+/**
+ * @property passwords how many different Wi-Fi codes with a password are among the [items].
+ * @property loginKeys how many different login keys and eSIMs.
+ */
 data class LibraryContents(
     val items: Int,
     val passwords: Int,
+    val loginKeys: Int = 0,
 )
 
 /** @property items how many are in it. */
@@ -119,7 +125,8 @@ class RoomLibraryTransfer(
     override suspend fun contents(): LibraryContents? =
         attempt {
             val passwords = items.contentsOf(ContentType.WIFI.name).count { WIFI_PASSWORD.containsMatchIn(it) }
-            LibraryContents(items.count(), passwords)
+            val loginKeys = items.thatMayBeSecrets().count { PayloadParser.parse(it).isSecret }
+            LibraryContents(items.count(), passwords, loginKeys)
         }
 
     override suspend fun export(): Export? =

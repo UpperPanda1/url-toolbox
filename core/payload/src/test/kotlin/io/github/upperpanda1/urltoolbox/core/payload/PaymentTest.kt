@@ -231,6 +231,48 @@ class PaymentTest {
         }
     }
 
+    private fun field(
+        name: String,
+        value: String,
+    ) = name + value.length.toString().padStart(2, '0') + value
+
+    private fun emv(vararg schemes: String) =
+        PayloadParser.parse(
+            field("00", "01") + schemes.joinToString("") + field("53", "702") + field("59", "SHOP") + "63040000",
+        ) as Payload.Payment
+
+    /** What stands where differs from one country to the next, so only an account that is known to be one is shown. */
+    @Test
+    fun emv_theAccount_isOnlyShownForPix() {
+        val payNow = field("26", field("00", "SG.PAYNOW") + field("01", "2") + field("02", "201403121W"))
+        val vietQr = field("38", field("00", "A000000727") + field("01", field("00", "970416") + field("01", "257678")))
+        val pixKey = field("27", field("00", "br.gov.bcb.pix") + field("01", "shop@example.com"))
+
+        emv(payNow).account shouldBe null
+        emv(vietQr).account shouldBe null
+        emv(payNow, pixKey).account shouldBe "shop@example.com"
+        // A Pix code whose key stands behind an address on the internet.
+        emv(field("26", field("00", "BR.GOV.BCB.PIX") + field("25", "example.com/x")), vietQr).account shouldBe null
+    }
+
+    @Test
+    fun emv_anAmountThatIsntTheWholePrice_orIsNone_staysText() {
+        fun code(rest: String) = field("00", "01") + field("53", "702") + rest + field("59", "SHOP") + "63040000"
+        // A fee on top, fixed or in per cent.
+        for (rest in listOf(
+            field("54", "10") + field("55", "02") + field("56", "5"),
+            field("54", "10") + field("55", "03") + field("57", "5"),
+            field("54", "1e5"),
+            field("54", "1,000"),
+        )) {
+            withClue(rest) { PayloadParser.parse(code(rest)) shouldBe Payload.Text(code(rest)) }
+        }
+        // "01": the app asks whether to give a tip. And a number may end with its point.
+        for (rest in listOf(field("54", "10") + field("55", "01"), field("54", "10."))) {
+            withClue(rest) { (PayloadParser.parse(code(rest)) as Payload.Payment).amount shouldBe "10" }
+        }
+    }
+
     // Links that a payment app opens
 
     @Test
@@ -264,9 +306,24 @@ class PaymentTest {
         )) {
             withClue(text) { PayloadParser.parse(text) shouldBe Payload.Text(text) }
         }
-        for (amount in listOf("1e9", "-5", "50,000.00", "0x10", "")) {
-            val text = "upi://pay?pa=a@b&am=$amount&cu=INR"
-            withClue(text) { PayloadParser.parse(text) shouldBe Payload.Payment(null, "a@b", uri = text) }
+        val none = "upi://pay?pa=a@b&am=&cu=INR"
+        PayloadParser.parse(none) shouldBe Payload.Payment(null, "a@b", uri = none)
+    }
+
+    /** The payment app gets the link as it is, so the card must not leave out what it can't read. */
+    @Test
+    fun paymentLinks_withMoreThanTheCardCanSay_stayText() {
+        val coin = "bitcoin:175tWpb8K1S7NmH4Zx6rewF9WQrcZv245W"
+        for (text in listOf("1e9", "-5", "50,000.00", "0x10", "5000.000000000").map { "upi://pay?pa=a@b&am=$it" } +
+            listOf(
+                "upi://pay?pa=a@b&am=1&cu=000",
+                "upi://pay?pa=a@b#&am=900",
+                "$coin?amount=1e5",
+                // Another payment beside this one, which many wallets prefer.
+                "$coin?amount=0.001&lightning=lnbc1xyz",
+                "$coin?req-somethingnew=1",
+            )) {
+            withClue(text) { PayloadParser.parse(text) shouldBe Payload.Text(text) }
         }
     }
 
@@ -277,6 +334,8 @@ class PaymentTest {
             "upi://pay?pa=shop@upi&pa=thief@upi",
             "upi://pay?pa=shop@upi&am=1&AM=900",
             "bitcoin:175tWpb8K1S7NmH4Zx6rewF9WQrcZv245W?amount=1&amount=2",
+            "upi://pay?pa=shop@upi&am=1&" + (1..40).joinToString("&") { "x$it=1" } + "&pa=thief@upi",
+            "upi://pay?pa=shop@upi&p%61=thief@upi",
         )) {
             withClue(text) { PayloadParser.parse(text) shouldBe Payload.Text(text) }
         }

@@ -3,20 +3,21 @@ package io.github.upperpanda1.urltoolbox.core.ui.result
 import io.github.upperpanda1.urltoolbox.core.payload.Iban
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.ui.R
+import io.github.upperpanda1.urltoolbox.core.ui.revealHidden
 
 internal fun payment(payment: Payload.Payment): PayloadView {
     val account = payment.account
     val isIban = account != null && Iban.hasTheForm(account)
     val rows =
         listOfNotNull(
-            payment.to?.let { plain(R.string.result_to, it) },
+            payment.to?.let { plain(R.string.result_to, revealHidden(it)) },
             account?.let { RowValue.Code(if (isIban) it.chunked(IBAN_GROUP).joinToString(" ") else it) }?.let {
                 PayloadRow(R.string.result_account, it)
             },
             payment.amount?.let {
                 plain(R.string.result_amount, listOfNotNull(it, payment.currency).joinToString(" "))
             },
-            payment.about?.let { plain(R.string.result_for, it) },
+            payment.about?.let { plain(R.string.result_for, revealHidden(it)) },
         )
     val whole = payment.whole
     return when {

@@ -13,11 +13,12 @@ internal object EmvParser {
         val objects = objects(text)?.takeIf { it["00"] == "01" && it.keys.last() == CHECKSUM }.orEmpty()
         val to = objects["59"].orNull()
         val currency = objects["53"]?.toIntOrNull()
-        if (to == null || currency == null || objects[CHECKSUM]?.length != CHECKSUM_LENGTH) return null
-        val amount = objects["54"]?.takeIf { it.isAmountOrNone() }.orNull()
+        val amount = objects["54"]?.removeSuffix(".").orNull()
+        val fits = objects[CHECKSUM]?.length == CHECKSUM_LENGTH && amount.isAmountOrNone() && objects["55"] !in FEES
+        if (!fits || to == null || currency == null) return null
         return Payload.Payment(
             to,
-            account = ACCOUNTS.firstNotNullOfOrNull { id -> objects[id]?.let(::objects)?.get("01") }.orNull(),
+            account = pixKey(objects),
             amount,
             currency = (letters(currency) ?: "$currency").takeIf { amount != null },
             about =
@@ -30,6 +31,14 @@ internal object EmvParser {
             whole = text,
         )
     }
+
+    /** Every scheme keeps its account in another place. Pix is the one whose manual says where (BR Code 2.0). */
+    private fun pixKey(objects: Map<String, String>): String? =
+        SCHEMES
+            .mapNotNull { objects[it]?.let(::objects) }
+            .firstOrNull { it["00"].equals("br.gov.bcb.pix", ignoreCase = true) }
+            ?.get("01")
+            .orNull()
 
     /** In their order, or null when the text isn't made of them to its end, or has one twice. */
     private fun objects(text: String): Map<String, String>? {
@@ -60,11 +69,14 @@ internal object EmvParser {
         return sum.toString(16).padStart(CHECKSUM_LENGTH, '0')
     }
 
-    private val ACCOUNTS = (26..51).map { it.toString() }
+    private val SCHEMES = (26..51).map { it.toString() }
     private const val CHECKSUM = "63"
     private const val CHECKSUM_LENGTH = 4
     private const val NAME = 2
     private const val HEAD = 4
+
+    /** A fee comes on top of the amount: a fixed one, or one in per cent. */
+    private val FEES = setOf("02", "03")
 
     /** Stands for "the payment app asks". */
     private const val ASK = "***"

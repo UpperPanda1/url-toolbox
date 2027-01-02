@@ -50,6 +50,9 @@ internal fun PayloadAction.toIntent(here: ZoneId = ZoneId.systemDefault()): Inte
                 .putExtra("sms_body", message.body)
         is PayloadAction.OpenMap -> Intent(Intent.ACTION_VIEW, mapUri(place))
         is PayloadAction.AddEvent -> eventIntent(event, here)
+        is PayloadAction.OpenAuthenticator -> Intent(Intent.ACTION_VIEW, uri.toUri().normalizeScheme())
+        PayloadAction.EsimSettings -> Intent(MANAGE_ESIMS)
+        is PayloadAction.OpenPayment -> Intent(Intent.ACTION_VIEW, uri.toUri().normalizeScheme())
         is PayloadAction.SearchWeb -> Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, words)
     }
 
@@ -141,6 +144,9 @@ private fun eventIntent(
     event.end?.let { intent.putExtra(CalendarContract.EXTRA_EVENT_END_TIME, it.toMillis(here)) }
     return intent
 }
+
+/** `EuiccManager.ACTION_MANAGE_EMBEDDED_SUBSCRIPTIONS`, which Android has since version 9. */
+private const val MANAGE_ESIMS = "android.telephony.euicc.action.MANAGE_EMBEDDED_SUBSCRIPTIONS"
 
 private val PHONE_KEYS =
     listOf(

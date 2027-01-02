@@ -2,10 +2,13 @@ package io.github.upperpanda1.urltoolbox.core.ui.result
 
 import io.github.upperpanda1.urltoolbox.core.payload.EventTime
 import java.time.DateTimeException
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.time.chrono.IsoChronology
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatterBuilder
 import java.time.format.FormatStyle
 import java.util.Locale
 
@@ -26,6 +29,16 @@ fun EventTime.asText(
             zoneOrNull(zoneId)?.let { dateTime.at(it, here).format(both) } ?: "${dateTime.format(both)} ($zoneId)"
     }
 }
+
+/** "November 22", in the order the language has it, for a day whose year isn't known for certain. */
+fun LocalDate.dayAndMonth(locale: Locale = Locale.getDefault()): String {
+    val whole =
+        DateTimeFormatterBuilder.getLocalizedDateTimePattern(FormatStyle.LONG, null, IsoChronology.INSTANCE, locale)
+    return format(DateTimeFormatter.ofPattern(AROUND_THE_YEAR.replace(whole, "").trim(), locale))
+}
+
+/** The year with the signs and quoted words that join it to the rest: `, y`, ` 'de' y`, `y年`. */
+private val AROUND_THE_YEAR = Regex("(?:'[^']*'|[\\s,])*y+(?:'[^']*'|[\\s,.\u5e74])*")
 
 /** When it is, in epoch milliseconds, for a calendar app. All-day events are midnight UTC, as calendars expect. */
 fun EventTime.toMillis(here: ZoneId = ZoneId.systemDefault()): Long =

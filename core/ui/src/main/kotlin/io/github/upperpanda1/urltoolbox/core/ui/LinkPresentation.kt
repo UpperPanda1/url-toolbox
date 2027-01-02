@@ -8,6 +8,8 @@ import io.github.upperpanda1.urltoolbox.core.model.Severity
 import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
+import io.github.upperpanda1.urltoolbox.core.payload.ServiceCode
+import io.github.upperpanda1.urltoolbox.core.payload.serviceCode
 import io.github.upperpanda1.urltoolbox.core.url.finding
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceAssessment
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceStop
@@ -241,12 +243,18 @@ private fun reasonsOf(
 
 /**
  * Whether "Make QR code" is offered for a scanned code. Not for the number under a barcode, which means nothing in a
- * QR code, and not to pass on something that can run code.
+ * QR code, not for a secret or somebody's ticket, and not to pass on what would harm the next one: what can run code,
+ * forwards calls or pays to an account that can't be right.
  *
  * @param inspection the check of the link it is or holds.
  */
 fun Payload.canBeRemade(inspection: UrlInspection?): Boolean =
-    this !is Payload.Product && inspection?.let(::nonWebOf)?.dangerous != true
+    when (this) {
+        is Payload.Product, is Payload.BoardingPass, is Payload.LoginKey, is Payload.Esim -> false
+        is Payload.Payment -> isSound
+        is Payload.Phone -> serviceCode() !is ServiceCode.ForwardsCalls
+        else -> inspection?.let(::nonWebOf)?.dangerous != true
+    }
 
 private fun nonWebOf(inspection: UrlInspection): NonWeb? {
     if (inspection.cleanedUrl != null) return null

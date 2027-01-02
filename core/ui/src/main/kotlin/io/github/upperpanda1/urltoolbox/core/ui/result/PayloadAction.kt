@@ -3,7 +3,9 @@ package io.github.upperpanda1.urltoolbox.core.ui.result
 import android.os.Build
 import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
+import io.github.upperpanda1.urltoolbox.core.payload.ServiceCode
 import io.github.upperpanda1.urltoolbox.core.payload.WifiSecurity
+import io.github.upperpanda1.urltoolbox.core.payload.serviceCode
 
 /** What another app does with a code: the first button under its card (ui-build-plan.md §5.4). */
 sealed interface PayloadAction {
@@ -21,8 +23,23 @@ sealed interface PayloadAction {
         val email: Payload.Email,
     ) : PayloadAction
 
+    /** @property anyway dialled, it does something a person should think twice about. */
     data class Dial(
         val number: String,
+        val anyway: Boolean = false,
+    ) : PayloadAction
+
+    /** [uri] is `otpauth:` or its export, which only authenticators take. */
+    data class OpenAuthenticator(
+        val uri: String,
+    ) : PayloadAction
+
+    /** Android's own page for eSIMs, where the code is pasted: there is no way to hand it over that isn't Google's. */
+    data object EsimSettings : PayloadAction
+
+    /** Every payment app shows what it read and asks before it pays. */
+    data class OpenPayment(
+        val uri: String,
     ) : PayloadAction
 
     data class WriteMessage(
@@ -49,13 +66,16 @@ fun Payload.mainAction(sdk: Int = Build.VERSION.SDK_INT): PayloadAction? =
         is Payload.Wifi -> if (canConnect(sdk)) PayloadAction.Connect(this) else PayloadAction.WifiSettings
         is Payload.Contact -> PayloadAction.AddContact(this)
         is Payload.Email -> PayloadAction.WriteEmail(this)
-        is Payload.Phone -> PayloadAction.Dial(number)
+        is Payload.Phone -> PayloadAction.Dial(number, anyway = serviceCode() is ServiceCode.ForwardsCalls)
         is Payload.Sms -> PayloadAction.WriteMessage(this)
         is Payload.Geo -> PayloadAction.OpenMap(this)
         // A calendar needs to know when.
         is Payload.Event -> PayloadAction.AddEvent(this).takeIf { start != null }
         is Payload.Product -> PayloadAction.SearchWeb(code).takeIf { checkDigitValid }
-        is Payload.Link, is Payload.Text -> null
+        is Payload.LoginKey -> PayloadAction.OpenAuthenticator(uri)
+        is Payload.Esim -> PayloadAction.EsimSettings
+        is Payload.Payment -> uri?.takeIf { isSound }?.let { PayloadAction.OpenPayment(it) }
+        is Payload.Link, is Payload.Text, is Payload.BoardingPass -> null
     }
 
 /**

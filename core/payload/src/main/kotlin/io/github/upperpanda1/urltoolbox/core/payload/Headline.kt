@@ -21,7 +21,7 @@ fun Payload.headline(): String? =
         is Payload.LoginKey -> listOfNotNull(issuer, account).joinToString(" \u00B7 ").ifEmpty { null }
         is Payload.Esim -> provider
         is Payload.Payment -> to ?: account
-        is Payload.BoardingPass -> legs.first().let { "${it.flight} \u00B7 ${it.from} \u2192 ${it.to}" }
+        is Payload.BoardingPass -> legs.first().let { "${it.flight} \u00B7 ${it.from} \u2013 ${it.to}" }
     }
 
 /** Only an address or a name to look up: Android writes such a place as 0, 0 (`geo:0,0?q=Main+Street+5`). */

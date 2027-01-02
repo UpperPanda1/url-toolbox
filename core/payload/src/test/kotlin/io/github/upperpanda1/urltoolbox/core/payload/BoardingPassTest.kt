@@ -64,7 +64,7 @@ class BoardingPassTest {
     @Test
     fun theLineThatNamesIt() {
         pass("M1LEOPOLD/EMR         EZQ7O92 GVALHRBA 00723319C002F00009100").headline() shouldBe
-            "BA 723 \u00B7 GVA to LHR".replace(" to ", " \u2192 ")
+            "BA 723 \u00B7 GVA \u2013 LHR"
     }
 
     /** The pass has no year. The nearest one is meant, and it decides which day the 60th is. */

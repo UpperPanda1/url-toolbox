@@ -455,4 +455,27 @@ class LinkPresentationTest {
     fun rememberedAs_whatIsNoWebsite_stillHasNoOpen() {
         present("mailto:a@example.org").rememberedAs(Verdict.DANGER).open shouldBe OpenAction.None
     }
+
+    private val newSite = Finding(FindingKind.NEW_SITE, Severity.CAUTION, "example.net")
+
+    /** What the card said about a link that hides where it goes doesn't fit a warning any more. */
+    @Test
+    fun withNewSites_isCareful_andDropsTheLineThatNoLongerFits() {
+        val hides = present(engine.inspectUrl("https://bit.ly/3xYz"))
+        hides.context shouldBe CardContext.HidesDestination
+
+        val view = hides.withNewSites(listOf(newSite))
+
+        view.verdict shouldBe Verdict.CAUTION
+        view.context shouldBe null
+        view.open shouldBe OpenAction.OpenAnyway
+        view.reasons.last().finding shouldBe newSite
+    }
+
+    @Test
+    fun withNewSites_besideAnOldWarning_keepsItsLine() {
+        val old = present(engine.inspectUrl("https://www.example.net/")).rememberedAs(Verdict.CAUTION)
+        old.withNewSites(listOf(newSite)).context shouldBe CardContext.Remembered
+        old.withNewSites(emptyList()) shouldBe old
+    }
 }

@@ -68,25 +68,30 @@ internal fun PayloadCard(
                     },
             )
         }
-        rows.forEach { Line(it) }
+        PayloadRows(rows)
         note?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
     }
 }
+
+/** The lines alone, for a card that has its own heading. */
+@Composable
+internal fun PayloadRows(rows: List<PayloadRow>) = rows.forEach { Line(it) }
 
 @Composable
 private fun Line(row: PayloadRow) {
     val label = row.label
     if (label == null) {
-        Value(row.value)
+        Value(row.value, name = "")
         return
     }
+    val name = stringResource(label)
     val density = LocalDensity.current
     val style = MaterialTheme.typography.bodyMedium
     if (row.value is RowValue.Link && density.fontScale >= BIG_FONT) {
         // Beside its label a big link would have room for ten letters, and even its domain would be broken up.
         Column(Modifier.semantics(mergeDescendants = true) {}) {
-            Label(label)
-            Value(row.value)
+            Label(name)
+            Value(row.value, name)
         }
         return
     }
@@ -97,25 +102,27 @@ private fun Line(row: PayloadRow) {
         Modifier.semantics(mergeDescendants = row.value !is RowValue.Secret) {},
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
-        Label(label, Modifier.width(labelWidth))
-        Value(row.value, Modifier.weight(1f))
+        Label(name, Modifier.width(labelWidth))
+        Value(row.value, name, Modifier.weight(1f))
     }
 }
 
 @Composable
 private fun Label(
-    @StringRes text: Int,
+    text: String,
     modifier: Modifier = Modifier,
 ) = Text(
-    stringResource(text),
+    text,
     style = MaterialTheme.typography.bodyMedium,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
     modifier = modifier,
 )
 
+/** @param name what the line is called, for a button that TalkBack has to tell from others. */
 @Composable
 private fun Value(
     value: RowValue,
+    name: String,
     modifier: Modifier = Modifier,
 ) {
     val body = MaterialTheme.typography.bodyMedium
@@ -126,7 +133,8 @@ private fun Value(
             UrlText(value.url, value.registrableDomain, modifier, color = MaterialTheme.colorScheme.onSurface)
         is RowValue.Named -> Text(stringResource(value.text), style = body, modifier = modifier)
         is RowValue.Time -> Text(remember(value) { value.time.asText() }, style = body, modifier = modifier)
-        is RowValue.Secret -> Secret(value.text, modifier)
+        is RowValue.DayOfYear -> Text(remember(value) { value.day.dayAndMonth() }, style = body, modifier = modifier)
+        is RowValue.Secret -> Secret(value.text, name, modifier)
     }
 }
 
@@ -159,6 +167,7 @@ private fun LongText(
 @Composable
 private fun Secret(
     text: String,
+    name: String,
     modifier: Modifier = Modifier,
 ) {
     var shown by remember(text) { mutableStateOf(false) }
@@ -167,7 +176,7 @@ private fun Secret(
     val actionFor =
         stringResource(
             if (shown) R.string.fold_hide_section else R.string.fold_show_section,
-            stringResource(R.string.result_password),
+            name,
         )
     Row(modifier) {
         // Always the same number of dots, so they don't give the length away.

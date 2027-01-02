@@ -21,22 +21,31 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import io.github.upperpanda1.urltoolbox.core.designsystem.icon.PixelIcons
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.model.UrlInspection
 import io.github.upperpanda1.urltoolbox.core.model.Verdict
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
+import io.github.upperpanda1.urltoolbox.core.payload.isSecret
+import io.github.upperpanda1.urltoolbox.core.payload.onThePackage
 import io.github.upperpanda1.urltoolbox.core.qr.Barcode
+import io.github.upperpanda1.urltoolbox.core.ui.FoldCard
 import io.github.upperpanda1.urltoolbox.core.ui.LinkActions
 import io.github.upperpanda1.urltoolbox.core.ui.LinkAnswer
 import io.github.upperpanda1.urltoolbox.core.ui.LinkView
 import io.github.upperpanda1.urltoolbox.core.ui.MakeWords
+import io.github.upperpanda1.urltoolbox.core.ui.NoteRow
 import io.github.upperpanda1.urltoolbox.core.ui.QuietAction
 import io.github.upperpanda1.urltoolbox.core.ui.QuietWords
 import io.github.upperpanda1.urltoolbox.core.ui.R
@@ -238,12 +247,19 @@ internal fun ResultContent(
         }?.takeIf { inspection?.url != null }
     // Once, with the first words there are.
     val showBarcode: @Composable () -> Unit = {
-        barcode?.let { ShowBarcode(it, payload, inspection?.registrableDomain) }
+        barcode?.takeUnless { payload.isSecret }?.let { ShowBarcode(it, payload, inspection?.registrableDomain) }
     }
     val view = payloadView(payload)?.takeUnless { onlyALink }
     SheetColumn {
         view?.let {
-            PayloadCard(payload.type.look(), view.rows, Modifier.testTag("result_card"), view.note)
+            val look = payload.type.look()
+            PayloadCard(
+                look.copy(name = view.name ?: look.name),
+                view.rows,
+                Modifier.testTag("result_card"),
+                view.note,
+            )
+            view.warning?.let { Warning(it) }
             Column {
                 PayloadButtons(view, payload.mainAction(), actions, sayText = source?.oneLink == false)
                 QuietWords {
@@ -278,6 +294,7 @@ private fun LinkPart(
     LinkAnswer(view, actions.link, Modifier.testTag("result_link_card"))
     Reasons(view.reasons)
     TakenOutOf(view)
+    OnThePackage(source.text)
     Column {
         view.traceHost?.let { host ->
             TraceKey(host) { actions.check(source.copy(trace = true)) }
@@ -286,6 +303,33 @@ private fun LinkPart(
         MakeWords(view, actions.shorten, actions.makeCode.takeIf { source.oneLink }) {
             firstWord()
             QuietAction(stringResource(R.string.result_see_in_check)) { actions.check(source) }
+        }
+    }
+}
+
+/** What using the code would do, above the keys that do it. */
+@Composable
+private fun Warning(warning: PayloadWarning) =
+    NoteRow(
+        stringResource(warning.title),
+        stringResource(warning.text, warning.arg),
+        glyph = PixelIcons.VerdictDanger,
+        weight = stringResource(R.string.link_weight_danger),
+    )
+
+/** A link that is printed on a package says what bars and dates would: tills read the same code. */
+@Composable
+private fun OnThePackage(link: String) {
+    val product = remember(link) { Payload.Link(link).onThePackage() } ?: return
+    val view = remember(product) { payloadView(product) } ?: return
+    var expanded by rememberSaveable { mutableStateOf(true) }
+    FoldCard(stringResource(R.string.result_on_the_package), expanded, onToggle = { expanded = !expanded }) {
+        Column(
+            Modifier.padding(end = Spacing.s),
+            verticalArrangement = Arrangement.spacedBy(Spacing.s),
+        ) {
+            PayloadRows(view.rows)
+            view.note?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
         }
     }
 }

@@ -189,7 +189,9 @@ class ResultSheetTest {
     fun showBarcode_isNotOfferedForGs1Fields() {
         show("(01)09521234543213(10)ABC", BarcodeFormat.CODE_128)
         compose.onNodeWithText("Show barcode").assertDoesNotExist()
-        compose.onNodeWithText("Make QR code").assertIsDisplayed()
+        // Nor as a QR code: without the mark that tills go by, its text means nothing to them.
+        compose.onNodeWithText("Make QR code").assertDoesNotExist()
+        compose.onNodeWithText("Product code").assertIsDisplayed()
     }
 
     @Test
@@ -246,5 +248,93 @@ class ResultSheetTest {
 
         compose.onNodeWithText("eno@U+202Eknab.example").assertIsDisplayed()
         revealHidden("Ada") shouldBe "Ada"
+    }
+
+    @Test
+    fun aLoginKey_isHidden_andGoesOnlyToAnAuthenticator() {
+        val key = "otpauth://totp/Example:alice?secret=JBSWY3DPEHPK3PXP"
+        show(key)
+
+        compose.onNodeWithText("Login key").assertIsDisplayed()
+        compose.onNodeWithText("JBSWY3DPEHPK3PXP", substring = true).assertDoesNotExist()
+        for (word in listOf("Search the web", "Make QR code", "Share", "Show barcode")) {
+            compose.onNodeWithText(word).assertDoesNotExist()
+        }
+        compose.onNodeWithText("Open in authenticator").performClick()
+        val started = shadowOf(compose.activity).nextStartedActivity
+        started.action shouldBe Intent.ACTION_VIEW
+        started.dataString shouldBe key
+
+        compose.onNodeWithContentDescription("Show Key").performClick()
+        compose.onNodeWithText("JBSWY3DPEHPK3PXP").assertIsDisplayed()
+    }
+
+    /** Its text stands under the barcode when it is shown, so it isn't offered, whatever kind of code it came in. */
+    @Test
+    fun anEsim_isNeverShownAsABarcode_andOpensAndroidsOwnPage() {
+        show("LPA:1\$rsp.example.com\$JQ-209U6H", BarcodeFormat.DATA_MATRIX)
+
+        compose.onNodeWithText("Show barcode").assertDoesNotExist()
+        compose.onNodeWithText("Search the web").assertDoesNotExist()
+        compose.onNodeWithText("eSIM settings").performClick()
+        shadowOf(compose.activity).nextStartedActivity.action shouldBe
+            "android.telephony.euicc.action.MANAGE_EMBEDDED_SUBSCRIPTIONS"
+    }
+
+    @Test
+    fun aCodeThatForwardsCalls_warns_andDialsOnlyAnyway() {
+        show("tel:*21*15551234567%23")
+
+        compose.onNodeWithText("This would forward your calls").assertIsDisplayed()
+        compose
+            .onNodeWithText("Dialled, it sends your calls to 15551234567. Scammers use this to get at your login codes.")
+            .assertIsDisplayed()
+        compose.onNodeWithText("Dial").assertDoesNotExist()
+        compose.onNodeWithText("Make QR code").assertDoesNotExist()
+        compose.onNodeWithText("Dial anyway").performClick()
+        val started = shadowOf(compose.activity).nextStartedActivity
+        started.action shouldBe Intent.ACTION_DIAL
+        started.data?.schemeSpecificPart shouldBe "*21*15551234567#"
+    }
+
+    @Test
+    fun aLinkOnAPackage_hasItsAnswerFirst_andWhatThePackageSaysBelow() {
+        show("https://id.gs1.org/01/09506000134352/10/ABC123?17=771231")
+
+        compose.onNodeWithText("Looks okay").assertIsDisplayed()
+        compose.onNodeWithText("On the package").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("9506000134352").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("ABC123").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun aPaymentLink_opensThePaymentApp_andABillDoesnt() {
+        val upi = "upi://pay?pa=shop@upi&pn=Corner%20Shop&am=120.00&cu=INR"
+        show(upi)
+
+        compose.onNodeWithText("Compare this with your bill", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Search the web").assertDoesNotExist()
+        compose.onNodeWithText("Open payment app").performClick()
+        shadowOf(compose.activity).nextStartedActivity.dataString shouldBe upi
+    }
+
+    @Test
+    fun aPaymentThatCantBeRight_isNotPassedOn() {
+        show("BCD\n002\n1\nSCT\n\nFranz Mustermann\nDE72110220330123456789\nEUR12.30")
+
+        compose.onNodeWithText("Don't pay with this code").assertIsDisplayed()
+        compose.onNodeWithText("The account number in it can't be right.").assertIsDisplayed()
+        compose.onNodeWithText("Make QR code").assertDoesNotExist()
+        compose.onNodeWithText("Share").assertDoesNotExist()
+    }
+
+    @Test
+    fun aBoardingPass_canBeShownAtTheGate_andIsNotSearchedFor() {
+        show("M1DESMARAIS/LUC       EABC123 YULFRAAC 0834 326J001A0025 100", BarcodeFormat.AZTEC)
+
+        compose.onNodeWithText("Boarding pass").assertIsDisplayed()
+        compose.onNodeWithText("Show barcode").assertExists()
+        compose.onNodeWithText("Search the web").assertDoesNotExist()
+        compose.onNodeWithText("Make QR code").assertDoesNotExist()
     }
 }

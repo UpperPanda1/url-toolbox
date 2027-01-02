@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import io.github.upperpanda1.urltoolbox.core.payload.EventTime
 import io.github.upperpanda1.urltoolbox.core.payload.Payload
 import io.github.upperpanda1.urltoolbox.core.ui.R
+import java.time.LocalDate
 
 /** One line of a code's card. */
 data class PayloadRow(
@@ -40,6 +41,11 @@ sealed interface RowValue {
     data class Time(
         val time: EventTime,
     ) : RowValue
+
+    /** Shown without its year, which the code doesn't say. */
+    data class DayOfYear(
+        val day: LocalDate,
+    ) : RowValue
 }
 
 /** What Copy puts on the clipboard, and what the button is called. */
@@ -49,21 +55,34 @@ data class CopyText(
     val secret: Boolean = false,
 )
 
+/** Why a code shouldn't be used, before the buttons that use it. [arg] goes into [text]. */
+data class PayloadWarning(
+    @param:StringRes val title: Int,
+    @param:StringRes val text: Int,
+    val arg: String = "",
+)
+
 /**
  * What the result sheet shows for a code that isn't a link (ui-build-plan.md §5.4).
  *
  * @property note one line about the code as a whole, such as a check digit that doesn't fit.
  * @property share the text Share sends; null where sharing makes little sense.
+ * @property name of the card, when the kind's own would mislead.
  */
 data class PayloadView(
     val rows: List<PayloadRow>,
     val copy: CopyText,
     val share: String? = null,
     @param:StringRes val note: Int? = null,
+    @param:StringRes val name: Int? = null,
+    val warning: PayloadWarning? = null,
 )
 
 /** Null for a link, which has its own card. */
-fun payloadView(payload: Payload): PayloadView? =
+fun payloadView(
+    payload: Payload,
+    today: LocalDate = LocalDate.now(),
+): PayloadView? =
     when (payload) {
         is Payload.Link -> null
         is Payload.Text ->
@@ -71,12 +90,15 @@ fun payloadView(payload: Payload): PayloadView? =
         is Payload.Wifi -> wifi(payload)
         is Payload.Contact -> contact(payload)
         is Payload.Email -> email(payload)
-        is Payload.Phone ->
-            PayloadView(listOf(PayloadRow(null, RowValue.Code(payload.number))), CopyText(payload.number))
+        is Payload.Phone -> phone(payload)
         is Payload.Sms -> sms(payload)
         is Payload.Geo -> geo(payload)
         is Payload.Event -> event(payload)
-        is Payload.Product -> product(payload)
+        is Payload.Product -> product(payload, today)
+        is Payload.LoginKey -> loginKey(payload)
+        is Payload.Esim -> esim(payload)
+        is Payload.Payment -> payment(payload)
+        is Payload.BoardingPass -> boardingPass(payload, today)
     }
 
 internal fun plain(
@@ -97,6 +119,7 @@ internal fun List<PayloadRow>.text(): String =
             is RowValue.Code -> value.text
             is RowValue.Link -> value.url
             is RowValue.Time -> value.time.asText()
+            is RowValue.DayOfYear -> value.day.dayAndMonth()
             // Passwords have their own button, and names of settings aren't what someone wants to paste.
             is RowValue.Secret, is RowValue.Named -> ""
         }

@@ -141,6 +141,11 @@
     <string name="kind_place">Place</string>
     <string name="kind_event">Event</string>
     <string name="kind_product">Product code</string>
+    <string name="kind_login_key">Login key</string>
+    <string name="kind_esim">eSIM</string>
+    <string name="kind_payment">Payment</string>
+    <string name="kind_boarding_pass">Boarding pass</string>
+    <string name="kind_service_code">Service code</string>
     <!-- Names of the lines on a card -->
     <string name="result_network">Network</string>
     <string name="result_security">Security</string>
@@ -151,6 +156,34 @@
     <string name="result_security_enterprise">Work or school login</string>
     <string name="result_password">Password</string>
     <string name="result_password_hidden">Hidden</string>
+    <!-- Login keys and eSIMs, payments, packages, boarding passes (ui-build-plan.md §17) -->
+    <string name="result_for">For</string>
+    <string name="result_account">Account</string>
+    <string name="result_key">Key</string>
+    <string name="result_several_keys">This code holds several login keys, as an authenticator app exports them.</string>
+    <string name="result_provider">Provider</string>
+    <string name="result_code">Code</string>
+    <string name="result_amount">Amount</string>
+    <string name="result_compare">Compare this with your bill before you pay. Scammers put their own codes over real ones.</string>
+    <string name="result_dont_pay">Don\'t pay with this code</string>
+    <string name="result_wrong_account">The account number in it can\'t be right.</string>
+    <string name="result_wrong_code">It was changed or misread.</string>
+    <string name="result_use_by">Use by</string>
+    <string name="result_best_before">Best before</string>
+    <string name="result_sell_by">Sell by</string>
+    <string name="result_packed">Packed</string>
+    <string name="result_made">Made</string>
+    <string name="result_batch">Batch</string>
+    <string name="result_serial">Serial no.</string>
+    <string name="result_use_by_passed">The use-by date has passed.</string>
+    <string name="result_on_the_package">On the package</string>
+    <string name="result_flight">Flight</string>
+    <string name="result_route">Route</string>
+    <string name="result_date">Date</string>
+    <string name="result_seat">Seat</string>
+    <string name="result_service_code">Your phone or network runs this when you dial it.</string>
+    <string name="result_forwards_title">This would forward your calls</string>
+    <string name="result_forwards_text">Dialled, it sends your calls to %1$s. Scammers use this to get at your login codes.</string>
     <string name="result_name">Name</string>
     <string name="result_company">Company</string>
     <string name="result_job">Job title</string>
@@ -180,12 +213,19 @@
     <string name="result_add_contact">Add contact</string>
     <string name="result_write_email">Write email</string>
     <string name="result_dial">Dial</string>
+    <string name="result_dial_anyway">Dial anyway</string>
+    <string name="result_open_authenticator">Open in authenticator</string>
+    <string name="result_esim_settings">eSIM settings</string>
+    <string name="result_open_payment">Open payment app</string>
     <string name="result_write_message">Write message</string>
     <string name="result_open_map">Open in maps</string>
     <string name="result_add_event">Add to calendar</string>
     <string name="result_search_web">Search the web</string>
     <string name="result_copy_password">Copy password</string>
     <string name="result_copy_name">Copy name</string>
+    <string name="result_copy_key">Copy key</string>
+    <string name="result_copy_code">Copy code</string>
+    <string name="result_copy_account">Copy account</string>
     <string name="result_network_saved">Network saved.</string>
     <string name="result_no_app">No app can do that.</string>
     <!-- A QR code made here (ui-build-plan.md §7) -->

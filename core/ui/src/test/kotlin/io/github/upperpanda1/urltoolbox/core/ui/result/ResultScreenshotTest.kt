@@ -65,7 +65,26 @@ class ResultScreenshotTest {
             "event" to
                 "BEGIN:VEVENT\nSUMMARY:Pixel party\nLOCATION:Cafe Pixel\nDTSTART:20270101T200000Z\n" +
                 "DTEND:20270101T230000Z\nEND:VEVENT",
+            "loginKey" to "otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP",
+            "severalLoginKeys" to "otpauth-migration://offline?data=CjEKCkhlbGxvId6tvu8SGEV4",
+            "esim" to "LPA:1\$rsp.example.com\$JQ-209U6H-6I82J5",
+            "payment" to
+                "BCD\n002\n1\nSCT\n\nFranz Mustermann\nDE71110220330123456789\nEUR12.30\n\n\nInvoice 2026-114",
+            "paymentWrong" to
+                "BCD\n002\n1\nSCT\n\nFranz Mustermann\nDE72110220330123456789\nEUR12.30\n\n\nInvoice 2026-114",
+            "paymentLink" to "upi://pay?pa=shop@upi&pn=Corner%20Shop&am=120.00&cu=INR",
+            "serviceCode" to "tel:*%2306%23",
+            "forwardsCalls" to "tel:*21*15551234567%23",
+            "packageLink" to "https://id.gs1.org/01/09506000134352/10/ABC123?17=771231",
         )
+
+    private val pack = PayloadParser.parse("(01)09506000134352(17)771231(15)771130(10)ABC123", BarcodeFormat.DATA_MATRIX)
+    private val packTooOld = PayloadParser.parse("(01)09506000134352(17)200131", BarcodeFormat.DATA_MATRIX)
+
+    /** The 32nd day is 1 February in every year, so the picture never changes. */
+    private val pass =
+        PayloadParser.parse("M1DESMARAIS/LUC       EABC123 YULFRAAC 0834 032J001A0025 100", BarcodeFormat.AZTEC)
+    private val passCode = BarcodeEncoder.encode("M1DESMARAIS/LUC       EABC123 YULFRAAC 0834 032J001A0025 100", BarcodeFormat.AZTEC)
 
     private fun capture(
         name: String,
@@ -111,6 +130,9 @@ class ResultScreenshotTest {
         val bars = BarcodeEncoder.encode("4006381333931", BarcodeFormat.EAN_13)
         capture("productRight_light", product, dark = false, bars)
         capture("card_light", card, dark = false, BarcodeEncoder.encode("Member 0042", BarcodeFormat.CODE_128))
+        capture("package_light", pack, dark = false)
+        capture("packageTooOld_light", packTooOld, dark = false)
+        capture("boardingPass_light", pass, dark = false, passCode)
     }
 
     @Test
@@ -120,6 +142,9 @@ class ResultScreenshotTest {
         val bars = BarcodeEncoder.encode("4006381333931", BarcodeFormat.EAN_13)
         capture("productRight_dark", product, dark = true, bars)
         capture("card_dark", card, dark = true, BarcodeEncoder.encode("Member 0042", BarcodeFormat.CODE_128))
+        capture("package_dark", pack, dark = true)
+        capture("packageTooOld_dark", packTooOld, dark = true)
+        capture("boardingPass_dark", pass, dark = true, passCode)
     }
 
     /** A short link from the Library, as its sheet shows it, to a harmless place and to a worrying one. */
@@ -198,6 +223,17 @@ class ResultScreenshotTest {
                 }
             }
             scannedText(picture) shouldBe text
+        }
+    }
+
+    /** The longest lines there are: an account number beside its label, and two keys with long names. */
+    @Test
+    @Config(qualifiers = "w360dp-h1600dp-xhdpi")
+    fun small_andFontScale2() {
+        for (name in listOf("payment", "loginKey", "forwardsCalls")) {
+            capture("${name}_small", payload(name), dark = false)
+            val big = RoborazziComposeOptions.Builder().fontScale(2f).build()
+            capture("${name}_fontScale2", payload(name), dark = false, options = big)
         }
     }
 

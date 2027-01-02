@@ -24,4 +24,8 @@ fun ContentType.look(): KindLook =
         ContentType.GEO -> KindLook(CodeIcons.Place, R.string.kind_place)
         ContentType.EVENT -> KindLook(CodeIcons.Event, R.string.kind_event)
         ContentType.PRODUCT -> KindLook(CodeIcons.Product, R.string.kind_product)
+        ContentType.LOGIN_KEY -> KindLook(CodeIcons.Key, R.string.kind_login_key)
+        ContentType.ESIM -> KindLook(CodeIcons.Sim, R.string.kind_esim)
+        ContentType.PAYMENT -> KindLook(CodeIcons.Pay, R.string.kind_payment)
+        ContentType.BOARDING_PASS -> KindLook(CodeIcons.Ticket, R.string.kind_boarding_pass)
     }

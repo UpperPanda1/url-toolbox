@@ -161,4 +161,136 @@ class PayloadViewTest {
         Payload.Event("Party", start = null).mainAction(37).shouldBeNull()
         Payload.Text("x").mainAction(37).shouldBeNull()
     }
+
+    private val today = LocalDate.of(2027, 1, 2)
+
+    private fun onThatDay(
+        text: String,
+        format: BarcodeFormat = BarcodeFormat.DATA_MATRIX,
+    ) = payloadView(PayloadParser.parse(text, format), today)!!
+
+    @Test
+    fun loginKey_isHidden_andCopiedAsASecret_andNeverShared() {
+        val view = view("otpauth://totp/Example:alice?secret=JBSWY3DPEHPK3PXP")
+
+        view.rows shouldBe
+            listOf(
+                PayloadRow(R.string.result_for, RowValue.Plain("Example")),
+                PayloadRow(R.string.result_account, RowValue.Plain("alice")),
+                PayloadRow(R.string.result_key, RowValue.Secret("JBSWY3DPEHPK3PXP")),
+            )
+        view.copy shouldBe CopyText("JBSWY3DPEHPK3PXP", R.string.result_copy_key, secret = true)
+        view.share.shouldBeNull()
+        view.note.shouldBeNull()
+        val all = view("otpauth-migration://offline?data=abc")
+        all.copy shouldBe CopyText("otpauth-migration://offline?data=abc", R.string.result_copy_key, secret = true)
+        all.note shouldBe R.string.result_several_keys
+        all.rows shouldBe emptyList()
+    }
+
+    @Test
+    fun esim_hidesItsCode_andCopiesWhatAndroidAsksFor() {
+        val view = view("LPA:1\$rsp.example.com\$JQ-209U6H")
+
+        view.value(R.string.result_provider) shouldBe RowValue.Code("rsp.example.com")
+        view.value(R.string.result_code) shouldBe RowValue.Secret("JQ-209U6H")
+        view.copy shouldBe CopyText("LPA:1\$rsp.example.com\$JQ-209U6H", R.string.result_copy_code, secret = true)
+        view.share.shouldBeNull()
+        view("LPA:1\$rsp.example.com\$").rows.map { it.label } shouldBe listOf(R.string.result_provider)
+    }
+
+    @Test
+    fun aCodeThatForwardsCalls_saysWhereTo_beforeTheKeys() {
+        val view = view("tel:**21*15551234567%23")
+
+        view.name shouldBe R.string.kind_service_code
+        view.warning shouldBe
+            PayloadWarning(R.string.result_forwards_title, R.string.result_forwards_text, "15551234567")
+        val other = view("tel:*%2306%23")
+        other.name shouldBe R.string.kind_service_code
+        other.warning.shouldBeNull()
+        other.note shouldBe R.string.result_service_code
+        view("tel:+431234").let { listOf(it.name, it.warning, it.note) } shouldBe listOf(null, null, null)
+    }
+
+    @Test
+    fun aPackage_saysDatesAndBatch_andWhenItsDateHasPassed() {
+        val view = onThatDay("(01)09506000134352(15)270301(17)271231(10)ABC(21)7")
+
+        view.rows shouldBe
+            listOf(
+                PayloadRow(null, RowValue.Code("9506000134352")),
+                PayloadRow(R.string.result_use_by, RowValue.Time(EventTime.Day(LocalDate.of(2027, 12, 31)))),
+                PayloadRow(R.string.result_best_before, RowValue.Time(EventTime.Day(LocalDate.of(2027, 3, 1)))),
+                PayloadRow(R.string.result_batch, RowValue.Code("ABC")),
+                PayloadRow(R.string.result_serial, RowValue.Code("7")),
+            )
+        view.copy.text shouldBe "9506000134352"
+        view.note.shouldBeNull()
+        onThatDay("(01)09506000134352(17)270102").note.shouldBeNull()
+        onThatDay("(01)09506000134352(17)270101").note shouldBe R.string.result_use_by_passed
+        // "Best before" isn't a date after which something is bad.
+        onThatDay("(01)09506000134352(15)260101").note.shouldBeNull()
+    }
+
+    private val bill = "BCD\n002\n1\nSCT\n\nFranz Mustermann\nDE71110220330123456789\nEUR12.3\n\n\nInvoice 7"
+
+    @Test
+    fun aPayment_saysWhoGetsHowMuch_andThatItShouldBeCompared() {
+        val view = view(bill)
+
+        view.rows shouldBe
+            listOf(
+                PayloadRow(R.string.result_to, RowValue.Plain("Franz Mustermann")),
+                PayloadRow(R.string.result_account, RowValue.Code("DE71 1102 2033 0123 4567 89")),
+                PayloadRow(R.string.result_amount, RowValue.Plain("12.3 EUR")),
+                PayloadRow(R.string.result_for, RowValue.Plain("Invoice 7")),
+            )
+        view.copy shouldBe CopyText("DE71110220330123456789", R.string.result_copy_account)
+        view.note shouldBe R.string.result_compare
+        view("upi://pay?pa=shop@upi").let {
+            it.rows shouldBe listOf(PayloadRow(R.string.result_account, RowValue.Code("shop@upi")))
+            it.copy shouldBe CopyText("shop@upi", R.string.result_copy_account)
+            // "Open payment app" stands there already, and three long keys need two lines.
+            it.share.shouldBeNull()
+        }
+    }
+
+    /** Nothing that looks like the thing to do stands under a code that is wrong. */
+    @Test
+    fun aPaymentThatCantBeRight_saysSo_andOffersNoAccount() {
+        val view = view(bill.replace("DE71", "DE72"))
+
+        view.warning shouldBe PayloadWarning(R.string.result_dont_pay, R.string.result_wrong_account)
+        view.note.shouldBeNull()
+        view.copy.label shouldBe R.string.link_copy
+        view.share.shouldBeNull()
+        view("00020152040000530398654041.505802BR5901N6001C63040000").warning shouldBe
+            PayloadWarning(R.string.result_dont_pay, R.string.result_wrong_code)
+    }
+
+    /** Pix and others are paid by pasting the whole code into the bank's app. */
+    @Test
+    fun anEmvCode_isCopiedWhole() {
+        val code =
+            "00020104141234567890123426580014BR.GOV.BCB.PIX0136123e4567-e12b-12d1-a456-42665544000027300012BR.COM.OUTRO" +
+                "011001234567895204000053039865406123.455802BR5917NOME DO RECEBEDOR6008BRASILIA61087007490062190515" +
+                "RP12345678-201980390012BR.COM.OUTRO01190123.ABCD.3456.WXYZ6304AD38"
+        view(code).copy shouldBe CopyText(code, R.string.result_copy_code)
+    }
+
+    @Test
+    fun aBoardingPass_saysEachFlight() {
+        val view = onThatDay("M1DESMARAIS/LUC       EABC123 YULFRAAC 0834 326J001A0025 100", BarcodeFormat.PDF_417)
+
+        view.rows shouldBe
+            listOf(
+                PayloadRow(R.string.result_name, RowValue.Plain("LUC DESMARAIS")),
+                PayloadRow(R.string.result_flight, RowValue.Plain("AC 834")),
+                PayloadRow(R.string.result_route, RowValue.Plain("YUL \u2013 FRA")),
+                PayloadRow(R.string.result_date, RowValue.DayOfYear(LocalDate.of(2026, 11, 22))),
+                PayloadRow(R.string.result_seat, RowValue.Plain("1A")),
+            )
+        view.share.shouldBeNull()
+    }
 }

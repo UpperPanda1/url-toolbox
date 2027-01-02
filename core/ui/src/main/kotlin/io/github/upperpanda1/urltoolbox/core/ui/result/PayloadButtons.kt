@@ -33,7 +33,9 @@ internal fun PayloadButtons(
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         main?.let {
-            PixelButton(onClick = { actions.launch(it) }, style = PixelButtonStyle.Filled) {
+            val doubtful = it is PayloadAction.Dial && it.anyway
+            val style = if (doubtful) PixelButtonStyle.Outlined else PixelButtonStyle.Filled
+            PixelButton(onClick = { actions.launch(it) }, style = style) {
                 Text(stringResource(it.label()))
             }
         }
@@ -68,7 +70,10 @@ private fun PayloadAction.label(): Int =
         PayloadAction.WifiSettings -> R.string.result_wifi_settings
         is PayloadAction.AddContact -> R.string.result_add_contact
         is PayloadAction.WriteEmail -> R.string.result_write_email
-        is PayloadAction.Dial -> R.string.result_dial
+        is PayloadAction.Dial -> if (anyway) R.string.result_dial_anyway else R.string.result_dial
+        is PayloadAction.OpenAuthenticator -> R.string.result_open_authenticator
+        PayloadAction.EsimSettings -> R.string.result_esim_settings
+        is PayloadAction.OpenPayment -> R.string.result_open_payment
         is PayloadAction.WriteMessage -> R.string.result_write_message
         is PayloadAction.OpenMap -> R.string.result_open_map
         is PayloadAction.AddEvent -> R.string.result_add_event

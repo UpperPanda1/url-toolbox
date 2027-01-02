@@ -1468,7 +1468,24 @@ Card, rows, hidden secret with "Show", note, keys, quiet words and closing line 
 
 The hidden key is read as "Key, hidden". The forwarding warning comes before the keys, for the eye and the ear. Nothing moves. Screenshots: each kind light and dark; login key shown; payment at double font size and on a small phone; the Library with one of each. Titles are in the pixel font and hold no numbers people act on (§12.7). Keys measured: 40 dp.
 
-## 18. Later screens
+## 18. M7f: an old copy of a dead page, and a list from the Library (2027-01-02)
+
+Facts and tasks: [M7f plan](../superpowers/plans/2027-01-02-m7f-old-copies-and-lists.md).
+
+| Where | What | Built from |
+|---|---|---|
+| Check, "Where it goes", after a trace that ended at a page that is gone (404, 410, or the name doesn't exist) | Small: "web.archive.org may have kept this page. It learns the link." · **Look for an old copy** | A quiet word, as "See the report" (§11). Last in the card, below "Trace redirects" where that shows |
+| Library, while items are selected | **Copy list** · **Share list** | Quiet words in a line below Folder, Tags and Delete, as under a result's keys (§6.6). No fourth key |
+
+- The old copies open in the browser. The app contacts nobody, and the link goes there without name, password and `#…`.
+- A list has one line for each item, in the order on the screen: a link whole, a text in one line, anything else what its card says. Passwords and login keys are never in it.
+- Too long for other apps to take: "That is too much for one list. Choose fewer items." Nothing is copied then.
+- After copying, the items stay selected: the next thing may be a folder for them.
+- On Android 8 to 12 the app itself says "Copied", for everything it copies. It said "Link copied" before, also of texts.
+
+Screenshots: the two ends of a trace, light and dark, double font size; the selection as before. Keys measured: 40 dp.
+
+## 19. Later screens
 
 Planned here, using the headings above, before each milestone starts: several codes in a row (M7e), rule updates (M9), and each settings page with the feature it
 belongs to. Each plan is reviewed against ui-ux.md before code is written.

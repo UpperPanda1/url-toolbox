@@ -120,6 +120,18 @@ class CheckScreenshotTest {
                         viaProxy = true,
                     ),
                 ),
+            "traceGone" to
+                CheckUiState(
+                    shortLink,
+                    checked(shortLink),
+                    TraceState.Done(
+                        TraceResult(
+                            listOf(tracedHops.first(), Hop("https://www.example.org/spring-recipes", 404)),
+                            TraceStop.ServerAnswered(404),
+                        ).assess(engine),
+                        viaProxy = false,
+                    ),
+                ),
             "traceNoAnswer" to
                 CheckUiState(
                     shortLink,
@@ -160,6 +172,16 @@ class CheckScreenshotTest {
         capture(
             "careful_fontScale2",
             states().getValue("careful"),
+            darkTheme = false,
+            options = RoborazziComposeOptions.Builder().fontScale(2f).build(),
+        )
+
+    @Test
+    @Config(qualifiers = "w411dp-h1900dp-xhdpi")
+    fun traceGone_fontScale2() =
+        capture(
+            "traceGone_fontScale2",
+            states().getValue("traceGone"),
             darkTheme = false,
             options = RoborazziComposeOptions.Builder().fontScale(2f).build(),
         )

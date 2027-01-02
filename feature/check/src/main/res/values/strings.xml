@@ -53,6 +53,8 @@
     <string name="check_stop_own_page">The short link answered with a page of its own instead of sending us on.</string>
 
     <!-- The card VirusTotal (ui-build-plan.md §11) -->
+    <string name="check_old_copy">Look for an old copy</string>
+    <string name="check_old_copy_learns">web.archive.org may have kept this page. It learns the link.</string>
     <string name="check_age_title">Age of the site</string>
     <string name="check_age_what">Many scam sites are only days or weeks old.</string>
     <string name="check_age_learns">Asks %1$s, the register for .%2$s. It learns the name %3$s, not the whole link.</string>

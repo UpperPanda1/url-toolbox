@@ -145,7 +145,7 @@ private fun Checked(
     TakenOutOf(view)
     if (view.removed.isNotEmpty()) CleanedCard(view.removed) { onEvent(CheckEvent.PutBack(it)) }
     view.traceHost?.let { host ->
-        TraceSection(host, trace, onEvent)
+        TraceSection(host, trace, onEvent, actions.open)
     }
     answer.age?.let { AgeSection(it, onEvent) }
     if (answer.asksAbout != null) {

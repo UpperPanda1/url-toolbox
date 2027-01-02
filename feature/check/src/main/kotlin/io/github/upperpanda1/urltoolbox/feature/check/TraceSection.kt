@@ -25,10 +25,13 @@ import androidx.compose.ui.unit.dp
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.ui.FoldCard
+import io.github.upperpanda1.urltoolbox.core.ui.QuietAction
 import io.github.upperpanda1.urltoolbox.core.ui.TraceKey
 import io.github.upperpanda1.urltoolbox.core.ui.UrlText
+import io.github.upperpanda1.urltoolbox.core.url.oldCopiesOf
 import io.github.upperpanda1.urltoolbox.core.url.trace.FailReason
 import io.github.upperpanda1.urltoolbox.core.url.trace.LeftBy
+import io.github.upperpanda1.urltoolbox.core.url.trace.TraceResult
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceStop
 
 @Composable
@@ -36,13 +39,17 @@ internal fun TraceSection(
     host: String,
     trace: TraceState,
     onEvent: (CheckEvent) -> Unit,
+    onOpenLink: (String) -> Unit,
 ) {
     var expanded by rememberSaveable { mutableStateOf(true) }
     FoldCard(stringResource(R.string.check_where), expanded, onToggle = { expanded = !expanded }) {
         Column(
             Modifier.padding(end = Spacing.s),
             verticalArrangement = Arrangement.spacedBy(Spacing.s),
-        ) { Trace(host, trace, onEvent) }
+        ) {
+            Trace(host, trace, onEvent)
+            (trace as? TraceState.Done)?.assessment?.result?.goneLink()?.let { OldCopies(it, onOpenLink) }
+        }
     }
 }
 
@@ -107,6 +114,26 @@ private fun Trace(
             }
         }
     }
+}
+
+/** For a page that is gone. The browser opens the list of its copies; the app contacts nobody. */
+@Composable
+private fun OldCopies(
+    link: String,
+    onOpenLink: (String) -> Unit,
+) {
+    val copies = oldCopiesOf(link) ?: return
+    Column {
+        Small(stringResource(R.string.check_old_copy_learns))
+        QuietAction(stringResource(R.string.check_old_copy)) { onOpenLink(copies) }
+    }
+}
+
+/** The page the trace ended at, when it isn't there any more. One that is slow or out of order still is. */
+private fun TraceResult.goneLink(): String? {
+    val end = stop
+    val gone = (end is TraceStop.ServerAnswered && end.status in GONE) || end == TraceStop.Failed(FailReason.NAME_NOT_FOUND)
+    return if (gone) hops.lastOrNull()?.url else null
 }
 
 private data class HopRow(
@@ -201,3 +228,4 @@ private fun ProxyNote() {
 private val SQUARE_SIZE = 12.dp
 private val SQUARE_LINE = 2.dp
 private const val HOP_LINES = 2
+private val GONE = setOf(404, 410)

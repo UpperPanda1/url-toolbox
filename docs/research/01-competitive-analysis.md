@@ -1,6 +1,6 @@
 # 01 · Competitive analysis of F-Droid apps
 
-**Date:** 2026-12-19, four of the apps read again 2026-12-28 ([review](../reviews/2026-12-28-app-and-roadmap-review.md) §3) · **Status:** Research complete · **Author:** Claude (research pass)
+**Date:** 2026-12-19, four of the apps read again 2026-12-28 ([review](../reviews/2026-12-28-app-and-roadmap-review.md) §3), Binary Eye again 2027-01-02 · **Status:** Research complete · **Author:** Claude (research pass)
 
 URL Toolbox combines five jobs that today are spread across separate F-Droid apps:
 shortening, QR generation, QR/barcode scanning with a saved library, link cleaning,
@@ -15,7 +15,7 @@ All facts come from the apps' F-Droid listings, READMEs and build files, read on
 | App | Category | License | Latest (F-Droid) | Notes |
 |---|---|---|---|---|
 | [URLCheck](https://f-droid.org/en/packages/com.trianguloy.urlchecker) | Link inspector | CC-BY-4.0 | 3.5 (Apr 2026) | Closest match to features 4 and 5. Modular checks. |
-| [Binary Eye](https://f-droid.org/en/packages/de.markusfisch.android.binaryeye) | Scanner + generator | MIT | 1.77.x (Dec 2026) | Best-in-class FOSS scanner, zxing-cpp. |
+| [Binary Eye](https://f-droid.org/en/packages/de.markusfisch.android.binaryeye) | Scanner + generator | MIT | 2.0.0 (read 2027-01-02) | Best-in-class FOSS scanner, zxing-cpp. |
 | [Barcode Scanner (Atharok)](https://f-droid.org/en/packages/com.atharok.barcodescanner) | Scanner + generator | GPL-3.0 | 1.26–1.27 (2026) | Material You, history, product lookups. |
 | [QR Scanner (PFA, SECUSO)](https://f-droid.org/en/packages/com.secuso.privacyFriendlyCodeScanner) | Scanner | GPL-3.0 | 4.6.19 (Feb 2026) | Security-usability research group; domain highlighting. |
 | [SecScanQR](https://f-droid.org/en/packages/de.t_dankworth.secscanqr/) | Scanner + generator | GPL-3.0 | 1.2.8 (2021) | Unmaintained since 2021. |
@@ -81,6 +81,7 @@ no F-Droid app offers multi-provider shortening. Nobody offers folders/tags for 
 - Generator **forms for Wi-Fi, contact, event, payment** codes.
 - F-Droid build pulls zxing-cpp from JitPack (removes a local AAR in the recipe), so
   native zxing-cpp is accepted by F-Droid. Takeaway: native decoding is fine for F-Droid.
+- **New in 2.0.0** [verified: its CHANGELOG and source, 2027-01-02]: says what boarding passes, bills, receipts, medicines, packages, payment codes, eSIMs, smart-home codes and login keys hold; asks before it searches the web for something private. We take the everyday half of it in M7d ([plan](../superpowers/plans/2027-01-02-m7d-codes-that-explain-themselves.md)). It warns about links by six rules offline and 22 short-link hosts; it doesn't know lookalikes, tracing or the age of a site.
 - Weakness: many permissions (location, Bluetooth, Wi-Fi, storage) because of feature
   breadth. We want a much smaller permission set.
 
@@ -139,6 +140,7 @@ no F-Droid app offers multi-provider shortening. Nobody offers folders/tags for 
 | 11 | Hosts/blocklist labelling (opt-in list download) | URLCheck | Could |
 | 12 | Duplicate-scan counting, hex/raw view | Binary Eye | Could |
 | 13 | Open-data product lookup for EAN/UPC. Instead "Search the web" since M7a: no host of ours to ask | Atharok | Later |
+| 14 | Say what payments, packages, eSIMs, boarding passes and login keys hold (M7d, planned) | Binary Eye 2.0.0 | Should |
 
 ## 5. Things we deliberately do differently
 

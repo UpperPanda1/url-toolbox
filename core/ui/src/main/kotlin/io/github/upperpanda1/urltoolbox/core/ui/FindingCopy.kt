@@ -74,6 +74,15 @@ fun Finding.copy(
                 null,
             )
         FindingKind.SCANNERS_FLAG_IT -> scannersCopy(host)
+        // Named, because after a trace it can be another site than the one on the card.
+        FindingKind.NEW_SITE ->
+            FindingCopy(
+                R.string.finding_new_site_title,
+                emptyList(),
+                R.string.finding_new_site_text,
+                listOf(evidence),
+                null,
+            )
         else -> {
             // Every other kind is a fixed title and sentence; FindingCopyTest checks that all kinds have copy.
             val fixed = fixedCopy.getValue(kind)

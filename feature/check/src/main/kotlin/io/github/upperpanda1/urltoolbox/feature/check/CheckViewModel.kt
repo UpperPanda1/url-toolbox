@@ -35,7 +35,7 @@ internal const val DEBOUNCE_MS = 150L
  * The Check screen's state (ui-build-plan.md §4.12). Checking runs offline as the text changes; tracing
  * contacts servers only after the reader taps Trace and, the first time, confirms the note (PR-2,
  * PR-3). The trace runs in [viewModelScope], so leaving the screen cancels it.
- * What VirusTotal knows is asked for only with its own key, in [LinkScan]; [KeepLink] saves the link when told to.
+ * What VirusTotal knows is asked for only with its own key, in [LinkScan], and how old the site is in [LinkAge]; [KeepLink] saves the link when told to.
  */
 @OptIn(FlowPreview::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 @Suppress("LongParameterList") // Hilt hands them over, and each is one thing the screen does.
@@ -46,6 +46,7 @@ class CheckViewModel
         private val offline: OfflineCheck,
         private val tracer: TraceRunner,
         private val scan: LinkScan,
+        private val age: LinkAge,
         private val library: KeepLink,
         private val settings: SettingsRepository,
         private val pendingInput: PendingCheckInput,
@@ -98,6 +99,7 @@ class CheckViewModel
 
         val uiState: StateFlow<CheckUiState> =
             checked
+                .combine(age.state(checked.map { it.site() })) { state, age -> state.copy(age = age) }
                 .combine(library.state(checked.map { it.answer()?.toKeep })) { state, kept -> state.copy(kept = kept) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CheckUiState())
 
@@ -130,6 +132,8 @@ class CheckViewModel
                 CheckEvent.LookUpRequested -> scan.ask(viewModelScope, scanNow = false, ::linkForScanners)
                 CheckEvent.ScanRequested -> scan.ask(viewModelScope, scanNow = true, ::linkForScanners)
                 CheckEvent.ScanCancelled -> scan.cancel()
+                is CheckEvent.AgeRequested -> age.ask(viewModelScope, event.site)
+                CheckEvent.AgeCancelled -> age.cancel()
                 is CheckEvent.Keep -> library.keep(viewModelScope, event.link)
                 CheckEvent.KeepFailureShown -> library.failureShown()
             }
@@ -207,6 +211,7 @@ class CheckViewModel
         private fun stopAsking() {
             stopTrace()
             scan.clear()
+            age.cancel()
         }
 
         private fun stopTrace() {
@@ -228,5 +233,8 @@ class CheckViewModel
             const val SAVED_ONE_LINK = "oneLink"
         }
     }
+
+private fun CheckUiState.site(): String? =
+    (result as? CheckResult.Checked)?.inspection?.siteToAskAbout(trace.assessment)
 
 private fun UrlInspection.linkForScanners(trace: TraceAssessment?) = present(this, trace).linkForScanners(trace)

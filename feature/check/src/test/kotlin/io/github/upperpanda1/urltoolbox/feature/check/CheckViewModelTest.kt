@@ -105,6 +105,7 @@ class CheckViewModelTest {
             OfflineCheck({ engine }, dispatcher),
             tracer,
             scan,
+            LinkAge(MadeUpRegister()),
             KeepLink(library),
             settings,
             pending,

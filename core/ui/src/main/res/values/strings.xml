@@ -95,6 +95,8 @@
     <string name="finding_scanner_found_title">One scanner flags the link you checked</string>
     <string name="finding_scanner_found_text">%1$s of %2$s scanners on VirusTotal flags the one on %3$s.</string>
     <string name="finding_loop_title">Redirects in a loop</string>
+    <string name="finding_new_site_title">This site is new</string>
+    <string name="finding_new_site_text">%1$s was registered less than a month ago. Honest sites are new once, too. Go on only if you know who runs it.</string>
     <string name="finding_loop_text">It keeps sending you back to a place it has already been.</string>
 
     <!-- A checked link: its card's one line of context (ui-build-plan.md §4.12) -->

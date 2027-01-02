@@ -100,6 +100,7 @@ class CheckScreenTest {
                 OfflineCheck({ engine }, Dispatchers.Default),
                 tracer,
                 scanners.scan(keys),
+                LinkAge(MadeUpRegister()),
                 KeepLink(library),
                 settings,
                 pending,

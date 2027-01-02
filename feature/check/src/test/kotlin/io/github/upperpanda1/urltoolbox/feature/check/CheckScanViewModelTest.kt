@@ -121,6 +121,7 @@ class CheckScanViewModelTest {
                 OfflineCheck({ engine }, dispatcher),
                 tracer,
                 scan,
+                LinkAge(MadeUpRegister()),
                 KeepLink(library),
                 settings,
                 PendingCheckInput(),

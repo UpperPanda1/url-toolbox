@@ -13,6 +13,7 @@ import io.github.upperpanda1.urltoolbox.core.url.trace.TraceAssessment
 import io.github.upperpanda1.urltoolbox.core.url.trace.TraceStop
 import io.github.upperpanda1.urltoolbox.core.url.webHostOf
 import io.github.upperpanda1.urltoolbox.core.url.with
+import io.github.upperpanda1.urltoolbox.core.url.withNewSite
 
 /** How the screen offers to open the link (ui-build-plan.md §4.12). */
 enum class OpenAction {
@@ -164,6 +165,24 @@ fun LinkView.rememberedAs(then: Verdict?): LinkView {
         verdict = then,
         context = CardContext.Remembered,
         open = if (open == OpenAction.None) open else OpenAction.OpenAnyway,
+    )
+}
+
+/**
+ * With sites that were registered only days ago, as their registers say. One of them makes the link a caution, or, when it
+ * imitates another, a danger.
+ */
+fun LinkView.withNewSites(new: List<Finding>): LinkView {
+    if (new.isEmpty()) return this
+    val beside = reasons.map { it.finding }
+    val worse = new.fold(verdict) { verdict, site -> verdict.withNewSite(site, beside) }
+    return copy(
+        verdict = worse,
+        context = context.takeIf { worse == verdict },
+        open = if (open == OpenAction.None) open else OpenAction.OpenAnyway,
+        reasons =
+            (reasons + new.map { Reason(it, host = null, registrableDomain = null) })
+                .sortedByDescending { it.finding.severity },
     )
 }
 

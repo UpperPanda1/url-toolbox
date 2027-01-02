@@ -469,7 +469,9 @@ class LinkPresentationTest {
         view.verdict shouldBe Verdict.CAUTION
         view.context shouldBe null
         view.open shouldBe OpenAction.OpenAnyway
-        view.reasons.last().finding shouldBe newSite
+        // That line said it hides where it goes; now a reason does.
+        view.reasons.map { it.finding.kind } shouldBe listOf(FindingKind.NEW_SITE, FindingKind.KNOWN_SHORTENER)
+        hides.reasons shouldBe emptyList()
     }
 
     @Test

@@ -14,11 +14,15 @@ class Registers {
         }
     }
 
-    /** The https address of the register for [site]'s ending, ending with "/", or null when none is listed. */
-    fun addressFor(site: String): String? =
-        site.takeIf { it.substringBeforeLast('.', "").isNotEmpty() && ' ' !in it }?.let {
-            addressOf[it.substringAfterLast('.').lowercase()]
-        }
+    /** The https address of the register for [site], ending with "/", or null when none is listed or could know it. */
+    fun addressFor(site: String): String? {
+        val name = site.substringBeforeLast('.', "")
+        val ending = site.substringAfterLast('.').lowercase()
+        // Only countries, by two letters or in their own script, give out names below a second ending. Anywhere else
+        // it is a page on somebody's site (foo.pages.dev), and its name is no business of the register's.
+        val isRentedPage = '.' in name && ending.length > 2 && !ending.startsWith("xn--")
+        return if (name.isEmpty() || ' ' in site || isRentedPage) null else addressOf[ending]
+    }
 
     private companion object {
         const val LIST = "/lists/registers.txt"

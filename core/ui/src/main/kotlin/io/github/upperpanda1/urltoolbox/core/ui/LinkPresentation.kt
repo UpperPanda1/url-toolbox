@@ -77,6 +77,7 @@ enum class CardContext {
  *   cleaned link; for a non-web link, the link as written (copied as text only).
  * @property traceHost the host a trace would contact first, or null when the link can't be traced.
  * @property shortenLink what "Shorten" hands over, [actionLink], or null when no service could shorten it.
+ * @property saidOnCard reasons that aren't in [reasons], because the line on the card says the same.
  * @property codeLink what "Make QR code" hands over, [actionLink], or null for a link that can run code.
  */
 data class LinkView(
@@ -93,6 +94,7 @@ data class LinkView(
     val shortenLink: String?,
     val codeLink: String?,
     val nonWeb: NonWeb?,
+    val saidOnCard: List<Reason> = emptyList(),
 )
 
 /**
@@ -125,6 +127,8 @@ fun present(
     // Nothing about a mailto: link was checked, so it gets neither the green card nor a warning.
     val shown = if (nonWeb != null && verdict < Verdict.CAUTION) Verdict.UNKNOWN else verdict
     val actionLink = destinationInspection?.cleanedUrl ?: inspection.cleanedUrl ?: url
+    val (reasons, saidOnCard) =
+        (reasonsOf(inspection, assessment) + scanners).apartFromTheCard(shown, isFound = destination != null)
     return LinkView(
         verdict = shown,
         cardUrl = destination ?: inspection.cleanedUrl.takeIf { inspection.unwrappedFrom != null } ?: url,
@@ -138,11 +142,8 @@ fun present(
                 else -> OpenAction.OpenAnyway
             },
         reasons =
-            (reasonsOf(inspection, assessment) + scanners)
-                // The card itself says that the destination is hidden, or shows it once the trace found it.
-                .filterNot {
-                    (destination != null || shown == Verdict.UNKNOWN) && it.finding.kind in HIDDEN_DESTINATION
-                }.withoutRepeats()
+            reasons
+                .withoutRepeats()
                 .sortedByDescending { it.finding.severity },
         removed = inspection.removedParams,
         unwrappedFromHost = inspection.unwrappedFrom?.let(::webHostOf),
@@ -154,6 +155,7 @@ fun present(
         shortenLink = actionLink.takeIf { (destinationInspection ?: inspection).shortenBlock() == null },
         codeLink = actionLink.takeUnless { nonWeb?.dangerous == true },
         nonWeb = nonWeb,
+        saidOnCard = saidOnCard,
     )
 }
 
@@ -178,12 +180,14 @@ fun LinkView.withNewSites(new: List<Finding>): LinkView {
     if (new.isEmpty()) return this
     val beside = reasons.map { it.finding }
     val worse = new.fold(verdict) { verdict, site -> verdict.withNewSite(site, beside) }
+    // A warning takes the place of the line on the card, so what that said becomes a reason.
+    val said = if (worse == verdict) emptyList() else saidOnCard
     return copy(
         verdict = worse,
         context = context.takeIf { worse == verdict },
         open = if (open == OpenAction.None) open else OpenAction.OpenAnyway,
         reasons =
-            (reasons + new.map { Reason(it, host = null, registrableDomain = null) })
+            (reasons + said + new.map { Reason(it, host = null, registrableDomain = null) })
                 .sortedByDescending { it.finding.severity },
     )
 }
@@ -203,6 +207,22 @@ private fun List<Reason>.withoutRepeats(): List<Reason> {
     return filterNot {
         it.finding.kind in covered
     }.sortedByDescending { it.finding.kind == FindingKind.PRIVATE_ADDRESS }
+}
+
+/**
+ * The reasons to list, and those that the card itself gives by its line: that the destination is hidden. Once a trace
+ * [isFound] it, the card shows it and nobody has to be told.
+ */
+private fun List<Reason>.apartFromTheCard(
+    verdict: Verdict,
+    isFound: Boolean,
+): Pair<List<Reason>, List<Reason>> {
+    val (hidden, others) = partition { it.finding.kind in HIDDEN_DESTINATION }
+    return when {
+        isFound -> others to emptyList()
+        verdict == Verdict.UNKNOWN -> others to hidden
+        else -> this to emptyList()
+    }
 }
 
 private val HIDDEN_DESTINATION =

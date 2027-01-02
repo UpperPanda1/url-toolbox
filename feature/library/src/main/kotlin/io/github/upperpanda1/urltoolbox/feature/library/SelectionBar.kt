@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
@@ -30,6 +31,7 @@ import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
 import io.github.upperpanda1.urltoolbox.core.ui.LinkActions
 import io.github.upperpanda1.urltoolbox.core.ui.QuietAction
 import io.github.upperpanda1.urltoolbox.core.ui.QuietWords
+import io.github.upperpanda1.urltoolbox.core.ui.result.look
 import io.github.upperpanda1.urltoolbox.feature.library.organise.FolderDialog
 import io.github.upperpanda1.urltoolbox.feature.library.organise.TagsDialog
 import io.github.upperpanda1.urltoolbox.feature.library.organise.TagsDraft
@@ -68,9 +70,11 @@ internal fun SelectionBar(
                     Text(stringResource(R.string.library_delete))
                 }
             }
+            val resources = LocalResources.current
             QuietWords {
                 val list = { hand: (String) -> Unit ->
-                    copyableList(state.selectedItems)?.let(hand) ?: onEvent(LibraryEvent.ListTooLong)
+                    val text = copyableList(state.selectedItems) { resources.getString(it.look().name) }
+                    if (text == null) onEvent(LibraryEvent.ListTooLong) else hand(text)
                 }
                 QuietAction(stringResource(R.string.library_copy_list)) { list(actions.copy) }
                 QuietAction(stringResource(R.string.library_share_list)) { list(actions.share) }

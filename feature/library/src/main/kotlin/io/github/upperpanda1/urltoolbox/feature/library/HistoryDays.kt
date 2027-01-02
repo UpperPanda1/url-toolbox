@@ -25,7 +25,7 @@ import javax.inject.Inject
  * @property says what the title would be without that name. It is never left out: a link called "My bank" still shows
  *   its site.
  * @property goesTo for a short link the person made, the site it leads to.
- * @property type what the item is. A text may be more than that by now: an older version of the app didn't know the kind.
+ * @property type what the item is. A text may be more than that by now: an older version didn't know the kind.
  * @property why for a search, what about it was found.
  */
 data class HistoryRow(

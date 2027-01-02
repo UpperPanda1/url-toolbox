@@ -17,6 +17,8 @@ class AsListTest {
         format: BarcodeFormat = BarcodeFormat.QR_CODE,
     ) = item(content, ContentType.TEXT, Instant.EPOCH).copy(format = format)
 
+    private fun asList(items: List<SavedItem>) = asList(items) { "a ${it.name}" }
+
     private fun line(item: SavedItem) = asList(listOf(item))
 
     @Test
@@ -59,8 +61,10 @@ class AsListTest {
                 "LPA:1\$rsp.example.com\$SECRET-CODE" to "rsp.example.com",
             )
         for ((text, shown) in secrets) withClue(text) { line(code(text)) shouldBe shown }
-        // Nothing names it, so it leaves no empty line either.
-        asList(listOf(code("one"), code("otpauth-migration://offline?data=SECRET"), code("two"))) shouldBe "one\ntwo"
+        // Nothing in it can be told, so its name stands there, or what it is.
+        val export = code("otpauth-migration://offline?data=SECRET")
+        asList(listOf(code("one"), export, code("two"))) shouldBe "one\na LOGIN_KEY\ntwo"
+        line(export.copy(title = "Old phone")) shouldBe "Old phone"
         asList(secrets.map { code(it.first) }).lowercase() shouldNotContain "secret"
     }
 }

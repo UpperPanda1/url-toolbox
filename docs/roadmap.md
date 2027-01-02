@@ -1,8 +1,8 @@
 # Roadmap
 
-**Date:** 2026-12-19, updated 2026-12-29 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a built the same day; M4 split, M4a and M4b built, M3 split and M3b moved behind M6 on 2026-12-24; M3a built 2026-12-25; M5b and M6 built 2026-12-26; M3b built and M8 split 2026-12-27; M8a built 2026-12-28 (reviews: [the release](reviews/2026-12-28-plan-review-m8.md), [M3b to 1.0](reviews/2026-12-27-plan-review-m3b-m8.md), [M4](reviews/2026-12-24-plan-review-m4-m8.md), [M3](reviews/2026-12-24-plan-review-m3-m8.md), [M3a](reviews/2026-12-24-plan-review-m3a-m8.md))
+**Date:** 2026-12-19, updated 2027-01-02 · **Status:** Accepted (owner, 2026-12-19); M2a built 2026-12-22; M1c added, M5 split and the order changed on 2026-12-23 (default until the owner answers Q16); M5a built the same day; M4 split, M4a and M4b built, M3 split and M3b moved behind M6 on 2026-12-24; M3a built 2026-12-25; M5b and M6 built 2026-12-26; M3b built and M8 split 2026-12-27; M8a built 2026-12-28 (reviews: [the release](reviews/2026-12-28-plan-review-m8.md), [M3b to 1.0](reviews/2026-12-27-plan-review-m3b-m8.md), [M4](reviews/2026-12-24-plan-review-m4-m8.md), [M3](reviews/2026-12-24-plan-review-m3-m8.md), [M3a](reviews/2026-12-24-plan-review-m3a-m8.md))
 
-**Build order: M1c (done) → M2b (done) → M5a (done) → M4a (done) → M4b (done) → M3a (done) → M5b (done) → M6 (done) → M3b (done) → M8a (done) → M7a (done) → M7b (done) → the first phone run → M8b, release 1.0.** Until then no more features ([review](reviews/2026-12-29-feature-complete-review.md) §4). After 1.0, each only if the owner wants it: M7c, M5c, M9. The numbers are names, kept so links in older
+**Build order: M1c (done) → M2b (done) → M5a (done) → M4a (done) → M4b (done) → M3a (done) → M5b (done) → M6 (done) → M3b (done) → M8a (done) → M7a (done) → M7b (done) → M7c, age of the site → M7d, codes that explain themselves → M8b, release 1.0.** The first phone run can happen any day; 1.0 waits for it, and nothing that touches the camera is built before it ([review](reviews/2027-01-02-what-comes-next-review.md) §4). After 1.0, each only if the owner wants it: M7e, M5c, M9. The numbers are names, kept so links in older
 documents still work; they no longer give the order ([review, 2026-12-23](reviews/2026-12-23-app-and-plan-review.md) P1–P5).
 
 Milestones are ordered by dependency and risk, not by the numbering in the owner's brief. The URL
@@ -30,7 +30,9 @@ changelog), and the owner's phone-test list (the development sandbox has no devi
 | M6 | VirusTotal | Look a link up with the person's own free key, and have it scanned ([plan](superpowers/plans/2026-12-26-m6-virustotal.md)) | M1, M5b (the encrypted key store) |
 | M7a | More ways in, sharper answers | Pictures from the share sheet, shortcuts, a tile, web search for products; QR-service short links, login codes, more trackers, fewer false alarms; a quick first check ([plan](superpowers/plans/2026-12-28-m7a-everyday-ways-in.md)) | M8a; before the release (owner, 2026-12-28) |
 | M7b | Keep a link, show a barcode | A checked link kept in the Library, a scanned barcode shown again full screen, small barcodes read right ([plan](superpowers/plans/2026-12-29-m7b-keep-and-show.md)) | M7a; before the release (2026-12-29) |
-| M7c | The rest of the extras | Forms for places and events, several codes in a row, "open at once", "Shorten" for selected text, a widget. After 1.0, if wanted (Q16) | M8b |
+| M7c | Age of the site | One tap asks the register when a site began; under 30 days it is "Careful" ([plan](superpowers/plans/2027-01-02-m7c-site-age.md), planned) | M1b, M6 (its card) |
+| M7d | Codes that explain themselves | Login keys and eSIMs hidden and not saved unasked; a warning on codes that forward calls; packages, payments and boarding passes in words ([plan](superpowers/plans/2027-01-02-m7d-codes-that-explain-themselves.md), planned) | M2a, M3b |
+| M7e | Several codes in a row | Scan one after the other, copy or share them as a list. After the phone run, if wanted (Q16) | The first phone run |
 | M8a | Ready for the store | Newest cleaning rules, accessibility check, store pictures and text, version 1.0.0, F-Droid's recipe | M3b |
 | M8b | Release 1.0 | Repository public, release key, merge to `main`, dry run, tag, request to F-Droid | M8a, the first phone run and what it finds, Q12, Q14, Q23 |
 | M9 | Rule updates | Opt-in updates of the cleaning rules between releases, split off M6 on 2026-12-26. After 1.0, if wanted (Q21) | M8b |
@@ -45,7 +47,7 @@ N1, N3): scans are saved automatically (Q8), so the database comes with the scan
 [M1b](superpowers/plans/2026-12-20-m1b-check-screen-tracer.md), [M2a](superpowers/plans/2026-12-22-m2a-scan-engine-storage.md),
 [M1c](superpowers/plans/2026-12-23-m1c-trust-identity.md), [M2b](superpowers/plans/2026-12-23-m2b-scanner-screen.md); see [next-steps.md](next-steps.md).
 **Public beta (v0.5):** + M5a, M4a, M4b, M3a.
-**1.0 on F-Droid:** + M6, M3b, M8a, M7a, M7b, M8b. Then M7c, M5c and M9, if wanted ([review](reviews/2026-12-26-plan-review-m6-m8.md) N2, N7).
+**1.0 on F-Droid:** + M6, M3b, M8a, M7a, M7b, M7c, M7d, M8b. Then M7e, M5c and M9, if wanted ([review](reviews/2026-12-26-plan-review-m6-m8.md) N2, N7).
 
 ## M0 · Foundation
 
@@ -229,14 +231,19 @@ right after M4a (Q19).
 - **Exit, met but for the real key:** a recorded answer for every row of the plan's table; no request before a tap, shown by a test of the whole app; the key in no file and no other request. A real key and real answers are for the owner, because VirusTotal can't be reached from the sandbox.
 - **Moved out on 2026-12-26:** rule updates (M9) and blocklists (Q21). The brief names neither.
 
-## M7a · More ways in, sharper answers (built 2026-12-28)  ·  M7b · Keep a link, show a barcode (built 2026-12-29)  ·  M7c · The rest
+## M7a · More ways in, sharper answers (built 2026-12-28)  ·  M7b · Keep a link, show a barcode (built 2026-12-29)  ·  M7c · Age of the site  ·  M7d · Codes that explain themselves  ·  M7e · Several in a row
 
 - **M7a, built** ([As built](superpowers/plans/2026-12-28-m7a-everyday-ways-in.md#as-built-2026-12-28), [screens](design/ui-build-plan.md) §14, [review](reviews/2026-12-28-app-and-roadmap-review.md)). Before the release, because the owner asked for more comfort and features on 2026-12-28, and because the answers for QR-code short links and login codes shouldn't wait.
 - Links: QR-code services count as short links; codes that sign another device in are warned about; trackers of a dozen big sites; brands with a hyphen inside; 49 honest sites fewer warned about.
 - Ways in: a shared picture, three shortcuts on the icon, a tile. "Search the web" for a product or a short text.
 - The link engine loads early; the start check measures work, memory and starting time on two emulators.
 - **M7b, built** ([As built](superpowers/plans/2026-12-29-m7b-keep-and-show.md#as-built-2026-12-29), [screens](design/ui-build-plan.md) §15, [review](reviews/2026-12-29-feature-complete-review.md)). Before the release: one was a fault, and a new kind of saved thing is cheaper before there is an older app that can't import it.
-- **M7c, after 1.0 and only if wanted:** forms for places and events (Q19); scanning many codes in a row; "open at once when there are no warnings" for links opened with URL Toolbox; "Shorten" for a selected text; a widget, if size and battery allow.
+- **M7c, planned 2027-01-02** ([plan](superpowers/plans/2027-01-02-m7c-site-age.md), [screens](design/ui-build-plan.md) §16, [mock](design/mockups/site-age.png), [why](reviews/2027-01-02-what-comes-next-review.md) §2). A card on Check; the register of the ending is asked after a tap and learns only the site's name. No key, no account.
+  - **Exit:** nobody contacted before the tap, shown by a test of the whole app; every state of §16.3 as a picture; a broken or hostile answer is a sentence.
+- **M7d, planned 2027-01-02** ([plan](superpowers/plans/2027-01-02-m7d-codes-that-explain-themselves.md), [screens](design/ui-build-plan.md) §17, [mock](design/mockups/code-kinds.png)). Its Task 1 fixes a fault and can go ahead alone.
+  - **Exit:** a login key is nowhere in the clear; each format checked against its own document; a code that doesn't fit exactly stays a text.
+- **M7e, after the phone run and only if wanted:** several codes in a row, and copying chosen items of the Library as a list.
+- **Later list, each only if wanted:** forms for places and events (Q19); "open at once when there are no warnings"; "Shorten" for a selected text; a widget; an old copy of a dead page on web.archive.org; smart-home and "Easy Connect" codes; being the scanner for other apps.
 
 ## M8a · Ready for the store  ·  M8b · Release 1.0
 
@@ -285,4 +292,4 @@ Split on 2026-12-27 ([review](reviews/2026-12-27-plan-review-m3b-m8.md) T11): ha
 | Google's check of who makes an app makes installing from F-Droid harder | High, from 2027 | Med | Own signing key and reproducible builds keep every choice open; the owner decides on registering (Q23) |
 | The first run of the release workflow is the real release | — | Med | A dry run starts with the pull request, before the merge (M8b) |
 | An imported file is damaged or made to deceive | Low | High | Limits; all or nothing; verdicts are worked out on the phone, never read from a file (M3b) |
-| Scope creep (product lookup, frontends, widgets) | Med | Med | Roadmap gate: new features only after 1.0 unless the owner reprioritises |
+| Scope creep (product lookup, frontends, widgets) | Med | Med | Roadmap gate: new features only after 1.0 unless the owner reprioritises. The owner asked for more on 2026-12-28 and 2027-01-02; the rule since then: only what can be proven without a phone |

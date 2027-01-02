@@ -3,6 +3,34 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2027-01-02 — What comes next: the age of a site, and codes that explain themselves (planned)
+
+**Request:** analyse the next steps critically and plan step by step what to build; do we have the features we need, can they be improved, which further link and scanning features are worth having; one consistent look, pixel art but sleek, buttons and pills not too big; align docs and handoff; verify carefully; no gate now, it comes after the building (owner, 2027-01-02).
+[Review](docs/reviews/2027-01-02-what-comes-next-review.md) · plans: [M7c](docs/superpowers/plans/2027-01-02-m7c-site-age.md), [M7d](docs/superpowers/plans/2027-01-02-m7d-codes-that-explain-themselves.md) · mocks: [age of the site](docs/design/mockups/site-age.png), [codes](docs/design/mockups/code-kinds.png) · [screens](docs/design/ui-build-plan.md) §16, §17.
+
+**What changed** (documents and two drawings; no app code)
+
+1. **The brief is built; two parts of it can be much better.** Most scam links on https get no warning offline, and many everyday codes show as raw text.
+2. **Next to build, M7c:** a card "Age of the site" on Check. After a tap it asks the official register when the site began. Under 30 days: "Careful". No key, no account; the register learns only the site's name.
+3. **Then M7d:** login keys, eSIMs, packages, payments and boarding passes say what they are, and a code that would forward your calls gets a warning.
+4. **A fault was found, not fixed yet:** the QR code for setting up login codes is saved by itself and shown in full. It is M7d's first task. Until then: don't scan such codes with "Save scans automatically" on, or delete them in the Library afterwards.
+5. **The order:** your phone run can happen any day and doesn't wait for these two; 1.0 waits for it. What touches the camera waits, too. The feature freeze of 2026-12-29 is lifted for the rest, because you asked for more (Q16).
+6. **Corrected:** the comparison with Binary Eye, which is at 2.0.0; the number of milestones that were never on a phone, sixteen, not thirteen.
+
+**How it was verified:**
+- Registers were asked about 370 times, by name only: 94 of 100 phishing sites have one that can be asked, answers take 0.1 to 0.7 s. No phishing link was opened.
+- 26 kinds of codes went through the app's own reader and link engine in a throwaway copy, GS1 codes through the scanner's own reader.
+- The mocks are drawn with the app's own parts and were opened and looked at; their keys measure 40 dp.
+- CI was green on the last commit before this one. Links in the documents were checked by a script.
+- **The gate didn't run,** as you asked; no app code changed.
+
+**Not verified:** nothing ran on a phone, and nobody but the author has read the review and the plans. Some registers (.br, .xyz, .icu) refused our computer; whether they answer a phone is open. How many honest sites are younger than 30 days isn't known: the list we measured with can't hold such sites. The formats for payments and boarding passes are still to be read at their source.
+
+**What to do on your side:**
+1. Look at the two mocks and say "as in the mocks", or what to change.
+2. Q26 and Q27 in the [decisions log](docs/open-questions.md): from how many days a site counts as new, and whether login keys are saved by themselves. Both have a default.
+3. Any day: the [first ten steps](docs/next-steps.md#the-short-phone-list) on your phone. They are unchanged.
+
 ## 2026-12-29 — M7b: keep a link, show a barcode
 
 **Request:** critically analyse the roadmap; is the app feature complete, and what can be added by the research on similar apps; plan step by step, build it, align docs and handoff; one consistent look, pixel art but sleek, buttons and pills not too big; verify carefully; the gate after the building (owner, 2026-12-29).

@@ -1,9 +1,9 @@
 # Handoff: start here
 
-**Updated:** 2026-12-29 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
+**Updated:** 2027-01-02 · **Branch:** `claude/url-toolbox-research-plan-3c1m1z` (no pull request yet;
 open one only when the owner asks) · **State:** M0 to M2b, M5a, M4a, M4b, M3a, M5b, M6, M3b, M8a, M7a and M7b done, and the whole app reviewed on
 2026-12-26 ([review](reviews/2026-12-26-app-review.md), [its fixes checked](reviews/2026-12-26-fixes-and-m5b-review.md)) and again on 2026-12-28 ([review](reviews/2026-12-28-app-and-roadmap-review.md)); all five features of the brief are built, and so is all a release needs
-that Claude can do alone ([is it feature complete?](reviews/2026-12-29-feature-complete-review.md)). Next is the owner's **first phone run** (next-steps.md step 6b, ten steps to begin with), then **M8b, the release**. **Feature freeze** until 1.0 is out: fix what the phone run finds, build nothing new unless the owner asks for it by name.
+that Claude can do alone ([is it feature complete?](reviews/2026-12-29-feature-complete-review.md)). Next to build: **M7c, the age of a site, then M7d, codes that explain themselves**, both planned with mocks on 2027-01-02 ([review](reviews/2027-01-02-what-comes-next-review.md)). The owner's **first phone run** (next-steps.md step 6b, ten steps to begin with) can happen any day, and **M8b, the release**, waits for it. Until then nothing that touches the camera is built.
 
 This page gets a new session (Claude or a person) from zero to useful in one sitting: what the project
 is, which files to read in which order, how we research, plan, build, test and verify, and what we
@@ -12,8 +12,8 @@ Current numbers (tests, coverage, APK size) live only in [CHANGELOG.md](../CHANG
 
 ## 1. Prompt for a new session
 
-Paste this as the first message of a new session, with its last line replaced by the task. The next task,
-the phone run's findings and M8b, is written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching and asks for the gate at the start.
+Paste this as the first message of a new session, with its last line replaced by the task. The next tasks,
+M7c and M7d, then the phone run's findings and M8b, are written out below it, ready to paste there. Always copy the prompt from here: an older copy lacks the line about fetching and asks for the gate at the start.
 
 ```text
 You are continuing URL Toolbox, a FOSS Android app for F-Droid (Kotlin, Jetpack Compose, Material You,
@@ -64,7 +64,19 @@ claude/url-toolbox-research-plan-3c1m1z. Don't open a pull request unless I ask.
 Task: <the task>
 ```
 
-**The next task (phone notes, then M8b), ready to paste as the last line:**
+**The next task (M7c, then M7d), ready to paste as the last line:**
+
+```text
+Task: Build M7c, the age of a site, by docs/superpowers/plans/2027-01-02-m7c-site-age.md; when it is done and verified, M7d by docs/superpowers/plans/2027-01-02-m7d-codes-that-explain-themselves.md.
+1. The mocks docs/design/mockups/site-age.png and code-kinds.png: <"as in the mocks", or what to change>.
+2. Check first that each plan is sound: its facts against the code and the documents it names, the open ones above all. Correct the plan where it is wrong, then build it task by task, test first, one commit each.
+3. Check the UI/UX logic: every state of ui-build-plan.md §16 and §17, buttons 40 dp, nothing of a new kind. Open every new picture.
+4. Get a second, independent review of each milestone, check each finding, fix the valid ones. The gate and the emulators run at the end of each.
+5. Update the docs, the handoff and the CHANGELOG, with what isn't verified and what I should test on my phone. Commit and push.
+6. Q16, Q26 and Q27 in docs/open-questions.md: <your answers, or "as recommended">. My phone notes, if I have any by then: <paste them here>.
+```
+
+**The task after it (phone notes, then M8b):**
 
 ```text
 Task: Fix what my phone run found, then prepare the release (M8b in docs/roadmap.md, phases A, C and D of docs/fdroid-checklist.md).
@@ -74,7 +86,7 @@ Task: Fix what my phone run found, then prepare the release (M8b in docs/roadmap
 4. Verify the work, get a second, independent review, check each finding. The gate and the emulators run at the end.
 5. Release: I <allow / don't allow yet> a pull request to main. Opening it is the dry run of release.yml: read its log and fix what fails. Don't merge and don't set a tag before I say so.
 6. Tell me step by step what only I can do: the key, the three secrets, the tag.
-7. Q12, Q14, Q16, Q18 and Q20 to Q25 in docs/open-questions.md: <your answers, or "as recommended">.
+7. Q12, Q14, Q16, Q18 and Q20 to Q27 in docs/open-questions.md: <your answers, or "as recommended">.
 ```
 
 ## 2. The project in one page
@@ -114,19 +126,21 @@ scraping within limits (allowed since 2026-12-23, ADR-0006; T.LY stays bring-you
 | M8a Ready for the store | Done | The release build started and used on emulators (`start.yml`, `scripts/start_release.py`), `:core:screenshots` (accessibility of every recorded picture), a way to ask questions in Settings, version 1.0.0, store text and six store pictures made by a test, the [recipe](fdroid/io.github.upperpanda1.urltoolbox.yml); built 2026-12-28 ([plan, As built](superpowers/plans/2026-12-28-m8a-ready-for-the-store.md#as-built-2026-12-28)) |
 | M7a More ways in, sharper answers | Done | Share a picture (`PendingPicture`), shortcuts (`ShortcutActivity`), tile (`ScanTileService`), "Search the web" (`PayloadAction.SearchWeb`), `DeviceLogin` and 200 more short-link hosts in `:core:url`, own rules for a dozen sites, `LoadEngine`; `start_release.py` measures work, memory and starting time; built 2026-12-28 ([plan, As built](superpowers/plans/2026-12-28-m7a-everyday-ways-in.md#as-built-2026-12-28), [review](reviews/2026-12-28-app-and-roadmap-review.md)) |
 | M7b Keep a link, show a barcode | Done | `BarcodeEncoder` and `BarcodePainter` in `:core:qr`, "Show barcode" (`ShownBarcode`, one frame `FullScreen` with made codes) in `:core:ui`, `ItemKind.LINK` with `KeptLinkRepository` in `:core:data`, `KeepLink` and the closing line in `:feature:check`, UPC-E as printed in `ResultMapping`; built 2026-12-29 ([plan, As built](superpowers/plans/2026-12-29-m7b-keep-and-show.md#as-built-2026-12-29), [review](reviews/2026-12-29-feature-complete-review.md)) |
-| M8b Release 1.0 | **Next**, after the phone run | [F-Droid checklist](fdroid-checklist.md), phases A, C and D, most of them the owner's; [roadmap.md](roadmap.md) |
-| M7c, M5c, M9 | After 1.0, each only if the owner wants it | [roadmap.md](roadmap.md) |
+| M7c Age of the site | **Next, planned** | [plan](superpowers/plans/2027-01-02-m7c-site-age.md), [ui-build-plan.md §16](design/ui-build-plan.md), [mock](design/mockups/site-age.png) |
+| M7d Codes that explain themselves | **Then this, planned** | [plan](superpowers/plans/2027-01-02-m7d-codes-that-explain-themselves.md), [ui-build-plan.md §17](design/ui-build-plan.md), [mock](design/mockups/code-kinds.png). Its Task 1 fixes a fault: login keys are shown and saved in the clear |
+| M8b Release 1.0 | After M7c, M7d and the phone run | [F-Droid checklist](fdroid-checklist.md), phases A, C and D, most of them the owner's; [roadmap.md](roadmap.md) |
+| M7e, M5c, M9 | After 1.0, each only if the owner wants it | [roadmap.md](roadmap.md) |
 
 **Settled by the owner:** the library never goes into Android's cloud backup (Q13), the look (Q15).
 **Open**, each with a default that work follows meanwhile: Q12 whether the repository stays public (it is, since 2026-12-27), Q14 F-Droid APK shape, Q16
-the order, Q18 own server and expiry, Q20 favourites, Q21 rule updates and blocklists, Q22 VirusTotal's verdict, Q23 registering with Google, Q24 CSV and emptying the Library, Q25 how to reach people before F-Droid's six months are over ([decisions log](open-questions.md)). Scans are saved automatically (Q8), which is why the
+the order, Q18 own server and expiry, Q20 favourites, Q21 rule updates and blocklists, Q22 VirusTotal's verdict, Q23 registering with Google, Q24 CSV and emptying the Library, Q25 how to reach people before F-Droid's six months are over, Q26 from how many days a site counts as new, Q27 login keys not saved by themselves ([decisions log](open-questions.md)). Scans are saved automatically (Q8), which is why the
 database came before the scanner screen.
 
 Known gaps carried forward: brand names under four letters (dhl, ups) are only looked for beside a phishing word; the tracer reports script
 redirects but doesn't follow them, and doesn't use is.gd's `forward.php` shortcut; about 386 brand domains from M1a
 aren't confirmed one by one (next-steps.md step 7); an offline check
 misses most phishing on fresh https domains (measured in url-safety-engine.md §7), which VirusTotal
-(M6) is for. Settled in M1b: `UrlText` keeps the registrable domain on one line; verdict hues stay
+(M6) and the age of the site (M7c, planned) are for; until M7d a login key (`otpauth:`) is shown, saved and exported like any text. Settled in M1b: `UrlText` keeps the registrable domain on one line; verdict hues stay
 fixed, not harmonised (ui-build-plan.md §4.1).
 
 ## 3. What to read, in order
@@ -152,6 +166,8 @@ fixed, not harmonised (ui-build-plan.md §4.1).
 | QR maker and its forms | [M4a](superpowers/plans/2026-12-24-m4a-qr-maker.md) and [M4b](superpowers/plans/2026-12-24-m4b-qr-forms.md) plans, [ui-build-plan.md §7, §8](design/ui-build-plan.md) with §6 for the parts it shares, [ADR-0002](adr/0002-barcode-engine.md) | `feature/generator/` (`CodeForms.kt`: from fields to a payload), `feature/shortener/` (the other half of Make), `core/ui/…/result/ResultSheet.kt`, `core/payload/…/PayloadWriter.kt`, `core/data/…/ShortLinkRepository.kt`, `app/…/ui/ShellScreens.kt` |
 | Keys for services (VirusTotal has one, too) | [M5b plan](superpowers/plans/2026-12-26-m5b-keys-smartlnks.md), [ui-build-plan.md §10](design/ui-build-plan.md) | `core/model/…/ApiKey.kt`, `core/datastore/…/ApiKeyStore.kt`, `core/data/…/KeystoreBox.kt`, `feature/settings/…/KeysScreen.kt` (a new service is a `KeyOwner` and its `KeyLook`), `core/testing/…/MadeUpAndroidKeyStore.kt` |
 | VirusTotal, privacy, permissions | [M6 plan](superpowers/plans/2026-12-26-m6-virustotal.md), [ui-build-plan.md §11](design/ui-build-plan.md), [03-requirements.md](research/03-requirements.md) §2–4, [ADR-0007](adr/0007-privacy-and-network-policy.md) | `core/network/…/scan/VirusTotal.kt`, `core/data/…/AskScanners.kt`, `core/url/…/ReportFinding.kt`, `feature/check/…/LinkScan.kt` (state, rests, what happens after a trace) and `ScanSection.kt`; tests with `MadeUpScanners.kt` |
+| Age of the site (M7c) | [plan](superpowers/plans/2027-01-02-m7c-site-age.md), [ui-build-plan.md §16](design/ui-build-plan.md) | `feature/check/…/LinkScan.kt` and `ScanSection.kt` (the model for state and card), `core/network/…/shorten/ServiceHttpClient.kt`, `AnswerTo.kt`, `Json.kt`, `core/url/…/ReportFinding.kt` |
+| New kinds of codes (M7d) | [plan](superpowers/plans/2027-01-02-m7d-codes-that-explain-themselves.md), [ui-build-plan.md §17](design/ui-build-plan.md) | `core/payload/` (`Payload.kt`, `PayloadParser.kt`, `Headline.kt`), `core/ui/…/result/` (`PayloadView.kt`, `PayloadCards.kt`, `PayloadAction.kt`, `KindLook.kt`), `feature/library/…/WhyFound.kt`, `core/data/…/transfer/LibraryTransfer.kt` |
 | Export and import (M3b) | [plan](superpowers/plans/2026-12-27-m3b-export-import.md) (the file, the rules, facts), [ui-build-plan.md §12](design/ui-build-plan.md), [data-model.md §6](design/data-model.md) | `core/data/…/OrganiseRepository.kt` and `Names.kt` (rules for names, `stored { }`), `core/database/…/LibraryDaos.kt` (`putBack`: how two items become one), `core/ui/…/picture/` (Android's file window), `feature/settings/…/KeysScreen.kt` (a card with keys and dialogs) |
 | CI, release, F-Droid | [F-Droid checklist](fdroid-checklist.md), [03-requirements.md §1](research/03-requirements.md) with §1.2 on Google's check, [roadmap.md](roadmap.md) M8a and M8b, testing.md layer 7 | `.github/workflows/`, `scripts/start_release.py`, `scripts/test_store_entry.py`, `app/src/test/…/store/StorePicturesTest.kt`, `scripts/check_apk.py`, `scripts/repro_check.sh`, `fastlane/` |
 | What other apps do | [01-competitive-analysis.md](research/01-competitive-analysis.md) | — |
@@ -475,6 +491,9 @@ find a direction before building it.
 | A rule seems right and warns about honest sites | Put the web's most visited sites through the engine, before and after (Chrome's list, 50,000 addresses, has free copies on GitHub), and known phishing links beside it. Neither list belongs in the repository; never open a phishing link |
 | What does the scanner really answer for a kind of code nobody has at hand? | Ask it. Its Python package (`pip install zxing-cpp==3.2.2`, in a venv outside the repository) is the same C++ code as in the app: `read_barcodes(picture, text_mode=TextMode.HRI)` is what the app gets, and `create_barcode` or a few lines of numpy make the picture. It showed that UPC-E comes in 13 digits and that some GS1 codes come without a sign of it. Use the version in `gradle/libs.versions.toml` |
 | A test says that something is restored after Android ended the app, or isn't, and it is about a sheet or a dialog | `StateRestorationTester` doesn't reach them: each is a window with a memory of its own. Use a real activity and `recreate()` (`OpenedAgainTest`) |
+| Is a service on the internet any good for us? | Ask it from here before planning on it: many answer the sandbox (the domain registers did on 2027-01-02). Ask gently, a few hundred questions at most, names only, and remember that a computer centre is sometimes refused where a phone isn't (403, 429) |
+| A list of bad links says "no young sites among them" | It is a list of old reports. Ask what a sample can't contain before reading a zero as an answer; look for a study that saw the sites on their first day |
+| What can other scanner apps read by now? | Binary Eye's CHANGELOG and `content/` folder, by `git clone --depth 1` into the scratchpad (MIT; read, don't copy). It went from 1.77 to 2.0 within a month |
 | A new kind of saved thing | Its name goes into `ItemKind`; then `when (kind)` leads to most places. What the compiler doesn't show: the SQL in `LibraryDaos.kt`, `LibraryFile` and `EntryCheck`, `library-v1.json`, the card Kind, data-model.md §2, §4 to §6 |
 | `workflow_dispatch` can't be used on this branch | GitHub runs it only for workflows on the default branch. Until the branch is merged, a pushed commit whose message holds `[all images]` runs every emulator image |
 

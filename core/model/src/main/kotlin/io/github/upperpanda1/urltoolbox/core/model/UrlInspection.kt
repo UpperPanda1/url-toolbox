@@ -61,6 +61,9 @@ enum class FindingKind {
 
     /** Security scanners that the person asked know the link; the evidence is how many of how many, as in `7/80`. */
     SCANNERS_FLAG_IT,
+
+    /** The register of its ending says that the site was registered only days ago; the evidence is the site. */
+    NEW_SITE,
 }
 
 /**

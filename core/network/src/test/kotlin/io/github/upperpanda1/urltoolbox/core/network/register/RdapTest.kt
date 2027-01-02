@@ -153,7 +153,8 @@ class RdapTest {
             404 to AgeAnswer.NotFound,
             403 to AgeAnswer.Refused,
             429 to AgeAnswer.Refused,
-            400 to AgeAnswer.ServiceDown,
+            // What Google's register says to `foo.pages.dev`: not a name that it gives out.
+            400 to AgeAnswer.NotFound,
             500 to AgeAnswer.ServiceDown,
             503 to AgeAnswer.ServiceDown,
         ).forEach { (code, answer) ->

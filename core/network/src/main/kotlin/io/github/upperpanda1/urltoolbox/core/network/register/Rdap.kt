@@ -59,7 +59,8 @@ class Rdap(
         ) { response ->
             when (response.code) {
                 OK -> jsonObject(response.startOf(MAX_BODY_BYTES))?.takeIf { it.isASite() }?.let(::age)
-                NOT_FOUND -> AgeAnswer.NotFound
+                // Or no name that this register gives out, such as a page on a shared address.
+                NOT_FOUND, BAD_REQUEST -> AgeAnswer.NotFound
                 FORBIDDEN, TOO_MANY_REQUESTS -> AgeAnswer.Refused
                 else -> null
             } ?: AgeAnswer.ServiceDown
@@ -123,6 +124,7 @@ class Rdap(
         /** The longest answer of 191 was 17 KB. */
         const val MAX_BODY_BYTES = 262_144L
         const val OK = 200
+        const val BAD_REQUEST = 400
         const val FORBIDDEN = 403
         const val NOT_FOUND = 404
         const val TOO_MANY_REQUESTS = 429

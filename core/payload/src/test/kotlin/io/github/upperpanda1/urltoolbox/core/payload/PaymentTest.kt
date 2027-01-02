@@ -164,6 +164,8 @@ class PaymentTest {
             pix + "1",
             pix.replace("5917", "5999"),
             "0002 is a number",
+            // Two names for who gets it.
+            pix.replace("5917NOME DO RECEBEDOR", "5917NOME DO RECEBEDOR5901X"),
             "00020112345",
         )) {
             withClue(text) { PayloadParser.parse(text) shouldBe Payload.Text(text) }
@@ -193,6 +195,18 @@ class PaymentTest {
         for (amount in listOf("1e9", "-5", "50,000.00", "0x10", "")) {
             val text = "upi://pay?pa=a@b&am=$amount&cu=INR"
             withClue(text) { PayloadParser.parse(text) shouldBe Payload.Payment(null, "a@b", uri = text) }
+        }
+    }
+
+    /** Another app may take the second: then somebody else gets the money than the card said. */
+    @Test
+    fun paymentLinks_withTwoAnswersToOneQuestion_stayText() {
+        for (text in listOf(
+            "upi://pay?pa=shop@upi&pa=thief@upi",
+            "upi://pay?pa=shop@upi&am=1&AM=900",
+            "bitcoin:175tWpb8K1S7NmH4Zx6rewF9WQrcZv245W?amount=1&amount=2",
+        )) {
+            withClue(text) { PayloadParser.parse(text) shouldBe Payload.Text(text) }
         }
     }
 

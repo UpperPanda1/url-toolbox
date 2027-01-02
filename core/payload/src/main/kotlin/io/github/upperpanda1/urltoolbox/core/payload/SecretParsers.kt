@@ -39,7 +39,12 @@ internal object SecretParsers {
 internal object UriFields {
     private const val MOST = 32
 
-    fun of(uri: String): Map<String, String> =
+    fun of(uri: String): Map<String, String> = all(uri).reversed().toMap()
+
+    /** Two apps can take a different one of two with the same name: what we show might not be what another pays. */
+    fun hasOneTwice(uri: String): Boolean = all(uri).let { found -> found.distinctBy { it.first }.size < found.size }
+
+    private fun all(uri: String): List<Pair<String, String>> =
         uri
             .substringAfter('?', "")
             .substringBefore('#')
@@ -47,8 +52,6 @@ internal object UriFields {
             .filter { '=' in it }
             .take(MOST)
             .map { it.substringBefore('=').lowercase() to Percent.decode(it.substringAfter('='), plusIsSpace = true) }
-            .reversed()
-            .toMap()
 }
 
 /**

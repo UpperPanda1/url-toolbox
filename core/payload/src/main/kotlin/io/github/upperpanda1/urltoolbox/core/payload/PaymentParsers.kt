@@ -114,7 +114,7 @@ internal object EmvParser {
 /** Links that a payment app opens: India's UPI, and Bitcoin (BIP 21). */
 internal object PaymentLinks {
     fun parseUpi(whole: String): Payload.Payment? {
-        if (!whole.startsWith("upi://pay?", ignoreCase = true)) return null
+        if (!whole.startsWith("upi://pay?", ignoreCase = true) || UriFields.hasOneTwice(whole)) return null
         val fields = UriFields.of(whole)
         val amount = fields["am"].orNull()?.takeIf { it.isAmountOrNone() }
         return fields["pa"].orNull()?.let { account ->
@@ -125,7 +125,7 @@ internal object PaymentLinks {
 
     fun parseBitcoin(whole: String): Payload.Payment? {
         val account = whole.trim().substringAfter(':').substringBefore('?')
-        if (!address.matches(account)) return null
+        if (!address.matches(account) || UriFields.hasOneTwice(whole)) return null
         val fields = UriFields.of(whole)
         val amount = fields["amount"].orNull()?.takeIf { it.isAmountOrNone() }
         return Payload.Payment(

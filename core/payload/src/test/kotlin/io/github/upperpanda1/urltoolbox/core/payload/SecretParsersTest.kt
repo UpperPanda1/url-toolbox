@@ -26,6 +26,8 @@ class SecretParsersTest {
             "otpauth://totp/?secret=$SECRET&issuer=Example" to ("Example" to null),
             "otpauth://totp?secret=$SECRET" to (null to null),
             "otpauth://hotp/alice?counter=3&secret=$SECRET" to (null to "alice"),
+            // It stays a key, and hidden, however odd it is written.
+            "otpauth://totp/alice?secret=$SECRET&secret=OTHER" to (null to "alice"),
             "OTPAUTH://TOTP/alice?SECRET=$SECRET" to (null to "alice"),
             // The issuer as a parameter is the newer way, and wins.
             "otpauth://totp/Old:alice?secret=$SECRET&issuer=New" to ("New" to "alice"),

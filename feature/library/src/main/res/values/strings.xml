@@ -31,6 +31,9 @@
     <string name="library_made_codes">QR codes</string>
     <string name="library_short_links">Short links</string>
     <!-- Several items at once (ui-build-plan.md §9.3, §9.7) -->
+    <string name="library_copy_list">Copy list</string>
+    <string name="library_share_list">Share list</string>
+    <string name="library_list_too_long">That is too much for one list. Choose fewer items.</string>
     <plurals name="library_selected">
         <item quantity="one">%1$d selected</item>
         <item quantity="other">%1$d selected</item>

@@ -80,6 +80,26 @@ class LibraryScreenshotTest {
         )
     }
 
+    /** One of each kind that M7d added. The login key was saved as a text by an older app; no row has a secret. */
+    private val newerKinds =
+        listOf(
+            "otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP" to ContentType.TEXT,
+            "otpauth-migration://offline?data=CjEKCkhlbGxv" to ContentType.LOGIN_KEY,
+            "LPA:1\$rsp.example.com\$JQ-209U6H-6I82J5" to ContentType.ESIM,
+            "BCD\n002\n1\nSCT\n\nFranz Mustermann\nDE71110220330123456789\nEUR12.30" to ContentType.PAYMENT,
+            "M1DESMARAIS/LUC       EABC123 YULFRAAC 0834 326J001A0025 100" to ContentType.BOARDING_PASS,
+            "(01)09506000134352(17)271231(10)ABC123" to ContentType.PRODUCT,
+            "tel:*21*15551234567%23" to ContentType.PHONE,
+        ).mapIndexed { i, (text, type) -> item(text, type, now.minusSeconds(600L * i)) }
+
+    @Test
+    fun newerKinds_light() =
+        recordScreen("src/test/screenshots/library_newerKinds_light.png") { Screen(newerKinds, dark = false) }
+
+    @Test
+    fun newerKinds_dark() =
+        recordScreen("src/test/screenshots/library_newerKinds_dark.png") { Screen(newerKinds, dark = true) }
+
     /** Every colour, one of them on a link that needs care, and a colour without a name. */
     private val labelled =
         listOf("Lunch menu", "Office Wi-Fi", "Demo code", "My notes, short", "Home", null)

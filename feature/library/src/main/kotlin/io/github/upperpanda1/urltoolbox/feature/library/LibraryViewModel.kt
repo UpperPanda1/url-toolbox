@@ -139,6 +139,7 @@ class LibraryViewModel
                     changes.delete(setOf(event.id))
                 }
                 is SelectionEvent -> onSelection(event, state)
+                LibraryEvent.ListTooLong -> changes.sayListTooLong()
                 LibraryEvent.Undo -> changes.undo()
                 LibraryEvent.MessageGone -> changes.forget()
                 LibraryEvent.MoreNeeded -> limit.update { if (loaded >= it) it + PAGE else it }

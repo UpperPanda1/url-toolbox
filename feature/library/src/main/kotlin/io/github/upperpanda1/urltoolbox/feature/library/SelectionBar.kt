@@ -1,6 +1,7 @@
 package io.github.upperpanda1.urltoolbox.feature.library
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.WindowInsets
@@ -26,22 +27,30 @@ import androidx.compose.ui.res.stringResource
 import io.github.upperpanda1.urltoolbox.core.designsystem.component.PixelButton
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.ScreenSize
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.Spacing
+import io.github.upperpanda1.urltoolbox.core.ui.LinkActions
+import io.github.upperpanda1.urltoolbox.core.ui.QuietAction
+import io.github.upperpanda1.urltoolbox.core.ui.QuietWords
 import io.github.upperpanda1.urltoolbox.feature.library.organise.FolderDialog
 import io.github.upperpanda1.urltoolbox.feature.library.organise.TagsDialog
 import io.github.upperpanda1.urltoolbox.feature.library.organise.TagsDraft
 
-/** What can be done with the selected items, above the tabs, so that the list stays where it is. */
+/**
+ * What can be done with the selected items, above the tabs, so that the list stays where it is.
+ *
+ * @param actions copies and shares the items as one text.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SelectionBar(
     state: LibraryUiState,
     onEvent: (LibraryEvent) -> Unit,
+    actions: LinkActions,
 ) {
     var choosingFolder by rememberSaveable { mutableStateOf(false) }
     var choosingTags by rememberSaveable { mutableStateOf(false) }
     Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
         // As wide as the column of the list, so that the keys stand below the rows.
-        FlowRow(
+        Column(
             Modifier
                 .fillMaxWidth()
                 .wrapContentWidth()
@@ -51,12 +60,20 @@ internal fun SelectionBar(
                     WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
                 ).padding(horizontal = Spacing.l, vertical = Spacing.xs)
                 .testTag("library_selection"),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
         ) {
-            PixelButton(onClick = { choosingFolder = true }) { Text(stringResource(R.string.organise_folder)) }
-            PixelButton(onClick = { choosingTags = true }) { Text(stringResource(R.string.organise_tags)) }
-            PixelButton(onClick = { onEvent(LibraryEvent.DeleteSelected) }) {
-                Text(stringResource(R.string.library_delete))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                PixelButton(onClick = { choosingFolder = true }) { Text(stringResource(R.string.organise_folder)) }
+                PixelButton(onClick = { choosingTags = true }) { Text(stringResource(R.string.organise_tags)) }
+                PixelButton(onClick = { onEvent(LibraryEvent.DeleteSelected) }) {
+                    Text(stringResource(R.string.library_delete))
+                }
+            }
+            QuietWords {
+                val list = { hand: (String) -> Unit ->
+                    copyableList(state.selectedItems)?.let(hand) ?: onEvent(LibraryEvent.ListTooLong)
+                }
+                QuietAction(stringResource(R.string.library_copy_list)) { list(actions.copy) }
+                QuietAction(stringResource(R.string.library_share_list)) { list(actions.share) }
             }
         }
     }

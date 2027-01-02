@@ -69,6 +69,9 @@ internal class LibraryChanges(
         scope.launch { if (!organise.store()) say(Happened.NotSaved) }
     }
 
+    /** Nothing was changed: what was selected is too much for one list. */
+    fun sayListTooLong() = say(Happened.ListTooLong)
+
     /** When it fails the offer stands: there may be room later. */
     fun undo() {
         val undo = offer.value?.undo ?: return

@@ -101,6 +101,16 @@ fun payloadView(
         is Payload.BoardingPass -> boardingPass(payload, today)
     }
 
+/** What the card says, in one line, without what it hides: a password, a key. */
+fun Payload.openText(): String =
+    payloadView(this)
+        ?.rows
+        .orEmpty()
+        .text()
+        .lines()
+        .filter { it.isNotEmpty() }
+        .joinToString(", ")
+
 internal fun plain(
     @StringRes label: Int?,
     text: String,

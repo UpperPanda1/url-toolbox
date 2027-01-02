@@ -1,5 +1,7 @@
 package io.github.upperpanda1.urltoolbox.feature.library
 
+import android.content.ClipboardManager
+import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -25,6 +27,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.core.content.IntentCompat
 import io.github.upperpanda1.urltoolbox.core.designsystem.theme.UrlToolboxTheme
 import io.github.upperpanda1.urltoolbox.core.model.Folder
 import io.github.upperpanda1.urltoolbox.core.model.HistoryRetention
@@ -36,6 +39,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Clock
@@ -324,4 +328,56 @@ class SelectionTest {
         inDialog("Home").performClick()
         waitUntil { compose.onNodeWithText("1 moved to Home").assertExists() }
     }
+
+    @Test
+    fun copyList_copiesWhatIsSelected_andTheSelectionStays() {
+        show()
+        hold("one")
+        tap("three")
+        waitFor("2 selected")
+        key("Copy list")
+        waitUntil { clipboard() shouldBe "one\nthree" }
+        waitFor("2 selected")
+    }
+
+    @Test
+    fun shareList_handsItToAndroid() {
+        show()
+        hold("two")
+        tap("three")
+        key("Share list")
+        val chooser = shadowOf(compose.activity).nextStartedActivity
+        val sent = checkNotNull(IntentCompat.getParcelableExtra(chooser, Intent.EXTRA_INTENT, Intent::class.java))
+        sent.getStringExtra(Intent.EXTRA_TEXT) shouldBe "two\nthree"
+    }
+
+    /** Android stops an app that hands over more than a megabyte. */
+    @Test
+    fun aListThatIsTooLong_isntCopied_andSaysSo() {
+        fun big(
+            id: Long,
+            name: String,
+        ) = item(name + "x".repeat(MAX_LIST / 2), at = now.minusMillis(id)).copy(id = id, title = name)
+        library.stored.value = listOf(big(1, "big"), big(2, "bigger"), item("three", at = now.minusMillis(3)))
+        show()
+        hold("big")
+        tap("bigger")
+        waitFor("2 selected")
+        key("Copy list")
+        waitFor("That is too much for one list. Choose fewer items.")
+        clipboard() shouldBe null
+
+        tap("bigger")
+        waitFor("1 selected")
+        key("Copy list")
+        waitUntil { clipboard()?.length shouldBe MAX_LIST / 2 + "big".length }
+    }
+
+    private fun clipboard(): String? =
+        compose.activity
+            .getSystemService(ClipboardManager::class.java)
+            .primaryClip
+            ?.getItemAt(0)
+            ?.text
+            ?.toString()
 }

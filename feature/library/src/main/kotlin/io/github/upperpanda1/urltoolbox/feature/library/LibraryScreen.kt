@@ -19,6 +19,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.upperpanda1.urltoolbox.core.ui.ScreenBar
 import io.github.upperpanda1.urltoolbox.core.ui.picture.rememberPictureActions
+import io.github.upperpanda1.urltoolbox.core.ui.rememberLinkActions
 import io.github.upperpanda1.urltoolbox.core.ui.result.ResultNavigation
 import io.github.upperpanda1.urltoolbox.feature.library.organise.InThisRun
 import io.github.upperpanda1.urltoolbox.feature.library.organise.OrganiseCard
@@ -64,7 +65,7 @@ fun LibraryScreen(
     Scaffold(
         modifier = modifier.testTag("screen_Library"),
         topBar = { Bar(state, onOpenSettings, onEvent) },
-        bottomBar = { if (selecting) InThisRun("selection") { SelectionBar(state, onEvent) } },
+        bottomBar = { if (selecting) InThisRun("selection") { SelectionBar(state, onEvent, rememberLinkActions(navigation.openLink, snackbar)) } },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding -> LibraryContent(state, onEvent, onScan, padding) }
     state.open?.let {
@@ -127,6 +128,7 @@ private fun Happened.text(): String =
                 pluralStringResource(R.plurals.library_moved, count, count, folder)
             }
         is Happened.TagsChanged -> stringResource(R.string.library_tags_changed) + goes(goAfterDays)
+        Happened.ListTooLong -> stringResource(R.string.library_list_too_long)
         Happened.NotSaved -> stringResource(R.string.organise_failed)
     }
 

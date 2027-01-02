@@ -104,6 +104,9 @@ sealed interface Happened {
         val goAfterDays: Int? = null,
     ) : Happened
 
+    /** Too much was selected for other apps to take. */
+    data object ListTooLong : Happened
+
     /** The phone couldn't store a change. */
     data object NotSaved : Happened
 }
@@ -161,6 +164,9 @@ sealed interface LibraryEvent {
     data object SelectionEnded : SelectionEvent
 
     data object DeleteSelected : SelectionEvent
+
+    /** The selected items are too much for one list. */
+    data object ListTooLong : LibraryEvent
 
     /** @property folderId null for no folder. */
     data class MoveSelected(

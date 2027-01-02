@@ -140,7 +140,7 @@ no F-Droid app offers multi-provider shortening. Nobody offers folders/tags for 
 | 11 | Hosts/blocklist labelling (opt-in list download) | URLCheck | Could |
 | 12 | Duplicate-scan counting, hex/raw view | Binary Eye | Could |
 | 13 | Open-data product lookup for EAN/UPC. Instead "Search the web" since M7a: no host of ours to ask | Atharok | Later |
-| 14 | Say what payments, packages, eSIMs, boarding passes and login keys hold (M7d, planned) | Binary Eye 2.0.0 | Should |
+| 14 | Say what payments, packages, eSIMs, boarding passes and login keys hold (M7d, built) | Binary Eye 2.0.0 | Should |
 
 ## 5. Things we deliberately do differently
 

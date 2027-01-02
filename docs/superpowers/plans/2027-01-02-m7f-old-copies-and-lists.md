@@ -40,3 +40,7 @@
 ## As built, 2027-01-02
 
 As planned. "Copy list" and "Share list" stand below the three keys, like the quiet words under a result; the bar is one line higher for it. 3 tests of the link, 2 of the word in Check, 6 of the list, 3 of the bar; five new or changed states recorded and looked at.
+
+Two limits, known and left: Android gives the same answer for a name that doesn't exist and for a phone without a connection, so the offer can also stand there then; the line above it says "Check your connection, or the name may not exist". And a link that itself holds a name and password (`https://name:password@…`) is in a list as it is, like with "Copy"; Check warns about such links.
+
+22 deliberate breakages in M7f and in what the review changed: 21 caught at once, one showed a missing test.

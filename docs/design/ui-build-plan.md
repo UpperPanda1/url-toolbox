@@ -1451,6 +1451,7 @@ Card, rows, hidden secret with "Show", note, keys, quiet words and closing line 
 
 - The first key is filled, apart from a payment without an app and a forwarding code: nothing there should look like the thing to do.
 - Secrets have no "Make QR code", no "Share" and no "Search the web". Copying one tells Android to keep it out of the clipboard's preview, as for a Wi-Fi password.
+- "Account" is shown for bank transfers, payment links and Pix. Other payment codes of shops keep it in places that differ by country, so their cards leave it out.
 - A boarding pass shows day and month only: the pass doesn't say the year, and the nearest is taken to work the day out.
 - In the Library: icon, name of the kind, and who it is for; never the secret.
 

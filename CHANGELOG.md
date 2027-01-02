@@ -3,6 +3,44 @@
 Newest first. Format: [docs/testing.md §6](docs/testing.md#6-change-entries). This file is the only
 place for current numbers (tests, lint, APK size); other docs link here.
 
+## 2027-01-02 — M7c, M7d and M7f: how old a site is, codes that say what they are, old copies and lists
+
+**Request:** "Yes proceed. Build M7c and M7d carefully and in depth. And yes add the small two items"; plan, build step by step, test, check UI and UX, update the docs, a second independent review, then commit and push (owner, 2027-01-02).
+Plans and what came of them: [M7c](docs/superpowers/plans/2027-01-02-m7c-site-age.md#as-built-2027-01-02), [M7d](docs/superpowers/plans/2027-01-02-m7d-codes-that-explain-themselves.md#as-built-2027-01-02), [M7f](docs/superpowers/plans/2027-01-02-m7f-old-copies-and-lists.md#as-built-2027-01-02) · [screens](docs/design/ui-build-plan.md) §16 to §18.
+
+**What changed**
+
+1. **Age of the site,** a card on Check. "Look up age" asks the official register of the site's ending: "Registered 6 days ago". Under 30 days the link becomes "Careful", and "Danger" when its name also imitates a known one. An old site never makes a link look better. The card names the register before you tap; it learns the site's name and nothing else.
+2. **Login keys and eSIMs are secrets.** This was a fault: the code for setting up login codes was saved by itself and shown in full. Now the key is hidden, nothing is saved without a tap, and the card offers no web search and no sharing. "Open in authenticator" hands it to the right app. Keys saved earlier are hidden, too, and the export question counts them.
+3. **Codes that would forward your calls** (`*21*…#` and its relatives) have a warning with the number they go to. "Dial anyway" is no longer the filled key.
+4. **Payments** say who gets how much, and for what: European transfers, Swiss bills, Pix and its like, UPI, Bitcoin. If the account number or the code can't be right, the card says "Don't pay with this code".
+5. **Packages** show their number, use-by date, batch and serial number, and **boarding passes** the flight, day and seat.
+6. **An old copy:** when a trace ends at a page that is gone, "Look for an old copy" opens web.archive.org in your browser.
+7. **Copy list, Share list** for the items you selected in the Library, a line for each, without Wi-Fi passwords and login keys.
+
+One new kind of contact: the registers of domain names, 592 of them, from a list in the app. No new permission, no new library, no new kind of button; the database's form is the same. Keys stay 40 dp, at most three in a row.
+
+**How it was verified:**
+- Gate: **1,966 Gradle tests, 0 failures** (was 1,821; `core/url` 331, `core/ui` 235, `core/data` 176, `feature/library` 169, `feature/check` 154, `core/payload` 153, `app` 110, `core/network` 105, `feature/generator` 103, `feature/settings` 84, `feature/scanner` 79, `feature/shortener` 67, `core/designsystem` 61, `core/database` 35, `core/qr` 30, `core/datastore` 26, `core/screenshots` 22, `core/barcode` 16, `core/model` 10), 98 script tests, no lint issues, coverage above 90 % where required.
+- Release APK arm64 4,132,069 bytes (was 4,080,200), universal 6,961,373 (was 6,909,504). `check_apk.py` and `check_min_api.py` OK; permissions as before.
+- **Real registers** were asked with the app's own code from our computer: nine of eleven names got a date or "not known", and one was refused. That is how we found that some answer "400" where others answer "404".
+- **The formats** were read in their own documents (GS1, EPC, the Swiss bill, Pix, 3GPP, IATA's guide), and the examples printed there are among the tests. Details that IATA doesn't publish come from Binary Eye's source and fit IATA's example.
+- **Pictures:** 63 new ones and 12 changed, every one of them opened and looked at. One comparison showed a real fault: products in the Library had turned into texts. Fixed.
+- **An independent review** by two reviewers who hadn't seen the work: fourteen findings. Eleven are fixed, with tests written first; three stay as they are, with the reason in the plans. The ones that mattered were all about money and calls: a wrong "Account" for payment codes other than Pix, payment links that carry more than the card said, and the North American way to forward calls.
+- **Mutation checks:** 89 deliberate breakages. 79 were caught at once; for eight a test was missing or too weak and is right now, one showed a needless condition, and one a rule that is better now.
+- **On GitHub:** not known yet when this was written.
+
+**Not verified:** nothing ran on a phone. No real bill, ticket, medicine or eSIM was scanned, and nothing was paid. Whether authenticators, banks' apps and Android's eSIM page take what we hand them is open. web.archive.org can't be reached from our computer. Registers in .xyz refused our computer; whether they answer a phone is open. That `*72` and its relatives forward calls is general knowledge, not read in a standard.
+
+**What to test on your phone** (numbers 33 to 38 of the [phone list](docs/next-steps.md)):
+1. Check `https://www.wikipedia.org/` and tap "Look up age". Then a very young site, if you know one.
+2. Scan the code a website shows for two-step login (a test account is enough): the key is hidden, and "Open in authenticator" opens your app.
+3. Scan a bill with a payment code, without paying: name, account and amount are those on the paper.
+4. Scan a package with a small square code, medicine above all, and a boarding pass if you have one.
+5. Trace a link to a page that is gone and tap "Look for an old copy".
+6. In the Library hold a row, tap two more, "Copy list", and paste it into a note.
+7. Then the [first ten steps](docs/next-steps.md#the-short-phone-list) of the short list; the release waits for them.
+
 ## 2027-01-02 — What comes next: the age of a site, and codes that explain themselves (planned)
 
 **Request:** analyse the next steps critically and plan step by step what to build; do we have the features we need, can they be improved, which further link and scanning features are worth having; one consistent look, pixel art but sleek, buttons and pills not too big; align docs and handoff; verify carefully; no gate now, it comes after the building (owner, 2027-01-02).

@@ -133,4 +133,18 @@ val Payload.isSecret: Boolean
 | GS1 texts are walked through, not matched with one pattern | A crafted text of 8,000 characters made the pattern run out of stack, which would have stopped the app. Found by the test with hostile texts |
 | Two new pictures for the emulators, and two steps for the release build | The native reader writes GS1's fields; nothing on a JVM shows that |
 
-**Checked:** 39 tests of the five readers and the hostile-text tests extended to all of them; the examples printed in the standards are among them. 32 new pictures. 35 deliberate breakages: 32 caught at once; of the others one showed a missing test, one a needless condition, and one a rule that is better now (two answers to one question).
+**What an independent review found** (2027-01-02), fixed with failing tests first. All concern money or somebody's calls:
+
+| Found | Now |
+|---|---|
+| For PayNow and VietQR the card showed something as "Account" that isn't one: each scheme keeps it in another place | Shown for Pix only, whose manual was read. Others show who, how much and what for |
+| A payment link could carry an amount the card left out, a second account behind 32 other fields, or a second way to pay (`lightning=`) | Such a link stays a text: the payment app gets all of it, so the card must be able to say all of it |
+| A fee on top of the amount wasn't mentioned (EMV tags 55 to 57) | Stays a text |
+| `otpauth:` without slashes, or with a `#` in a name, was a plain text and got saved | A login key like any other |
+| `*72` and its relatives, how some networks in North America forward calls, had no warning | The same warning. From general knowledge, not from a standard: there is none |
+| Hidden characters in a payee's name could turn it around | Shown as marks |
+| An export of login keys vanished from a copied list | It stands there by its name or kind |
+
+Left as it is: a login key in the middle of a longer text is a text, as for every authenticator; Check shows what you paste there, a login key, too.
+
+**Checked:** 43 tests of the five readers and the hostile-text tests extended to all of them; the examples printed in the standards are among them. 32 new pictures. 35 deliberate breakages: 32 caught at once; of the others one showed a missing test, one a needless condition, and one a rule that is better now (two answers to one question).

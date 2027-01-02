@@ -64,8 +64,8 @@ fun CheckRoute(
 }
 
 /**
- * The Check screen (ui-build-plan.md §4.12): input, verdict, actions, reasons, cleaned parts, trace, VirusTotal, and
- * whether the link is saved.
+ * The Check screen (ui-build-plan.md §4.12): input, verdict, actions, reasons, cleaned parts, trace, the site's age,
+ * VirusTotal, and whether the link is saved.
  */
 @Composable
 fun CheckScreen(
@@ -147,6 +147,7 @@ private fun Checked(
     view.traceHost?.let { host ->
         TraceSection(host, trace, onEvent)
     }
+    answer.age?.let { AgeSection(it, onEvent) }
     if (answer.asksAbout != null) {
         ScanSection(answer.scan, answer.hidesDestination, onEvent, actions.open, onOpenKeys)
     }

@@ -53,6 +53,34 @@
     <string name="check_stop_own_page">The short link answered with a page of its own instead of sending us on.</string>
 
     <!-- The card VirusTotal (ui-build-plan.md §11) -->
+    <string name="check_age_title">Age of the site</string>
+    <string name="check_age_what">Many scam sites are only days or weeks old.</string>
+    <string name="check_age_learns">Asks %1$s, the register for .%2$s. It learns the name %3$s, not the whole link.</string>
+    <string name="check_age_look_up">Look up age</string>
+    <string name="check_age_look_up_spoken">Look up age, asks %1$s</string>
+    <string name="check_age_asking">Asking %1$s…</string>
+    <string name="check_age_today">Registered today, on %1$s.</string>
+    <string name="check_age_yesterday">Registered yesterday, on %1$s.</string>
+    <plurals name="check_age_days">
+        <item quantity="one">Registered %1$d day ago, on %2$s.</item>
+        <item quantity="other">Registered %1$d days ago, on %2$s.</item>
+    </plurals>
+    <plurals name="check_age_months">
+        <item quantity="one">Registered %1$d month ago, on %2$s.</item>
+        <item quantity="other">Registered %1$d months ago, on %2$s.</item>
+    </plurals>
+    <plurals name="check_age_years">
+        <item quantity="one">Registered %1$d year ago, on %2$s.</item>
+        <item quantity="other">Registered %1$d years ago, on %2$s.</item>
+    </plurals>
+    <string name="check_age_young">That is still young for a shop or a bank.</string>
+    <string name="check_age_old">Old sites can be broken into, so this alone doesn\'t make a link safe.</string>
+    <string name="check_age_not_found">The register doesn\'t know %1$s. It may be gone, or a page on somebody else\'s site.</string>
+    <string name="check_age_no_date">The register doesn\'t say when %1$s began.</string>
+    <string name="check_age_refused">%1$s doesn\'t want to answer right now. Try again later.</string>
+    <string name="check_age_unreachable">We couldn\'t reach %1$s. Check your connection.</string>
+    <string name="check_age_timed_out">%1$s took too long to answer. Try again.</string>
+    <string name="check_age_down">%1$s isn\'t working right now. Try again later.</string>
     <string name="check_scan_title" translatable="false">VirusTotal</string>
     <string name="check_scan_what">Asks dozens of scanners whether they know this link.</string>
     <string name="check_scan_short_link">This is a short link. Trace it first to ask about the page behind it.</string>

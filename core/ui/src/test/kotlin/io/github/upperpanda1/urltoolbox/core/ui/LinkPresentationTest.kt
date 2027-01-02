@@ -474,6 +474,14 @@ class LinkPresentationTest {
         hides.reasons shouldBe emptyList()
     }
 
+    /** The card shows where the short link goes, so nobody has to be told that it hides it. */
+    @Test
+    fun withNewSites_afterATraceFoundTheSite_onlyTheAgeIsAReason() {
+        val found = done("https://bit.ly/3xYz" to 301, "https://www.example.net/" to 200)
+        val view = present("https://bit.ly/3xYz", found).withNewSites(listOf(newSite))
+        view.reasons.map { it.finding.kind } shouldBe listOf(FindingKind.NEW_SITE)
+    }
+
     @Test
     fun withNewSites_besideAnOldWarning_keepsItsLine() {
         val old = present(engine.inspectUrl("https://www.example.net/")).rememberedAs(Verdict.CAUTION)
